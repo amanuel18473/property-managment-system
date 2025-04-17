@@ -13,10 +13,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://trust-property-management.vercel.app"),
   title:
     "Trust Property Management | Rent & Buy Real Estate | Rent & Buy Property",
   description:
     "Discover and manage properties effortlessly with Trust Property Management – a modern, responsive platform for renting, buying, and listing real estate.",
+  icons: {
+    icon: "/globe.svg",
+  },
+
   keywords: [
     "Property Management",
     "Real Estate",
@@ -29,7 +34,6 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Trust Technologies Dev Team" }],
   creator: "Trust Technologies",
-  viewport: "width=device-width, initial-scale=1",
   robots: "index, follow",
   openGraph: {
     title: "Trust Property Management | Rent & Buy Real Estate",
