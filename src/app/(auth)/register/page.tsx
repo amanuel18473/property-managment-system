@@ -83,7 +83,7 @@ export default function RegistrationForm() {
                 src="/images/signup-image.svg"
                 alt="register-bg"
                 fill
-                objectFit="cover"
+                className="object-cover"
               />
             </div>
           </div>

@@ -71,7 +71,7 @@ export default function LoginForm() {
                 src="/images/login-image.svg"
                 alt="login-bg"
                 fill
-                objectFit="cover"
+                className="object-cover"
               />
             </div>
           </div>

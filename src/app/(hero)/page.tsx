@@ -1,5 +1,5 @@
-import HeroCarousel from "@/components/heroCarousel";
-import HeroFooter from "@/components/heroFooter";
+import HeroCarousel from "@/components/hero-carousel";
+import HeroFooter from "@/components/hero-footer";
 
 export default function HomePage() {
   return (

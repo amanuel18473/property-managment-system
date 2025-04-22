@@ -82,8 +82,8 @@ export default function ResetPasswordForm() {
               <Image
                 src="/images/login-image.svg"
                 alt="login-bg"
-                layout="fill"
-                objectFit="cover"
+                fill
+                className="object-cover"
               />
             </div>
           </div>
