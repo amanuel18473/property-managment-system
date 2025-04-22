@@ -38,7 +38,7 @@ export default function LoginForm() {
           <div className="flex justify-center mb-8">
             <div className="relative w-[220px] h-[160px]">
               <Image
-                src="/svg/login.svg"
+                src="/images/login-image.svg"
                 alt="login-bg"
                 layout="fill"
                 objectFit="cover"
@@ -83,7 +83,7 @@ export default function LoginForm() {
               </div>
               <div className="flex justify-end">
                 <Link
-                  href="#"
+                  href="reset-password"
                   className="text-sm text-gray-600 hover:text-gray-900 font-medium"
                 >
                   Forget Password
@@ -127,7 +127,7 @@ export default function LoginForm() {
             <p className="text-sm text-gray-600">
               Dont have account?
               <Link
-                href="#"
+                href="register"
                 className="ml-1 font-medium text-blue-500 hover:text-blue-700"
               >
                 Register Here
