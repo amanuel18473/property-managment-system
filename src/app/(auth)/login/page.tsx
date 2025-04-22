@@ -1,3 +1,7 @@
+"use client";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import AuthInput from "@/components/shared/auth-input";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -6,17 +10,43 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { XCircle, Mail, Lock } from "lucide-react";
+import { XCircle, Mail, Lock, Loader2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
+import {
+  LoginObject,
+  loginValidationSchema,
+} from "@/lib/validation/login-validation";
 
 export default function LoginForm() {
+  const [isLoading, setIsLoading] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(loginValidationSchema),
+  });
+
+  const onSubmit = async (data: LoginObject) => {
+    setIsLoading(true);
+    try {
+      // Handle login logic here
+      console.log(data);
+      await new Promise((resolve) => setTimeout(resolve, 2000)); // Simulate API call
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
-    <div className="flex flex-col">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-gray-50">
       <div className="fixed inset-0 bg-gradient-to-br from-blue-400 to-indigo-600 opacity-80" />
-      <Card className="relative w-full max-w-md mx-auto overflow-hidden rounded-xl shadow-xl border-0">
+      <Card className="relative w-full max-w-md mx-auto overflow-hidden rounded-xl shadow-xl border-0 bg-white/95 backdrop-blur-sm">
         <div className="absolute top-4 right-4">
           <Button
             variant="ghost"
@@ -29,8 +59,8 @@ export default function LoginForm() {
         </div>
 
         <CardHeader className="pt-8 pb-6">
-          <CardTitle className="text-3xl font-bold text-center">
-            Login
+          <CardTitle className="text-3xl font-bold text-center bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+            Welcome Back
           </CardTitle>
         </CardHeader>
 
@@ -38,64 +68,52 @@ export default function LoginForm() {
           <div className="flex justify-center mb-8">
             <div className="relative w-[220px] h-[160px]">
               <Image
-                src="/svg/login.svg"
+                src="/images/login-image.svg"
                 alt="login-bg"
-                layout="fill"
+                fill
                 objectFit="cover"
               />
             </div>
           </div>
 
-          <form className="space-y-5">
-            <div className="space-y-1.5">
-              <div className="relative">
-                <Label htmlFor="email" className="sr-only">
-                  Email Address
-                </Label>
-                <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-gray-400" />
-                </div>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="Email Address"
-                  className="pl-10 py-6 bg-gray-50 border-gray-200"
-                  required
-                />
-              </div>
-            </div>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            <AuthInput
+              Icon={Mail}
+              placeholder="Email Address"
+              {...register("email")}
+              error={errors.email?.message}
+            />
 
-            <div className="space-y-1.5">
-              <div className="relative">
-                <Label htmlFor="password" className="sr-only">
-                  Password
-                </Label>
-                <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-gray-400" />
-                </div>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="Password"
-                  className="pl-10 py-6 bg-gray-50 border-gray-200"
-                  required
-                />
-              </div>
-              <div className="flex justify-end">
-                <Link
-                  href="#"
-                  className="text-sm text-gray-600 hover:text-gray-900 font-medium"
-                >
-                  Forget Password
-                </Link>
-              </div>
+            <AuthInput
+              Icon={Lock}
+              placeholder="Password"
+              type="password"
+              {...register("password")}
+              error={errors.password?.message}
+            />
+
+            <div className="flex justify-end">
+              <Link
+                href="reset-password"
+                className="text-sm text-gray-600 hover:text-gray-900 font-medium transition-colors"
+              >
+                Forgot Password?
+              </Link>
             </div>
 
             <Button
               type="submit"
-              className="w-full bg-black hover:bg-gray-800 text-white py-6 font-medium rounded-md"
+              disabled={isLoading}
+              className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-6 font-medium rounded-md transition-all duration-300 transform hover:scale-[1.02]"
             >
-              Login
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Logging in...
+                </>
+              ) : (
+                "Login"
+              )}
             </Button>
 
             <div className="relative">
@@ -110,8 +128,9 @@ export default function LoginForm() {
             </div>
 
             <Button
+              type="button"
               variant="outline"
-              className="w-full flex items-center justify-center gap-2 py-5 border-gray-300 hover:bg-gray-50"
+              className="w-full flex items-center justify-center gap-2 py-5 border-gray-300 hover:bg-gray-50 transition-colors"
             >
               <Image
                 src="/icons/google-icon.svg"
@@ -119,16 +138,16 @@ export default function LoginForm() {
                 width={18}
                 height={18}
               />
-              Continue by Google
+              Continue with Google
             </Button>
           </form>
 
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-600">
-              Dont have account?
+              Don&apos;t have an account?{" "}
               <Link
-                href="#"
-                className="ml-1 font-medium text-blue-500 hover:text-blue-700"
+                href="register"
+                className="font-medium text-blue-600 hover:text-blue-700 transition-colors"
               >
                 Register Here
               </Link>
@@ -137,10 +156,10 @@ export default function LoginForm() {
         </CardContent>
 
         <CardFooter className="flex justify-between px-8 py-4 border-t border-gray-100 text-xs text-gray-500">
-          <Link href="#" className="hover:text-gray-900">
-            Terms and condition
+          <Link href="#" className="hover:text-gray-900 transition-colors">
+            Terms and Conditions
           </Link>
-          <Link href="#" className="hover:text-gray-900">
+          <Link href="#" className="hover:text-gray-900 transition-colors">
             Privacy Policy
           </Link>
         </CardFooter>
