@@ -1,3 +1,13 @@
+"use client";
+
+import Image from "next/image";
+import { XCircle, Mail, Lock, User, PhoneIcon } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+
+import AuthInput from "@/components/shared/auth-input";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -6,13 +16,45 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { XCircle, Mail, Lock, User, Phone } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
+
+import {
+  RegistrationObject,
+  registrationValidationSchema,
+} from "@/lib/validation/registration-validation";
 
 export default function RegistrationForm() {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+  } = useForm<RegistrationObject>({
+    resolver: yupResolver(registrationValidationSchema),
+    mode: "onChange",
+  });
+
+  const onSubmit = async (data: RegistrationObject) => {
+    try {
+      setIsSubmitting(true);
+      // API call would go here
+      console.log("Form submitted:", data);
+
+      // Simulate API call
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      // Success handling
+      reset();
+      // You could add toast notification or redirect here
+    } catch (error) {
+      console.error("Registration error:", error);
+      // Error handling
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="flex flex-col">
       <div className="fixed inset-0 bg-gradient-to-br from-blue-400 to-indigo-600 opacity-80" />
@@ -40,116 +82,75 @@ export default function RegistrationForm() {
               <Image
                 src="/images/signup-image.svg"
                 alt="register-bg"
-                layout="fill"
+                fill
                 objectFit="cover"
               />
             </div>
           </div>
 
-          <form className="space-y-4">
+          <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
             <div className="grid grid-cols-2 gap-4">
-              <div className="relative">
-                <Label htmlFor="firstName" className="sr-only">
-                  First Name
-                </Label>
-                <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                  <User className="h-5 w-5 text-gray-400" />
-                </div>
-                <Input
-                  id="firstName"
-                  type="text"
-                  placeholder="First Name"
-                  className="pl-10 py-6 bg-gray-50 border-gray-200"
-                  required
-                />
-              </div>
+              <AuthInput
+                Icon={User}
+                placeholder="First Name"
+                id="firstName"
+                type="text"
+                {...register("firstName")}
+                error={errors.firstName?.message}
+              />
 
-              <div className="relative">
-                <Label htmlFor="lastName" className="sr-only">
-                  Last Name
-                </Label>
-                <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                  <User className="h-5 w-5 text-gray-400" />
-                </div>
-                <Input
-                  id="lastName"
-                  type="text"
-                  placeholder="Last Name"
-                  className="pl-10 py-6 bg-gray-50 border-gray-200"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="relative">
-              <Label htmlFor="phone" className="sr-only">
-                Phone Number
-              </Label>
-              <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                <Phone className="h-5 w-5 text-gray-400" />
-              </div>
-              <Input
-                id="phone"
-                type="tel"
-                placeholder="Phone Number"
-                className="pl-10 py-6 bg-gray-50 border-gray-200"
-                required
+              <AuthInput
+                Icon={User}
+                placeholder="Last Name"
+                id="lastName"
+                type="text"
+                {...register("lastName")}
+                error={errors.lastName?.message}
               />
             </div>
 
-            <div className="relative">
-              <Label htmlFor="email" className="sr-only">
-                Email Address
-              </Label>
-              <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                <Mail className="h-5 w-5 text-gray-400" />
-              </div>
-              <Input
-                id="email"
-                type="email"
-                placeholder="Email Address"
-                className="pl-10 py-6 bg-gray-50 border-gray-200"
-                required
-              />
-            </div>
+            <AuthInput
+              Icon={PhoneIcon}
+              placeholder="Phone Number"
+              id="phone"
+              type="tel"
+              {...register("phone")}
+              error={errors.phone?.message}
+            />
 
-            <div className="relative">
-              <Label htmlFor="password" className="sr-only">
-                Password
-              </Label>
-              <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                <Lock className="h-5 w-5 text-gray-400" />
-              </div>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Password"
-                className="pl-10 py-6 bg-gray-50 border-gray-200"
-                required
-              />
-            </div>
+            <AuthInput
+              Icon={Mail}
+              placeholder="Email Address"
+              id="email"
+              type="email"
+              {...register("email")}
+              error={errors.email?.message}
+            />
 
-            <div className="relative">
-              <Label htmlFor="confirmPassword" className="sr-only">
-                Confirm Password
-              </Label>
-              <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                <Lock className="h-5 w-5 text-gray-400" />
-              </div>
-              <Input
-                id="confirmPassword"
-                type="password"
-                placeholder="Confirm Password"
-                className="pl-10 py-6 bg-gray-50 border-gray-200"
-                required
-              />
-            </div>
+            <AuthInput
+              Icon={Lock}
+              placeholder="Password"
+              id="password"
+              type="password"
+              {...register("password")}
+              error={errors.password?.message}
+            />
+
+            <AuthInput
+              Icon={Lock}
+              placeholder="Confirm Password"
+              id="confirmPassword"
+              type="password"
+              {...register("confirmPassword")}
+              error={errors.confirmPassword?.message}
+            />
 
             <Button
               type="submit"
-              className="w-full bg-black hover:bg-gray-800 text-white py-6 font-medium rounded-md"
+              className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-6 font-medium rounded-md transition-all duration-300 transform hover:scale-[1.02]"
+              disabled={isSubmitting}
             >
-              Register
+              {isSubmitting ? "Registering..." : "Register"}
             </Button>
 
             <div className="relative">
@@ -164,8 +165,13 @@ export default function RegistrationForm() {
             </div>
 
             <Button
+              type="button"
               variant="outline"
               className="w-full flex items-center justify-center gap-2 py-5 border-gray-300 hover:bg-gray-50"
+              onClick={() => {
+                // Google auth logic would go here
+                console.log("Google auth clicked");
+              }}
             >
               <Image
                 src="/icons/google-icon.svg"
