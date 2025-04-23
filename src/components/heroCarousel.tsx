@@ -7,10 +7,12 @@ import { useEffect, useState } from "react";
 import HeroNavbar from "./heroNavbar";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import GridPage from "../app/grid/listPage";
 
 export default function HeroCarousel() {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
   const [selectedIndex, setSelectedIndex] = useState(0);
+   const [showGridPage, setShowGridPage] = useState(false);
 
   useEffect(() => {
     if (!emblaApi) return;
@@ -26,7 +28,9 @@ export default function HeroCarousel() {
       emblaApi.off("select", onSelect);
     };
   }, [emblaApi]);
-
+  if (showGridPage) {
+    return <GridPage />;
+  }
   return (
     <section className="relative h-screen w-full overflow-hidden">
       <div className="overflow-hidden h-full" ref={emblaRef}>
@@ -58,8 +62,8 @@ export default function HeroCarousel() {
                   </p>
                 </div>
                 <div className="absolute bottom-1/5  right-5  -translate-x-1/2 flex gap-4 font-sans">
-                  <Link
-                    href="/property"
+                <button
+                    onClick={() => setShowGridPage(true)}
                     className="text-2xl px-5 py-3 bg-primary-yellow hover:bg-primary-yellow/80 text-black rounded-md flex items-center gap-2"
                   >
                     <Image
@@ -67,9 +71,9 @@ export default function HeroCarousel() {
                       alt="Property"
                       width={20}
                       height={20}
-                    />{" "}
+                    />
                     Property
-                  </Link>
+                  </button>
 
                   <Link
                     href="/machinery"
