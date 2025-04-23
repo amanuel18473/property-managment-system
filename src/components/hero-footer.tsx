@@ -4,16 +4,11 @@ import {
   Mail,
   Phone,
   MapPin,
-  Facebook,
-  Twitter,
-  Instagram,
-  Linkedin,
   Building2,
   Truck,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { SocialIcons } from "@/type/socialIcons.interface";
 
 // --- Type Definitions ---
 
@@ -52,29 +47,6 @@ const footerLinks: { [key: string]: FooterLink[] } = {
     { label: "FAQs", href: "/faqs" },
   ],
 };
-
-const socialLinks: SocialIcons[] = [
-  {
-    icon: Facebook,
-    href: "https://facebook.com/trustbusinessgroup",
-    label: "Facebook",
-  },
-  {
-    icon: Twitter,
-    href: "https://twitter.com/trustbusinessgroup",
-    label: "Twitter",
-  },
-  {
-    icon: Instagram,
-    href: "https://instagram.com/trustbusinessgroup",
-    label: "Instagram",
-  },
-  {
-    icon: Linkedin,
-    href: "https://linkedin.com/company/trustbusinessgroup",
-    label: "LinkedIn",
-  },
-];
 
 const contactInfo = {
   address: "Bole St. Wollo Sfr, Semay Tower 7th floor, Addis Ababa, Ethiopia",
@@ -134,20 +106,6 @@ export default function HeroFooter() {
             <p className="text-sm text-gray-400 leading-relaxed mb-6 max-w-xs">
               Your trusted partner in property and machinery solutions.
             </p>
-            <div className="flex gap-4">
-              {socialLinks.map((social) => (
-                <Link
-                  key={social.label}
-                  href={social.href}
-                  className="text-gray-400 hover:text-primary-yellow transition"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={social.label}
-                >
-                  <social.icon size={20} />
-                </Link>
-              ))}
-            </div>
           </div>
 
           {/* Footer Links Columns */}

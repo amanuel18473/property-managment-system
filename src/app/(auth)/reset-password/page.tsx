@@ -1,3 +1,4 @@
+"use client";
 import { XCircle, Mail, ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -48,9 +49,9 @@ export default function ResetPasswordForm() {
     }
   };
   return (
-    <div className="flex flex-col">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-gray-50">
       <div className="fixed inset-0 bg-gradient-to-br from-blue-400 to-indigo-600 opacity-80" />
-      <Card className="relative w-full max-w-md mx-auto overflow-hidden rounded-xl shadow-xl border-0">
+      <Card className="relative w-full max-w-md mx-auto overflow-hidden rounded-xl shadow-xl border-0 bg-white/95 backdrop-blur-sm">
         <div className="absolute top-4 right-4">
           <Button
             variant="ghost"

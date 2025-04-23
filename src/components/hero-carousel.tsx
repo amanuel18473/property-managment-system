@@ -3,8 +3,7 @@
 import { landingContentData } from "@/type/landing.interface";
 import useEmblaCarousel from "embla-carousel-react";
 import Image from "next/image";
-import { useEffect, useState } from "react";
-import HeroNavbar from "./heroNavbar";
+import HeroNavbar from "./hero-navbar";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -18,13 +17,13 @@ export default function HeroCarousel() {
           {landingContentData.map((content, index) => (
             <div
               key={index}
-              className="min-w-full h-full relative flex-shrink-0"
+              className="min-w-full h-screen relative flex-shrink-0"
             >
               <Image
                 src={content.image.url}
                 alt={content.image.alt || "Property Image"}
                 fill
-                className="object-contain"
+                className="object-cover"
                 priority
               />
 

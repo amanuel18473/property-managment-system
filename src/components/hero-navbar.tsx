@@ -16,6 +16,12 @@ export default function HeroNavbar() {
         {/* Right Side Links */}
         <div className="flex items-center gap-6">
           <Link
+            href="/about-us"
+            className="text-white hover:text-primary-yellow transition-colors duration-200 text-base font-medium"
+          >
+            About Us
+          </Link>
+          <Link
             href="/contact"
             className="text-white hover:text-primary-yellow transition-colors duration-200 text-base font-medium"
           >
