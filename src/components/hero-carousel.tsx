@@ -6,7 +6,6 @@ import Image from "next/image";
 import HeroNavbar from "./hero-navbar";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import GridPage from "../app/grid/listPage";
 
 export default function HeroCarousel() {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
@@ -53,7 +52,7 @@ export default function HeroCarousel() {
                       height={20}
                     />
                     Property
-                  </button>
+                  </Link>
 
                   <Link
                     href="/machinery"
