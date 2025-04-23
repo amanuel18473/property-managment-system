@@ -3,7 +3,8 @@ import HeroFooter from "@/components/hero-footer";
 
 export default function HomePage() {
   return (
-    <main className="bg-white dark:bg-gray-900">
+    <main className="bg-yellow-50 dark:bg-gray-900">
+      {/* <GridPage /> */}
       <HeroCarousel />
       <HeroFooter />
     </main>
