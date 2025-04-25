@@ -20,7 +20,7 @@ export default function ImageWithFallback({
       {...props}
       src={imgSrc}
       alt={alt}
-      onError={() => setImgSrc(fallbackSrc || "/placholder.svg")}
+      onError={() => setImgSrc(fallbackSrc )}
     />
   );
 }
