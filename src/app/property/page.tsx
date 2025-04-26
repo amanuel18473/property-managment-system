@@ -11,7 +11,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ChevronDown, Menu } from "lucide-react";
 import Image from "next/image";
 
-export default function GridPage() {
+export default function PropertyPage() {
   const [selectedAction, setSelectedAction] = useState<"buy" | "rent">("buy");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
 

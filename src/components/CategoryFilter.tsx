@@ -23,9 +23,9 @@ export default function CategoryFilter({
 }: CategoryFilterProps) {
   return (
     <Card>
-      <CardContent className="pt-6">
-        <h2 className="text-xl font-semibold mb-4">Category</h2>
-        <ul className="space-y-1">
+      <CardContent className="pt-0">
+        <h2 className="text-xl font-semibold mb-1">Category</h2>
+        <ul className="space-y-0">
           {categories.map((category) => {
             const isSelected = selectedCategory === category || (category === "All" && selectedCategory === "");
 

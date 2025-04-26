@@ -159,3 +159,26 @@ export type PropertyItem = {
           category: undefined
         },
     ];  
+    export interface PropertyItemss {
+      id: string;
+      title: string;
+      price: string;
+      address: string;
+      city: string;
+      agent: Agent;
+      images: string[];
+      description: string;
+      features: string[];
+      rating: number;
+      views: number;
+      area:String
+    }
+    
+    export interface Agent {
+      name: string;
+      phone: string;
+      email: string;
+      company: string;
+    }
+    
+    

@@ -17,7 +17,7 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
 
   return (
     <Card className="rounded-xl shadow-sm">
-      <CardContent className="pt-6 space-y-5">
+      <CardContent className="pt-0 space-y-5">
         {/* Buy / Rent Toggle */}
         <div className="flex bg-gray-100 p-1 rounded-md">
           {["buy", "rent"].map((action) => (
