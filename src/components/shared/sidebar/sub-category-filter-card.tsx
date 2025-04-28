@@ -1,7 +1,10 @@
-// "use server";
+"use client";
 import { cn } from "@/lib/utils";
-import { Card, CardContent } from "../ui/card";
-import { Button } from "../ui/button";
+import { Card, CardContent } from "../../ui/card";
+import { Button } from "../../ui/button";
+import { useSearchParams } from "next/navigation";
+import { useUpdateSearchParams } from "@/hooks/use-params";
+import { SearchFiltersParam } from "@/type/search-filters-param.enum";
 
 export const subCategories = [
   { id: "all", label: "All" },
@@ -12,18 +15,11 @@ export const subCategories = [
   { id: "baler", label: "Baler" },
 ];
 
-export default function SubCategoriesFilterCard({
-  selected,
-  updateSubCategoryParam,
-}: {
-  selected: {
-    category: string;
-    subcategory: string[];
-    type: string;
-    location: string;
-  };
-  updateSubCategoryParam: (key: string, value: string) => void;
-}) {
+export default function SubCategoriesFilterCard() {
+  const { updateSubCategoryParam } = useUpdateSearchParams();
+  const searchParams = useSearchParams();
+  const subcategory =
+    searchParams.getAll(SearchFiltersParam.SUBCATEGORY) || "all";
   return (
     <Card>
       <CardContent>
@@ -34,13 +30,13 @@ export default function SubCategoriesFilterCard({
           {subCategories.map(({ id, label }) => (
             <Button
               key={id}
-              variant={
-                selected.subcategory.includes(id) ? "default" : "outline"
+              variant={subcategory.includes(id) ? "default" : "outline"}
+              onClick={() =>
+                updateSubCategoryParam(SearchFiltersParam.SUBCATEGORY, id)
               }
-              onClick={() => updateSubCategoryParam("subcategory", id)}
               className={cn(
                 "px-4 py-2 rounded-full font-medium transition-all duration-200",
-                selected.subcategory.includes(id)
+                subcategory.includes(id)
                   ? "bg-primary-yellow hover:bg-primary-yellow/90 text-black border-2 border-yellow-500"
                   : "border-gray-200 hover:border-gray-300"
               )}

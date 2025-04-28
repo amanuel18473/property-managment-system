@@ -1,20 +1,19 @@
+"use client";
 import FilterBadge from "./fliters-badge";
 import { subCategories } from "./sub-category-filter-card";
-import { Button } from "../ui/button";
-import { Card, CardContent } from "../ui/card";
+import { Button } from "../../ui/button";
+import { Card, CardContent } from "../../ui/card";
 import { categories } from "./categories-filter-card";
+import { useUpdateSearchParams } from "@/hooks/use-params";
 
-export default function ActiveFitersCard(
-  selected: {
-    category: string;
-    subcategory: string[];
-    type: string;
-    location: string;
-  },
-  updateParam: (key: string, value: string) => void,
-  updateSubCategoryParam: (key: string, value: string) => void,
-  handleClearFilters: () => void
-) {
+export default function ActiveFitersCard() {
+  const {
+    updateParam,
+    updateSubCategoryParam,
+    clearFilters,
+    allSelectedParams,
+  } = useUpdateSearchParams();
+
   return (
     <Card>
       <CardContent>
@@ -23,18 +22,19 @@ export default function ActiveFitersCard(
             Active Filters:
           </div>
           <div className="flex flex-wrap gap-2">
-            {selected.category !== "all" && (
+            {allSelectedParams.category !== "all" && (
               <FilterBadge
                 label={
-                  categories.find((c) => c.id === selected.category)?.label
+                  categories.find((c) => c.id === allSelectedParams.category)
+                    ?.label
                 }
                 onRemove={() => updateParam("category", "all")}
               />
             )}
-            {selected.subcategory.length != 0 &&
+            {allSelectedParams.subcategory.length != 0 &&
               subCategories.map(
                 ({ id, label }) =>
-                  selected.subcategory.includes(id) && (
+                  allSelectedParams.subcategory.includes(id) && (
                     <FilterBadge
                       key={id}
                       label={label}
@@ -42,24 +42,25 @@ export default function ActiveFitersCard(
                     />
                   )
               )}
-            {selected.type !== "buy" && (
+            {allSelectedParams.type !== "buy" && (
               <FilterBadge
                 label={
-                  selected.type.charAt(0).toUpperCase() + selected.type.slice(1)
+                  allSelectedParams.type.charAt(0).toUpperCase() +
+                  allSelectedParams.type.slice(1)
                 }
                 onRemove={() => updateParam("type", "buy")}
               />
             )}
-            {selected.location !== "all" && (
+            {allSelectedParams.location !== "all" && (
               <FilterBadge
-                label={selected.location}
+                label={allSelectedParams.location}
                 onRemove={() => updateParam("location", "all")}
               />
             )}
           </div>
           <Button
             variant="outline"
-            onClick={handleClearFilters}
+            onClick={clearFilters}
             className="text-sm text-red-500 border-red-300 hover:bg-red-50"
           >
             Clear All
