@@ -1,20 +1,20 @@
-import HeroFooter from "@/components/hero-footer";
 import MachineryHeader from "@/components/machinery-header";
 import MachinerySidebar from "@/components/machinery-sidebar";
 
-export default async function MachineryLayout({
+export default function MachineryLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <main className="w-full min-h-screen">
-      <MachinerySidebar />
+    <div className="flex flex-col min-h-screen">
       <MachineryHeader />
-      <div className="pl-64 pt-20 overflow-clip">
-        <div className="px-4 py-8">{children}</div>
-        <HeroFooter />
+      <div className="flex pt-20 flex-1">
+        <div>
+          <MachinerySidebar />
+        </div>
+        <main className="flex-1 px-4 py-8">{children}</main>
       </div>
-    </main>
+    </div>
   );
 }
