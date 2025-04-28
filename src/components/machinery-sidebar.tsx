@@ -1,19 +1,20 @@
 "use client";
 
-import { useSearchParams, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Card, CardContent } from "./ui/card";
 import { Button } from "./ui/button";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import SubCategoriesFilterCard from "./shared/sub-category-filter-card";
-import CategoriesFilterCard from "./shared/categories-filter-card";
-import LocationsFilterCard from "./shared/location-filter-card";
-import ActiveFitersCard from "./shared/activer-filters-card";
+
+import SubCategoriesFilterCard from "./shared/sidebar/sub-category-filter-card";
+import CategoriesFilterCard from "./shared/sidebar/categories-filter-card";
+import LocationsFilterCard from "./shared/sidebar/location-filter-card";
+import ActiveFitersCard from "./shared/sidebar/activer-filters-card";
+import BuyRentToggle from "./shared/sidebar/buy-rent-toggle";
+
+import { useUpdateSearchParams } from "@/hooks/use-params";
 
 export default function MachinerySidebar() {
-  const searchParams = useSearchParams();
-  const router = useRouter();
+  const { allSelectedParams } = useUpdateSearchParams();
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   const [isMobile, setIsMobile] = useState(false);
@@ -28,62 +29,7 @@ export default function MachinerySidebar() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const selected = {
-    category: searchParams.get("category") || "all",
-    subcategory: searchParams.getAll("subcategory") || "all",
-    type: searchParams.get("type") || "buy",
-    location: searchParams.get("location") || "all",
-  };
-
-  const updateParam = (key: string, value: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (value === "all") {
-      params.delete(key);
-    } else {
-      params.set(key, value);
-    }
-    router.push(`/machinery?${params.toString()}`);
-    if (isMobile) {
-      setIsFilterOpen(false);
-    }
-  };
-
-  const updateSubCategoryParam = (key: string, value: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-
-    // Get all current values for the key
-    const currentValues = params.getAll(key);
-    console.log(currentValues);
-
-    if (value === "all") {
-      params.delete(key);
-    } else {
-      if (currentValues.includes(value)) {
-        // If value already selected, remove it (toggle behavior)
-        const updatedValues = currentValues.filter((v) => v !== value);
-        params.delete(key);
-        updatedValues.forEach((v) => params.append(key, v));
-      } else {
-        // Otherwise, add the new value
-        params.append(key, value);
-      }
-    }
-
-    router.push(`/machinery?${params.toString()}`);
-
-    if (isMobile) {
-      setIsFilterOpen(false);
-    }
-  };
-
-  const handleClearFilters = () => {
-    router.push("/machinery");
-    if (isMobile) {
-      setIsFilterOpen(false);
-    }
-  };
-
-  const activeCategoryCount = Object.values(selected).filter(
+  const activeCategoryCount = Object.values(allSelectedParams).filter(
     (v) => v !== "all"
   ).length;
 
@@ -106,7 +52,7 @@ export default function MachinerySidebar() {
       {/* Sidebar */}
       <motion.aside
         className={cn(
-          "fixed inset-0 md:sticky md:top-24 md:h-[calc(100vh-6rem)] md:w-80 md:mx-0 flex flex-col bg-white z-40 border md:border-0 rounded-lg md:rounded-none shadow-md md:shadow-none",
+          "fixed inset-0 md:sticky md:top-20 py-5 md:h-[calc(100vh-6rem)] md:w-80 md:mx-0 flex flex-col bg-white z-20 border md:border-0 rounded-lg md:rounded-none shadow-md md:shadow-none",
           isFilterOpen
             ? "pointer-events-auto opacity-100"
             : "pointer-events-none opacity-0",
@@ -129,45 +75,19 @@ export default function MachinerySidebar() {
         {/* Sidebar content */}
         <div className="relative flex flex-col p-4 overflow-y-auto h-full gap-6">
           {/* Categories */}
-          <CategoriesFilterCard updateParam={updateParam} selected={selected} />
+          <CategoriesFilterCard />
 
           {/* Type Toggle (Buy/Rent) */}
-          <Card>
-            <CardContent className="flex gap-4 p-4">
-              {["buy", "rent"].map((type) => (
-                <Button
-                  key={type}
-                  onClick={() => updateParam("type", type)}
-                  className={cn(
-                    "flex-1 py-3 text-center",
-                    selected.type === type
-                      ? "bg-primary-yellow hover:bg-primary-yellow/80 text-black"
-                      : "bg-gray-100 hover:bg-gray-200 text-gray-700"
-                  )}
-                >
-                  {type.charAt(0).toUpperCase() + type.slice(1)}
-                </Button>
-              ))}
-            </CardContent>
-          </Card>
+          <BuyRentToggle />
 
           {/* Subcategories */}
-          <SubCategoriesFilterCard
-            selected={selected}
-            updateSubCategoryParam={updateSubCategoryParam}
-          />
+          <SubCategoriesFilterCard />
 
           {/* Locations */}
-          <LocationsFilterCard selected={selected} updateParam={updateParam} />
+          <LocationsFilterCard />
 
           {/* Active Filters */}
-          {activeCategoryCount > 0 &&
-            ActiveFitersCard(
-              selected,
-              updateParam,
-              updateSubCategoryParam,
-              handleClearFilters
-            )}
+          {activeCategoryCount > 0 && <ActiveFitersCard />}
         </div>
       </motion.aside>
     </>
