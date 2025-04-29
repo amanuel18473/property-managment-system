@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 export const PropertyGallery = ({ images }: { images: string[] }) => {
   if (images.length === 0) return null;
 
