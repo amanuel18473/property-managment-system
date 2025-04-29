@@ -7,6 +7,7 @@ import {
   ShoppingCart,
   User2,
 } from "lucide-react";
+import Link from "next/link";
 
 export default function MachineryHeader() {
   return (
@@ -29,17 +30,18 @@ export default function MachineryHeader() {
         {/* Actions */}
         <div className="flex items-center gap-4">
           {[
-            { icon: ShoppingCart, label: "Cart" },
-            { icon: Bookmark, label: "Saved" },
-            { icon: User2, label: "Account" },
-          ].map(({ icon: Icon, label }, i) => (
-            <button
+            { icon: ShoppingCart, label: "Cart", href: "/cart" },
+            { icon: Bookmark, label: "Saved", href: "/saved" },
+            { icon: User2, label: "Profile", href: "/profile" },
+          ].map(({ icon: Icon, label, href }, i) => (
+            <Link
               key={i}
+              href={href}
               aria-label={label}
               className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
             >
               <Icon className="h-5 w-5 text-gray-700" />
-            </button>
+            </Link>
           ))}
 
           {/* Language Selector */}
