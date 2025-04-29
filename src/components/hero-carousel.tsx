@@ -3,7 +3,7 @@
 import { landingContentData } from "@/type/landing.interface";
 import useEmblaCarousel from "embla-carousel-react";
 import Image from "next/image";
-import HeroNavbar from "./hero-navbar";
+import HeroNavbar from "./layout/hero-navbar";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -29,7 +29,7 @@ export default function HeroCarousel() {
 
               {/* Text with overlay background on image */}
               <div className="absolute inset-0 bg-black/40 flex flex-col items-start justify-center px-6 text-center">
-                <div className="absolute top-0 w-full px-5 py-3">
+                <div className="absolute top-0 w-full px-5 py-3 text-white">
                   <HeroNavbar />
                 </div>
                 <div className="w-1/3 absolute top-1/2 left-1/4 -translate-x-1/2 -translate-y-1/2">

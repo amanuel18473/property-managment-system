@@ -21,7 +21,7 @@ export default function AboutUsHeader() {
           <NavLink href="our-services">Our Services</NavLink>
           <NavLink href="help">Help</NavLink>
           <NavLink href="/about-us">About Us</NavLink>
-          <NavLink href="/contact">Contact</NavLink>
+          <NavLink href="/contact-us">Contact</NavLink>
           <NavLink href="/blog">Blog</NavLink>
           <NavLink href="/login">
             <UserCircle2 />

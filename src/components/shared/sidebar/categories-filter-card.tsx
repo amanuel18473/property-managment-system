@@ -25,20 +25,19 @@ export default function CategoriesFilterCard() {
         </h3>
         <ul className="space-y-2">
           {categories.map(({ id, label }) => (
-            <div key={id}>
-              <Button
-                variant="outline"
-                onClick={() => updateParam(SearchFiltersParam.CATEGORY, id)}
-                className={cn(
-                  "w-full text-left py-3 transition-all duration-200",
-                  category === id
-                    ? "bg-primary-yellow hover:bg-primary-yellow/70 text-black shadow transform scale-105"
-                    : "bg-gray-50 hover:bg-gray-100 text-gray-700"
-                )}
-              >
-                {label}
-              </Button>
-            </div>
+            <Button
+              key={id}
+              variant="outline"
+              onClick={() => updateParam(SearchFiltersParam.CATEGORY, id)}
+              className={cn(
+                "w-full py-3 transition-all duration-200 justify-start text-start ",
+                category === id
+                  ? "bg-primary-yellow hover:bg-primary-yellow/70 text-black shadow"
+                  : "bg-gray-50 hover:bg-gray-100 text-gray-700"
+              )}
+            >
+              {label}
+            </Button>
           ))}
         </ul>
       </CardContent>

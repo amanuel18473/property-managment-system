@@ -1,15 +1,15 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { Button } from "./ui/button";
+import { Button } from "../ui/button";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 
-import SubCategoriesFilterCard from "./shared/sidebar/sub-category-filter-card";
-import CategoriesFilterCard from "./shared/sidebar/categories-filter-card";
-import LocationsFilterCard from "./shared/sidebar/location-filter-card";
-import ActiveFitersCard from "./shared/sidebar/activer-filters-card";
-import BuyRentToggle from "./shared/sidebar/buy-rent-toggle";
+import SubCategoriesFilterCard from "../shared/sidebar/sub-category-filter-card";
+import CategoriesFilterCard from "../shared/sidebar/categories-filter-card";
+import LocationsFilterCard from "../shared/sidebar/location-filter-card";
+import ActiveFitersCard from "../shared/sidebar/activer-filters-card";
+import BuyRentToggle from "../shared/sidebar/buy-rent-toggle";
 
 import { useUpdateSearchParams } from "@/hooks/use-params";
 

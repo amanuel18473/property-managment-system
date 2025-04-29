@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import AboutUsHeader from "../../components/layout/about-us-header";
-import HeroFooter from "@/components/hero-footer";
+import HeroFooter from "@/components/layout/hero-footer";
 
 export const metadata: Metadata = {
   title: "About Us | Property Management System",
