@@ -1,27 +1,35 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card } from "@/components/ui/card"
 import { PropertyItemss } from "@/type/property"
+import { FeatureTab } from "@/components/details/tabs/FeatureTab"
+import { GalleryTab } from "@/components/details/tabs/GalleryTab"
+import { VideoTab } from "@/components/details/tabs/VideoTab"
+import { MapTab } from "./tabs/MapTab"
 
 export const PropertyTabs = ({ property }: { property: PropertyItemss }) => (
- 
+
   <Tabs defaultValue="about">
-    <TabsList className="mb-1 flex justify-center gap-x-8">
-      {["about", "feature", "gallery", "video", "detail", "maps"].map((tab) => (
+    <TabsList className="mt-1 mb-1 flex justify-center gap-x-8">
+      {["about", "feature", "gallery", "video", "maps"].map((tab) => (
         <TabsTrigger key={tab} value={tab} className="capitalize">{tab}</TabsTrigger>
       ))}
     </TabsList>
-    <Card className="p-[30px]">
+    <Card className="p-[30px]  bg-gray-50">
       <TabsContent value="about">
         <p className="text-gray-600">{property.description}</p>
       </TabsContent>
       <TabsContent value="feature">
-        <ul className="list-disc pl-6 text-gray-600">
-          {property.features.map((feat, i) => (
-            <li key={i}>{feat}</li>
-          ))}
-        </ul>
+        <FeatureTab />
       </TabsContent>
-      {/* Add other TabsContent for gallery, video, detail, maps */}
+      <TabsContent value="gallery">
+        <GalleryTab/>
+      </TabsContent>
+      <TabsContent value="video">
+        <VideoTab/>
+      </TabsContent>
+      <TabsContent value="maps">
+        <MapTab/>
+      </TabsContent>
     </Card>
   </Tabs>
 )

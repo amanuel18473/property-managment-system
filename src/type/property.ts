@@ -171,7 +171,8 @@ export type PropertyItem = {
       features: string[];
       rating: number;
       views: number;
-      area:String
+      area: String;
+      status: "Sell" | "Rent";
     }
     
     export interface Agent {
@@ -179,6 +180,7 @@ export type PropertyItem = {
       phone: string;
       email: string;
       company: string;
+      profilePicture?: string;
     }
     
     
