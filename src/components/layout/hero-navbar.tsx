@@ -1,5 +1,5 @@
-import { ChevronDown } from "lucide-react";
 import Link from "next/link";
+import LanguageChoice from "../shared/language-choice";
 
 export default function HeroNavbar() {
   return (
@@ -22,23 +22,14 @@ export default function HeroNavbar() {
             About Us
           </Link>
           <Link
-            href="/contact"
+            href="/contact-us"
             className="text-white hover:text-primary-yellow transition-colors duration-200 text-base font-medium"
           >
             Contact Us
           </Link>
 
           {/* Language Selector */}
-          <div className="relative group cursor-pointer">
-            <div className="flex items-center gap-1 text-white group-hover:text-primary-yellow transition-colors duration-200">
-              <span className="text-base font-medium">EN</span>
-              <ChevronDown size={18} />
-            </div>
-            <ul className="absolute top-full mt-2 right-0 bg-white text-black shadow-md rounded-md hidden group-hover:block">
-              <li className="px-4 py-2 hover:bg-gray-100">EN</li>
-              <li className="px-4 py-2 hover:bg-gray-100">አማ</li>
-            </ul>
-          </div>
+          <LanguageChoice />
         </div>
       </div>
     </nav>

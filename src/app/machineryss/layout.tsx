@@ -1,5 +1,5 @@
-import MachineryHeader from "@/components/machinery-header";
-import MachinerySidebar from "@/components/machinery-sidebar";
+import MachineryHeader from "@/components/layout/machinery-header";
+import MachinerySidebar from "@/components/layout/machinery-sidebar";
 
 export default function MachineryLayout({
   children,
