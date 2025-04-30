@@ -3,22 +3,85 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Minus, Plus } from "lucide-react";
 import { useState } from "react";
+import { FeatureTab } from "./details/tabs/FeatureTab";
+import {
+  LucideWifi,
+  LucideUserPlus,
+  LucideParkingCircle,
+  LucideShieldCheck,
+  LucideDoorOpen,
+  LucideBuilding2,
+  LucideShirt,
+  LucideHome,
+  LucideZap,
+  LucideSnowflake,
+  LucideDroplet,
+  LucidePanelTop
+} from "lucide-react";
+import { Badge } from "./ui/badge";
+
+const features = [
+  { icon: LucideWifi, label: "WIFI" },
+  { icon: LucideParkingCircle, label: "Parking" },
+  { icon: LucideShieldCheck, label: "Security Guard" },
+  { icon: LucideDoorOpen, label: "Emergency Exit" },
+  { icon: LucideBuilding2, label: "Elevator Lift" },
+  { icon: LucideShirt, label: "Laundry Service" },
+  { icon: LucideHome, label: "Backyard" },
+  { icon: LucideZap, label: "24/7 Power Supply" },
+  { icon: LucideSnowflake, label: "Air Conditioning" },
+  { icon: LucideDroplet, label: "Water Supply" },
+  { icon: LucideDoorOpen, label: "Balcony" },
+];
 
 type FiltersProps = {
   selectedAction: "buy" | "rent";
   setSelectedAction: (action: "buy" | "rent") => void;
 };
 
+type Feature = {
+  value: string;
+  label: string;
+};
+
 export default function Filters({ selectedAction, setSelectedAction }: FiltersProps) {
   const [bedrooms, setBedrooms] = useState(1);
   const [bathrooms, setBathrooms] = useState(1);
+  const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
+  const [advancedFeature, setAdvancedFeature] = useState("");
+  const [selectedAdaptiveFeature, setSelectedAdaptiveFeature] = useState("");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+
+  const toggleFeature = (featureLabel: string) => {
+    setSelectedFeatures(prev => 
+      prev.includes(featureLabel)
+        ? prev.filter(f => f !== featureLabel)
+        : [...prev, featureLabel]
+    );
+  };
+
+  const advancedFeatures: Feature[] = [
+    { value: "free", label: "Step Free Entrance" },
+    { value: "disabled", label: "Disabled Parking" },
+    { value: "gust", label: "Guest entrance width then 3 inches" }
+  ];
+
+  const adaptiveFeatures: Feature[] = [
+    { value: "storm", label: "Storm Protector" },
+    { value: "fire", label: "Fire Extinguisher" },
+    { value: "emergency", label: "Emergency Exit" },
+    { value: "security", label: "Security Guard" },
+  ];
 
   return (
     <Card className="rounded-xl shadow-sm">
       <CardContent className="pt-0 space-y-5">
         {/* Buy / Rent Toggle */}
+        <CardContent>
         <div className="flex bg-gray-100 p-1 rounded-md">
           {["buy", "rent"].map((action) => (
             <Button
@@ -35,7 +98,7 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
             </Button>
           ))}
         </div>
-
+        </CardContent>
         {/* City Dropdown */}
         <div>
           <label className="block text-sm font-medium mb-1">Location</label>
@@ -65,6 +128,39 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
               <SelectItem value="large">Large</SelectItem>
             </SelectContent>
           </Select>
+        </div>
+
+        {/* Price Range Inputs */}
+        <div>
+          <label className="block text-sm font-medium mb-2">Price Range</label>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-light mb-1">Min Price</label>
+              <div className="relative">
+                <input
+                  type="number"
+                  value={minPrice}
+                  onChange={(e) => setMinPrice(e.target.value)}
+                  placeholder="Min"
+                  className="w-full px-3 py-2 border border-orange-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-yellow focus:border-transparent"
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">ETB</span>
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-light mb-1">Max Price</label>
+              <div className="relative">
+                <input
+                  type="number"
+                  value={maxPrice}
+                  onChange={(e) => setMaxPrice(e.target.value)}
+                  placeholder="Max"
+                  className="w-full px-3 py-2 border border-orange-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-yellow focus:border-transparent"
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">ETB</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Rooms - Bedrooms & Bathrooms */}
@@ -113,6 +209,88 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
               </div>
             ))}
           </div>
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-2">Features</label>
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 gap-1.5">
+            {features.map((feature, index) => (
+              <Badge
+                key={index}
+                variant="outline"
+                onClick={() => toggleFeature(feature.label)}
+                className={`flex items-center gap-1 cursor-pointer transition-colors ${
+                  selectedFeatures.includes(feature.label)
+                    ? 'bg-primary-yellow text-white border-primary-yellow'
+                    : 'border-orange-400 text-orange-800'
+                } rounded-full px-2 py-1 text-xs font-medium`}
+              >
+                <feature.icon className="w-3 h-3" />
+                <span className="truncate">{feature.label}</span>
+              </Badge>
+            ))}
+          </div>
+        </div>
+
+        {/* Advanced Features Section */}
+        <div>
+        <label className="block text-sm font-medium mb-2">Advanced Features</label>
+          <label className="block text-sm mb-2">Accessibility Features</label>
+          <RadioGroup
+            value={advancedFeature}
+            onValueChange={setAdvancedFeature}
+            className="grid grid-cols-1 gap-2"
+          >
+            {advancedFeatures.map((feature) => (
+              <div key={feature.value} className="flex items-center space-x-2">
+                <RadioGroupItem
+                  value={feature.value}
+                  id={feature.value}
+                  className={`border-orange-400 ${
+                    (advancedFeature === feature.value || selectedAdaptiveFeature === feature.value)
+                      ? 'border-primary-yellow bg-primary-yellow'
+                      : 'border-orange-400'
+                  }`}
+                />
+                <label
+                  htmlFor={feature.value}
+                  className="text-sm font-normal cursor-pointer"
+                >
+                  {feature.label}
+                </label>
+              </div>
+            ))}
+          </RadioGroup>
+        </div>
+
+        {/* Adaptive Features Section */}
+        <div>
+          <label className="block text-sm mb-2">Safety Features</label>
+
+          <RadioGroup
+            value={selectedAdaptiveFeature}
+            onValueChange={setSelectedAdaptiveFeature}
+            className="grid grid-cols-1 gap-2"
+          >
+            {adaptiveFeatures.map((feature) => (
+              <div key={feature.value} className="flex items-center space-x-2">
+                <RadioGroupItem
+                  value={feature.value}
+                  id={feature.value}
+                  className={`border-orange-400 ${
+                    (advancedFeature === feature.value || selectedAdaptiveFeature === feature.value)
+                      ? 'border-primary-yellow bg-primary-yellow'
+                      : 'border-orange-400'
+                  }`}
+                />
+                <label
+                  htmlFor={feature.value}
+                  className="text-sm font-normal cursor-pointer"
+                >
+                  {feature.label}
+                </label>
+              </div>
+            ))}
+          </RadioGroup>
         </div>
       </CardContent>
     </Card>

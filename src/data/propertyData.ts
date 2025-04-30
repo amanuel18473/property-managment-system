@@ -88,7 +88,7 @@ export const propertyItems: PropertyItemss[] = [
     city: "Addis Ababa",
     rating: 4.5,
     views: 1500,
-    status: "Sell",
+    status: "Buy",
     images: [
       "/images/property/img1.png",
       "/images/property/img2.png",
@@ -121,7 +121,7 @@ export const propertyItems: PropertyItemss[] = [
     city: "Addis Ababa",
     rating: 4.5,
     views: 1500,
-    status: "Sell",
+    status: "Buy",
     images: [
       "/images/property/img1.png",
       "/images/property/img2.png",

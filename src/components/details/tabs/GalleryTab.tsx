@@ -39,7 +39,7 @@ export const GalleryTab = () => {
   if (!hasMounted) return null; // avoid hydration error
 
   return (
-      <CardContent className="w-full p-2">
+      <CardContent className="w-full">
         <div className="relative">
           <div className="overflow-hidden rounded-xl" ref={emblaRef}>
             <div className="flex">
