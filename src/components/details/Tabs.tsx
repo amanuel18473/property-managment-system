@@ -14,9 +14,9 @@ export const PropertyTabs = ({ property }: { property: PropertyItemss }) => (
         <TabsTrigger key={tab} value={tab} className="capitalize">{tab}</TabsTrigger>
       ))}
     </TabsList>
-    <Card className="p-[30px]  bg-gray-50">
+    <Card className="p-[30px]  bg-white">
       <TabsContent value="about">
-        <p className="text-gray-600">{property.description}</p>
+        <p className="text-gray-600 bg-white">{property.description}</p>
       </TabsContent>
       <TabsContent value="feature">
         <FeatureTab />

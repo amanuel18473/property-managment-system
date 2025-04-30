@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element */
+
 "use client";
 import useEmblaCarousel from "embla-carousel-react";
 import { useEffect, useState, useCallback } from "react";
@@ -64,7 +64,7 @@ export default function ImageCarousel({ images }: { images: string[] }) {
             key={index}
             className={clsx(
               "w-2.5 h-2.5 rounded-full bg-white/60",
-              selectedIndex === index && "bg-white"
+              selectedIndex === index && "bg-yellow-500"
             )}
           />
         ))}

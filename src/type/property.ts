@@ -29,7 +29,7 @@ export type PropertyItem = {
       rooms: 5,
       showers: 2,
       type: "Apartment",
-      status: "Sell",
+      status: "Buy",
       category: undefined
     },
       {
@@ -57,7 +57,7 @@ export type PropertyItem = {
         rooms: 5,
         showers: 2,
         type: "Apartment",
-        status: "Sell",
+        status: "Buy",
         category: undefined
       },
       {
@@ -99,7 +99,7 @@ export type PropertyItem = {
         rooms: 5,
         showers: 2,
         type: "Apartment",
-        status: "Sell",
+        status: "Buy",
         category: undefined
       },
       {
@@ -113,7 +113,7 @@ export type PropertyItem = {
         rooms: 5,
         showers: 2,
         type: "Apartment",
-        status: "Sell",
+        status: "Buy",
         category: undefined
       },
         {
@@ -141,7 +141,7 @@ export type PropertyItem = {
           rooms: 5,
           showers: 2,
           type: "Apartment",
-          status: "Sell",
+          status: "Buy",
           category: undefined
         },
         {
@@ -171,8 +171,8 @@ export type PropertyItem = {
       features: string[];
       rating: number;
       views: number;
-      area: String;
-      status: "Sell" | "Rent";
+      area: string | number;
+      status: "Buy" | "Rent";
     }
     
     export interface Agent {
