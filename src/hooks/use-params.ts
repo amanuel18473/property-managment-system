@@ -21,7 +21,7 @@ export function useUpdateSearchParams(basePath = "/machinery") {
   };
 
   // Multi-select behavior (add/remove values)
-  const updateSubCategoryParam = (key: string, value: string) => {
+  const updateMultiValueParam = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString());
 
     const currentValues = params.getAll(key);
@@ -51,11 +51,19 @@ export function useUpdateSearchParams(basePath = "/machinery") {
     subcategory: searchParams.getAll(SearchFiltersParam.SUBCATEGORY) || "all",
     type: searchParams.get(SearchFiltersParam.TYPE) || "buy",
     location: searchParams.get(SearchFiltersParam.LOCATION) || "all",
+    manufacture: searchParams.get(SearchFiltersParam.MANUFACTURER) || "all",
+    manufacturedYear:
+      searchParams.get(SearchFiltersParam.MANUFACTURED_YEAR) || "all",
+    manufacturerCompany:
+      searchParams.get(SearchFiltersParam.MANUFACTURER_COMPANY) || "all",
+    condition: searchParams.get(SearchFiltersParam.CONDITION) || "all",
+    engineType: searchParams.get(SearchFiltersParam.ENGINE_TYPE) || "all",
+    fuelType: searchParams.get(SearchFiltersParam.FUEL_TYPE) || "all",
   };
 
   return {
     updateParam,
-    updateSubCategoryParam,
+    updateMultiValueParam,
     clearFilters,
     allSelectedParams,
   };

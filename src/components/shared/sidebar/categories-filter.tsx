@@ -32,7 +32,7 @@ export default function CategoriesFilterCard() {
               className={cn(
                 "w-full py-3 transition-all duration-200 justify-start text-start ",
                 category === id
-                  ? "bg-primary-yellow hover:bg-primary-yellow/70 text-black shadow"
+                  ? "bg-yellow-secondary hover:bg-yellow-secondary/70 text-black shadow"
                   : "bg-gray-50 hover:bg-gray-100 text-gray-700"
               )}
             >

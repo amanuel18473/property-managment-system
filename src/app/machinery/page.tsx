@@ -1,4 +1,4 @@
-import MachineryCard from "@/components/machinery-card";
+import ItemCard from "@/components/shared/item-card";
 import { Button } from "@/components/ui/button";
 import { demoMachineryData } from "@/type/machinery.interface";
 
@@ -7,7 +7,7 @@ export default function MachineryListingPage() {
     <div className="">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {demoMachineryData.map((item) => (
-          <MachineryCard key={item.id} data={item} />
+          <ItemCard key={item.id} item={item} />
         ))}
       </div>
 

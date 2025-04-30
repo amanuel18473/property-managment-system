@@ -20,7 +20,8 @@ export default function ImageWithFallback({
       {...props}
       src={imgSrc}
       alt={alt}
-      onError={() => setImgSrc(fallbackSrc )}
+      quality={100}
+      onError={() => setImgSrc(fallbackSrc)}
     />
   );
 }

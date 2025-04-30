@@ -6,6 +6,7 @@
 
 :root {
   --primary-yellow: #efbf04;
+  --yellow-secondary: #ffd396;
   --secondary-blue: #1822ba;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
@@ -46,6 +47,7 @@
 
 @theme inline {
   --color-primary-yellow: var(--primary-yellow);
+  --color-yellow-secondary: var(--yellow-secondary);
   --color-secondary-blue: var(--secondary-blue);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
