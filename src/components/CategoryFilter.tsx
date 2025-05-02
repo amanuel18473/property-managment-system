@@ -7,7 +7,6 @@ type CategoryFilterProps = {
 };
 
 const categories = [
-  "All",
   "Residential Homes",
   "Commercial Properties",
   "Town Houses",
@@ -24,10 +23,15 @@ export default function CategoryFilter({
   return (
     <Card>
       <CardContent className="pt-0">
-        <h2 className="text-xl font-semibold mb-1">Category</h2>
+        <h2 
+          className="text-xl font-semibold mb-1 cursor-pointer hover:text-primary-yellow transition-colors"
+          onClick={() => onSelect("")}
+        >
+          Category
+        </h2>
         <ul className="space-y-0">
           {categories.map((category) => {
-            const isSelected = selectedCategory === category || (category === "All" && selectedCategory === "");
+            const isSelected = selectedCategory === category;
 
             return (
               <li
@@ -39,7 +43,7 @@ export default function CategoryFilter({
                     : "text-gray-700 hover:text-black hover:bg-gray-100"}
                   transition-colors rounded-md
                 `}
-                onClick={() => onSelect(category === "All" ? "" : category)}
+                onClick={() => onSelect(category)}
               >
                 {category}
               </li>

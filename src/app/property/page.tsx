@@ -12,17 +12,29 @@ import { ChevronDown, Menu } from "lucide-react";
 import Image from "next/image";
 import Link from 'next/link';
 import Navbar from "@/components/Navbar";
+import NoResults from "@/components/NoResults";
 
 export default function PropertyPage() {
   const [selectedAction, setSelectedAction] = useState<"buy" | "rent">("buy");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [bookmarkCount, setBookmarkCount] = useState(0);
+  const [filteredItems, setFilteredItems] = useState(propertyItems);
 
   // Load bookmark count from localStorage on component mount
   useEffect(() => {
     const bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
     setBookmarkCount(bookmarks.length);
   }, []);
+
+  // Filter items based on selected category
+  useEffect(() => {
+    if (selectedCategory) {
+      const filtered = propertyItems.filter(item => item.category === selectedCategory);
+      setFilteredItems(filtered);
+    } else {
+      setFilteredItems(propertyItems);
+    }
+  }, [selectedCategory]);
 
   return (
     <main className="lg:pl-10 space-y-8 bg-gray-50 min-h-screen">
@@ -80,17 +92,24 @@ export default function PropertyPage() {
               />
             </div>
             )}
-          <Grid items={propertyItems} />
-          <div className="flex justify-end items-center gap-2 mt-6">
-            {[1, 2, 3, 4].map((num) => (
-              <Button key={num} variant="outline" className="px-3 py-1 h-auto">
-                {num}
-              </Button>
-            ))}
-            <Button variant="outline" className="px-3 py-1 h-auto">
-              Next
-            </Button>
-          </div>
+          
+          {filteredItems.length > 0 ? (
+            <>
+              <Grid items={filteredItems} />
+              <div className="flex justify-end items-center gap-2 mt-6">
+                {[1, 2, 3, 4].map((num) => (
+                  <Button key={num} variant="outline" className="px-3 py-1 h-auto">
+                    {num}
+                  </Button>
+                ))}
+                <Button variant="outline" className="px-3 py-1 h-auto">
+                  Next
+                </Button>
+              </div>
+            </>
+          ) : (
+            <NoResults />
+          )}
         </div>
       </div>
     </main>

@@ -7,6 +7,7 @@ import { PropertyTabs } from "@/components/details/Tabs";
 import { ContactAgent } from "@/components/details/ContactAgents";
 import { propertyItems } from "@/data/propertyData"; // temporary mock
 import RelatedList from "@/components/details/RelatedList";
+import NoDataAvailable from "@/components/NoDataAvailable";
 
 export default function PropertyDetailPage() {
   const params = useParams();
@@ -14,7 +15,7 @@ export default function PropertyDetailPage() {
 
   const property = propertyItems.find((p) => p.id === id);
 
-  if (!property) return <div>Property not found</div>;
+  if (!property) return <NoDataAvailable />;
 
   return (
     <div className="container mx-auto py-0 space-y-0  bg-gray-50">
@@ -27,11 +28,10 @@ export default function PropertyDetailPage() {
         <div className="w-1/4 pt-4">
           <ContactAgent agent={property.agent} />
         </div>
-       
       </div>
       <div className="w-full pt-4">
-          <RelatedList items={propertyItems} />
-        </div>
+        <RelatedList items={propertyItems} />
+      </div>
     </div>
   );
 } 

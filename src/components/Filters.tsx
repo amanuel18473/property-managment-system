@@ -51,8 +51,8 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
   const [bedrooms, setBedrooms] = useState(1);
   const [bathrooms, setBathrooms] = useState(1);
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
-  const [advancedFeature, setAdvancedFeature] = useState("");
-  const [selectedAdaptiveFeature, setSelectedAdaptiveFeature] = useState("");
+  const [selectedAdvancedFeatures, setSelectedAdvancedFeatures] = useState<string[]>([]);
+  const [selectedSafetyFeatures, setSelectedSafetyFeatures] = useState<string[]>([]);
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
 
@@ -61,6 +61,22 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
       prev.includes(featureLabel)
         ? prev.filter(f => f !== featureLabel)
         : [...prev, featureLabel]
+    );
+  };
+
+  const toggleAdvancedFeature = (featureValue: string) => {
+    setSelectedAdvancedFeatures(prev => 
+      prev.includes(featureValue)
+        ? prev.filter(f => f !== featureValue)
+        : [...prev, featureValue]
+    );
+  };
+
+  const toggleSafetyFeature = (featureValue: string) => {
+    setSelectedSafetyFeatures(prev => 
+      prev.includes(featureValue)
+        ? prev.filter(f => f !== featureValue)
+        : [...prev, featureValue]
     );
   };
 
@@ -233,23 +249,16 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
 
         {/* Advanced Features Section */}
         <div>
-        <label className="block text-sm font-medium mb-2">Advanced Features</label>
+          <label className="block text-sm font-medium mb-2">Advanced Features</label>
           <label className="block text-sm mb-2">Accessibility Features</label>
-          <RadioGroup
-            value={advancedFeature}
-            onValueChange={setAdvancedFeature}
-            className="grid grid-cols-1 gap-2"
-          >
+          <div className="grid grid-cols-1 gap-2">
             {advancedFeatures.map((feature) => (
               <div key={feature.value} className="flex items-center space-x-2">
-                <RadioGroupItem
-                  value={feature.value}
+                <Checkbox
                   id={feature.value}
-                  className={`border-orange-400 ${
-                    (advancedFeature === feature.value || selectedAdaptiveFeature === feature.value)
-                      ? 'border-primary-yellow bg-primary-yellow'
-                      : 'border-orange-400'
-                  }`}
+                  checked={selectedAdvancedFeatures.includes(feature.value)}
+                  onCheckedChange={() => toggleAdvancedFeature(feature.value)}
+                  className="border-orange-400 data-[state=checked]:bg-primary-yellow data-[state=checked]:border-primary-yellow"
                 />
                 <label
                   htmlFor={feature.value}
@@ -259,28 +268,20 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
                 </label>
               </div>
             ))}
-          </RadioGroup>
+          </div>
         </div>
 
-        {/* Adaptive Features Section */}
+        {/* Safety Features Section */}
         <div>
           <label className="block text-sm mb-2">Safety Features</label>
-
-          <RadioGroup
-            value={selectedAdaptiveFeature}
-            onValueChange={setSelectedAdaptiveFeature}
-            className="grid grid-cols-1 gap-2"
-          >
+          <div className="grid grid-cols-1 gap-2">
             {adaptiveFeatures.map((feature) => (
               <div key={feature.value} className="flex items-center space-x-2">
-                <RadioGroupItem
-                  value={feature.value}
+                <Checkbox
                   id={feature.value}
-                  className={`border-orange-400 ${
-                    (advancedFeature === feature.value || selectedAdaptiveFeature === feature.value)
-                      ? 'border-primary-yellow bg-primary-yellow'
-                      : 'border-orange-400'
-                  }`}
+                  checked={selectedSafetyFeatures.includes(feature.value)}
+                  onCheckedChange={() => toggleSafetyFeature(feature.value)}
+                  className="border-orange-400 data-[state=checked]:bg-primary-yellow data-[state=checked]:border-primary-yellow"
                 />
                 <label
                   htmlFor={feature.value}
@@ -290,7 +291,7 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
                 </label>
               </div>
             ))}
-          </RadioGroup>
+          </div>
         </div>
       </CardContent>
     </Card>
