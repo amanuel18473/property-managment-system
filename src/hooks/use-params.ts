@@ -17,7 +17,7 @@ export function useUpdateSearchParams(basePath = "/machinery") {
       params.set(key, value);
     }
 
-    router.push(`${basePath}?${params.toString()}`);
+    router.replace(`${basePath}?${params.toString()}`);
   };
 
   // Multi-select behavior (add/remove values)
@@ -40,11 +40,11 @@ export function useUpdateSearchParams(basePath = "/machinery") {
       }
     }
 
-    router.push(`${basePath}?${params.toString()}`);
+    router.replace(`${basePath}?${params.toString()}`);
   };
 
   const clearFilters = () => {
-    router.push(`${basePath}`);
+    router.replace(`${basePath}`);
   };
   const allSelectedParams = {
     category: searchParams.get(SearchFiltersParam.CATEGORY) || "all",
