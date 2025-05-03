@@ -1,157 +1,135 @@
-import {
-  Building2,
-  Users,
-  DollarSign,
-  TrendingUp,
-  MessageSquare,
-  FileText,
-} from "lucide-react";
+"use client";
 
-const stats = [
-  {
-    name: "Total Properties",
-    value: "245",
-    icon: Building2,
-    change: "+12%",
-    changeType: "increase",
-  },
-  {
-    name: "Active Users",
-    value: "1,234",
-    icon: Users,
-    change: "+8%",
-    changeType: "increase",
-  },
-  {
-    name: "Total Revenue",
-    value: "$45,231",
-    icon: DollarSign,
-    change: "+23%",
-    changeType: "increase",
-  },
-  {
-    name: "Conversion Rate",
-    value: "3.2%",
-    icon: TrendingUp,
-    change: "-2%",
-    changeType: "decrease",
-  },
-];
-
-const recentActivities = [
-  {
-    id: 1,
-    type: "New Property",
-    description: "New property listed in Downtown",
-    time: "2 hours ago",
-  },
-  {
-    id: 2,
-    type: "User Registration",
-    description: "New user registered",
-    time: "3 hours ago",
-  },
-  {
-    id: 3,
-    type: "Payment",
-    description: "Payment received for Property #123",
-    time: "5 hours ago",
-  },
-  {
-    id: 4,
-    type: "Inquiry",
-    description: "New inquiry for Property #456",
-    time: "6 hours ago",
-  },
-];
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Overview } from "@/components/admin/overview";
+import { RecentActivity } from "@/components/admin/recent-activity";
+import { CategoryManagement } from "@/components/admin/category-management";
+import { Building2, Users, DollarSign, Home } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function AdminDashboard() {
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-gray-900">
-          Dashboard Overview
-        </h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Welcome back! Here's what's happening with your properties today.
-        </p>
+    <div className="flex-1 space-y-4 p-8 pt-6">
+      <div className="flex items-center justify-between space-y-2">
+        <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
       </div>
-
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => (
-          <div
-            key={stat.name}
-            className="relative overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:px-6 sm:py-6"
-          >
-            <dt>
-              <div className="absolute rounded-md bg-gray-50 p-3">
-                <stat.icon
-                  className="h-6 w-6 text-gray-600"
-                  aria-hidden="true"
-                />
-              </div>
-              <p className="ml-16 truncate text-sm font-medium text-gray-500">
-                {stat.name}
-              </p>
-            </dt>
-            <dd className="ml-16 flex items-baseline">
-              <p className="text-2xl font-semibold text-gray-900">
-                {stat.value}
-              </p>
-              <p
-                className={`ml-2 flex items-baseline text-sm font-semibold ${
-                  stat.changeType === "increase"
-                    ? "text-green-600"
-                    : "text-red-600"
-                }`}
-              >
-                {stat.change}
-              </p>
-            </dd>
-          </div>
-        ))}
-      </div>
-
-      {/* Recent Activity */}
-      <div className="bg-white shadow rounded-lg">
-        <div className="px-4 py-5 sm:px-6 border-b">
-          <h3 className="text-lg font-medium leading-6 text-gray-900">
-            Recent Activity
-          </h3>
-        </div>
-        <div className="divide-y divide-gray-200">
-          {recentActivities.map((activity) => (
-            <div key={activity.id} className="px-4 py-4 sm:px-6">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-gray-900">
-                  {activity.type}
+      <Tabs defaultValue="overview" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="categories">Categories</TabsTrigger>
+          <TabsTrigger value="analytics">Analytics</TabsTrigger>
+          <TabsTrigger value="reports">Reports</TabsTrigger>
+        </TabsList>
+        <TabsContent value="overview" className="space-y-4">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">
+                  Total Properties
+                </CardTitle>
+                <Building2 className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">24</div>
+                <p className="text-xs text-muted-foreground">
+                  +2 from last month
                 </p>
-                <p className="text-sm text-gray-500">{activity.time}</p>
-              </div>
-              <p className="mt-1 text-sm text-gray-500">
-                {activity.description}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Quick Actions */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        <button className="flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-6 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50">
-          <MessageSquare className="mr-2 h-5 w-5" />
-          View Messages
-        </button>
-        <button className="flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-6 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50">
-          <FileText className="mr-2 h-5 w-5" />
-          Generate Reports
-        </button>
-        <button className="flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-6 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50">
-          <Building2 className="mr-2 h-5 w-5" />
-          Add New Property
-        </button>
-      </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">
+                  Total Tenants
+                </CardTitle>
+                <Users className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">18</div>
+                <p className="text-xs text-muted-foreground">
+                  +3 from last month
+                </p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">
+                  Monthly Revenue
+                </CardTitle>
+                <DollarSign className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">$45,231</div>
+                <p className="text-xs text-muted-foreground">
+                  +20.1% from last month
+                </p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">
+                  Occupancy Rate
+                </CardTitle>
+                <Home className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">75%</div>
+                <p className="text-xs text-muted-foreground">
+                  +5% from last month
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+            <Card className="col-span-4">
+              <CardHeader>
+                <CardTitle>Overview</CardTitle>
+              </CardHeader>
+              <CardContent className="pl-2">
+                <Overview />
+              </CardContent>
+            </Card>
+            <Card className="col-span-3">
+              <CardHeader>
+                <CardTitle>Recent Activity</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <RecentActivity />
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+        <TabsContent value="categories" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Category Management</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CategoryManagement />
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="analytics" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Analytics</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Skeleton className="h-[350px] w-full" />
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="reports" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Reports</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Skeleton className="h-[350px] w-full" />
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

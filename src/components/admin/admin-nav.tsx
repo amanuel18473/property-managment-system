@@ -1,0 +1,87 @@
+'use client';
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+import {
+  Building2,
+  Users,
+  Wrench,
+  DollarSign,
+  Settings,
+  LayoutDashboard,
+  Truck,
+} from "lucide-react";
+
+const routes = [
+  {
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    href: "/admin",
+    color: "text-sky-500",
+  },
+  {
+    label: "Properties",
+    icon: Building2,
+    href: "/admin/properties",
+    color: "text-violet-500",
+  },
+  {
+    label: "Machineries",
+    icon: Truck,
+    href: "/admin/machineries",
+    color: "text-blue-700",
+  },
+  {
+    label: "Tenants",
+    icon: Users,
+    href: "/admin/tenants",
+    color: "text-pink-700",
+  },
+  {
+    label: "Maintenance",
+    icon: Wrench,
+    href: "/admin/maintenance",
+    color: "text-orange-700",
+  },
+  {
+    label: "Financial",
+    icon: DollarSign,
+    href: "/admin/financial",
+    color: "text-emerald-500",
+  },
+  {
+    label: "Settings",
+    icon: Settings,
+    href: "/admin/settings",
+  },
+];
+
+export function AdminNav() {
+  const pathname = usePathname();
+
+  return (
+    <div className="space-y-4 py-4">
+      <div className="px-3 py-2">
+        <h2 className="mb-2 px-4 text-lg font-semibold tracking-tight">
+          Admin Panel
+        </h2>
+        <div className="space-y-1">
+          {routes.map((route) => (
+            <Link
+              key={route.href}
+              href={route.href}
+              className={cn(
+                "group flex items-center rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground",
+                pathname === route.href ? "bg-accent" : "transparent"
+              )}
+            >
+              <route.icon className={cn("mr-2 h-4 w-4", route.color)} />
+              {route.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+} 
