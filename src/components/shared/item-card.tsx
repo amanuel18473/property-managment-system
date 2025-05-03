@@ -9,6 +9,7 @@ import {
   ShoppingCart,
   MapPin,
   Clock,
+  ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +18,8 @@ import { Card, CardContent } from "../ui/card";
 import ImageWithFallback from "./image-with-fallback";
 import { cn } from "@/lib/utils";
 import { MachineryItem } from "@/type/machinery.interface";
+import Link from "next/link";
+import { slugify } from "@/lib/slugify";
 
 const emblaOptions = {
   loop: true,
@@ -134,30 +137,56 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
 
         {/* Actions */}
         <div className="flex justify-between items-center mt-4">
-          <div className="flex space-x-2">
-            <Button
-              variant="outline"
-              size="icon"
-              className={cn(
-                "rounded-full transition-all duration-300",
-                isBookmarked ? "bg-blue-50 border-blue-200" : "border-gray-300"
-              )}
-              onClick={() => setIsBookmarked(!isBookmarked)}
-            >
-              <BookmarkIcon
+          <div className="flex space-x-3">
+            <div className="relative group">
+              <Button
+                variant="outline"
+                size="icon"
                 className={cn(
-                  "h-4 w-4 ",
-                  isBookmarked ? "text-blue-600 fill-blue-600" : "text-gray-600"
+                  "rounded-full transition-all duration-300",
+                  isBookmarked
+                    ? "bg-blue-50 border-blue-200 hover:bg-blue-100"
+                    : "border-gray-300 hover:bg-gray-100"
                 )}
-              />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              className="rounded-full border-gray-300 transition-all duration-300 hover:bg-orange-50 hover:border-orange-200"
+                onClick={() => setIsBookmarked(!isBookmarked)}
+                aria-labelledby="bookmark-button"
+                aria-label={
+                  isBookmarked ? "Remove from bookmarks" : "Add to bookmarks"
+                }
+              >
+                <BookmarkIcon
+                  className={cn(
+                    "h-4 w-4 transition-colors",
+                    isBookmarked
+                      ? "text-blue-600 fill-blue-600"
+                      : "text-gray-600"
+                  )}
+                />
+              </Button>
+            </div>
+
+            <div className="relative group">
+              <Button
+                variant="outline"
+                size="icon"
+                aria-labelledby="add-to-cart-button"
+                aria-label="Add to cart"
+                className="rounded-full border-gray-300 transition-all duration-300 hover:bg-orange-50 hover:border-orange-200"
+              >
+                <ShoppingCart className="h-4 w-4 text-gray-600 group-hover:text-orange-600 transition-colors" />
+              </Button>
+            </div>
+          </div>
+
+          <div className="relative group">
+            <Link
+              href={`/machinery/${item.id}`}
+              as={`/machinery/${slugify(item.title)}`}
+              className="bg-primary-yellow/80 hover:bg-primary-yellow text-black font-medium rounded-full px-5 py-2 shadow-md transition-all duration-300 flex items-center"
             >
-              <ShoppingCart className="h-4 w-4 text-gray-600" />
-            </Button>
+              View Details
+              <ArrowRight className="ml-1.5 h-3.5 w-3.5 opacity-70" />
+            </Link>
           </div>
         </div>
       </CardContent>
