@@ -2,8 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import ImageWithFallback from "../shared/image-with-fallback";
-import { Badge } from "lucide-react";
+import ImageWithFallback from "../../../components/shared/image-with-fallback";
 import Autoplay from "embla-carousel-autoplay";
 
 const partners = [
@@ -83,7 +82,14 @@ export default function OurPartners() {
   );
 }
 
-function Partner({ partner }) {
+function Partner({
+  partner,
+}: {
+  partner: {
+    name: string;
+    logo: string;
+  };
+}) {
   return (
     <ImageWithFallback
       src={partner.logo}

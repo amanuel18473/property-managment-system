@@ -1,3 +1,14 @@
+type LocationMap = {
+  latitude: string;
+  longitude: string;
+};
+type Agent = {
+  name: string;
+  phone: string;
+  email: string;
+  company: string;
+};
+
 export interface MachineryItem {
   id: string;
   title: string;
@@ -6,12 +17,14 @@ export interface MachineryItem {
   brand: string;
   model: string;
   year: number;
-  images: string[];
+  imagesUrl: string[];
+  videoUrl?: string;
+  locatedAt: string;
   price: number;
   rentPrice: number;
-  negotiable: boolean;
-  location: string;
+  locationMap?: LocationMap;
   isFeatured: boolean;
+  agent: Agent;
 }
 export const demoMachineryData: MachineryItem[] = [
   {
@@ -23,12 +36,22 @@ export const demoMachineryData: MachineryItem[] = [
     brand: "John Deere",
     model: "5055E",
     year: 2020,
-    images: ["/images/excavator.png", "/images/crane.png"],
+    imagesUrl: [
+      "/images/excavator.png",
+      "/images/crane.png",
+      "/images/crane.png",
+    ],
     price: 25000,
     rentPrice: 150,
-    negotiable: true,
-    location: "Bahir Dar",
+
+    locatedAt: "Bahir Dar",
     isFeatured: true,
+    agent: {
+      name: "Zelalem Yitbarek",
+      phone: "+251-911-234-567",
+      email: "zelalem@propertyhub.et",
+      company: "ExploreX Realtors",
+    },
   },
   {
     id: "mach-002",
@@ -39,12 +62,21 @@ export const demoMachineryData: MachineryItem[] = [
     brand: "Caterpillar",
     model: "320D",
     year: 2018,
-    images: ["/images/excavator.png", "/images/crane.png"],
+    imagesUrl: [
+      "/images/excavator.png",
+      "/images/crane.png",
+      "/images/crane.png",
+    ],
     price: 82000,
     rentPrice: 500,
-    negotiable: false,
-    location: "Addis Ababa",
+    locatedAt: "Addis Ababa",
     isFeatured: false,
+    agent: {
+      name: "Zelalem Yitbarek",
+      phone: "+251-911-234-567",
+      email: "zelalem@propertyhub.et",
+      company: "ExploreX Realtors",
+    },
   },
   {
     id: "mach-003",
@@ -55,12 +87,21 @@ export const demoMachineryData: MachineryItem[] = [
     brand: "Miller",
     model: "Maxstar 161",
     year: 2022,
-    images: ["/images/excavator.png", "/images/crane.png"],
+    imagesUrl: [
+      "/images/excavator.png",
+      "/images/crane.png",
+      "/images/crane.png",
+    ],
     price: 3500,
     rentPrice: 60,
-    negotiable: true,
-    location: "Hawassa",
+    locatedAt: "Hawassa",
     isFeatured: true,
+    agent: {
+      name: "Zelalem Yitbarek",
+      phone: "+251-911-234-567",
+      email: "zelalem@propertyhub.et",
+      company: "ExploreX Realtors",
+    },
   },
   {
     id: "mach-004",
@@ -71,12 +112,18 @@ export const demoMachineryData: MachineryItem[] = [
     brand: "Kubota",
     model: "DC-70",
     year: 2021,
-    images: ["/images/harvester1.png", "/images/harvester2.png"],
+    imagesUrl: ["/images/harvester1.png", "/images/harvester2.png"],
     price: 18000,
     rentPrice: 200,
-    negotiable: true,
-    location: "Gondar",
+
+    locatedAt: "Gondar",
     isFeatured: false,
+    agent: {
+      name: "Zelalem Yitbarek",
+      phone: "+251-911-234-567",
+      email: "zelalem@propertyhub.et",
+      company: "ExploreX Realtors",
+    },
   },
   {
     id: "mach-005",
@@ -87,12 +134,17 @@ export const demoMachineryData: MachineryItem[] = [
     brand: "Volvo",
     model: "L90H",
     year: 2023,
-    images: ["/images/loader1.png", "/images/loader2.png"],
+    imagesUrl: ["/images/loader1.png", "/images/loader2.png"],
     price: 60000,
     rentPrice: 450,
-    negotiable: false,
-    location: "Mekelle",
+    locatedAt: "Mekelle",
     isFeatured: true,
+    agent: {
+      name: "Zelalem Yitbarek",
+      phone: "+251-911-234-567",
+      email: "zelalem@propertyhub.et",
+      company: "ExploreX Realtors",
+    },
   },
   {
     id: "mach-006",
@@ -102,12 +154,18 @@ export const demoMachineryData: MachineryItem[] = [
     brand: "Bosch",
     model: "GBH 5-40 DCE",
     year: 2022,
-    images: ["/images/drill1.png", "/images/drill2.png"],
+    imagesUrl: ["/images/drill1.png", "/images/drill2.png"],
     price: 1200,
     rentPrice: 25,
-    negotiable: true,
-    location: "Jimma",
+
+    locatedAt: "Jimma",
     isFeatured: false,
+    agent: {
+      name: "Zelalem Yitbarek",
+      phone: "+251-911-234-567",
+      email: "zelalem@propertyhub.et",
+      company: "ExploreX Realtors",
+    },
   },
   {
     id: "mach-007",
@@ -117,12 +175,18 @@ export const demoMachineryData: MachineryItem[] = [
     brand: "New Holland",
     model: "Roll-Belt 450",
     year: 2020,
-    images: ["/images/baler1.png", "/images/baler2.png"],
+    imagesUrl: ["/images/baler1.png", "/images/baler2.png"],
     price: 10000,
     rentPrice: 120,
-    negotiable: true,
-    location: "Debre Markos",
+
+    locatedAt: "Debre Markos",
     isFeatured: true,
+    agent: {
+      name: "Zelalem Yitbarek",
+      phone: "+251-911-234-567",
+      email: "zelalem@propertyhub.et",
+      company: "ExploreX Realtors",
+    },
   },
   {
     id: "mach-012",
@@ -133,11 +197,16 @@ export const demoMachineryData: MachineryItem[] = [
     brand: "Caterpillar",
     model: "CAT 320D",
     year: 2019,
-    images: ["/images/excavator.png", "/images/excavator2.png"],
+    imagesUrl: ["/images/excavator.png", "/images/excavator2.png"],
     price: 45000,
     rentPrice: 300,
-    negotiable: false,
-    location: "Addis Ababa",
+    locatedAt: "Addis Ababa",
     isFeatured: false,
+    agent: {
+      name: "Zelalem Yitbarek",
+      phone: "+251-911-234-567",
+      email: "zelalem@propertyhub.et",
+      company: "ExploreX Realtors",
+    },
   },
 ];

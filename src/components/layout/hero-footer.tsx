@@ -32,6 +32,7 @@ const footerLinks: { [key: string]: FooterLink[] } = {
     { label: "Careers", href: "/careers" },
     { label: "Blog", href: "/blog" },
   ],
+
   property: [
     { label: "Browse Properties", href: "/property" },
     { label: "Property Sales", href: "/property/sales" },
