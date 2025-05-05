@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import React from "react";
-import { Card, CardContent, CardHeader } from "../ui/card";
-import ImageWithFallback from "../shared/image-with-fallback";
+import { Card, CardContent, CardHeader } from "../../../components/ui/card";
+import ImageWithFallback from "../../../components/shared/image-with-fallback";
 
 const agents = [
   {

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -108,10 +108,11 @@ export default function PropertiesPage() {
     }).format(price);
   };
 
-  const filteredProperties = properties.filter((property) =>
-    property.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    property.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    property.categoryType.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredProperties = properties.filter(
+    (property) =>
+      property.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      property.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      property.categoryType.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -154,8 +155,14 @@ export default function PropertiesPage() {
             {filteredProperties.map((property) => (
               <TableRow key={property.id}>
                 <TableCell>{property.name}</TableCell>
-                <TableCell className="capitalize">{property.categoryType}</TableCell>
+                <TableCell className="capitalize">
+                  {property.categoryType}
+                </TableCell>
                 <TableCell>{property.location}</TableCell>
+                <TableCell>${property.price.toLocaleString()}</TableCell>
+                <TableCell className="capitalize">
+                  {property.status.replace("_", " ")}
+                </TableCell>
                 <TableCell>{formatPrice(property.price)}</TableCell>
                 <TableCell>
                   <Badge className={getStatusColor(property.status)}>
@@ -215,4 +222,4 @@ export default function PropertiesPage() {
       </AlertDialog>
     </div>
   );
-} 
+}

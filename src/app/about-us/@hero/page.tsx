@@ -1,5 +1,5 @@
 import React from "react";
-import ImageWithFallback from "../shared/image-with-fallback";
+import ImageWithFallback from "../../../components/shared/image-with-fallback";
 
 const aboutHomeData = {
   title: "Better building management, better living",

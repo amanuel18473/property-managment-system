@@ -1,9 +1,9 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { Overview } from "@/components/details/Overview";
-import { PropertyGallery } from "@/components/details/DetailImage";
-import { PropertyTabs } from "@/components/details/Tabs";
+import { ItemDetailOverview } from "@/components/details/item-detail-overview";
+import { ItemDetailImageOverview } from "@/components/details/item-detail-image-overview";
+import { ItemDetailTabs } from "@/components/details/item-detail-tabs";
 import { ContactAgent } from "@/components/details/ContactAgents";
 import { propertyItems } from "@/data/propertyData"; // temporary mock
 import RelatedList from "@/components/details/RelatedList";
@@ -19,11 +19,19 @@ export default function PropertyDetailPage() {
 
   return (
     <div className="container mx-auto py-0 space-y-0  bg-gray-50">
-      <PropertyGallery images={property.images} />
-      <Overview property={property} />
+      <ItemDetailImageOverview images={property.images} />
+      <ItemDetailOverview
+        address={property.address}
+        city={property.city}
+        area={property.area + ""}
+        price={property.price}
+        rating={property.rating + ""}
+        views={property.views}
+        title={property.title}
+      />
       <div className="px-10 mx-auto flex gap-6">
         <div className="w-3/4">
-          <PropertyTabs property={property} />
+          <ItemDetailTabs item={property} />
         </div>
         <div className="w-1/4 pt-4">
           <ContactAgent agent={property.agent} />
@@ -34,4 +42,4 @@ export default function PropertyDetailPage() {
       </div>
     </div>
   );
-} 
+}

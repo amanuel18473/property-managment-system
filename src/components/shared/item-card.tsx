@@ -62,7 +62,7 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
       <div className="relative">
         <div ref={emblaRef} className="overflow-hidden">
           <div className="flex">
-            {item.images.map((img, idx) => (
+            {item.imagesUrl.map((img, idx) => (
               <div key={idx} className=" w-full flex-none  h-70 object-cover">
                 <ImageWithFallback
                   src={img}
@@ -93,7 +93,7 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
         {/* Dots */}
         <div className="absolute bottom-3 left-1/2 -translate-x-1/2">
           <div className="flex justify-center space-x-2">
-            {item.images.map((_, idx) => (
+            {item.imagesUrl.map((_, idx) => (
               <button
                 key={idx}
                 onClick={() => emblaApi && emblaApi.scrollTo(idx)}
@@ -126,7 +126,7 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
           <div className="flex items-center text-gray-500 gap-4 mt-2">
             <div className="flex items-center text-xs">
               <MapPin size={12} className="mr-1" />
-              <span>{item.location}</span>
+              <span>{item.locationAt}</span>
             </div>
             <div className="flex items-center text-xs">
               <Clock size={12} className="mr-1" />
@@ -181,7 +181,7 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
           <div className="relative group">
             <Link
               href={`/machinery/${item.id}`}
-              as={`/machinery/${slugify(item.title)}`}
+              as={`/machinery/${slugify(item.title)}-${item.id}`}
               className="bg-primary-yellow/80 hover:bg-primary-yellow text-black font-medium rounded-full px-5 py-2 shadow-md transition-all duration-300 flex items-center"
             >
               View Details

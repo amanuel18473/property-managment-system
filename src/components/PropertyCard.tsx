@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import ImageCarousel from "./ImageCarousel";
+import Link from "next/link";
 
 interface PropertyCardProps {
   item: {
@@ -22,32 +23,44 @@ interface PropertyCardProps {
     rating?: number;
     views?: number;
   };
-  variant?: 'grid' | 'list';
+  variant?: "grid" | "list";
 }
 
-export default function PropertyCard({ item, variant = 'grid' }: PropertyCardProps) {
+export default function PropertyCard({
+  item,
+  variant = "grid",
+}: PropertyCardProps) {
   const router = useRouter();
   const images = item.imageUrl || item.images || [];
   const [isBookmarked, setIsBookmarked] = useState(false);
 
   useEffect(() => {
     // Check bookmark status when component mounts
-    const bookmarks = JSON.parse(localStorage?.getItem('bookmarkedProperties') || '[]');
+    const bookmarks = JSON.parse(
+      localStorage?.getItem("bookmarkedProperties") || "[]"
+    );
     setIsBookmarked(bookmarks.includes(item.id));
   }, [item.id]);
 
   const handleBookmark = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const bookmarks = JSON.parse(localStorage?.getItem('bookmarkedProperties') || '[]');
-    
+    const bookmarks = JSON.parse(
+      localStorage?.getItem("bookmarkedProperties") || "[]"
+    );
+
     if (isBookmarked) {
       // Remove from bookmarks
-      const updatedBookmarks = bookmarks.filter((id: string | number) => id !== item.id);
-      localStorage.setItem('bookmarkedProperties', JSON.stringify(updatedBookmarks));
+      const updatedBookmarks = bookmarks.filter(
+        (id: string | number) => id !== item.id
+      );
+      localStorage.setItem(
+        "bookmarkedProperties",
+        JSON.stringify(updatedBookmarks)
+      );
     } else {
       // Add to bookmarks
       bookmarks.push(item.id);
-      localStorage.setItem('bookmarkedProperties', JSON.stringify(bookmarks));
+      localStorage.setItem("bookmarkedProperties", JSON.stringify(bookmarks));
     }
     setIsBookmarked(!isBookmarked);
   };
@@ -55,19 +68,21 @@ export default function PropertyCard({ item, variant = 'grid' }: PropertyCardPro
   return (
     <Card
       className={`${
-        variant === 'list' ? 'flex-none w-[300px]' : ''
+        variant === "list" ? "flex-none w-[300px]" : ""
       } rounded-xl shadow-md overflow-hidden bg-white transition-shadow hover:shadow-lg p-0 cursor-pointer`}
     >
       <div className="relative h-[300px] overflow-hidden">
         <div className="absolute inset-0">
           <ImageCarousel images={images} />
         </div>
-        <span className={`absolute top-2 left-2 px-2 py-1 text-xs font-semibold rounded-md text-white ${
-          item.status === 'Buy' ? 'bg-blue-600' : 'bg-orange-500'
-        }`}>
+        <span
+          className={`absolute top-2 left-2 px-2 py-1 text-xs font-semibold rounded-md text-white ${
+            item.status === "Buy" ? "bg-blue-600" : "bg-orange-500"
+          }`}
+        >
           {item.status}
         </span>
-        
+
         <button
           className="absolute top-2 right-2 p-2 bg-white/80 rounded-full hover:bg-white transition-colors"
           onClick={handleBookmark}
@@ -75,8 +90,8 @@ export default function PropertyCard({ item, variant = 'grid' }: PropertyCardPro
           <svg
             className={`w-4 h-4 ${
               isBookmarked
-                ? 'text-orange-500 fill-current'
-                : 'text-gray-400 fill-current hover:text-orange-500'
+                ? "text-orange-500 fill-current"
+                : "text-gray-400 fill-current hover:text-orange-500"
             } transition-colors`}
             viewBox="0 0 24 24"
             xmlns="http://www.w3.org/2000/svg"
@@ -88,11 +103,17 @@ export default function PropertyCard({ item, variant = 'grid' }: PropertyCardPro
 
       <CardContent className="px-5 pb-5 pt-0 -mt-4">
         <div className="flex items-start justify-between">
-          <h2 className="text-base font-semibold text-[#F59E0B] line-clamp-1">{item.title}</h2>
+          <h2 className="text-base font-semibold text-[#F59E0B] line-clamp-1">
+            {item.title}
+          </h2>
         </div>
 
         <div className="text-sm font-bold text-blue-800 flex items-center gap-1">
-          <svg className="w-3 h-3 text-blue-800" fill="currentColor" viewBox="0 0 20 20">
+          <svg
+            className="w-3 h-3 text-blue-800"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+          >
             <path d="M10 18l-6-5V5a2 2 0 012-2h8a2 2 0 012 2v8l-6 5z" />
           </svg>
           {item.price}
@@ -109,8 +130,11 @@ export default function PropertyCard({ item, variant = 'grid' }: PropertyCardPro
         </div> */}
 
         <div className="flex items-center gap-3 text-xs text-gray-700">
-          <span className="flex items-center gap-1">📐 {item.area}{typeof item.area === 'number' ? ' sq.m' : ''}</span>
-          {variant === 'list' ? (
+          <span className="flex items-center gap-1">
+            📐 {item.area}
+            {typeof item.area === "number" ? " sq.m" : ""}
+          </span>
+          {variant === "list" ? (
             <>
               <span className="flex items-center gap-1">⭐ {item.rating}</span>
               <span className="flex items-center gap-1">👁️ {item.views}</span>
@@ -124,17 +148,15 @@ export default function PropertyCard({ item, variant = 'grid' }: PropertyCardPro
         </div>
 
         <div className="pt-1 flex justify-end">
-          <button
+          <Link
             className="text-xs px-3 py-1 text-primary-yellow border border-primary-yellow rounded-full shadow hover:bg-primary-yellow hover:text-white transition-all"
-            onClick={(e) => {
-              e.stopPropagation();
-              router.push(`/detail/${item.id}`);
-            }}
+            href={`/property/${item.id}`}
+            // as={`/property/${item.title}`}
           >
             View Details
-          </button>
+          </Link>
         </div>
       </CardContent>
     </Card>
   );
-} 
+}

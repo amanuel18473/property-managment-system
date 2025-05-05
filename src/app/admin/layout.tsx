@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { AdminNav } from "@/components/admin/admin-nav";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -20,7 +20,11 @@ export default function AdminLayout({
       {/* Mobile Navigation */}
       <Sheet>
         <SheetTrigger asChild className="md:hidden">
-          <Button variant="ghost" size="icon" className="fixed left-4 top-4 z-40">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="fixed left-4 top-4 z-40"
+          >
             <Menu className="h-6 w-6" />
           </Button>
         </SheetTrigger>
@@ -31,9 +35,7 @@ export default function AdminLayout({
 
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto">
-        <div className="md:pl-4">
-          {children}
-        </div>
+        <div className="md:pl-4">{children}</div>
       </main>
     </div>
   );
