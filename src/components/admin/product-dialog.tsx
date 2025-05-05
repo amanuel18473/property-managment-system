@@ -1,13 +1,12 @@
 'use client';
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   Select,
@@ -19,11 +18,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus } from "lucide-react";
 
 interface ProductDialogProps {
   type: "property" | "machinery";
   onSave: (data: ProductData) => void;
+  initialData?: ProductData | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
 interface ProductData {
@@ -40,8 +41,7 @@ interface ProductData {
   status: "for_rent" | "for_sale" | "sold" | "rented";
 }
 
-export function ProductDialog({ type, onSave }: ProductDialogProps) {
-  const [isOpen, setIsOpen] = useState(false);
+export function ProductDialog({ type, onSave, initialData, open, onOpenChange }: ProductDialogProps) {
   const [formData, setFormData] = useState<ProductData>({
     name: "",
     categoryType: "",
@@ -56,38 +56,53 @@ export function ProductDialog({ type, onSave }: ProductDialogProps) {
     status: "for_sale",
   });
 
+  useEffect(() => {
+    if (initialData) {
+      setFormData(initialData);
+    } else {
+      setFormData({
+        name: "",
+        categoryType: "",
+        description: "",
+        location: "",
+        imageUrl: "",
+        address: "",
+        mapUrl: "",
+        videoUrl: "",
+        price: 0,
+        discountPrice: 0,
+        status: "for_sale",
+      });
+    }
+  }, [initialData, open]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSave(formData);
-    setIsOpen(false);
-    // Reset form
-    setFormData({
-      name: "",
-      categoryType: "",
-      description: "",
-      location: "",
-      imageUrl: "",
-      address: "",
-      mapUrl: "",
-      videoUrl: "",
-      price: 0,
-      discountPrice: 0,
-      status: "for_sale",
-    });
+    onOpenChange(false);
+    if (!initialData) {
+      setFormData({
+        name: "",
+        categoryType: "",
+        description: "",
+        location: "",
+        imageUrl: "",
+        address: "",
+        mapUrl: "",
+        videoUrl: "",
+        price: 0,
+        discountPrice: 0,
+        status: "for_sale",
+      });
+    }
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Add {type === "property" ? "Property" : "Machinery"}
-        </Button>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            Add New {type === "property" ? "Property" : "Machinery"}
+            {initialData ? "Edit" : "Add New"} {type === "property" ? "Property" : "Machinery"}
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -105,7 +120,7 @@ export function ProductDialog({ type, onSave }: ProductDialogProps) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="categoryType">Category Type</Label>
+              <Label htmlFor="categoryType">Category</Label>
               <Select
                 value={formData.categoryType}
                 onValueChange={(value) =>
@@ -117,13 +132,19 @@ export function ProductDialog({ type, onSave }: ProductDialogProps) {
                   <SelectValue placeholder="Select category" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="residential">Residential</SelectItem>
-                  <SelectItem value="commercial">Commercial</SelectItem>
-                  <SelectItem value="industrial">Industrial</SelectItem>
-                  <SelectItem value="agriculture">Agriculture</SelectItem>
-                  <SelectItem value="construction">Construction</SelectItem>
-                  <SelectItem value="machinery">Machinery</SelectItem>
-                  <SelectItem value="others">Others</SelectItem>
+                  {type === "property" ? (
+                    <>
+                      <SelectItem value="residential">Residential</SelectItem>
+                      <SelectItem value="commercial">Commercial</SelectItem>
+                      <SelectItem value="industrial">Industrial</SelectItem>
+                    </>
+                  ) : (
+                    <>
+                      <SelectItem value="construction">Construction</SelectItem>
+                      <SelectItem value="agriculture">Agriculture</SelectItem>
+                      <SelectItem value="industrial">Industrial</SelectItem>
+                    </>
+                  )}
                 </SelectContent>
               </Select>
             </div>
@@ -137,7 +158,7 @@ export function ProductDialog({ type, onSave }: ProductDialogProps) {
               onChange={(e) =>
                 setFormData({ ...formData, description: e.target.value })
               }
-              placeholder="Enter detailed description"
+              placeholder="Enter description"
               required
             />
           </div>
@@ -246,7 +267,7 @@ export function ProductDialog({ type, onSave }: ProductDialogProps) {
             <Label htmlFor="status">Status</Label>
             <Select
               value={formData.status}
-              onValueChange={(value: "for_rent" | "for_sale" | "sold" | "rented") =>
+              onValueChange={(value) =>
                 setFormData({ ...formData, status: value })
               }
               required
@@ -263,15 +284,17 @@ export function ProductDialog({ type, onSave }: ProductDialogProps) {
             </Select>
           </div>
 
-          <div className="flex justify-end space-x-2 pt-4">
+          <div className="flex justify-end gap-2">
             <Button
               type="button"
               variant="outline"
-              onClick={() => setIsOpen(false)}
+              onClick={() => onOpenChange(false)}
             >
               Cancel
             </Button>
-            <Button type="submit">Save</Button>
+            <Button type="submit">
+              {initialData ? "Update" : "Add"} {type === "property" ? "Property" : "Machinery"}
+            </Button>
           </div>
         </form>
       </DialogContent>
