@@ -3,17 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Overview } from "@/components/admin/overview";
 import { RecentActivity } from "@/components/admin/recent-activity";
-import { CategoryManagement } from "@/components/admin/category-management";
-import {
-  Building2,
-  Users,
-  DollarSign,
-  Home,
-  TrendingUp,
-  AlertCircle,
-  Calendar,
-  BarChart3,
-} from "lucide-react";
+import { Building2, Users, DollarSign, Home } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
@@ -34,7 +24,6 @@ export default function AdminDashboard() {
       <Tabs defaultValue="overview" className="space-y-4">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="categories">Categories</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
           <TabsTrigger value="reports">Reports</TabsTrigger>
         </TabsList>
@@ -208,16 +197,6 @@ export default function AdminDashboard() {
               </CardContent>
             </Card>
           </div>
-        </TabsContent>
-        <TabsContent value="categories" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Category Management</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <CategoryManagement />
-            </CardContent>
-          </Card>
         </TabsContent>
         <TabsContent value="analytics" className="space-y-4">
           <Card>

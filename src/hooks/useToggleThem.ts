@@ -3,19 +3,25 @@ import { useEffect, useState } from "react";
 type Theme = "light" | "dark";
 
 export function useTheme() {
-  //**** set the initial theme ****//
-  const [theme, setTheme] = useState<Theme>(() => {
-    if (typeof window === "undefined") return "light";
-    const storedThemeValue = localStorage.getItem("theme");
-    if (storedThemeValue === "dark" || storedThemeValue === "light")
-      return storedThemeValue as Theme;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  });
+  const [theme, setTheme] = useState<Theme>("light");
+  const [mounted, setMounted] = useState(false);
 
-  //**** listen to theme changes ****//
+  // After mounting, we have access to the window object
   useEffect(() => {
+    setMounted(true);
+    const storedTheme = localStorage.getItem("theme") as Theme | null;
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    
+    if (storedTheme) {
+      setTheme(storedTheme);
+    } else if (prefersDark) {
+      setTheme("dark");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+
     const root = document.documentElement;
     if (theme === "dark") {
       root.classList.add("dark");
@@ -23,7 +29,7 @@ export function useTheme() {
       root.classList.remove("dark");
     }
     localStorage.setItem("theme", theme);
-  }, [theme]);
+  }, [theme, mounted]);
 
   // **** listen to OS-level theme changes ****//
   useEffect(() => {
@@ -42,5 +48,5 @@ export function useTheme() {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   };
 
-  return { theme, toggleTheme, setTheme };
+  return { theme, toggleTheme, mounted };
 }

@@ -11,7 +11,11 @@ import {
   Settings,
   LayoutDashboard,
   Truck,
+  Moon,
+  Sun,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useTheme } from "@/hooks/useToggleThem";
 
 const routes = [
   {
@@ -33,9 +37,9 @@ const routes = [
     color: "text-blue-700",
   },
   {
-    label: "Tenants",
+    label: "Category Management",
     icon: Users,
-    href: "/admin/tenants",
+    href: "/admin/category-management",
     color: "text-pink-700",
   },
   {
@@ -59,13 +63,29 @@ const routes = [
 
 export function AdminNav() {
   const pathname = usePathname();
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <div className="space-y-4 py-4">
       <div className="px-3 py-2">
-        <h2 className="mb-2 px-4 text-lg font-semibold tracking-tight">
-          Admin Panel
-        </h2>
+        <div className="flex items-center justify-between mb-2 px-4">
+          <h2 className="text-lg font-semibold tracking-tight">
+            Admin Panel
+          </h2>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleTheme}
+            className="hover:bg-accent"
+          >
+            {theme === "dark" ? (
+              <Sun className="h-5 w-5" />
+            ) : (
+              <Moon className="h-5 w-5" />
+            )}
+            <span className="sr-only">Toggle theme</span>
+          </Button>
+        </div>
         <div className="space-y-1">
           {routes.map((route) => (
             <Link

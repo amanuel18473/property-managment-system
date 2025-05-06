@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -10,62 +10,80 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { ProductDialog } from "@/components/admin/product-dialog";
+import { Pencil, Search, Trash2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface Machinery {
   id: string;
   name: string;
   categoryType: string;
-  description: string;
   location: string;
-  imageUrl: string;
-  address: string;
-  mapUrl: string;
-  videoUrl: string;
   price: number;
-  discountPrice?: number;
-  status: "for_rent" | "for_sale" | "sold" | "rented";
+  status: "for_sale" | "for_rent" | "sold" | "rented";
 }
 
 export default function MachineriesPage() {
+  const [searchQuery, setSearchQuery] = useState("");
   const [machineries, setMachineries] = useState<Machinery[]>([
     {
       id: "1",
       name: "Excavator CAT-320",
-      categoryType: "heavy_equipment",
-      description: "High-performance excavator for heavy construction work",
+      categoryType: "construction",
       location: "Addis Ababa",
-      imageUrl: "https://example.com/excavator.jpg",
-      address: "123 Construction Site, Addis Ababa",
-      mapUrl: "https://maps.google.com/...",
-      videoUrl: "https://example.com/video.mp4",
       price: 250000,
       status: "for_sale",
     },
     {
       id: "2",
       name: "Bulldozer Komatsu",
-      categoryType: "heavy_equipment",
-      description: "Powerful bulldozer for earthmoving operations",
+      categoryType: "construction",
       location: "Addis Ababa",
-      imageUrl: "https://example.com/bulldozer.jpg",
-      address: "456 Industrial Zone, Addis Ababa",
-      mapUrl: "https://maps.google.com/...",
-      videoUrl: "",
       price: 180000,
-      discountPrice: 160000,
       status: "for_rent",
     },
   ]);
+  const [editingMachinery, setEditingMachinery] = useState<Machinery | null>(null);
+  const [deleteMachineryId, setDeleteMachineryId] = useState<string | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const handleSaveMachinery = (data: Machinery) => {
-    const newMachinery = {
-      ...data,
-      id: Math.random().toString(36).substr(2, 9),
-    };
-    setMachineries([...machineries, newMachinery]);
+  const handleSaveMachinery = (data: any) => {
+    if (editingMachinery) {
+      // Update existing machinery
+      setMachineries(machineries.map(mach => 
+        mach.id === editingMachinery.id ? { ...mach, ...data } : mach
+      ));
+      setEditingMachinery(null);
+    } else {
+      // Add new machinery
+      const newMachinery = {
+        id: Math.random().toString(36).substr(2, 9),
+        ...data,
+      };
+      setMachineries([...machineries, newMachinery]);
+    }
+    setIsDialogOpen(false);
+  };
+
+  const handleEditMachinery = (machinery: Machinery) => {
+    setEditingMachinery(machinery);
+    setIsDialogOpen(true);
+  };
+
+  const handleDeleteMachinery = (machineryId: string) => {
+    setMachineries(machineries.filter(mach => mach.id !== machineryId));
+    setDeleteMachineryId(null);
   };
 
   const getStatusColor = (status: string) => {
@@ -90,62 +108,111 @@ export default function MachineriesPage() {
     }).format(price);
   };
 
+  const filteredMachineries = machineries.filter((machinery) =>
+    machinery.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    machinery.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    machinery.categoryType.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
-    <div className="flex-1 space-y-4 p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight">Machineries</h2>
-        <ProductDialog type="machinery" onSave={handleSaveMachinery} />
+    <div className="p-6">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold">Machineries</h1>
+        <Button onClick={() => {
+          setEditingMachinery(null);
+          setIsDialogOpen(true);
+        }}>
+          Add Machinery
+        </Button>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Machinery List</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Location</TableHead>
-                <TableHead>Price</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {machineries.map((machinery) => (
-                <TableRow key={machinery.id}>
-                  <TableCell className="font-medium">{machinery.name}</TableCell>
-                  <TableCell className="capitalize">
-                    {machinery.categoryType.replace('_', ' ')}
-                  </TableCell>
-                  <TableCell>{machinery.location}</TableCell>
-                  <TableCell>
-                    <div className="flex flex-col">
-                      <span>{formatPrice(machinery.price)}</span>
-                      {machinery.discountPrice && (
-                        <span className="text-sm text-red-500">
-                          {formatPrice(machinery.discountPrice)}
-                        </span>
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge className={getStatusColor(machinery.status)}>
-                      {machinery.status.replace('_', ' ')}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="sm">
-                      View Details
+
+      <div className="mb-4">
+        <div className="relative">
+          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search machineries..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-8"
+          />
+        </div>
+      </div>
+
+      <div className="border rounded-lg">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Category</TableHead>
+              <TableHead>Location</TableHead>
+              <TableHead>Price</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredMachineries.map((machinery) => (
+              <TableRow key={machinery.id}>
+                <TableCell>{machinery.name}</TableCell>
+                <TableCell className="capitalize">{machinery.categoryType}</TableCell>
+                <TableCell>{machinery.location}</TableCell>
+                <TableCell>{formatPrice(machinery.price)}</TableCell>
+                <TableCell>
+                  <Badge className={getStatusColor(machinery.status)}>
+                    {machinery.status.replace('_', ' ')}
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-right">
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleEditMachinery(machinery)}
+                    >
+                      <Pencil className="h-4 w-4" />
                     </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setDeleteMachineryId(machinery.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+
+      <ProductDialog 
+        type="machinery" 
+        onSave={handleSaveMachinery} 
+        initialData={editingMachinery}
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+      />
+
+      <AlertDialog open={!!deleteMachineryId} onOpenChange={() => setDeleteMachineryId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the machinery.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteMachineryId && handleDeleteMachinery(deleteMachineryId)}
+              className="bg-red-500 hover:bg-red-600"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 } 
