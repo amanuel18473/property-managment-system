@@ -3,7 +3,16 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Overview } from "@/components/admin/overview";
 import { RecentActivity } from "@/components/admin/recent-activity";
-import { Building2, Users, DollarSign, Home } from "lucide-react";
+import {
+  Building2,
+  Users,
+  DollarSign,
+  Home,
+  TrendingUp,
+  Calendar,
+  BarChart3,
+  AlertCircle,
+} from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
