@@ -1,19 +1,12 @@
-'use client';
+"use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { demoMachineryData, MachineryItem } from "@/type/machinery.interface";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Input } from "@/components/ui/input";
+import { PlusCircle } from "lucide-react";
 import { ProductDialog } from "@/components/admin/product-dialog";
-import { Pencil, Search, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { getColumns } from "./columns";
+import { DataTable } from "./data-table";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,45 +18,35 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-interface Machinery {
-  id: string;
-  name: string;
-  categoryType: string;
-  location: string;
-  price: number;
-  status: "for_sale" | "for_rent" | "sold" | "rented";
-}
-
-export default function MachineriesPage() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [machineries, setMachineries] = useState<Machinery[]>([
-    {
-      id: "1",
-      name: "Excavator CAT-320",
-      categoryType: "construction",
-      location: "Addis Ababa",
-      price: 250000,
-      status: "for_sale",
-    },
-    {
-      id: "2",
-      name: "Bulldozer Komatsu",
-      categoryType: "construction",
-      location: "Addis Ababa",
-      price: 180000,
-      status: "for_rent",
-    },
-  ]);
-  const [editingMachinery, setEditingMachinery] = useState<Machinery | null>(null);
-  const [deleteMachineryId, setDeleteMachineryId] = useState<string | null>(null);
+export default function MachineryPage() {
+  const [editingMachinery, setEditingMachinery] =
+    useState<MachineryItem | null>(null);
+  const [deleteMachineryId, setDeleteMachineryId] = useState<string | null>(
+    null
+  );
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [machineries, setMachineries] = useState(demoMachineryData);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+
+  // Derived categories and statuses from data
+  const categories = useMemo(() => {
+    return Array.from(new Set(machineries.map((item) => item.category)));
+  }, [machineries]);
+
+  const statuses = useMemo(() => {
+    return Array.from(new Set(machineries.map((item) => item.status)));
+  }, [machineries]);
 
   const handleSaveMachinery = (data: any) => {
     if (editingMachinery) {
       // Update existing machinery
-      setMachineries(machineries.map(mach => 
-        mach.id === editingMachinery.id ? { ...mach, ...data } : mach
-      ));
+      setMachineries(
+        machineries.map((mach) =>
+          mach.id === editingMachinery.id ? { ...mach, ...data } : mach
+        )
+      );
       setEditingMachinery(null);
     } else {
       // Add new machinery
@@ -76,136 +59,110 @@ export default function MachineriesPage() {
     setIsDialogOpen(false);
   };
 
-  const handleEditMachinery = (machinery: Machinery) => {
+  const handleEditMachinery = (machinery: MachineryItem) => {
     setEditingMachinery(machinery);
     setIsDialogOpen(true);
   };
 
   const handleDeleteMachinery = (machineryId: string) => {
-    setMachineries(machineries.filter(mach => mach.id !== machineryId));
+    setMachineries(machineries.filter((mach) => mach.id !== machineryId));
     setDeleteMachineryId(null);
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "for_sale":
-        return "bg-blue-500";
-      case "for_rent":
-        return "bg-green-500";
-      case "sold":
-        return "bg-red-500";
-      case "rented":
-        return "bg-yellow-500";
-      default:
-        return "bg-gray-500";
-    }
+  const clearAllFilters = () => {
+    setSearchQuery("");
+    setStatusFilter(null);
+    setCategoryFilter(null);
   };
 
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(price);
-  };
+  // Apply global search filter
+  const filteredData = useMemo(() => {
+    if (!searchQuery && !statusFilter && !categoryFilter) return machineries;
 
-  const filteredMachineries = machineries.filter((machinery) =>
-    machinery.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    machinery.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    machinery.categoryType.toLowerCase().includes(searchQuery.toLowerCase())
+    return machineries.filter((item) => {
+      const matchesSearch =
+        searchQuery === "" ||
+        Object.values(item).some(
+          (value) =>
+            typeof value === "string" &&
+            value.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+
+      const matchesStatus = !statusFilter || item.status === statusFilter;
+      const matchesCategory =
+        !categoryFilter || item.category === categoryFilter;
+
+      return matchesSearch && matchesStatus && matchesCategory;
+    });
+  }, [machineries, searchQuery, statusFilter, categoryFilter]);
+
+  // Get columns with handlers passed in
+  const columns = getColumns(handleEditMachinery, (id: string) =>
+    setDeleteMachineryId(id)
   );
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Machineries</h1>
-        <Button onClick={() => {
-          setEditingMachinery(null);
-          setIsDialogOpen(true);
-        }}>
-          Add Machinery
-        </Button>
-      </div>
+    <main className="p-6 space-y-6">
+      <div>
+        <div className="flex flex-row items-center justify-between pb-2">
+          <div className="flex justify-between items-center mb-6">
+            <h1 className="text-2xl font-bold">Machinery</h1>
+          </div>
+          <Button
+            onClick={() => {
+              setEditingMachinery(null);
+              setIsDialogOpen(true);
+            }}
+            className="bg-green-600 hover:bg-green-700"
+          >
+            <PlusCircle className="mr-2 h-4 w-4" /> Add Machinery
+          </Button>
+        </div>
 
-      <div className="mb-4">
-        <div className="relative">
-          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search machineries..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-8"
+        <div>
+          <DataTable
+            columns={columns}
+            data={filteredData}
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            statusFilter={statusFilter}
+            setStatusFilter={setStatusFilter}
+            categoryFilter={categoryFilter}
+            setCategoryFilter={setCategoryFilter}
+            totalItems={machineries.length}
+            categories={categories}
+            statuses={statuses}
+            clearAllFilters={clearAllFilters}
           />
         </div>
       </div>
 
-      <div className="border rounded-lg">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Location</TableHead>
-              <TableHead>Price</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredMachineries.map((machinery) => (
-              <TableRow key={machinery.id}>
-                <TableCell>{machinery.name}</TableCell>
-                <TableCell className="capitalize">{machinery.categoryType}</TableCell>
-                <TableCell>{machinery.location}</TableCell>
-                <TableCell>{formatPrice(machinery.price)}</TableCell>
-                <TableCell>
-                  <Badge className={getStatusColor(machinery.status)}>
-                    {machinery.status.replace('_', ' ')}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-right">
-                  <div className="flex justify-end gap-2">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleEditMachinery(machinery)}
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setDeleteMachineryId(machinery.id)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-
-      <ProductDialog 
-        type="machinery" 
-        onSave={handleSaveMachinery} 
+      <ProductDialog
+        type="machinery"
+        onSave={handleSaveMachinery}
         initialData={editingMachinery}
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
       />
 
-      <AlertDialog open={!!deleteMachineryId} onOpenChange={() => setDeleteMachineryId(null)}>
+      <AlertDialog
+        open={!!deleteMachineryId}
+        onOpenChange={() => setDeleteMachineryId(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the machinery.
+              This action cannot be undone. This will permanently delete the
+              machinery from your inventory.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => deleteMachineryId && handleDeleteMachinery(deleteMachineryId)}
+              onClick={() =>
+                deleteMachineryId && handleDeleteMachinery(deleteMachineryId)
+              }
               className="bg-red-500 hover:bg-red-600"
             >
               Delete
@@ -213,6 +170,6 @@ export default function MachineriesPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </main>
   );
-} 
+}
