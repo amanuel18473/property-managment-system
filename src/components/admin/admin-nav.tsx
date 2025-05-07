@@ -43,15 +43,15 @@ const routes = [
     color: "text-pink-700",
   },
   {
-    label: "Maintenance",
+    label: "Customers",
     icon: Wrench,
-    href: "/admin/maintenance",
+    href: "/admin/customers",
     color: "text-orange-700",
   },
   {
-    label: "Financial",
+    label: "Notification",
     icon: DollarSign,
-    href: "/admin/financial",
+    href: "/admin/notification",
     color: "text-emerald-500",
   },
   {
