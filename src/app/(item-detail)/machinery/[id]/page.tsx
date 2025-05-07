@@ -9,6 +9,7 @@ import RelatedList from "@/components/details/RelatedList";
 import NoDataAvailable from "@/components/NoDataAvailable";
 import { demoMachineryData } from "@/type/machinery.interface";
 import { slugify } from "@/lib/slugify";
+import ItemCard from "@/components/shared/item-card";
 
 export default function MachineryDetailPage() {
   const params = useParams();
@@ -41,8 +42,15 @@ export default function MachineryDetailPage() {
           <ContactAgent agent={machinery.agent} />
         </div>
       </div>
-      <div className="w-full pt-4">
-        <RelatedList items={demoMachineryData} />
+      <div className="w-full p-4">
+        <h2 className="text-2xl font-semibold text-gray-800 mb-6">
+          Related Items
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {demoMachineryData.map((item) => (
+            <ItemCard key={item.id} item={item} />
+          ))}
+        </div>
       </div>
     </div>
   );
