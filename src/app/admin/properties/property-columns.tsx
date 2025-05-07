@@ -1,23 +1,21 @@
-"use client";
-
-import { ColumnDef } from "@tanstack/react-table";
-import { MachineryItem } from "@/type/machinery.interface";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowUpDown, Pencil, Trash2 } from "lucide-react";
+import { Tooltip } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
+import { PropertyItemss } from "@/type/property";
 import {
-  Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+} from "@radix-ui/react-tooltip";
+import { ColumnDef } from "@tanstack/react-table";
+import { ArrowUpDown, Pencil, Trash2 } from "lucide-react";
+import React from "react";
 
-// Function to create columns that takes handlers as parameters
-export const getColumns = (
-  handleEditMachinery: (machinery: MachineryItem) => void,
-  setDeleteMachineryId: (id: string) => void
-): ColumnDef<MachineryItem>[] => [
+export const getPropertyColumns = (
+  handleEditProperty: (property: PropertyItemss) => void,
+  setDeletePropertyId: (id: string) => void
+): ColumnDef<PropertyItemss>[] => [
   {
     accessorKey: "title",
     header: ({ column }) => (
@@ -28,29 +26,6 @@ export const getColumns = (
     cell: ({ row }) => (
       <div className="font-medium">{row.getValue("title")}</div>
     ),
-  },
-  {
-    accessorKey: "category",
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting()}>
-        Category <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
-    cell: ({ row }) => (
-      <Badge variant="outline">{row.getValue("category")}</Badge>
-    ),
-  },
-  {
-    accessorKey: "brand",
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting()}>
-        Brand <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
-  },
-  {
-    accessorKey: "model",
-    header: "Model",
   },
   {
     accessorKey: "status",
@@ -64,8 +39,8 @@ export const getColumns = (
         variant="default"
         className={cn(
           "text-xs",
-          row.getValue("status") === "for_sale" && "bg-blue-500",
-          row.getValue("status") === "for_rent" && "bg-green-500",
+          row.getValue("status") === "Buy" && "bg-blue-500",
+          row.getValue("status") === "Rent" && "bg-green-500",
           row.getValue("status") === "sold" && "bg-red-500",
           row.getValue("status") === "rented" && "bg-yellow-500"
         )}
@@ -73,32 +48,6 @@ export const getColumns = (
         {(row.getValue("status") as string).replace("_", " ")}
       </Badge>
     ),
-  },
-  {
-    accessorKey: "year",
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting()}>
-        Year <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
-  },
-  {
-    accessorKey: "price",
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting()}>
-        Price <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
-    cell: ({ row }) => (
-      <div className="font-medium">{`ETB ${(
-        row.getValue("price") as number
-      ).toLocaleString()}`}</div>
-    ),
-    sortingFn: "basic",
-  },
-  {
-    accessorKey: "locatedAt",
-    header: "Location",
   },
   {
     id: "actions",
@@ -113,7 +62,7 @@ export const getColumns = (
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => handleEditMachinery(machinery)}
+                  onClick={() => handleEditProperty(machinery)}
                 >
                   <Pencil className="h-4 w-4" />
                 </Button>
@@ -130,7 +79,7 @@ export const getColumns = (
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => setDeleteMachineryId(machinery.id)}
+                  onClick={() => setDeletePropertyId(machinery.id)}
                   className="text-red-500 hover:text-red-700"
                 >
                   <Trash2 className="h-4 w-4" />

@@ -4,9 +4,8 @@ import { useState, useMemo } from "react";
 import { demoMachineryData, MachineryItem } from "@/type/machinery.interface";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
-import { ProductDialog } from "@/components/admin/product-dialog";
-import { getColumns } from "./columns";
-import { DataTable } from "./data-table";
+import { getMachineryColumns } from "./machinery-columns";
+import { MachineryDataTable } from "./machinery-data-table";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,6 +16,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { MachineryFormDialog } from "@/components/admin/machinery-form-dialog";
 
 export default function MachineryPage() {
   const [editingMachinery, setEditingMachinery] =
@@ -97,7 +97,7 @@ export default function MachineryPage() {
   }, [machineries, searchQuery, statusFilter, categoryFilter]);
 
   // Get columns with handlers passed in
-  const columns = getColumns(handleEditMachinery, (id: string) =>
+  const columns = getMachineryColumns(handleEditMachinery, (id: string) =>
     setDeleteMachineryId(id)
   );
 
@@ -113,14 +113,13 @@ export default function MachineryPage() {
               setEditingMachinery(null);
               setIsDialogOpen(true);
             }}
-            className="bg-green-600 hover:bg-green-700"
           >
             <PlusCircle className="mr-2 h-4 w-4" /> Add Machinery
           </Button>
         </div>
 
         <div>
-          <DataTable
+          <MachineryDataTable
             columns={columns}
             data={filteredData}
             searchQuery={searchQuery}
@@ -137,8 +136,7 @@ export default function MachineryPage() {
         </div>
       </div>
 
-      <ProductDialog
-        type="machinery"
+      <MachineryFormDialog
         onSave={handleSaveMachinery}
         initialData={editingMachinery}
         open={isDialogOpen}

@@ -10,7 +10,7 @@ type Agent = {
   company: string;
 };
 
-export interface MachineryItem {
+export type MachineryItem = {
   id: string;
   title: string;
   description: string;
@@ -27,7 +27,8 @@ export interface MachineryItem {
   locationMap?: LocationMap;
   isFeatured: boolean;
   agent: Agent;
-}
+};
+
 export const demoMachineryData: MachineryItem[] = [
   {
     id: "mach-002",
