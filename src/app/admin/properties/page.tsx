@@ -29,31 +29,49 @@ interface Property {
   id: string;
   name: string;
   categoryType: string;
+  description: string;
   location: string;
+  imageUrl: string;
+  address: string;
+  mapUrl: string;
+  videoUrl: string;
   price: number;
+  discountPrice?: number;
   status: "for_sale" | "for_rent" | "sold" | "rented";
 }
 
 export default function PropertiesPage() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [properties, setProperties] = useState<Property[]>([
+  const mockProperties: Property[] = [
     {
       id: "1",
       name: "Luxury Villa",
       categoryType: "residential",
-      location: "Downtown",
-      price: 500000,
+      description: "A beautiful luxury villa with modern amenities",
+      location: "Addis Ababa",
+      imageUrl: "/images/property1.jpg",
+      address: "Bole, Addis Ababa",
+      mapUrl: "https://maps.google.com",
+      videoUrl: "https://youtube.com",
+      price: 5000000,
+      discountPrice: 4500000,
       status: "for_sale",
     },
     {
       id: "2",
-      name: "Office Space",
+      name: "Commercial Space",
       categoryType: "commercial",
-      location: "Business District",
-      price: 750000,
+      description: "Prime commercial space in city center",
+      location: "Addis Ababa",
+      imageUrl: "/images/property2.jpg",
+      address: "Sarbet, Addis Ababa",
+      mapUrl: "https://maps.google.com",
+      videoUrl: "https://youtube.com",
+      price: 15000,
       status: "for_rent",
     },
-  ]);
+  ];
+  const [properties, setProperties] = useState<Property[]>(mockProperties);
   const [editingProperty, setEditingProperty] = useState<Property | null>(null);
   const [deletePropertyId, setDeletePropertyId] = useState<string | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -163,12 +181,7 @@ export default function PropertiesPage() {
                 <TableCell className="capitalize">
                   {property.status.replace("_", " ")}
                 </TableCell>
-                <TableCell>{formatPrice(property.price)}</TableCell>
-                <TableCell>
-                  <Badge className={getStatusColor(property.status)}>
-                    {property.status.replace('_', ' ')}
-                  </Badge>
-                </TableCell>
+               
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-2">
                     <Button

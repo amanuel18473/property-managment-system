@@ -39,7 +39,7 @@ const propertyFormSchema = z.object({
   type: z.string({
     required_error: "Please select a property type.",
   }),
-  units: z.string().transform((val) => parseInt(val, 10)),
+  units: z.coerce.number().min(1),
   status: z.string({
     required_error: "Please select a status.",
   }),
@@ -62,7 +62,7 @@ export function AddPropertyDialog({
       name: "",
       address: "",
       type: "",
-      units: "1",
+      units: 1,
       status: "Active",
     },
   });
