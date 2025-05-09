@@ -29,7 +29,7 @@ import {
 
 const emblaOptions = {
   loop: true,
-  containScroll: "trimSnaps",
+  containScroll: "trimSnaps" as const,
   dragFree: true,
 };
 
