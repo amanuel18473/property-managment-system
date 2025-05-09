@@ -1,6 +1,6 @@
 // services/machineryService.ts
 import axiosInstance from "@/lib/axios-instance";
-import { MachineryItem } from "@/type/machinery.interface";
+import { MachineryItem } from "@/types/machinery.interface";
 
 // ** ==== fetch all machineries ==== */
 export const getAllMachinery = async (): Promise<MachineryItem[]> => {

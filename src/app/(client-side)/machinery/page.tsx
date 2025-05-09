@@ -2,7 +2,7 @@
 import ItemCard from "@/components/shared/item-card";
 import { Button } from "@/components/ui/button";
 import { useMachineryList } from "@/hooks/machineries/useMachineries";
-import { demoMachineryData } from "@/type/machinery.interface";
+import { demoMachineryData } from "@/types/machinery.interface";
 
 export default function MachineryListingPage() {
   // const { data: machinery, isLoading } = useMachineryList();

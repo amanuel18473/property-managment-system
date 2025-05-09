@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "../ui/card";
 import ImageWithFallback from "./image-with-fallback";
 import { cn } from "@/lib/utils";
-import { MachineryItem } from "@/type/machinery.interface";
+import { MachineryItem } from "@/types/machinery.interface";
 import Link from "next/link";
 import { slugify } from "@/lib/slugify";
 import {

@@ -1,6 +1,6 @@
 "use client";
 
-import { SearchFiltersParam } from "@/type/search-filters-param.enum";
+import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import { useRouter, useSearchParams } from "next/navigation";
 
 export function useUpdateSearchParams(basePath = "/machinery") {

@@ -9,6 +9,32 @@ const authOptions = NextAuth({
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      profile: async (profile, tokens) => {
+        try {
+          // Send Google token to backend to authenticate
+          const { data } = await axiosInstance.post(
+            `${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/google`,
+            {
+              token: tokens.id_token,
+            },
+            {
+              headers: { "Content-Type": "application/json" },
+            }
+          );
+
+          return {
+            id: data.id,
+            email: data.email,
+            username: data.username,
+            role: data.role,
+            token: data.token,
+            refreshToken: data.refreshToken,
+          };
+        } catch (error) {
+          console.error("Google auth error:", error);
+          return null;
+        }
+      },
     }),
     CredentialsProvider({
       name: "Credentials",
@@ -19,7 +45,7 @@ const authOptions = NextAuth({
       async authorize(credentials) {
         try {
           const { data: user } = await axiosInstance.post(
-            `${process.env.API_BASE_URL}/auth/login`,
+            `${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/login`,
             credentials,
             {
               headers: { "Content-Type": "application/json" },
@@ -27,13 +53,6 @@ const authOptions = NextAuth({
           );
 
           if (user && user.token) {
-            // Store access and refresh tokens locally
-            localStorage.setItem("token", user.token);
-            localStorage.setItem("refreshToken", user.refreshToken);
-            localStorage.setItem(
-              "tokenExpirationTime",
-              Date.now() + 3600 * 1000
-            ); // Set expiration time for 1 hour
             return user;
           }
           return null;
@@ -56,8 +75,15 @@ const authOptions = NextAuth({
         token.username = user.username;
         token.role = user.role;
       }
+      // For Google auth after backend returns JWT
+      if (account?.provider === "google" && user?.token) {
+        token.accessToken = user.token;
+        token.refreshToken = user.refreshToken;
+      }
+
       return token;
     },
+
     async session({ session, token }) {
       session.accessToken = token.accessToken;
       session.user = {

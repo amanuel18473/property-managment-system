@@ -3,7 +3,7 @@
 import { useUpdateSearchParams } from "@/hooks/use-params";
 import { CardContent } from "../../ui/card";
 import { useSearchParams } from "next/navigation";
-import { SearchFiltersParam } from "@/type/search-filters-param.enum";
+import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import {
   Select,
   SelectContent,

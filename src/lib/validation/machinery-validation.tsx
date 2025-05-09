@@ -1,5 +1,5 @@
 import * as yup from "yup";
-import { MachineryItem } from "@/type/machinery.interface";
+import { MachineryItem } from "@/types/machinery.interface";
 
 export const machineryValidationSchema = yup.object().shape({
   title: yup.string().required("Title is required"),

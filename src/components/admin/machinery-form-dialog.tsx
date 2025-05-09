@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { MachineryItem } from "@/type/machinery.interface";
+import { MachineryItem } from "@/types/machinery.interface";
 import { machineryValidationSchema } from "@/lib/validation/machinery-validation";
 import FormInput from "@/components/shared/form-input";
 import { Textarea } from "../ui/textarea";

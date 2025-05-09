@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { getPropertyColumns } from "./property-columns";
 import { PropertyDataTable } from "./property-data-table";
-import { PropertyItemss } from "@/type/property";
+import { PropertyItemss } from "@/types/property";
 import { propertyItems } from "@/data/propertyData";
 
 export default function PropertiesPage() {
