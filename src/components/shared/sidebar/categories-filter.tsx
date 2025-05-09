@@ -4,7 +4,7 @@ import { Button } from "../../ui/button";
 import { Card, CardContent } from "../../ui/card";
 import { useUpdateSearchParams } from "@/hooks/use-params";
 import { useSearchParams } from "next/navigation";
-import { SearchFiltersParam } from "@/type/search-filters-param.enum";
+import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 
 export const categories = [
   { id: "all", label: "All Categories" },

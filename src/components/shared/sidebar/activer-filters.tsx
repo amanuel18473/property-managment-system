@@ -5,7 +5,7 @@ import { Button } from "../../ui/button";
 import { Card, CardContent } from "../../ui/card";
 import { categories } from "./categories-filter";
 import { useUpdateSearchParams } from "@/hooks/use-params";
-import { SearchFiltersParam } from "@/type/search-filters-param.enum";
+import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import {
   conditionOptions,
   engineTypeOptions,

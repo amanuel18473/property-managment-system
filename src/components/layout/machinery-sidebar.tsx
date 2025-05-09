@@ -10,7 +10,7 @@ import BuyRentToggle from "../shared/sidebar/buy-rent-toggle";
 
 import { useUpdateSearchParams } from "@/hooks/use-params";
 import { Card } from "../ui/card";
-import { SearchFiltersParam } from "@/type/search-filters-param.enum";
+import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import CheckboxFilter from "../shared/sidebar/checkbox-filter";
 
 export const locations: DropDownItems[] = [

@@ -1,6 +1,6 @@
 "use client";
 
-import { landingContentData } from "@/type/landing.interface";
+import { landingContentData } from "@/types/landing.interface";
 import useEmblaCarousel from "embla-carousel-react";
 import Image from "next/image";
 import HeroNavbar from "./layout/hero-navbar";

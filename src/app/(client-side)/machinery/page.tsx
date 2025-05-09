@@ -1,8 +1,21 @@
+"use client";
 import ItemCard from "@/components/shared/item-card";
 import { Button } from "@/components/ui/button";
-import { demoMachineryData } from "@/type/machinery.interface";
+import { useMachineryList } from "@/hooks/machineries/useMachineries";
+import { demoMachineryData } from "@/types/machinery.interface";
 
 export default function MachineryListingPage() {
+  // const { data: machinery, isLoading } = useMachineryList();
+
+  // if (isLoading)
+  //   return (
+  //     <div>
+  //       {Array.from({ length: 6 }).map((num) => (
+  //         <ItemCardSkeleton key={num} />
+  //       ))}
+  //     </div>
+  //   );
+
   return (
     <div className="">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
