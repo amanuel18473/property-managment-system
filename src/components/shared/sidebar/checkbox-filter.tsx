@@ -5,7 +5,7 @@ import { useUpdateSearchParams } from "@/hooks/use-params";
 import { CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { SearchFiltersParam } from "@/type/search-filters-param.enum";
+import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 
 export type CheckboxItem = {
   id: string;

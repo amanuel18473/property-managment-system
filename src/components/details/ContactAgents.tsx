@@ -1,16 +1,21 @@
-import { Agent } from "@/type/property"
-import { Card, CardContent } from "@/components/ui/card"
-import { Textarea } from "@/components/ui/textarea"
-import { Button } from "@/components/ui/button"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Agent } from "@/types/property";
+import { Card, CardContent } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export const ContactAgent = ({ agent }: { agent: Agent }) => (
   <Card className="max-w-md mt-8">
     <CardContent className="space-y-3 p-4">
-      <h3 className="font-semibold text-lg text-primary-yellow">Contact Information</h3>
+      <h3 className="font-semibold text-lg text-primary-yellow">
+        Contact Information
+      </h3>
       <div className="flex items-center gap-4">
         <Avatar className="h-16 w-16">
-          <AvatarImage src={agent.profilePicture || "/images/default-avatar.png"} alt={agent.name} />
+          <AvatarImage
+            src={agent.profilePicture || "/images/default-avatar.png"}
+            alt={agent.name}
+          />
           <AvatarFallback>{agent.name.charAt(0)}</AvatarFallback>
         </Avatar>
         <div>
@@ -21,12 +26,12 @@ export const ContactAgent = ({ agent }: { agent: Agent }) => (
       <p className="text-sm text-gray-600">{agent.email}</p>
       <p className="text-sm text-gray-600">{agent.phone}</p>
 
-      <Textarea 
-        placeholder="Message" 
+      <Textarea
+        placeholder="Message"
         className="min-h-[150px] resize-none"
         maxLength={500}
       />
       <Button className="w-10px bg-primary-yellow">Submit</Button>
     </CardContent>
   </Card>
-)
+);

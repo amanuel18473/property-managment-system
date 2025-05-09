@@ -7,7 +7,7 @@ import { ItemDetailTabs } from "@/components/details/item-detail-tabs";
 import { ContactAgent } from "@/components/details/ContactAgents";
 import RelatedList from "@/components/details/RelatedList";
 import NoDataAvailable from "@/components/NoDataAvailable";
-import { demoMachineryData } from "@/type/machinery.interface";
+import { demoMachineryData } from "@/types/machinery.interface";
 import { slugify } from "@/lib/slugify";
 import ItemCard from "@/components/shared/item-card";
 

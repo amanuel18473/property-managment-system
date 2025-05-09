@@ -1,4 +1,4 @@
-import { PropertyItemss } from './../type/property';
+import { PropertyItemss } from "../types/property";
 
 export const propertyItems: PropertyItemss[] = [
   {
@@ -146,4 +146,4 @@ export const propertyItems: PropertyItemss[] = [
     },
     area: "2000 sqr.m",
   },
-]
+];

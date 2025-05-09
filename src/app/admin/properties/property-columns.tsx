@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { PropertyItemss } from "@/type/property";
+import { PropertyItemss } from "@/types/property";
 import {
   TooltipContent,
   TooltipProvider,

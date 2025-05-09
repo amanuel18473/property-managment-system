@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { demoMachineryData, MachineryItem } from "@/type/machinery.interface";
+import { demoMachineryData, MachineryItem } from "@/types/machinery.interface";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import { getMachineryColumns } from "./machinery-columns";

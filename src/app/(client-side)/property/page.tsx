@@ -6,9 +6,9 @@ import CategoryFilter from "@/components/CategoryFilter";
 import Filters from "@/components/Filters";
 import Grid from "@/components/Grid";
 import { Button } from "@/components/ui/button";
-import { propertyItems } from "@/type/property";
+import { propertyItems } from "@/types/property";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import {  Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 
 import Navbar from "@/components/Navbar";
 import NoResults from "@/components/NoResults";
@@ -21,14 +21,16 @@ export default function PropertyPage() {
 
   // Load bookmark count from localStorage on component mount
   useEffect(() => {
-    const bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
+    const bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
     setBookmarkCount(bookmarks.length);
   }, []);
 
   // Filter items based on selected category
   useEffect(() => {
     if (selectedCategory) {
-      const filtered = propertyItems.filter(item => item.category === selectedCategory);
+      const filtered = propertyItems.filter(
+        (item) => item.category === selectedCategory
+      );
       setFilteredItems(filtered);
     } else {
       setFilteredItems(propertyItems);
@@ -97,9 +99,12 @@ export default function PropertyPage() {
                 <Grid items={filteredItems} />
                 <div className="flex justify-end items-center gap-2 mt-6">
                   {[1, 2, 3, 4].map((num) => (
-                    <Button key={num} variant="outline" className="px-3 py-1 h-auto">
-                      {num}
-                    </Button>
+                    <Button
+                      key={num}
+                      variant="outline"
+                      className="px-3 py-1 h-auto"
+                    >
+                   
                   ))}
                   <Button variant="outline" className="px-3 py-1 h-auto">
                     Next
