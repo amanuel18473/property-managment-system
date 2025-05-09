@@ -104,8 +104,7 @@ export default function PropertyPage() {
                       variant="outline"
                       className="px-3 py-1 h-auto"
                     >
-                      {num}
-                    </Button>
+                   
                   ))}
                   <Button variant="outline" className="px-3 py-1 h-auto">
                     Next
