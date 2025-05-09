@@ -4,7 +4,7 @@ export const ItemDetailImageOverview = ({ images }: { images: string[] }) => {
   if (images.length < 3) return null;
 
   return (
-    <div className="flex gap-4 h-[500px]">
+    <div className="pt-1 pb-1 px-10 flex gap-2 h-[500px] gap-y-4">
       {/* Main image on the left */}
       <div className="relative w-[60%] h-full rounded-xl overflow-hidden">
         <Image
@@ -16,7 +16,7 @@ export const ItemDetailImageOverview = ({ images }: { images: string[] }) => {
       </div>
 
       {/* Two stacked images on the right */}
-      <div className="flex flex-col w-[40%] gap-4">
+      <div className="flex flex-col  w-[40%] gap-1">
         <div className="relative h-1/2 rounded-xl overflow-hidden">
           <Image
             src={images[1]}

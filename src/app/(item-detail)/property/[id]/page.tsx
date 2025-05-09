@@ -8,6 +8,7 @@ import { ContactAgent } from "@/components/details/ContactAgents";
 import { propertyItems } from "@/data/propertyData"; // temporary mock
 import RelatedList from "@/components/details/RelatedList";
 import NoDataAvailable from "@/components/NoDataAvailable";
+import NavbarDetails from "@/components/details/navbar-details";
 
 export default function PropertyDetailPage() {
   const params = useParams();
@@ -19,6 +20,7 @@ export default function PropertyDetailPage() {
 
   return (
     <div className="container mx-auto py-0 space-y-0  bg-gray-50">
+      <NavbarDetails />
       <ItemDetailImageOverview images={property.images} />
       <ItemDetailOverview
         address={property.address}

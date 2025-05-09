@@ -77,7 +77,7 @@ export default function PropertyCard({
         </div>
         <span
           className={`absolute top-2 left-2 px-2 py-1 text-xs font-semibold rounded-md text-white ${
-            item.status === "Buy" ? "bg-blue-600" : "bg-orange-500"
+            item.status === "Buy" ? "bg-[#00157F]" : "bg-orange-500"
           }`}
         >
           {item.status}
@@ -103,20 +103,13 @@ export default function PropertyCard({
 
       <CardContent className="px-5 pb-5 pt-0 -mt-4">
         <div className="flex items-start justify-between">
-          <h2 className="text-base font-semibold text-[#F59E0B] line-clamp-1">
+          <h2 className="text-base font-semibold text-card-title line-clamp-1">
             {item.title}
           </h2>
         </div>
 
         <div className="text-sm font-bold text-blue-800 flex items-center gap-1">
-          <svg
-            className="w-3 h-3 text-blue-800"
-            fill="currentColor"
-            viewBox="0 0 20 20"
-          >
-            <path d="M10 18l-6-5V5a2 2 0 012-2h8a2 2 0 012 2v8l-6 5z" />
-          </svg>
-          {item.price}
+          ETB {item.price}
         </div>
 
         {/* <div className="flex items-center gap-2 text-xs text-gray-600">
@@ -129,33 +122,35 @@ export default function PropertyCard({
           </span>
         </div> */}
 
-        <div className="flex items-center gap-3 text-xs text-gray-700">
-          <span className="flex items-center gap-1">
-            📐 {item.area}
-            {typeof item.area === "number" ? " sq.m" : ""}
-          </span>
-          {variant === "list" ? (
-            <>
-              <span className="flex items-center gap-1">⭐ {item.rating}</span>
-              <span className="flex items-center gap-1">👁️ {item.views}</span>
-            </>
-          ) : (
-            <>
-              <span className="flex items-center gap-1">🛏 {item.beds}</span>
-              <span className="flex items-center gap-1">🛁 {item.showers}</span>
-            </>
-          )}
-        </div>
+<div className="flex justify-between items-center">
+  <div className="flex items-center gap-3 text-xs text-gray-700">
+    <span className="flex items-center gap-1">
+      📐 {item.area}
+      {typeof item.area === "number" ? " sq.m" : ""}
+    </span>
+    {variant === "list" ? (
+      <>
+        <span className="flex items-center gap-1">⭐ {item.rating}</span>
+        <span className="flex items-center gap-1">👁️ {item.views}</span>
+      </>
+    ) : (
+      <>
+        <span className="flex items-center gap-1">🛏 {item.beds}</span>
+        <span className="flex items-center gap-1">🛁 {item.showers}</span>
+      </>
+    )}
+  </div>
 
-        <div className="pt-1 flex justify-end">
-          <Link
-            className="text-xs px-3 py-1 text-primary-yellow border border-primary-yellow rounded-full shadow hover:bg-primary-yellow hover:text-white transition-all"
-            href={`/property/${item.id}`}
-            // as={`/property/${item.title}`}
-          >
-            View Details
-          </Link>
-        </div>
+  <div className="pt-1">
+    <Link
+      className="text-xs px-3 py-1 text-primary-yellow border border-primary-yellow rounded-full shadow hover:bg-primary-yellow hover:text-white transition-all"
+      href={`/property/${item.id}`}
+    >
+      Details
+    </Link>
+  </div>
+</div>
+
       </CardContent>
     </Card>
   );
