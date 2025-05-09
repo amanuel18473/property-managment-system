@@ -28,16 +28,17 @@ export default function Navbar() {
   }, []);
 
   return (
-    <div className="sticky top-0 bg-white z-50">
-      <div className="w-full flex items-center justify-between flex-wrap gap-4 py-4 px-6">
+    <div className="sticky top-0 bg-white z-50 shadow-md">
+
+      <div className="w-full flex items-center justify-between flex-wrap gap-4 py-4">
         {/* Logo and Title - Left */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           <Image
-            src="/images/trust-property-logo.png"
+            src="/images/trust-property-logo1.png"
             alt="Trust Business Group Logo"
-            width={40}
-            height={40}
-            className="rounded-full bg-white p-0.5"
+            width={80}
+            height={80}
+            className="rounded-full bg-white p-0"
           />
           <div>
             <h2 className="text-xl font-bold text-primary-yellow uppercase tracking-wider">

@@ -94,7 +94,7 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
   ];
 
   return (
-    <Card className="rounded-xl shadow-sm">
+    <Card className="shadow-md rounded-xl shadow-sm">
       <CardContent className="pt-0 space-y-5">
         {/* Buy / Rent Toggle */}
         <CardContent>

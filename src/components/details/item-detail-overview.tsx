@@ -19,10 +19,10 @@ export const ItemDetailOverview = ({
 }) => (
   <div className="px-10 mx-auto">
     <Card className="px-8 py-2 rounded-[20px] shadow flex justify-between items-between w-full bg-white">
-      <div className="flex justify-between items-start p-4 bg-white w-full">
-        <div className="flex flex-col gap-2">
+      <div className="flex justify-between items-start p-0 bg-white w-full">
+        <div className="flex flex-col gap-1">
           {/* Left side content */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <h1 className="text-lg font-medium text-gray-800">{title}</h1>
             <span className="bg-blue-600 text-white text-xs px-2 py-1 rounded">
               For Sale
@@ -31,7 +31,7 @@ export const ItemDetailOverview = ({
               Last Updated: 2 days ago
             </span> */}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <svg
               className="w-4 h-4 text-gray-600"
               fill="none"
@@ -55,10 +55,11 @@ export const ItemDetailOverview = ({
               {address}, {city}
             </p>
             <span className="text-sm text-gray-600">{area}</span>
-            <button className="ml-4 px-4 py-2 bg-primary-yellow text-white rounded hover:bg-yellow-700 transition">
+            
+          </div>
+          <button className="ml-0 px-4 py-2 bg-primary-yellow text-white rounded hover:bg-yellow-700 transition w-40">
               Book Now
             </button>
-          </div>
         </div>
 
         {/* Right side content */}

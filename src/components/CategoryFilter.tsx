@@ -21,7 +21,7 @@ export default function CategoryFilter({
   onSelect,
 }: CategoryFilterProps) {
   return (
-    <Card>
+    <Card className="shadow-md">
       <CardContent className="pt-0">
         <h2 
           className="text-xl font-semibold mb-1 cursor-pointer hover:text-primary-yellow transition-colors"
