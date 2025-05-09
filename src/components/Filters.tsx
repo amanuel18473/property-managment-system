@@ -42,10 +42,10 @@ type FiltersProps = {
   setSelectedAction: (action: "buy" | "rent") => void;
 };
 
-type Feature = {
-  value: string;
-  label: string;
-};
+// type Feature = {
+//   value: string;
+//   label: string;
+// };
 
 export default function Filters({ selectedAction, setSelectedAction }: FiltersProps) {
   const [bedrooms, setBedrooms] = useState(1);
@@ -80,18 +80,18 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
     );
   };
 
-  const advancedFeatures: Feature[] = [
+  const advancedFeatures = [
     { value: "free", label: "Step Free Entrance" },
     { value: "disabled", label: "Disabled Parking" },
-    { value: "gust", label: "Guest entrance width then 3 inches" }
+    { value: "gust", label: "Guest entrance wider than 3 inches" },
   ];
 
-  const adaptiveFeatures: Feature[] = [
+  const safetyFeatures = [
     { value: "storm", label: "Storm Protector" },
     { value: "fire", label: "Fire Extinguisher" },
     { value: "emergency", label: "Emergency Exit" },
     { value: "security", label: "Security Guard" },
-  ];
+  ]
 
   return (
     <Card className="shadow-md rounded-xl shadow-sm">
@@ -213,7 +213,7 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
         </div>
 
         {/* Furnished Type Checkboxes */}
-        <div>
+        {selectedAction === "rent" && ( <div>
           <label className="block text-sm font-medium mb-2">Furnished Type</label>
           <div className="space-y-2 text-sm text-black">
             {["Furnished", "Semi Furnished", "Not Furnished"].map((type) => (
@@ -225,7 +225,7 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
               </div>
             ))}
           </div>
-        </div>
+        </div>)}
         <div>
           <label className="block text-sm font-medium mb-2">Features</label>
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 gap-1.5">
@@ -275,20 +275,15 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
         <div>
           <label className="block text-sm mb-2">Safety Features</label>
           <div className="grid grid-cols-1 gap-2">
-            {adaptiveFeatures.map((feature) => (
-              <div key={feature.value} className="flex items-center space-x-2">
+            {safetyFeatures.map(({ value, label }) => (
+              <div key={value} className="flex items-center space-x-2">
                 <Checkbox
-                  id={feature.value}
-                  checked={selectedSafetyFeatures.includes(feature.value)}
-                  onCheckedChange={() => toggleSafetyFeature(feature.value)}
+                  id={value}
+                  checked={selectedSafetyFeatures.includes(value)}
+                  onCheckedChange={() => toggleSafetyFeature(value)}
                   className="border-orange-400 data-[state=checked]:bg-primary-yellow data-[state=checked]:border-primary-yellow"
                 />
-                <label
-                  htmlFor={feature.value}
-                  className="text-sm font-normal cursor-pointer"
-                >
-                  {feature.label}
-                </label>
+                <label htmlFor={value} className="text-sm font-normal cursor-pointer">{label}</label>
               </div>
             ))}
           </div>
