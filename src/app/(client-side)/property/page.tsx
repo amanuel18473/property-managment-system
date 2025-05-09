@@ -8,9 +8,8 @@ import Grid from "@/components/Grid";
 import { Button } from "@/components/ui/button";
 import { propertyItems } from "@/type/property";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { ChevronDown, Menu } from "lucide-react";
-import Image from "next/image";
-import Link from 'next/link';
+import {  Menu } from "lucide-react";
+
 import Navbar from "@/components/Navbar";
 import NoResults from "@/components/NoResults";
 

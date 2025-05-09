@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import ImageWithFallback from "../../../components/shared/image-with-fallback";
 import Autoplay from "embla-carousel-autoplay";
+import ImageWithFallback from "@/components/shared/image-with-fallback";
 
 const partners = [
   { name: "Ethio Telecom", logo: "/images/partners/ethio-telecom.png" },

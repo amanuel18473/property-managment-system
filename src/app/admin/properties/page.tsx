@@ -1,19 +1,10 @@
+// properties-page.tsx
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Input } from "@/components/ui/input";
-import { ProductDialog } from "@/components/admin/product-dialog";
-import { Pencil, Search, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { PropertyFormDialog } from "@/components/admin/property-form-dialog";
+import { PlusCircle } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,215 +15,172 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-
-interface Property {
-  id: string;
-  name: string;
-  categoryType: string;
-  description: string;
-  location: string;
-  imageUrl: string;
-  address: string;
-  mapUrl: string;
-  videoUrl: string;
-  price: number;
-  discountPrice?: number;
-  status: "for_sale" | "for_rent" | "sold" | "rented";
-}
+import { getPropertyColumns } from "./property-columns";
+import { PropertyDataTable } from "./property-data-table";
+import { PropertyItemss } from "@/type/property";
+import { propertyItems } from "@/data/propertyData";
 
 export default function PropertiesPage() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const mockProperties: Property[] = [
-    {
-      id: "1",
-      name: "Luxury Villa",
-      categoryType: "residential",
-      description: "A beautiful luxury villa with modern amenities",
-      location: "Addis Ababa",
-      imageUrl: "/images/property1.jpg",
-      address: "Bole, Addis Ababa",
-      mapUrl: "https://maps.google.com",
-      videoUrl: "https://youtube.com",
-      price: 5000000,
-      discountPrice: 4500000,
-      status: "for_sale",
-    },
-    {
-      id: "2",
-      name: "Commercial Space",
-      categoryType: "commercial",
-      description: "Prime commercial space in city center",
-      location: "Addis Ababa",
-      imageUrl: "/images/property2.jpg",
-      address: "Sarbet, Addis Ababa",
-      mapUrl: "https://maps.google.com",
-      videoUrl: "https://youtube.com",
-      price: 15000,
-      status: "for_rent",
-    },
-  ];
-  const [properties, setProperties] = useState<Property[]>(mockProperties);
-  const [editingProperty, setEditingProperty] = useState<Property | null>(null);
+  const [properties, setProperties] = useState<PropertyItemss[]>(propertyItems);
+
+  const [editingProperty, setEditingProperty] = useState<PropertyItemss | null>(
+    null
+  );
   const [deletePropertyId, setDeletePropertyId] = useState<string | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string | null>(null);
+  const [cityFilter, setCityFilter] = useState<string | null>(null);
 
-  const handleSaveProperty = (data: any) => {
+  // Derived categories and statuses from data
+  const categories = useMemo(() => {
+    return Array.from(new Set(properties.map((item) => item.city)));
+  }, [properties]);
+
+  const statuses = useMemo(() => {
+    return Array.from(new Set(properties.map((item) => item.status)));
+  }, [properties]);
+
+  const handleSaveProperty = (data: Partial<PropertyItemss>) => {
     if (editingProperty) {
       // Update existing property
-      setProperties(properties.map(prop => 
-        prop.id === editingProperty.id ? { ...prop, ...data } : prop
-      ));
+      setProperties(
+        properties.map((prop) =>
+          prop.id === editingProperty.id ? { ...prop, ...data } : prop
+        )
+      );
       setEditingProperty(null);
     } else {
       // Add new property
-      const newProperty = {
+      const newProperty: PropertyItemss = {
         id: Math.random().toString(36).substr(2, 9),
-        ...data,
+        title: data.title || "",
+        price: data.price || "",
+        address: data.address || "",
+        city: data.city || "",
+        images: data.images || [],
+        description: data.description || "",
+        features: data.features || [],
+        rating: data.rating || 0,
+        views: data.views || 0,
+        area: data.area || "",
+        status: data.status || "Buy",
+        agent: data.agent || {
+          name: "",
+          phone: "",
+          email: "",
+          company: "",
+        },
       };
       setProperties([...properties, newProperty]);
     }
     setIsDialogOpen(false);
   };
 
-  const handleEditProperty = (property: Property) => {
+  const handleEditProperty = (property: PropertyItemss) => {
     setEditingProperty(property);
     setIsDialogOpen(true);
   };
 
   const handleDeleteProperty = (propertyId: string) => {
-    setProperties(properties.filter(prop => prop.id !== propertyId));
+    setProperties(properties.filter((prop) => prop.id !== propertyId));
     setDeletePropertyId(null);
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "for_sale":
-        return "bg-blue-500";
-      case "for_rent":
-        return "bg-green-500";
-      case "sold":
-        return "bg-red-500";
-      case "rented":
-        return "bg-yellow-500";
-      default:
-        return "bg-gray-500";
-    }
+  const clearAllFilters = () => {
+    setSearchQuery("");
+    setStatusFilter(null);
+    setCityFilter(null);
   };
 
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(price);
-  };
+  // Apply global search filter
+  const filteredData = useMemo(() => {
+    if (!searchQuery && !statusFilter && !cityFilter) return properties;
 
-  const filteredProperties = properties.filter(
-    (property) =>
-      property.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      property.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      property.categoryType.toLowerCase().includes(searchQuery.toLowerCase())
+    return properties.filter((item) => {
+      const matchesSearch =
+        searchQuery === "" ||
+        item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.city.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.status.toLowerCase().includes(searchQuery.toLowerCase());
+
+      const matchesStatus = !statusFilter || item.status === statusFilter;
+      const matchesCity = !cityFilter || item.city === cityFilter.toLowerCase();
+
+      return matchesSearch && matchesStatus && matchesCity;
+    });
+  }, [properties, searchQuery, statusFilter, cityFilter]);
+
+  const columns = getPropertyColumns(handleEditProperty, (id: string) =>
+    setDeletePropertyId(id)
   );
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-6">
+    <main className="p-6 space-y-6">
+      <div className="flex flex-row items-center justify-between pb-2">
         <h1 className="text-2xl font-bold">Properties</h1>
-        <Button onClick={() => {
-          setEditingProperty(null);
-          setIsDialogOpen(true);
-        }}>
+        <Button
+          onClick={() => {
+            setEditingProperty(null);
+            setIsDialogOpen(true);
+          }}
+        >
+          <PlusCircle className="mr-2 h-4 w-4" />
           Add Property
         </Button>
       </div>
 
-      <div className="mb-4">
-        <div className="relative">
-          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search properties..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-8"
-          />
-        </div>
-      </div>
+      <PropertyDataTable<PropertyItemss, unknown>
+        columns={columns}
+        data={filteredData}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        statusFilter={statusFilter}
+        setStatusFilter={setStatusFilter}
+        categoryFilter={cityFilter}
+        setCategoryFilter={setCityFilter}
+        totalItems={properties.length}
+        categories={categories}
+        statuses={statuses}
+        clearAllFilters={clearAllFilters}
+      />
 
-      <div className="border rounded-lg">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Location</TableHead>
-              <TableHead>Price</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredProperties.map((property) => (
-              <TableRow key={property.id}>
-                <TableCell>{property.name}</TableCell>
-                <TableCell className="capitalize">
-                  {property.categoryType}
-                </TableCell>
-                <TableCell>{property.location}</TableCell>
-                <TableCell>${property.price.toLocaleString()}</TableCell>
-                <TableCell className="capitalize">
-                  {property.status.replace("_", " ")}
-                </TableCell>
-               
-                <TableCell className="text-right">
-                  <div className="flex justify-end gap-2">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleEditProperty(property)}
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setDeletePropertyId(property.id)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-
-      <ProductDialog 
-        type="property" 
-        onSave={handleSaveProperty} 
+      <PropertyFormDialog
+        onSave={handleSaveProperty}
         initialData={editingProperty}
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
       />
 
-      <AlertDialog open={!!deletePropertyId} onOpenChange={() => setDeletePropertyId(null)}>
-        <AlertDialogContent>
+      <AlertDialog
+        open={!!deletePropertyId}
+        onOpenChange={() => setDeletePropertyId(null)}
+      >
+        <AlertDialogContent className="bg-white border border-slate-200 shadow-lg rounded-lg">
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the property.
+            <AlertDialogTitle className="text-lg font-bold text-slate-900">
+              Are you sure?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-600">
+              This action cannot be undone. This will permanently delete the
+              property from your inventory.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="text-slate-700 bg-white border-slate-300 hover:bg-slate-50">
+              Cancel
+            </AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => deletePropertyId && handleDeleteProperty(deletePropertyId)}
-              className="bg-red-500 hover:bg-red-600"
+              onClick={() =>
+                deletePropertyId && handleDeleteProperty(deletePropertyId)
+              }
+              className="bg-rose-600 hover:bg-rose-700 text-white"
             >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </main>
   );
 }

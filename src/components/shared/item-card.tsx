@@ -20,6 +20,12 @@ import { cn } from "@/lib/utils";
 import { MachineryItem } from "@/type/machinery.interface";
 import Link from "next/link";
 import { slugify } from "@/lib/slugify";
+import {
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+  Tooltip,
+} from "@radix-ui/react-tooltip";
 
 const emblaOptions = {
   loop: true,
@@ -110,7 +116,7 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
         </div>
       </div>
 
-      <CardContent className="p-5 pt-0">
+      <CardContent className="p-5 pt-0 flex flex-col h-full">
         {/* Details */}
         <div className="space-y-2">
           <h2 className="text-xl font-bold text-primary-yellow mb-1">
@@ -126,7 +132,7 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
           <div className="flex items-center text-gray-500 gap-4 mt-2">
             <div className="flex items-center text-xs">
               <MapPin size={12} className="mr-1" />
-              <span>{item.locationAt}</span>
+              <span>{item.locatedAt}</span>
             </div>
             <div className="flex items-center text-xs">
               <Clock size={12} className="mr-1" />
@@ -135,47 +141,76 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
           </div>
         </div>
 
+        {/* Spacer */}
+        <div className="flex-grow" />
+
         {/* Actions */}
         <div className="flex justify-between items-center mt-4">
           <div className="flex space-x-3">
-            <div className="relative group">
-              <Button
-                variant="outline"
-                size="icon"
-                className={cn(
-                  "rounded-full transition-all duration-300",
-                  isBookmarked
-                    ? "bg-blue-50 border-blue-200 hover:bg-blue-100"
-                    : "border-gray-300 hover:bg-gray-100"
-                )}
-                onClick={() => setIsBookmarked(!isBookmarked)}
-                aria-labelledby="bookmark-button"
-                aria-label={
-                  isBookmarked ? "Remove from bookmarks" : "Add to bookmarks"
-                }
-              >
-                <BookmarkIcon
-                  className={cn(
-                    "h-4 w-4 transition-colors",
-                    isBookmarked
-                      ? "text-blue-600 fill-blue-600"
-                      : "text-gray-600"
-                  )}
-                />
-              </Button>
-            </div>
+            <TooltipProvider>
+              <Tooltip delayDuration={200}>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className={cn(
+                      "rounded-full transition-all duration-300",
+                      isBookmarked
+                        ? "bg-blue-50 border-blue-200 hover:bg-blue-100"
+                        : "border-gray-300 hover:bg-gray-100"
+                    )}
+                    onClick={() => setIsBookmarked(!isBookmarked)}
+                    aria-labelledby="bookmark-button"
+                    aria-label={
+                      isBookmarked
+                        ? "Remove from bookmarks"
+                        : "Add to bookmarks"
+                    }
+                  >
+                    <BookmarkIcon
+                      className={cn(
+                        "h-4 w-4 transition-colors",
+                        isBookmarked
+                          ? "text-blue-600 fill-blue-600"
+                          : "text-gray-600"
+                      )}
+                    />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent
+                  className="bg-gray-900 text-white px-3 py-1.5 rounded-md text-sm font-medium shadow-lg"
+                  sideOffset={5}
+                >
+                  <p>
+                    {isBookmarked
+                      ? "Remove from bookmarks"
+                      : "Add to bookmarks"}
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
 
-            <div className="relative group">
-              <Button
-                variant="outline"
-                size="icon"
-                aria-labelledby="add-to-cart-button"
-                aria-label="Add to cart"
-                className="rounded-full border-gray-300 transition-all duration-300 hover:bg-orange-50 hover:border-orange-200"
-              >
-                <ShoppingCart className="h-4 w-4 text-gray-600 group-hover:text-orange-600 transition-colors" />
-              </Button>
-            </div>
+            <TooltipProvider>
+              <Tooltip delayDuration={200}>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    aria-labelledby="add-to-cart-button"
+                    aria-label="Add to cart"
+                    className="rounded-full border-gray-300 transition-all duration-300 hover:bg-orange-50 hover:border-orange-200"
+                  >
+                    <ShoppingCart className="h-4 w-4 text-gray-600 group-hover:text-orange-600 transition-colors" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent
+                  className="bg-gray-900 text-white px-3 py-1.5 rounded-md text-sm font-medium shadow-lg"
+                  sideOffset={5}
+                >
+                  <p>Add to cart</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
 
           <div className="relative group">
