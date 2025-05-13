@@ -1,4 +1,4 @@
-import { Agent } from "@/types/property";
+import { Agent } from "@/types/property.type";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";

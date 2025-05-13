@@ -131,20 +131,19 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
         </div>
 
         {/* Area Dropdown */}
-        <div>
+        {/* <div>
           <label className="block text-sm font-light mb-1">Area Sq. M</label>
           <Select>
             <SelectTrigger className="w-full border border-orange-300 rounded-md">
               <SelectValue placeholder="Choose your Area" />
             </SelectTrigger>
             <SelectContent>
-              {/* Area options here */}
               <SelectItem value="small">Small</SelectItem>
               <SelectItem value="medium">Medium</SelectItem>
               <SelectItem value="large">Large</SelectItem>
             </SelectContent>
           </Select>
-        </div>
+        </div> */}
 
         {/* Price Range Inputs */}
         <div>
@@ -226,7 +225,7 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
             ))}
           </div>
         </div>)}
-        <div>
+        {/* <div>
           <label className="block text-sm font-medium mb-2">Features</label>
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 gap-1.5">
             {features.map((feature, index) => (
@@ -245,10 +244,10 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
               </Badge>
             ))}
           </div>
-        </div>
+        </div> */}
 
         {/* Advanced Features Section */}
-        <div>
+        {/* <div>
           <label className="block text-sm font-medium mb-2">Advanced Features</label>
           <label className="block text-sm mb-2">Accessibility Features</label>
           <div className="grid grid-cols-1 gap-2">
@@ -269,10 +268,10 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
               </div>
             ))}
           </div>
-        </div>
+        </div> */}
 
         {/* Safety Features Section */}
-        <div>
+        {/* <div>
           <label className="block text-sm mb-2">Safety Features</label>
           <div className="grid grid-cols-1 gap-2">
             {safetyFeatures.map(({ value, label }) => (
@@ -287,7 +286,7 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
               </div>
             ))}
           </div>
-        </div>
+        </div> */}
       </CardContent>
     </Card>
   );

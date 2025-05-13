@@ -1,25 +1,19 @@
 "use client";
 import { Card, CardContent } from "@/components/ui/card";
+import { useCategories } from "@/hooks/properties/useCategories";
+import { Loader2 } from "lucide-react";
 
 type CategoryFilterProps = {
   selectedCategory: string;
   onSelect: (category: string) => void;
 };
 
-const categories = [
-  "Residential Homes",
-  "Commercial Properties",
-  "Town Houses",
-  "Apartment Complexes",
-  "Offices",
-  "Condominiums",
-  "Private Condominiums",
-];
-
 export default function CategoryFilter({
   selectedCategory,
   onSelect,
 }: CategoryFilterProps) {
+  const { data: categories, isLoading, error } = useCategories();
+
   return (
     <Card className="shadow-md">
       <CardContent className="pt-0">
@@ -29,27 +23,37 @@ export default function CategoryFilter({
         >
           Category
         </h2>
-        <ul className="space-y-0">
-          {categories.map((category) => {
-            const isSelected = selectedCategory === category;
+        {isLoading ? (
+          <div className="flex items-center justify-center py-4">
+            <Loader2 className="h-6 w-6 animate-spin text-primary-yellow" />
+          </div>
+        ) : error ? (
+          <div className="text-red-500 py-2">{error.message}</div>
+        ) : (
+          <div className="max-h-60 overflow-y-auto pr-1">
+            <ul className="space-y-0">
+              {categories?.map((category) => {
+               const isSelected = selectedCategory === category._id;
 
-            return (
-              <li
-                key={`category-${category}`}
-                className={`
-                  cursor-pointer px-3 py-2 border-b 
-                  ${isSelected 
-                    ? "bg-primary-yellow text-white font-medium" 
-                    : "text-gray-700 hover:text-black hover:bg-gray-100"}
-                  transition-colors rounded-md
-                `}
-                onClick={() => onSelect(category)}
-              >
-                {category}
-              </li>
-            );
-          })}
-        </ul>
+
+                return (
+                  <li
+                    key={`category-${category._id}`}
+                    className={`cursor-pointer px-3 py-2 border-b 
+                      ${isSelected 
+                        ? "bg-primary-yellow text-white font-medium" 
+                        : "text-gray-700 hover:text-black hover:bg-gray-100"}
+                      transition-colors rounded-md`}
+                      onClick={() => onSelect(category._id)}
+
+                  >
+                    {category.name}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

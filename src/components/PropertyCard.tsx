@@ -1,28 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import ImageCarousel from "./ImageCarousel";
 import Link from "next/link";
+import { Property } from "../types/property.type";
 
 interface PropertyCardProps {
-  item: {
-    id: string | number;
-    title: string;
-    price: string;
-    status: string;
-    imageUrl?: string[];
-    images?: string[];
-    location?: string;
-    address?: string;
-    city?: string;
-    area: string | number;
-    beds?: number;
-    showers?: number;
-    rating?: number;
-    views?: number;
-  };
+  item: Property;
   variant?: "grid" | "list";
 }
 
@@ -30,8 +15,13 @@ export default function PropertyCard({
   item,
   variant = "grid",
 }: PropertyCardProps) {
-  const router = useRouter();
-  const images = item.imageUrl || item.images || [];
+  const images =
+    item.images?.length || item.images?.length
+      ? item.images || item.images || []
+      : ["/placeholder.jpg"]; // Make sure you have this image in your public folder
+console.log(item);
+  const categoryName = item.category?.name || "Unknown";
+
   const [isBookmarked, setIsBookmarked] = useState(false);
 
   useEffect(() => {
@@ -67,20 +57,18 @@ export default function PropertyCard({
 
   return (
     <Card
-      className={`${
-        variant === "list" ? "flex-none w-[300px]" : ""
-      } rounded-xl shadow-md overflow-hidden bg-white transition-shadow hover:shadow-lg p-0 cursor-pointer`}
+      className={`${variant === "list" ? "flex-none w-[300px]" : ""
+        } rounded-xl shadow-md overflow-hidden bg-white transition-shadow hover:shadow-lg p-0 cursor-pointer`}
     >
       <div className="relative h-[300px] overflow-hidden">
         <div className="absolute inset-0">
           <ImageCarousel images={images} />
         </div>
         <span
-          className={`absolute top-2 left-2 px-2 py-1 text-xs font-semibold rounded-md text-white ${
-            item.status === "Buy" ? "bg-[#00157F]" : "bg-orange-500"
-          }`}
+          className={`absolute top-2 left-2 px-2 py-1 text-xs font-semibold rounded-md text-white ${item.status === "sell" ? "bg-[#00157F]" : "bg-orange-500"
+            }`}
         >
-          {item.status}
+          {item.status.toUpperCase()}
         </span>
 
         <button
@@ -88,11 +76,10 @@ export default function PropertyCard({
           onClick={handleBookmark}
         >
           <svg
-            className={`w-4 h-4 ${
-              isBookmarked
+            className={`w-4 h-4 ${isBookmarked
                 ? "text-orange-500 fill-current"
                 : "text-gray-400 fill-current hover:text-orange-500"
-            } transition-colors`}
+              } transition-colors`}
             viewBox="0 0 24 24"
             xmlns="http://www.w3.org/2000/svg"
           >
@@ -104,12 +91,15 @@ export default function PropertyCard({
       <CardContent className="px-5 pb-5 pt-0 -mt-4">
         <div className="flex items-start justify-between">
           <h2 className="text-base font-semibold text-card-title line-clamp-1">
-            {item.title}
+            {item.name}
           </h2>
         </div>
 
         <div className="text-sm font-bold text-blue-800 flex items-center gap-1">
-          ETB {item.price}
+          ETB {item.price} ;
+        </div>
+         <div className="text-sm font-bold text-blue-800 flex items-center gap-1">
+           {categoryName} ;
         </div>
 
         {/* <div className="flex items-center gap-2 text-xs text-gray-600">
@@ -122,34 +112,28 @@ export default function PropertyCard({
           </span>
         </div> */}
 
-<div className="flex justify-between items-center">
-  <div className="flex items-center gap-3 text-xs text-gray-700">
-    <span className="flex items-center gap-1">
-      📐 {item.area}
-      {typeof item.area === "number" ? " sq.m" : ""}
-    </span>
-    {variant === "list" ? (
-      <>
-        <span className="flex items-center gap-1">⭐ {item.rating}</span>
-        <span className="flex items-center gap-1">👁️ {item.views}</span>
-      </>
-    ) : (
-      <>
-        <span className="flex items-center gap-1">🛏 {item.beds}</span>
-        <span className="flex items-center gap-1">🛁 {item.showers}</span>
-      </>
-    )}
-  </div>
+        <div className="flex justify-between items-center">
+          <div className="flex items-center gap-3 text-xs text-gray-700">
+            <span className="flex items-center gap-1">
+              📐 {item.area}
+              {typeof item.area === "number" ? " sq.m" : ""}
+            </span> 
+              <>
+                <span className="flex items-center gap-1">🛏 {item.rooms?.bedrooms}</span>
+                <span className="flex items-center gap-1">🛁 {item.rooms?.bathrooms}</span>
+              </>
+            
+          </div>
 
-  <div className="pt-1">
-    <Link
-      className="text-xs px-3 py-1 text-primary-yellow border border-primary-yellow rounded-full shadow hover:bg-primary-yellow hover:text-white transition-all"
-      href={`/property/${item.id}`}
-    >
-      Details
-    </Link>
-  </div>
-</div>
+          <div className="pt-1">
+            <Link
+              className="text-xs px-3 py-1 text-primary-yellow border border-primary-yellow rounded-full shadow hover:bg-primary-yellow hover:text-white transition-all"
+              href={`/property/${item.id}`}
+            >
+              Details
+            </Link>
+          </div>
+        </div>
 
       </CardContent>
     </Card>

@@ -1,7 +1,7 @@
 import * as yup from "yup";
 
 export const propertySchema = yup.object().shape({
-  title: yup.string().required("Title is required"),
+  name: yup.string().required("Name is required"),
   price: yup.string().required("Price is required"),
   address: yup.string().required("Address is required"),
   city: yup.string().required("City is required"),

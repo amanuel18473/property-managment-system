@@ -1,10 +1,12 @@
-
 "use client";
 import useEmblaCarousel from "embla-carousel-react";
 import { useEffect, useState, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import clsx from "clsx";
-import { useHasMounted } from "../hooks/useHasMounted"; // Adjust the import path
+import { useHasMounted } from "../hooks/useHasMounted";
+import Image from "next/image";
+
+const PLACEHOLDER_IMAGE = "/placeholder.jpg"; 
 
 export default function ImageCarousel({ images }: { images: string[] }) {
   const hasMounted = useHasMounted();
@@ -25,50 +27,57 @@ export default function ImageCarousel({ images }: { images: string[] }) {
     onSelect();
   }, [emblaApi, onSelect]);
 
-  // 💡 Avoid hydration issues by not rendering anything until mounted
   if (!hasMounted) return null;
+
+  const displayImages = images.length > 0 ? images : [PLACEHOLDER_IMAGE];
 
   return (
     <div className="relative">
       <div className="overflow-hidden rounded-t-xl" ref={emblaRef}>
         <div className="flex">
-          {images.map((img, index) => (
-            <img
+          {displayImages.map((img, index) => (
+            <Image
               key={index}
               src={img}
               alt={`Property image ${index + 1}`}
+              width={700}
+              height={400}
               className="flex-none w-full h-70 object-cover"
             />
           ))}
         </div>
       </div>
 
-      {/* Navigation Arrows */}
-      <button
-        onClick={scrollPrev}
-        className="absolute top-1/2 left-2 -translate-y-1/2 bg-white/70 hover:bg-white text-black rounded-full p-1 shadow"
-      >
-        <ChevronLeft className="w-5 h-5" />
-      </button>
-      <button
-        onClick={scrollNext}
-        className="absolute top-1/2 right-2 -translate-y-1/2 bg-white/70 hover:bg-white text-black rounded-full p-1 shadow"
-      >
-        <ChevronRight className="w-5 h-5" />
-      </button>
+      {images.length > 1 && (
+        <>
+          {/* Navigation Arrows */}
+          <button
+            onClick={scrollPrev}
+            className="absolute top-1/2 left-2 -translate-y-1/2 bg-white/70 hover:bg-white text-black rounded-full p-1 shadow"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button
+            onClick={scrollNext}
+            className="absolute top-1/2 right-2 -translate-y-1/2 bg-white/70 hover:bg-white text-black rounded-full p-1 shadow"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
 
-      {/* Dots */}
-      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-2">
-        {images.map((_, index) => (
-          <div
-            key={index}
-            className={clsx(
-              "w-2.5 h-2.5 rounded-full bg-white/60",
-              selectedIndex === index && "bg-yellow-500"
-            )}
-          />
-        ))}
-      </div>
+          {/* Dots */}
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-2">
+            {displayImages.map((_, index) => (
+              <div
+                key={index}
+                className={clsx(
+                  "w-2.5 h-2.5 rounded-full bg-white/60",
+                  selectedIndex === index && "bg-yellow-500"
+                )}
+              />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

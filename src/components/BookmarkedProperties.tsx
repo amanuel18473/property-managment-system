@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import PropertyCard from "./PropertyCard";
-import { PropertyItem, propertyItems } from "@/types/property";
+import { PropertyItem, propertyItems } from "@/types/property.type";
 
 export default function BookmarkedProperties() {
   const [bookmarkedProperties, setBookmarkedProperties] = useState<

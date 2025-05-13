@@ -1,46 +1,76 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
-
 import { useState, useEffect } from "react";
 import CategoryFilter from "@/components/CategoryFilter";
 import Filters from "@/components/Filters";
 import Grid from "@/components/Grid";
 import { Button } from "@/components/ui/button";
-import { propertyItems } from "@/types/property";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu } from "lucide-react";
-
 import Navbar from "@/components/Navbar";
 import NoResults from "@/components/NoResults";
+import Image from "next/image";
+
+// import { getAllProperties } from "@/services/propertyService";
+import { Property } from "@/types/property.type";
+import { getAllProperties, getPropertiesByCategoryId } from "@/services/property-service";
 
 export default function PropertyPage() {
   const [selectedAction, setSelectedAction] = useState<"buy" | "rent">("buy");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
-  const [bookmarkCount, setBookmarkCount] = useState(0);
-  const [filteredItems, setFilteredItems] = useState(propertyItems);
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [filteredItems, setFilteredItems] = useState<Property[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // Load bookmark count from localStorage on component mount
+  // useEffect(() => {
+  //   const bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
+  //   setBookmarkCount(bookmarks.length);
+  // }, []);
+
   useEffect(() => {
-    const bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
-    setBookmarkCount(bookmarks.length);
-  }, []);
+    const fetchProperties = async () => {
+      setLoading(true);
+      try {
+        let data: Property[] = [];
+        if (selectedCategory) {
+          data = await getPropertiesByCategoryId(selectedCategory);
+        } else {
+          data = await getAllProperties();
+        }
+  
+        setProperties(data);
+        const filtered = data.filter(
+          (item) => item.status === selectedAction
+        );
+        setFilteredItems(filtered);
+      } catch (err) {
+        console.error(err);
+        setError("Failed to fetch properties");
+      } finally {
+        setLoading(false);
+      }
+    };
+  
+    fetchProperties();
+  }, [selectedCategory, selectedAction]);
+  
 
-  // Filter items based on selected category
   useEffect(() => {
     if (selectedCategory) {
-      const filtered = propertyItems.filter(
-        (item) => item.category === selectedCategory
+      const filtered = properties.filter(
+        (item) => item.category?.id === selectedCategory
       );
       setFilteredItems(filtered);
     } else {
-      setFilteredItems(propertyItems);
+      setFilteredItems(properties);
     }
-  }, [selectedCategory]);
+  }, [selectedCategory, properties]);
 
   return (
-    <main className=" space-y-8 bg-gray-50 min-h-screen">
+    <main className="space-y-8 bg-gray-50 min-h-screen">
       <Navbar />
       <div className="lg:pl-10">
+        {/* Mobile Sidebar */}
         <div className="lg:pl-10 lg:hidden">
           <Sheet>
             <SheetTrigger asChild>
@@ -62,9 +92,6 @@ export default function PropertyPage() {
             </SheetContent>
           </Sheet>
         </div>
-        <div className="flex items-center justify-between mb-0">
-          {/* Mobile Search Field */}
-        </div>
 
         <div className="flex gap-8 pb-10">
           {/* Desktop Sidebar */}
@@ -83,36 +110,52 @@ export default function PropertyPage() {
 
           {/* Main Content */}
           <div className="flex-1 space-y-8">
-            {/* Centered image */}
             {!selectedCategory && (
               <div className="flex justify-center">
-                <img
+                
+                <Image
                   src="/images/advertisement.jpg"
                   alt="Header Banner"
-                  className="w-[1000px] h-64 object-cover rounded-xl shadow"
+                  width={1000}
+                  height={256}
+                  className="object-cover rounded-xl shadow"
                 />
               </div>
             )}
 
-            {filteredItems.length > 0 ? (
+            {loading ? (
+              <p className="text-gray-600">Loading properties...</p>
+            ) : error ? (
+              <p className="text-red-500">{error}</p>
+            ) : filteredItems.length === 0 ? (
+              <NoResults />
+            ) : (
               <>
-                <Grid items={filteredItems} />
+                <Grid
+                  items={filteredItems.map((item) => ({
+                    id: item.id,
+                    name: item.name,
+                    price: `${item.price} ${item.currency}`,
+                    status: item.status,
+                    imageUrl: item.images ?? [], // fallback to empty array if missing
+                    location: `${item.address.city}, ${item.address.country}`,
+                    area: item.area ?? [],
+                    beds: item.rooms?.bedrooms,
+                    showers: item.rooms?.bathrooms,
+                  }))}
+                />
+
                 <div className="flex justify-end items-center gap-2 mt-6">
                   {[1, 2, 3, 4].map((num) => (
-                    <Button
-                      key={num}
-                      variant="outline"
-                      className="px-3 py-1 h-auto"
-                    >
-                   
+                    <Button key={num} variant="outline" className="px-3 py-1 h-auto">
+                      {num}
+                    </Button>
                   ))}
                   <Button variant="outline" className="px-3 py-1 h-auto">
                     Next
                   </Button>
                 </div>
               </>
-            ) : (
-              <NoResults />
             )}
           </div>
         </div>

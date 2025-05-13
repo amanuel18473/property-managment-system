@@ -25,6 +25,13 @@ export const useCreateProperty = () => {
   });
 };
 
+// export const usePropertiesByCategory = (categoryId: string) =>
+//   useQuery({
+//     queryKey: ["properties", categoryId],
+//     queryFn: () => getPropertiesByCategoryId(categoryId),
+//     enabled: !!categoryId, // Only fetch if categoryId is provided
+//   });
+
 //**=====update a property====== */
 export const useUpdateProperty = () => {
   const queryClient = useQueryClient();

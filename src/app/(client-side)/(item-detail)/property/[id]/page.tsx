@@ -12,14 +12,14 @@ import NavbarDetails from "@/components/details/navbar-details";
 
 export default function PropertyDetailPage() {
   const params = useParams();
-  const id = params.id;
+  const id = params.id?.toString(); // Ensure id is a string
 
-  const property = propertyItems.find((p) => p.id === id);
+  const property = propertyItems.find((p) => p.id.toString() === id); // Normalize both sides
 
   if (!property) return <NoDataAvailable />;
 
   return (
-    <div className="container mx-auto py-0 space-y-0  bg-gray-50">
+    <div className="container mx-auto py-0 space-y-0 bg-gray-50">
       <NavbarDetails />
       <ItemDetailImageOverview images={property.images} />
       <ItemDetailOverview
@@ -45,3 +45,4 @@ export default function PropertyDetailPage() {
     </div>
   );
 }
+

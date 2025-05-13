@@ -1,4 +1,4 @@
-import { PropertyItemss } from "../types/property";
+import { PropertyItemss } from "../types/property.type";
 
 export const propertyItems: PropertyItemss[] = [
   {

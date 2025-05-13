@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { PropertyItemss } from "@/types/property";
+import { PropertyItemss } from "@/types/property.type";
 
 import FormInput from "@/components/shared/form-input";
 import { propertySchema } from "@/lib/validation/property-validation";

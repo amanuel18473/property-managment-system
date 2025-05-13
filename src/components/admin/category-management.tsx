@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from "react";
+import axios from "axios";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -42,16 +43,26 @@ export function CategoryManagement() {
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [filterType, setFilterType] = useState<"all" | "property" | "machinery">("all");
 
-  const handleCreateCategory = () => {
+  const handleCreateCategory = async () => {
     if (newCategory.name && newCategory.type) {
-      const category: Category = {
-        id: Math.random().toString(36).substr(2, 9),
-        name: newCategory.name,
-        type: newCategory.type as "property" | "machinery",
-      };
-      setCategories((prevCategories) => [...prevCategories, category]);
-      setNewCategory({ name: "", type: "" });
-      setIsDialogOpen(false);
+      try {
+        const response = await axios.post("http://13.48.191.47/api/v1/categoris", {
+          name: newCategory.name,
+        });
+  
+        const createdCategory: Category = {
+          id: response.data.id ?? Math.random().toString(36).substr(2, 9),
+          name: response.data.name,
+          type: newCategory.type as "property" | "machinery",
+        };
+  
+        setCategories((prev) => [...prev, createdCategory]);
+        setNewCategory({ name: "", type: "" });
+        setIsDialogOpen(false);
+      } catch (error) {
+        console.error("Failed to create category:", error);
+        alert("Failed to create category. Please check the server.");
+      }
     }
   };
 
