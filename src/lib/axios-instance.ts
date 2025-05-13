@@ -1,61 +1,67 @@
-import axios from "axios";
+import axios, { AxiosError } from "axios";
+import { tokenNames } from "@/middleware";
+import Cookies from "universal-cookie";
 
 const axiosInstance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || "/api",
+  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL,
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
+    Accept: "application/json",
   },
 });
 
-// Function to refresh the token
-async function refreshAccessToken(refreshToken: string) {
-  try {
-    const response = await axios.post(
-      `${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/refresh`,
-      {
-        refreshToken,
-      }
-    );
-    return response.data.accessToken;
-  } catch (error) {
-    console.error("Failed to refresh access token", error);
-    throw new Error("Failed to refresh access token");
-  }
-}
+axiosInstance.interceptors.request.use(
+  (config) => {
+    // Optional: if you're using non-HttpOnly tokens, set auth header here
+    // const cookies = new Cookies();
+    // const accessToken = cookies.get(tokenNames.ACCESS_TOKEN);
+    // if (accessToken) {
+    //   config.headers["Authorization"] = `Bearer ${accessToken}`;
+    // }
 
-// Request interceptor to include token and refresh if needed
-axiosInstance.interceptors.request.use(async (config) => {
-  const token = localStorage.getItem("token"); // Get the access token from localStorage
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
-  if (token) {
-    const tokenExpirationTime = localStorage.getItem("tokenExpirationTime");
-    const currentTime = Date.now();
+// axiosInstance.interceptors.response.use(
+//   (response) => response,
+//   async (error: AxiosError) => {
+//     const originalRequest = error.config as any;
 
-    // Check if the token has expired (using stored expiration time)
-    if (tokenExpirationTime && currentTime > Number(tokenExpirationTime)) {
-      const refreshToken = localStorage.getItem("refreshToken"); // Get refresh token
+//     if (
+//       error.response?.status === 401 &&
+//       !originalRequest._retry &&
+//       !originalRequest.url.includes("/auths/refresh")
+//     ) {
+//       originalRequest._retry = true;
 
-      if (refreshToken) {
-        try {
-          const newAccessToken = await refreshAccessToken(refreshToken);
-          localStorage.setItem("token", newAccessToken); // Save new access token
-          config.headers.Authorization = `Bearer ${newAccessToken}`;
-        } catch (error) {
-          // Handle failed refresh or logout
-          console.error("Error refreshing token, logging out", error);
-          localStorage.removeItem("token");
-          localStorage.removeItem("refreshToken");
-        }
-      } else {
-        // If no refresh token is available, logout
-        localStorage.removeItem("token");
-        localStorage.removeItem("refreshToken");
-      }
-    } else {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-  }
-  return config;
-});
+//       try {
+//         const refreshResponse = await axiosInstance.post("/auths/refresh");
+
+//         // Optionally log new token info here if needed
+//         console.log("🔄 Token refreshed", refreshResponse);
+
+//         return axiosInstance(originalRequest);
+//       } catch (refreshError: any) {
+//         console.error("❌ Token refresh failed:", refreshError);
+
+//         console.error(
+//           "❌ Token refresh failed:",
+//           refreshError?.response?.status || refreshError
+//         );
+
+//         if (typeof window !== "undefined") {
+//           window.location.href = "/login";
+//         }
+
+//         return Promise.reject(refreshError);
+//       }
+//     }
+
+//     return Promise.reject(error);
+//   }
+// );
 
 export default axiosInstance;

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { XCircle, Mail, Lock, User, PhoneIcon } from "lucide-react";
+import { XCircle, Mail, Lock, User, EyeOff, Eye } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -21,35 +21,52 @@ import {
   RegistrationObject,
   registrationValidationSchema,
 } from "@/lib/validation/registration-validation";
+import toast from "react-hot-toast";
+import { registerationHandler } from "@/services/auth/auth-service";
+import { useRouter } from "next/navigation";
 
 export default function RegistrationForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const router = useRouter();
 
   const {
     register,
     handleSubmit,
     formState: { errors },
-    reset,
   } = useForm<RegistrationObject>({
     resolver: yupResolver(registrationValidationSchema),
     mode: "onChange",
   });
 
   const onSubmit = async (data: RegistrationObject) => {
+    setIsSubmitting(true);
+
     try {
-      setIsSubmitting(true);
-      // API call would go here
-      console.log("Form submitted:", data);
+      const result = await registerationHandler(data);
 
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      if (!result.success) {
+        toast.error(result.message || "Registration failed. Please try again.");
+        return;
+      }
 
-      // Success handling
-      reset();
-      // You could add toast notification or redirect here
+      if (!result.activationToken) {
+        toast.error(
+          "An unexpected error occurred. Please try to register again."
+        );
+
+        router.replace("/register");
+        return;
+      }
+
+      toast.success(result.message || "Registration successful!");
+      router.push(
+        `/activate-account?token=${encodeURIComponent(result.activationToken)}`
+      );
     } catch (error) {
       console.error("Registration error:", error);
-      // Error handling
+      toast.error("An unexpected error occurred. Please try again later.");
     } finally {
       setIsSubmitting(false);
     }
@@ -89,33 +106,13 @@ export default function RegistrationForm() {
           </div>
 
           <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
-            <div className="grid grid-cols-2 gap-4">
-              <AuthInput
-                Icon={User}
-                placeholder="First Name"
-                id="firstName"
-                type="text"
-                {...register("firstName")}
-                error={errors.firstName?.message}
-              />
-
-              <AuthInput
-                Icon={User}
-                placeholder="Last Name"
-                id="lastName"
-                type="text"
-                {...register("lastName")}
-                error={errors.lastName?.message}
-              />
-            </div>
-
             <AuthInput
-              Icon={PhoneIcon}
-              placeholder="Phone Number"
-              id="phone"
-              type="tel"
-              {...register("phone")}
-              error={errors.phone?.message}
+              Icon={User}
+              placeholder="Full Name"
+              id="firstName"
+              type="text"
+              {...register("fullName")}
+              error={errors.fullName?.message}
             />
 
             <AuthInput
@@ -129,25 +126,50 @@ export default function RegistrationForm() {
 
             <AuthInput
               Icon={Lock}
+              SuffixIcon={
+                showPassword ? (
+                  <Eye
+                    className="h-5 w-5 cursor-pointer"
+                    onClick={() => setShowPassword(false)}
+                  />
+                ) : (
+                  <EyeOff
+                    className="h-5 w-5 cursor-pointer"
+                    onClick={() => setShowPassword(true)}
+                  />
+                )
+              }
               placeholder="Password"
-              id="password"
-              type="password"
+              type={showPassword ? "text" : "password"}
               {...register("password")}
               error={errors.password?.message}
             />
 
             <AuthInput
               Icon={Lock}
+              SuffixIcon={
+                showConfirmPassword ? (
+                  <Eye
+                    className="h-5 w-5 cursor-pointer"
+                    onClick={() => setShowConfirmPassword(false)}
+                  />
+                ) : (
+                  <EyeOff
+                    className="h-5 w-5 cursor-pointer"
+                    onClick={() => setShowConfirmPassword(true)}
+                  />
+                )
+              }
               placeholder="Confirm Password"
               id="confirmPassword"
-              type="password"
+              type={showConfirmPassword ? "text" : "password"}
               {...register("confirmPassword")}
               error={errors.confirmPassword?.message}
             />
 
             <Button
               type="submit"
-              className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-6 font-medium rounded-md transition-all duration-300 transform hover:scale-[1.02]"
+              className="w-full  py-6 font-medium rounded-md transition-all duration-300 transform hover:scale-[1.02]"
               disabled={isSubmitting}
             >
               {isSubmitting ? "Registering..." : "Register"}

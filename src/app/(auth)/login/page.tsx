@@ -1,8 +1,18 @@
 "use client";
+
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import toast from "react-hot-toast";
+import {
+  LoginObject,
+  loginValidationSchema,
+} from "@/lib/validation/login-validation";
+import { loginHandler } from "@/services/auth/auth-service";
 import AuthInput from "@/components/shared/auth-input";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -10,34 +20,42 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { XCircle, Mail, Lock, Loader2 } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
-import { useState } from "react";
-import {
-  LoginObject,
-  loginValidationSchema,
-} from "@/lib/validation/login-validation";
+import { Button } from "@/components/ui/button";
+import { XCircle, Mail, Lock, Loader2, EyeOff, Eye } from "lucide-react";
 
 export default function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl") || "/";
 
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm({
+  } = useForm<LoginObject>({
     resolver: yupResolver(loginValidationSchema),
   });
 
   const onSubmit = async (data: LoginObject) => {
+    if (isLoading) return;
     setIsLoading(true);
+
     try {
-      // Handle login logic here
-      console.log(data);
-      await new Promise((resolve) => setTimeout(resolve, 2000)); // Simulate API call
-    } catch (error) {
-      console.error(error);
+      const result = await loginHandler(data);
+
+      if (!result.success) {
+        toast.error(result.message || "Login failed. Please try again.");
+        return;
+      }
+
+      toast.success(result.message || "Login successful.");
+      router.replace(callbackUrl);
+    } catch (error: any) {
+      console.error("Login error:", error);
+      toast.error(error?.message || "Unexpected error during login.");
     } finally {
       setIsLoading(false);
     }
@@ -52,6 +70,7 @@ export default function LoginForm() {
             variant="ghost"
             size="icon"
             className="rounded-full h-8 w-8 bg-gray-100/10 hover:bg-gray-100/20"
+            onClick={() => router.push("/")}
           >
             <XCircle className="h-4 w-4 text-gray-800" />
             <span className="sr-only">Close</span>
@@ -69,7 +88,7 @@ export default function LoginForm() {
             <div className="relative w-[220px] h-[160px]">
               <Image
                 src="/images/login-image.svg"
-                alt="login-bg"
+                alt="Login Illustration"
                 fill
                 className="object-cover"
               />
@@ -86,15 +105,28 @@ export default function LoginForm() {
 
             <AuthInput
               Icon={Lock}
+              SuffixIcon={
+                showPassword ? (
+                  <Eye
+                    className="h-5 w-5 cursor-pointer"
+                    onClick={() => setShowPassword(false)}
+                  />
+                ) : (
+                  <EyeOff
+                    className="h-5 w-5 cursor-pointer"
+                    onClick={() => setShowPassword(true)}
+                  />
+                )
+              }
               placeholder="Password"
-              type="password"
+              type={showPassword ? "text" : "password"}
               {...register("password")}
               error={errors.password?.message}
             />
 
             <div className="flex justify-end">
               <Link
-                href="reset-password"
+                href="/reset-password"
                 className="text-sm text-gray-600 hover:text-gray-900 font-medium transition-colors"
               >
                 Forgot Password?
@@ -104,7 +136,7 @@ export default function LoginForm() {
             <Button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-6 font-medium rounded-md transition-all duration-300 transform hover:scale-[1.02]"
+              className="w-full  py-6 font-medium rounded-md transition-all duration-300 transform hover:scale-[1.02]"
             >
               {isLoading ? (
                 <>
@@ -118,7 +150,7 @@ export default function LoginForm() {
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-200"></div>
+                <div className="w-full border-t border-gray-200" />
               </div>
               <div className="relative flex justify-center text-sm">
                 <span className="px-2 bg-white text-gray-500">
@@ -134,7 +166,7 @@ export default function LoginForm() {
             >
               <Image
                 src="/icons/google-icon.svg"
-                alt="google"
+                alt="Google icon"
                 width={18}
                 height={18}
               />
@@ -146,7 +178,7 @@ export default function LoginForm() {
             <p className="text-sm text-gray-600">
               Don&apos;t have an account?{" "}
               <Link
-                href="register"
+                href="/register"
                 className="font-medium text-blue-600 hover:text-blue-700 transition-colors"
               >
                 Register Here
