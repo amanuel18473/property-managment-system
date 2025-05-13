@@ -15,6 +15,9 @@ import {
 } from "@/components/ui/card";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { forgotPasswordHandler } from "@/services/auth/auth-service";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
 
 type resetPasswordObject = {
   email: string;
@@ -38,16 +41,28 @@ export default function ResetPasswordForm() {
     resolver: yupResolver(resetPasswordValidationSchema),
   });
 
+  const router = useRouter();
+
   const resetPassword = async (data: resetPasswordObject) => {
     try {
-      // Handle reset password logic here
-      console.log(data);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      // Add success message or redirect to login page
+      const response = await forgotPasswordHandler(data);
+
+      if (!response.success) {
+        toast.error(response.message || " Failed to reset password");
+        console.warn("Reset password failed:", response);
+        return;
+      }
+
+      toast.success(response.message || " Reset link sent to your email");
+      console.log(" Reset password request:", data);
+      // navigate to next page
+      return;
+    } catch (error: any) {
+      console.error(" Unexpected error during password reset:", error);
+      toast.error(error?.message || "An unexpected error occurred");
     }
   };
+
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gray-50">
       <div className="fixed inset-0 bg-gradient-to-br from-blue-400 to-indigo-600 opacity-80" />
@@ -73,7 +88,7 @@ export default function ResetPasswordForm() {
 
         <CardHeader className="pt-8 pb-6">
           <CardTitle className="text-3xl font-bold text-center">
-            Reset Password
+            Forgot Password
           </CardTitle>
         </CardHeader>
 
@@ -108,7 +123,7 @@ export default function ResetPasswordForm() {
 
             <Button
               type="submit"
-              className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-6 font-medium rounded-md transition-all duration-300 transform hover:scale-[1.02]"
+              className="w-full  py-6 font-medium rounded-md transition-all duration-300 transform hover:scale-[1.02]"
             >
               Send Reset Link
             </Button>

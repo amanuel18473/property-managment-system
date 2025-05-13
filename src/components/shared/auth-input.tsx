@@ -6,12 +6,16 @@ import { cn } from "@/lib/utils";
 
 interface AuthInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   Icon: LucideIcon;
+  SuffixIcon?: React.ReactNode;
   placeholder: string;
   error?: string;
 }
 
 const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(
-  ({ Icon, placeholder, id, type, error, className, ...props }, ref) => {
+  (
+    { Icon, SuffixIcon, placeholder, id, type, error, className, ...props },
+    ref
+  ) => {
     return (
       <div>
         <div className="space-y-1.5">
@@ -33,7 +37,7 @@ const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(
               type={type}
               placeholder={placeholder}
               className={cn(
-                "pl-10 py-6",
+                "px-10 py-6",
                 error
                   ? "border-red-300 bg-red-50 placeholder-red-400 focus-visible:ring-red-500"
                   : "bg-gray-50 border-gray-200",
@@ -41,6 +45,11 @@ const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(
               )}
               {...props}
             />
+            {SuffixIcon && (
+              <div className="absolute inset-y-0 right-3 flex items-center text-gray-600">
+                {SuffixIcon}
+              </div>
+            )}
           </div>
         </div>
         {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
