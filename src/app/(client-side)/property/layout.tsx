@@ -1,15 +1,9 @@
-import HeroFooter from "@/components/layout/hero-footer";
 import React from "react";
 
-export default function ClientLayout({
+export default function PropertyLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <div>
-      {children}
-      <HeroFooter />
-    </div>
-  );
+  return <div>{children}</div>;
 }
