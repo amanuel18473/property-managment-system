@@ -2,21 +2,35 @@
 import { cn } from "@/lib/utils";
 import { Button } from "../../ui/button";
 import { Card, CardContent } from "../../ui/card";
-import { useUpdateSearchParams } from "@/hooks/use-params";
 import { useSearchParams } from "next/navigation";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
+import { Category } from "@/types/category.type";
+import { slugify } from "@/lib/slugify";
+import { useMachineryFilterContext } from "@/context/machinery-filter-context";
+import { useEffect } from "react";
 
-export const categories = [
-  { id: "all", label: "All Categories" },
-  { id: "agriculture", label: "Agriculture Machines" },
-  { id: "construction", label: "Construction Machinery" },
-  { id: "industrial", label: "Industrial Machinery" },
-];
-
-export default function CategoriesFilterCard() {
-  const { updateParam } = useUpdateSearchParams();
+export default function CategoriesFilterCard({
+  categories,
+}: {
+  categories: Category[];
+}) {
+  const { handleSelectCategory } = useMachineryFilterContext();
   const searchParams = useSearchParams();
-  const category = searchParams.get(SearchFiltersParam.CATEGORY) || "all";
+  const selectedCategory =
+    searchParams.get(SearchFiltersParam.CATEGORY) || "all";
+
+  useEffect(() => {
+    const catName = searchParams.get(SearchFiltersParam.CATEGORY);
+
+    if (catName) {
+      const cat = categories.find((cat) => slugify(cat.name) === catName);
+
+      if (cat) {
+        handleSelectCategory({ id: cat.id, name: cat.name });
+      }
+    }
+  }, []);
+
   return (
     <Card>
       <CardContent className="space-y-4">
@@ -24,19 +38,19 @@ export default function CategoriesFilterCard() {
           Categories
         </h3>
         <ul className="space-y-2">
-          {categories.map(({ id, label }) => (
+          {categories.map(({ id, name }) => (
             <Button
               key={id}
               variant="outline"
-              onClick={() => updateParam(SearchFiltersParam.CATEGORY, id)}
+              onClick={() => handleSelectCategory({ id, name })}
               className={cn(
                 "w-full py-3 transition-all duration-200 justify-start text-start ",
-                category === id
+                selectedCategory === slugify(name)
                   ? "bg-yellow-secondary hover:bg-yellow-secondary/70 text-black shadow"
                   : "bg-gray-50 hover:bg-gray-100 text-gray-700"
               )}
             >
-              {label}
+              {name}
             </Button>
           ))}
         </ul>

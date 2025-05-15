@@ -26,7 +26,7 @@ export default function DropdownFilter({
   items: DropDownItems[];
   searchParam: SearchFiltersParam;
 }) {
-  const { updateParam } = useUpdateSearchParams();
+  const { updateUrlParam } = useUpdateSearchParams();
   const searchParams = useSearchParams();
   const selectedItem = searchParams.get(searchParam) || "all";
 
@@ -35,7 +35,7 @@ export default function DropdownFilter({
       <h3 className="text-lg font-semibold mb-4 text-gray-800">{title}</h3>
       <Select
         value={selectedItem}
-        onValueChange={(value) => updateParam(searchParam, value)}
+        onValueChange={(value) => updateUrlParam(searchParam, value)}
       >
         <SelectTrigger className="w-full">
           <SelectValue placeholder="Select an option" />

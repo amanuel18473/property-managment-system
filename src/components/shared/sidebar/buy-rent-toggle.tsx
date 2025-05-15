@@ -6,7 +6,7 @@ import { Button } from "../../ui/button";
 import { cn } from "@/lib/utils";
 
 export default function BuyRentToggle() {
-  const { updateParam } = useUpdateSearchParams();
+  const { updateUrlParam } = useUpdateSearchParams();
   const searchParams = useSearchParams();
   const typeParam = searchParams.get(SearchFiltersParam.TYPE) || "buy";
   return (
@@ -15,7 +15,7 @@ export default function BuyRentToggle() {
         {["buy", "rent"].map((type) => (
           <Button
             key={type}
-            onClick={() => updateParam("type", type)}
+            onClick={() => updateUrlParam("type", type)}
             className={cn(
               "flex-1  text-center",
               typeParam === type

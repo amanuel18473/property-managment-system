@@ -4,7 +4,7 @@ export enum SearchFiltersParam {
   TYPE = "type",
   LOCATION = "location",
   MANUFACTURER = "manufacturer",
-  MANUFACTURED_YEAR = "manufacturedYear",
+  MANUFACTURED_YEAR = "manufactured-year",
   MANUFACTURER_COMPANY = "manufacturer-company",
   CONDITION = "condition",
   ENGINE_TYPE = "engine-type",

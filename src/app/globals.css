@@ -1,15 +1,15 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+/* @import "./tw-animate.css"; */
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 :root {
-  --primary-yellow: #FFA629;
+  --primary-yellow: #efbf04;
   --yellow-secondary: #ffd396;
-  --background: #F3F3F3;
-  --card-title: #EFBC0F;
-  
   --secondary-blue: #1822ba;
   --radius: 0.625rem;
-  --background: #F3F3F3;
+  --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -47,7 +47,6 @@
 
 @theme inline {
   --color-primary-yellow: var(--primary-yellow);
-  --color-card-title: var(--card-title);
   --color-yellow-secondary: var(--yellow-secondary);
   --color-secondary-blue: var(--secondary-blue);
   --font-sans: var(--font-geist-sans);

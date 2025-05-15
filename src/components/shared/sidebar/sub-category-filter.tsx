@@ -3,44 +3,55 @@ import { cn } from "@/lib/utils";
 import { CardContent } from "../../ui/card";
 import { Button } from "../../ui/button";
 import { useSearchParams } from "next/navigation";
-import { useUpdateSearchParams } from "@/hooks/use-params";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
+import { slugify } from "@/lib/slugify";
+import { SubCategory } from "@/types/category.type";
+import { useEffect } from "react";
+import { useMachineryFilterContext } from "@/context/machinery-filter-context";
 
-export const subCategories = [
-  { id: "all", label: "All" },
-  { id: "tractor", label: "Tractor" },
-  { id: "excavator", label: "Excavator" },
-  { id: "loader", label: "Loader" },
-  { id: "drill", label: "Drill" },
-  { id: "baler", label: "Baler" },
-];
+export default function SubCategoriesFilterCard({
+  subCategories,
+}: {
+  subCategories: SubCategory[];
+}) {
+  const { handleSelectSubCategory, selectedSubCategories } =
+    useMachineryFilterContext();
 
-export default function SubCategoriesFilterCard() {
-  const { updateMultiValueParam } = useUpdateSearchParams();
   const searchParams = useSearchParams();
-  const subcategory =
-    searchParams.getAll(SearchFiltersParam.SUBCATEGORY) || "all";
+
+  useEffect(() => {
+    const paramValues = searchParams.getAll(SearchFiltersParam.SUBCATEGORY);
+
+    subCategories.forEach((sub) => {
+      if (paramValues.includes(slugify(sub.name))) {
+        handleSelectSubCategory({ id: sub.id, name: sub.name });
+      }
+    });
+  }, []);
+
   return (
     <CardContent>
       <h3 className="text-lg font-semibold mb-4 text-gray-800">
         Sub Categories
       </h3>
       <div className="flex flex-wrap gap-3">
-        {subCategories.map(({ id, label }) => (
+        {subCategories.map(({ id, name }) => (
           <Button
             key={id}
-            variant={subcategory.includes(id) ? "default" : "outline"}
-            onClick={() =>
-              updateMultiValueParam(SearchFiltersParam.SUBCATEGORY, id)
+            variant={
+              selectedSubCategories.find((s) => s.id === id)
+                ? "default"
+                : "outline"
             }
+            onClick={() => handleSelectSubCategory({ id, name })}
             className={cn(
-              "px-6 py-1 rounded-full font-medium transition-all duration-200",
-              subcategory.includes(id)
+              "px-6 py-1 rounded-full font-medium text-xs transition-all duration-200",
+              selectedSubCategories.find((s) => s.id === id)
                 ? "bg-yellow-secondary hover:bg-yellow-secondary/70 text-black border-2 border-yellow-500"
                 : "border-gray-200 hover:border-gray-300"
             )}
           >
-            {label}
+            {name}
           </Button>
         ))}
       </div>

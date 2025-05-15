@@ -1,9 +1,7 @@
 "use client";
 import FilterBadge from "./fliters-badge";
-import { subCategories } from "./sub-category-filter";
 import { Button } from "../../ui/button";
 import { Card, CardContent } from "../../ui/card";
-import { categories } from "./categories-filter";
 import { useUpdateSearchParams } from "@/hooks/use-params";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import {
@@ -11,11 +9,19 @@ import {
   engineTypeOptions,
   fuelTypeOptions,
 } from "@/components/layout/machinery-sidebar";
+import { Category, SubCategory } from "@/types/category.type";
+import { slugify } from "@/lib/slugify";
 
-export default function ActiveFitersCard() {
+export default function ActiveFitersCard({
+  categories,
+  subCategories,
+}: {
+  categories: Category[];
+  subCategories: SubCategory[];
+}) {
   const {
-    updateParam,
-    updateMultiValueParam,
+    updateUrlParam,
+    updateMultiUrlParams,
     clearFilters,
     allSelectedParams,
   } = useUpdateSearchParams();
@@ -31,23 +37,31 @@ export default function ActiveFitersCard() {
             {allSelectedParams.category !== "all" && (
               <FilterBadge
                 label={
-                  categories.find((c) => c.id === allSelectedParams.category)
-                    ?.label
+                  (categories &&
+                    categories.length > 0 &&
+                    categories.find(
+                      (c) => slugify(c.name) === allSelectedParams.category
+                    )?.name) ||
+                  ""
                 }
-                onRemove={() => updateParam(SearchFiltersParam.CATEGORY, "all")}
+                onRemove={() =>
+                  updateUrlParam(SearchFiltersParam.CATEGORY, "all")
+                }
               />
             )}
             {allSelectedParams.subcategory.length != 0 &&
+              subCategories &&
+              subCategories.length > 0 &&
               subCategories.map(
-                ({ id, label }) =>
+                ({ id, name }) =>
                   allSelectedParams.subcategory.includes(id) && (
                     <FilterBadge
                       key={id}
-                      label={label}
+                      label={name}
                       onRemove={() =>
-                        updateMultiValueParam(
+                        updateMultiUrlParams(
                           SearchFiltersParam.SUBCATEGORY,
-                          id
+                          name
                         )
                       }
                     />
@@ -59,20 +73,22 @@ export default function ActiveFitersCard() {
                   allSelectedParams.type.charAt(0).toUpperCase() +
                   allSelectedParams.type.slice(1)
                 }
-                onRemove={() => updateParam(SearchFiltersParam.TYPE, "buy")}
+                onRemove={() => updateUrlParam(SearchFiltersParam.TYPE, "buy")}
               />
             )}
             {allSelectedParams.location !== "all" && (
               <FilterBadge
                 label={allSelectedParams.location}
-                onRemove={() => updateParam(SearchFiltersParam.LOCATION, "all")}
+                onRemove={() =>
+                  updateUrlParam(SearchFiltersParam.LOCATION, "all")
+                }
               />
             )}
             {allSelectedParams.manufacture !== "all" && (
               <FilterBadge
                 label={allSelectedParams.manufacture}
                 onRemove={() =>
-                  updateParam(SearchFiltersParam.MANUFACTURER, "all")
+                  updateUrlParam(SearchFiltersParam.MANUFACTURER, "all")
                 }
               />
             )}
@@ -80,7 +96,7 @@ export default function ActiveFitersCard() {
               <FilterBadge
                 label={allSelectedParams.manufacturerCompany}
                 onRemove={() =>
-                  updateParam(SearchFiltersParam.MANUFACTURER_COMPANY, "all")
+                  updateUrlParam(SearchFiltersParam.MANUFACTURER_COMPANY, "all")
                 }
               />
             )}
@@ -88,7 +104,7 @@ export default function ActiveFitersCard() {
               <FilterBadge
                 label={allSelectedParams.manufacturedYear}
                 onRemove={() =>
-                  updateParam(SearchFiltersParam.MANUFACTURED_YEAR, "all")
+                  updateUrlParam(SearchFiltersParam.MANUFACTURED_YEAR, "all")
                 }
               />
             )}
@@ -101,7 +117,7 @@ export default function ActiveFitersCard() {
                       key={id}
                       label={label}
                       onRemove={() =>
-                        updateMultiValueParam(SearchFiltersParam.CONDITION, id)
+                        updateMultiUrlParams(SearchFiltersParam.CONDITION, id)
                       }
                     />
                   )
@@ -115,10 +131,7 @@ export default function ActiveFitersCard() {
                       key={id}
                       label={label}
                       onRemove={() =>
-                        updateMultiValueParam(
-                          SearchFiltersParam.ENGINE_TYPE,
-                          id
-                        )
+                        updateMultiUrlParams(SearchFiltersParam.ENGINE_TYPE, id)
                       }
                     />
                   )
@@ -132,7 +145,7 @@ export default function ActiveFitersCard() {
                       key={id}
                       label={label}
                       onRemove={() =>
-                        updateMultiValueParam(SearchFiltersParam.FUEL_TYPE, id)
+                        updateMultiUrlParams(SearchFiltersParam.FUEL_TYPE, id)
                       }
                     />
                   )

@@ -17,7 +17,6 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "../ui/card";
 import ImageWithFallback from "./image-with-fallback";
 import { cn } from "@/lib/utils";
-import { MachineryItem } from "@/types/machinery.interface";
 import Link from "next/link";
 import { slugify } from "@/lib/slugify";
 import {
@@ -26,6 +25,9 @@ import {
   TooltipTrigger,
   Tooltip,
 } from "@radix-ui/react-tooltip";
+import { MachineryItem } from "@/types/machinery.type";
+
+import { formatDistanceToNow } from "date-fns";
 
 const emblaOptions = {
   loop: true,
@@ -54,21 +56,19 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
 
   return (
     <Card className="group relative max-w-sm m-0 p-0 overflow-hidden rounded-xl transition-all duration-300 border border-gray-200 shadow hover:shadow-xl">
-      {/* Status Badge */}
       <div className="absolute top-4 left-4 z-10">
         <Badge
           variant="secondary"
           className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1 text-xs font-semibold rounded-full transition-all duration-300 shadow-md"
         >
-          For Rent
+          {item.availabilityType}
         </Badge>
       </div>
 
-      {/* Carousel */}
       <div className="relative">
         <div ref={emblaRef} className="overflow-hidden">
           <div className="flex">
-            {item.imagesUrl.map((img, idx) => (
+            {item.imageUrls.map((img, idx) => (
               <div key={idx} className=" w-full flex-none  h-70 object-cover">
                 <ImageWithFallback
                   src={img}
@@ -96,10 +96,9 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
           <ChevronRight size={20} className="text-gray-700" />
         </button>
 
-        {/* Dots */}
         <div className="absolute bottom-3 left-1/2 -translate-x-1/2">
           <div className="flex justify-center space-x-2">
-            {item.imagesUrl.map((_, idx) => (
+            {item.imageUrls.map((_, idx) => (
               <button
                 key={idx}
                 onClick={() => emblaApi && emblaApi.scrollTo(idx)}
@@ -117,34 +116,37 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
       </div>
 
       <CardContent className="p-5 pt-0 flex flex-col h-full">
-        {/* Details */}
         <div className="space-y-2">
           <h2 className="text-xl font-bold text-primary-yellow mb-1">
-            {item.title}
+            {item.name}
           </h2>
-          <div className="flex items-center mb-2">
+          <div className="flex items-center justify-between mb-2">
             <p className="text-lg font-semibold text-blue-600 mr-2">
               {item.price}
             </p>
+            <p className="text-lg font-semibold text-blue-600 mr-2">
+              {item.subCategory}
+            </p>
           </div>
 
-          {/* Location & Time */}
           <div className="flex items-center text-gray-500 gap-4 mt-2">
             <div className="flex items-center text-xs">
               <MapPin size={12} className="mr-1" />
-              <span>{item.locatedAt}</span>
+              <span>{item.location}</span>
             </div>
-            <div className="flex items-center text-xs">
+            <div className="flex items-center text-xs text-muted-foreground">
               <Clock size={12} className="mr-1" />
-              <span>Posted 2 days ago</span>
+              <span>
+                {formatDistanceToNow(new Date(item.updatedAt), {
+                  addSuffix: true,
+                })}
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Spacer */}
         <div className="flex-grow" />
 
-        {/* Actions */}
         <div className="flex justify-between items-center mt-4">
           <div className="flex space-x-3">
             <TooltipProvider>
@@ -216,7 +218,7 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
           <div className="relative group">
             <Link
               href={`/machinery/${item.id}`}
-              as={`/machinery/${slugify(item.title)}-${item.id}`}
+              as={`/machinery/${slugify(item.name)}-${item.id}`}
               className="bg-primary-yellow/80 hover:bg-primary-yellow text-black font-medium rounded-full px-5 py-2 shadow-md transition-all duration-300 flex items-center"
             >
               View Details

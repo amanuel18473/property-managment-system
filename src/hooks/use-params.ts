@@ -7,8 +7,7 @@ export function useUpdateSearchParams(basePath = "/machinery") {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Simple key-value update
-  const updateParam = (key: string, value: string) => {
+  const updateUrlParam = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString());
 
     if (value === "all") {
@@ -20,8 +19,7 @@ export function useUpdateSearchParams(basePath = "/machinery") {
     router.replace(`${basePath}?${params.toString()}`);
   };
 
-  // Multi-select behavior (add/remove values)
-  const updateMultiValueParam = (key: string, value: string) => {
+  const updateMultiUrlParams = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString());
 
     const currentValues = params.getAll(key);
@@ -30,12 +28,10 @@ export function useUpdateSearchParams(basePath = "/machinery") {
       params.delete(key);
     } else {
       if (currentValues.includes(value)) {
-        // Toggle off
         const updatedValues = currentValues.filter((v) => v !== value);
         params.delete(key);
         updatedValues.forEach((v) => params.append(key, v));
       } else {
-        // Add new value
         params.append(key, value);
       }
     }
@@ -62,8 +58,8 @@ export function useUpdateSearchParams(basePath = "/machinery") {
   };
 
   return {
-    updateParam,
-    updateMultiValueParam,
+    updateUrlParam,
+    updateMultiUrlParams,
     clearFilters,
     allSelectedParams,
   };

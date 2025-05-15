@@ -21,7 +21,7 @@ export default function CheckboxFilter({
   searchParam: SearchFiltersParam;
   items: CheckboxItem[];
 }) {
-  const { updateParam } = useUpdateSearchParams();
+  const { updateUrlParam } = useUpdateSearchParams();
   const searchParams = useSearchParams();
   const selected = searchParams.get(searchParam)?.split(",") ?? [];
 
@@ -30,7 +30,7 @@ export default function CheckboxFilter({
       ? selected.filter((item) => item !== id)
       : [...selected, id];
 
-    updateParam(searchParam, updated.length ? updated.join(",") : "all");
+    updateUrlParam(searchParam, updated.length ? updated.join(",") : "all");
   };
 
   return (

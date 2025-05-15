@@ -33,44 +33,45 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const accessToken = req.cookies.get(tokenNames.ACCESS_TOKEN)?.value;
 
-  try {
-    if (accessToken) {
-      const decoded = jwtDecode<DecodedToken>(accessToken);
+  // try {
+  //   if (accessToken) {
+  //     const decoded = jwtDecode<DecodedToken>(accessToken);
 
-      if (isTokenExpired(decoded)) {
-        console.warn("Token expired.");
-        const response = NextResponse.redirect(new URL("/login", req.url));
+  //     if (isTokenExpired(decoded)) {
+  //       console.warn("Token expired.");
+  //       const response = NextResponse.redirect(new URL("/login", req.url));
 
-        response.cookies.delete(tokenNames.ACCESS_TOKEN);
-        response.cookies.delete(tokenNames.REFRESH_TOKEN);
-        return response;
-      }
+  //       response.cookies.delete(tokenNames.ACCESS_TOKEN);
+  //       response.cookies.delete(tokenNames.REFRESH_TOKEN);
+  //       return response;
+  //     }
 
-      if (pathname.startsWith("/admin") && decoded.role !== "admin") {
-        return NextResponse.redirect(new URL("/unauthorized", req.url));
-      }
+  //     if (pathname.startsWith("/admin") && decoded.role !== "admin") {
+  //       return NextResponse.redirect(new URL("/unauthorized", req.url));
+  //     }
 
-      if (isAuthPage(pathname)) {
-        return NextResponse.redirect(new URL("/", req.url));
-      }
+  //     if (isAuthPage(pathname)) {
+  //       return NextResponse.redirect(new URL("/", req.url));
+  //     }
 
-      return NextResponse.next();
-    }
+  //     return NextResponse.next();
+  //   }
 
-    if (isProtected(pathname)) {
-      const loginUrl = req.nextUrl.clone();
-      loginUrl.pathname = "/login";
-      // loginUrl.searchParams.set("from", pathname);
-      return NextResponse.redirect(loginUrl);
-    }
+  //   if (isProtected(pathname)) {
+  //     const loginUrl = req.nextUrl.clone();
+  //     loginUrl.pathname = "/login";
+  //     // loginUrl.searchParams.set("from", pathname);
+  //     return NextResponse.redirect(loginUrl);
+  //   }
 
-    return NextResponse.next();
-  } catch (err) {
-    const response = NextResponse.redirect(new URL("/login", req.url));
-    response.cookies.delete(tokenNames.ACCESS_TOKEN);
-    response.cookies.delete(tokenNames.REFRESH_TOKEN);
-    return response;
-  }
+  //   return NextResponse.next();
+  // } catch (err) {
+  //   const response = NextResponse.redirect(new URL("/login", req.url));
+  //   response.cookies.delete(tokenNames.ACCESS_TOKEN);
+  //   response.cookies.delete(tokenNames.REFRESH_TOKEN);
+  //   return response;
+  // }
+  return NextResponse.next();
 }
 
 export const config = {

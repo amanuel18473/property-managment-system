@@ -1,16 +1,50 @@
 // services/machineryService.ts
-import axiosInstance from "@/lib/axios-instance";
-import { MachineryItem } from "@/types/machinery.interface";
+
+import { MachineryResponse, MachineryItem } from "@/types/machinery.type";
+import { SearchFiltersParam } from "@/types/search-filters-param.enum";
+import axios from "axios";
+
+export const axiosMachineryInstance = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_MACHINERY,
+  headers: {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  },
+});
 
 // ** ==== fetch all machineries ==== */
-export const getAllMachinery = async (): Promise<MachineryItem[]> => {
-  const res = await axiosInstance.get("/machinery");
+
+type MachineryFilters = Partial<Record<SearchFiltersParam, string>>;
+
+export const getAllMachinery = async ({
+  categoryId,
+  subcategory,
+  filters,
+}: {
+  categoryId?: string;
+  subcategory?: { id: string; name: string }[];
+  filters?: MachineryFilters;
+}): Promise<MachineryResponse> => {
+  // Base URL for fetching all machineries
+  let url = "/machinery/machineries";
+
+  if (categoryId) {
+    url = `/machinery/categorized/${categoryId}`;
+  }
+
+  const res = await axiosMachineryInstance.get(url, {
+    params: {
+      ...filters,
+      subcategoryIds: subcategory?.map((s) => s.id).join(","),
+    },
+  });
+
   return res.data;
 };
 
 // ** ==== fetch a single machinery ==== */
 export const getMachineryById = async (id: string): Promise<MachineryItem> => {
-  const res = await axiosInstance.get(`/machinery/${id}`);
+  const res = await axiosMachineryInstance.get(`/machinery/${id}`);
   return res.data;
 };
 
@@ -18,7 +52,7 @@ export const getMachineryById = async (id: string): Promise<MachineryItem> => {
 export const createMachinery = async (
   data: MachineryItem
 ): Promise<MachineryItem> => {
-  const res = await axiosInstance.post("/machinery", data);
+  const res = await axiosMachineryInstance.post("/machinery", data);
   return res.data;
 };
 
@@ -30,12 +64,12 @@ export const updateMachinery = async ({
   id: string;
   data: Partial<MachineryItem>;
 }): Promise<MachineryItem> => {
-  const res = await axiosInstance.put(`/machinery/${id}`, data);
+  const res = await axiosMachineryInstance.put(`/machinery/${id}`, data);
   return res.data;
 };
 
 // ** ==== delete a machinery ==== */
 export const deleteMachinery = async (id: string): Promise<void> => {
-  const res = await axiosInstance.delete(`/machinery/${id}`);
+  const res = await axiosMachineryInstance.delete(`/machinery/${id}`);
   return res.data;
 };

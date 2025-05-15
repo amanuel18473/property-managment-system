@@ -12,6 +12,20 @@ import { useUpdateSearchParams } from "@/hooks/use-params";
 import { Card } from "../ui/card";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import CheckboxFilter from "../shared/sidebar/checkbox-filter";
+import {
+  useCategoryById,
+  useCategoryList,
+} from "@/hooks/machineries/useMachineryCategory";
+import { useContext, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import { slugify } from "@/lib/slugify";
+import SubCategoriesFilterCardSkeleton from "../loading-skeleton/subcategories-fileter-loading-skeleton";
+import CategoriesFilterCardSkeleton from "../loading-skeleton/categoris-filter-loading-skeleton";
+import BuyRentToggleSkeleton from "../loading-skeleton/buy-or-rent-skeleton";
+import {
+  MachineryFilterProvider,
+  useMachineryFilterContext,
+} from "@/context/machinery-filter-context";
 
 export const locations: DropDownItems[] = [
   { id: "all", label: "Select Location" },
@@ -63,67 +77,102 @@ export const fuelTypeOptions = [
 ];
 
 export default function MachinerySidebar() {
+  const { selectedCategory: s } = useMachineryFilterContext();
+
+  const { data: categoriesResponse, isLoading } = useCategoryList();
   const { allSelectedParams } = useUpdateSearchParams();
+  const searchParams = useSearchParams();
+  const selectedCategory =
+    searchParams.get(SearchFiltersParam.CATEGORY) || "all";
 
   const activeCategoryCount = Object.values(allSelectedParams).filter(
     (v) => v !== "all"
   ).length;
+
+  const matchedCategory = categoriesResponse?.data?.find(
+    (category) => slugify(category.name) === selectedCategory
+  );
+
   return (
     <div className="relative flex flex-col p-4 overflow-y-auto h-full gap-6">
-      {/* Categories */}
-      <CategoriesFilterCard />
+      {isLoading ? (
+        <CategoriesFilterCardSkeleton />
+      ) : (
+        categoriesResponse &&
+        categoriesResponse?.data?.length > 0 && (
+          <CategoriesFilterCard categories={categoriesResponse.data} />
+        )
+      )}
 
-      <Card className="">
-        {/* Type Toggle (Buy/Rent) */}
-        <BuyRentToggle />
+      <Card>
+        {isLoading ? (
+          <>
+            <BuyRentToggleSkeleton />
+            <SubCategoriesFilterCardSkeleton />
+          </>
+        ) : (
+          <>
+            <BuyRentToggle />
+            {categoriesResponse?.data &&
+              categoriesResponse.data.length > 0 &&
+              categoriesResponse.data.map((category) =>
+                slugify(category.name) === selectedCategory ? (
+                  <SubCategoriesFilterCard
+                    key={category.id}
+                    subCategories={category.subCategories}
+                  />
+                ) : null
+              )}
+          </>
+        )}
 
-        {/* Subcategories */}
-        <SubCategoriesFilterCard />
-
-        {/* Locations */}
-        <DropdownFilter
-          title="Location"
-          searchParam={SearchFiltersParam.LOCATION}
-          items={locations}
-        />
-        {/* Manufacturer */}
-        <DropdownFilter
-          title="Manufacturer"
-          searchParam={SearchFiltersParam.MANUFACTURER}
-          items={manufacturers}
-        />
-        {/* Manufactured Year */}
-        <DropdownFilter
-          title="Manufactured Year"
-          searchParam={SearchFiltersParam.MANUFACTURED_YEAR}
-          items={manufacturedYears}
-        />
-        {/* Manufacturer Company */}
-        <DropdownFilter
-          title="Manufacturer Company"
-          searchParam={SearchFiltersParam.MANUFACTURER_COMPANY}
-          items={manufacturerCompanies}
-        />
-
-        {/* other filters to be included */}
-        <CheckboxFilter
-          title="Condition"
-          searchParam={SearchFiltersParam.CONDITION}
-          items={conditionOptions}
-        />
-        <CheckboxFilter
-          title="Engine Type"
-          searchParam={SearchFiltersParam.ENGINE_TYPE}
-          items={engineTypeOptions}
-        />
-        <CheckboxFilter
-          title="Fuel Type"
-          searchParam={SearchFiltersParam.FUEL_TYPE}
-          items={fuelTypeOptions}
-        />
+        {!isLoading && (
+          <>
+            <DropdownFilter
+              title="Location"
+              searchParam={SearchFiltersParam.LOCATION}
+              items={locations}
+            />
+            <DropdownFilter
+              title="Manufacturer"
+              searchParam={SearchFiltersParam.MANUFACTURER}
+              items={manufacturers}
+            />
+            <DropdownFilter
+              title="Manufactured Year"
+              searchParam={SearchFiltersParam.MANUFACTURED_YEAR}
+              items={manufacturedYears}
+            />
+            <DropdownFilter
+              title="Manufacturer Company"
+              searchParam={SearchFiltersParam.MANUFACTURER_COMPANY}
+              items={manufacturerCompanies}
+            />
+            <CheckboxFilter
+              title="Condition"
+              searchParam={SearchFiltersParam.CONDITION}
+              items={conditionOptions}
+            />
+            <CheckboxFilter
+              title="Engine Type"
+              searchParam={SearchFiltersParam.ENGINE_TYPE}
+              items={engineTypeOptions}
+            />
+            <CheckboxFilter
+              title="Fuel Type"
+              searchParam={SearchFiltersParam.FUEL_TYPE}
+              items={fuelTypeOptions}
+            />
+          </>
+        )}
       </Card>
-      {/* Active Filters */}
-      {activeCategoryCount > 0 && <ActiveFitersCard />}
+
+      {!isLoading && activeCategoryCount > 0 && (
+        <ActiveFitersCard
+          categories={categoriesResponse?.data || []}
+          subCategories={matchedCategory?.subCategories || []}
+        />
+      )}
     </div>
   );
 }

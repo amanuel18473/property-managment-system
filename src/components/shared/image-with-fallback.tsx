@@ -7,9 +7,11 @@ type FallbackImageProps = ImageProps & {
   fallbackSrc?: string;
 };
 
+const universalLoader = ({ src }: { src: string }) => src;
+
 export default function ImageWithFallback({
   src,
-  fallbackSrc = "/placeholder.png",
+  fallbackSrc = "/placeholder.svg",
   alt,
   ...props
 }: FallbackImageProps) {
@@ -21,6 +23,8 @@ export default function ImageWithFallback({
       src={imgSrc}
       alt={alt}
       quality={100}
+      loader={universalLoader}
+      unoptimized
       onError={() => setImgSrc(fallbackSrc)}
     />
   );

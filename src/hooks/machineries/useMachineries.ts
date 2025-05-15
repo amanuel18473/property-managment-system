@@ -6,10 +6,39 @@ import {
   updateMachinery,
   deleteMachinery,
 } from "@/services/machinery-service";
+import { SearchFiltersParam } from "@/types/search-filters-param.enum";
+import { useMachineryFilterParams } from "./useMachineryFilterParams";
 
-//**======== get all machineries ======== */
-export const useMachineryList = () =>
-  useQuery({ queryKey: ["machinery"], queryFn: getAllMachinery });
+type MachineryFilters = Partial<Record<SearchFiltersParam, string>>;
+
+//**======== get all / filtered machineries ======== */
+export const useMachineryList = ({
+  limit,
+  search,
+  page = 1,
+  categoryId,
+  subcategory,
+}: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  categoryId?: string;
+  subcategory?: { id: string; name: string }[];
+  filters?: MachineryFilters;
+}) => {
+  const filters = useMachineryFilterParams();
+
+  return useQuery({
+    queryKey: [
+      "machinery",
+      page,
+      categoryId,
+      subcategory,
+      filters ? JSON.stringify(filters) : null,
+    ],
+    queryFn: () => getAllMachinery({ categoryId, filters, subcategory }),
+  });
+};
 
 //**======== get a single machinery ======== */
 export const useMachinery = (id: string) =>

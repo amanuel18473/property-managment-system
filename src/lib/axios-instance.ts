@@ -61,5 +61,13 @@ axiosInstance.interceptors.request.use(
 //     return Promise.reject(error);
 //   }
 // );
+export const axiosAuthInstance = axios.create({
+  baseURL: process.env.NEXTAUTH_URL,
+  withCredentials: true,
+  headers: {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  },
+});
 
 export default axiosInstance;

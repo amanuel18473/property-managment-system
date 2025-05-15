@@ -96,7 +96,6 @@ export default function MachineryPage() {
     });
   }, [machineries, searchQuery, statusFilter, categoryFilter]);
 
-  // Get columns with handlers passed in
   const columns = getMachineryColumns(handleEditMachinery, (id: string) =>
     setDeleteMachineryId(id)
   );

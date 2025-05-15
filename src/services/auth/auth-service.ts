@@ -1,5 +1,5 @@
 "use server";
-import axiosInstance from "@/lib/axios-instance";
+import { axiosAuthInstance } from "@/lib/axios-instance";
 import { removeAuthCookies, setAuthCookies } from "../../lib/cookie-handler";
 import { RegistrationObject } from "@/lib/validation/registration-validation";
 import { LoginObject } from "@/lib/validation/login-validation";
@@ -37,7 +37,7 @@ export async function loginHandler(data: LoginObject): Promise<AuthResponse> {
       };
     }
 
-    const response = await axiosInstance.post("/auths/login", data);
+    const response = await axiosAuthInstance.post("/auths/login", data);
     const { success, user, accessToken, message } = response.data || {};
 
     if (!success || !user || !accessToken) {
@@ -100,7 +100,7 @@ export async function registerationHandler(
   data: RegistrationObject
 ): Promise<AuthResponse> {
   try {
-    const response = await axiosInstance.post("/auths/register", data);
+    const response = await axiosAuthInstance.post("/auths/register", data);
 
     const { success, message, activationToken } = response.data;
 
@@ -147,7 +147,7 @@ export async function activateAccount(
   activationToken: string
 ): Promise<AuthResponse> {
   try {
-    const response = await axiosInstance.post("/auths/activate-user", {
+    const response = await axiosAuthInstance.post("/auths/activate-user", {
       activation_code: activationCode,
       activation_token: activationToken,
     });
@@ -172,7 +172,7 @@ export async function activateAccount(
 
 export async function logoutHandler() {
   try {
-    const response = await axiosInstance.post("/auths/logout");
+    const response = await axiosAuthInstance.post("/auths/logout");
     console.log("Logout response:", response);
 
     if (response.status === 200) {
@@ -212,7 +212,7 @@ export async function forgotPasswordHandler(data: {
       };
     }
 
-    const response = await axiosInstance.post("/auths/forget", data);
+    const response = await axiosAuthInstance.post("/auths/forget", data);
     const { success, message } = response.data || {};
 
     if (!success || !message) {
@@ -258,7 +258,7 @@ export async function resetNewPasswordHandler({
   newPassword: string;
 }): Promise<AuthResponse> {
   try {
-    const res = await axiosInstance.post("/auths/reset-password", {
+    const res = await axiosAuthInstance.post("/auths/reset-password", {
       token,
       new_password: newPassword,
     });
