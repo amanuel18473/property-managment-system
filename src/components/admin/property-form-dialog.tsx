@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, FieldErrors, UseFormRegister } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,6 +9,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import {
   Select,
@@ -19,36 +20,33 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { PropertyItemss } from "@/types/property.type";
+import { Property } from "@/types/property.type";
 
 import FormInput from "@/components/shared/form-input";
 import { propertySchema } from "@/lib/validation/property-validation";
 
 interface PropertyDialogProps {
-  onSave: (data: Partial<PropertyItemss>) => void;
-  initialData?: PropertyItemss | null;
+  onSave: (data: Partial<Property>) => void;
+  initialData?: Property | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-const DEFAULT_VALUES: Partial<PropertyItemss> = {
-  title: "",
-  price: "",
-  address: "",
-  city: "",
-  images: [],
+const DEFAULT_VALUES: Partial<Property> = {
+  name: "",
+  price: 0,
+  address: { street: "", city: "", country: "" },
   description: "",
-  features: [],
-  rating: 0,
-  views: 0,
   area: "",
   status: "Buy",
-  agent: {
-    name: "",
-    phone: "",
-    email: "",
-    company: "",
-  },
+  agency: { id: "", name: "", contact: { phone: "", email: "" } },
+  rooms: { total: 0, bedrooms: 0, bathrooms: 0 },
+  additionalFeatures: [],
+  location: { latitude: 0, longitude: 0 },
+  images: [],
+  furnished: "",
+  floor: 0,
+  duration: { startDate: new Date().toISOString(), endDate: new Date().toISOString() },
 };
 
 export function PropertyFormDialog({
@@ -76,7 +74,7 @@ export function PropertyFormDialog({
     reset(defaultValues);
   }, [defaultValues, reset]);
 
-  const onSubmit = (data: Partial<PropertyItemss>) => {
+  const onSubmit = (data: Partial<Property>) => {
     onSave(data);
     onOpenChange(false);
   };
@@ -86,35 +84,47 @@ export function PropertyFormDialog({
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{initialData ? "Edit" : "Add New"} Property</DialogTitle>
+          <DialogDescription>
+            {initialData
+              ? "Edit the details of the selected property."
+              : "Fill in the details to add a new property."}
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <FormInput
-              label="Title"
-              {...register("title")}
-              error={errors.title?.message}
-              placeholder="Enter property title"
+              label="Name"
+              {...register("name")}
+              error={errors.name?.message}
+              placeholder="Enter property name"
             />
             <FormInput
               label="Price"
               {...register("price")}
               error={errors.price?.message}
               placeholder="Enter price"
+              type="number"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <FormInput
-              label="Address"
-              {...register("address")}
-              error={errors.address?.message}
-              placeholder="Enter address"
+              label="Street"
+              {...register("address.street")}
+              error={errors.address?.street?.message}
+              placeholder="Enter street"
             />
             <FormInput
               label="City"
-              {...register("city")}
-              error={errors.city?.message}
+              {...register("address.city")}
+              error={errors.address?.city?.message}
               placeholder="Enter city"
+            />
+            <FormInput
+              label="Country"
+              {...register("address.country")}
+              error={errors.address?.country?.message}
+              placeholder="Enter country"
             />
           </div>
 
@@ -164,7 +174,7 @@ export function PropertyFormDialog({
             </div>
           </div>
 
-          <AgentFields register={register} errors={errors.agent} />
+          <AgentFields register={register} errors={errors} />
 
           <div className="flex justify-end gap-2">
             <Button
@@ -184,33 +194,39 @@ export function PropertyFormDialog({
   );
 }
 
-function AgentFields({ register, errors }: any) {
+function AgentFields({
+  register,
+  errors,
+}: {
+  register: UseFormRegister<Partial<Property>>;
+  errors: FieldErrors<Partial<Property>>;
+}) {
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-2 gap-4">
         <FormInput
           label="Agent Name"
-          {...register("agent.name")}
-          error={errors?.name?.message}
+          {...register("agency.contact.name")}
+          error={errors.agency?.contact?.name?.message}
           placeholder="Agent Name"
         />
         <FormInput
           label="Agent Phone"
-          {...register("agent.phone")}
-          error={errors?.phone?.message}
+          {...register("agency.contact.phone")}
+          error={errors.agency?.contact?.phone?.message}
           placeholder="Agent Phone"
         />
         <FormInput
           label="Agent Email"
-          {...register("agent.email")}
-          error={errors?.email?.message}
+          {...register("agency.contact.email")}
+          error={errors.agency?.contact?.email?.message}
           placeholder="Agent Email"
           type="email"
         />
         <FormInput
           label="Agent Company"
-          {...register("agent.company")}
-          error={errors?.company?.message}
+          {...register("agency.name")}
+          error={errors.agency?.name?.message}
           placeholder="Agent Company"
         />
       </div>

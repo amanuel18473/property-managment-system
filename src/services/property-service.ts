@@ -5,13 +5,13 @@ const propertyBaseUrl = "/properties";
 
 export const getAllProperties = async (): Promise<Property[]> => {
   const res = await axiosInstance.get(propertyBaseUrl);
-  return res.data.property; // assuming `property` key based on your code
+  return res.data.doc; // assuming `property` key based on your code
 };
 export const getPropertiesByCategoryId = async (
   categoryId: string
 ): Promise<Property[]> => {
   const response = await axiosInstance.get(`/properties/property/${categoryId}`);
-  return response.data.properties;
+  return response.data.doc;
 };
 // export const getPropertiesByCategoryId = async (categoryId: string): Promise<Property> => {
 //   const res = await axiosInstance.get(`/properties/property/${categoryId}`);

@@ -71,6 +71,8 @@ export async function middleware(req: NextRequest) {
     response.cookies.delete(tokenNames.REFRESH_TOKEN);
     return response;
   }
+      // return NextResponse.next();
+
 }
 
 export const config = {

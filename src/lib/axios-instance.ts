@@ -1,4 +1,6 @@
+import { tokenNames } from "@/middleware";
 import axios from "axios";
+import Cookies from "universal-cookie";
 
 const axiosInstance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_BASE_URL,
@@ -8,19 +10,20 @@ const axiosInstance = axios.create({
     Accept: "application/json",
   },
 });
+console.log("Axios Base URL:", axiosInstance.defaults.baseURL);
 
 axiosInstance.interceptors.request.use(
   (config) => {
     // Optional: if you're using non-HttpOnly tokens, set auth header here
-    // const cookies = new Cookies();
-    // const accessToken = cookies.get(tokenNames.ACCESS_TOKEN);
-    // if (accessToken) {
-    //   config.headers["Authorization"] = `Bearer ${accessToken}`;
-    // }
+    const cookies = new Cookies();
+    const accessToken = cookies.get(tokenNames.ACCESS_TOKEN);
+    if (accessToken) {
+      config.headers["Authorization"] = `Bearer ${accessToken}`;
+    }
 
     return config;
   },
-  (error) => Promise.reject(error)
+  // (error) => Promise.reject(error)
 );
 
 // axiosInstance.interceptors.response.use(

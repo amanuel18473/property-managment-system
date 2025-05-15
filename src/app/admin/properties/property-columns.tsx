@@ -1,8 +1,8 @@
+import { Property } from "@/types/property.type";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { PropertyItemss } from "@/types/property.type";
 import {
   TooltipContent,
   TooltipProvider,
@@ -10,22 +10,19 @@ import {
 } from "@radix-ui/react-tooltip";
 import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, Pencil, Trash2 } from "lucide-react";
-import React from "react";
 
 export const getPropertyColumns = (
-  handleEditProperty: (property: PropertyItemss) => void,
+  handleEditProperty: (property: Property) => void,
   setDeletePropertyId: (id: string) => void
-): ColumnDef<PropertyItemss>[] => [
+): ColumnDef<Property>[] => [
   {
-    accessorKey: "title",
+    accessorKey: "name",
     header: ({ column }) => (
       <Button variant="ghost" onClick={() => column.toggleSorting()}>
-        Title <ArrowUpDown className="ml-2 h-4 w-4" />
+        Name <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),
-    cell: ({ row }) => (
-      <div className="font-medium">{row.getValue("title")}</div>
-    ),
+    cell: ({ row }) => <div className="font-medium">{row.getValue("name")}</div>,
   },
   {
     accessorKey: "status",
@@ -53,7 +50,7 @@ export const getPropertyColumns = (
     id: "actions",
     header: () => <p className="text-sm font-medium">Actions</p>,
     cell: ({ row }) => {
-      const machinery = row.original;
+      const property = row.original;
       return (
         <div className="flex gap-2 justify-end">
           <TooltipProvider>
@@ -62,7 +59,7 @@ export const getPropertyColumns = (
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => handleEditProperty(machinery)}
+                  onClick={() => handleEditProperty(property)}
                 >
                   <Pencil className="h-4 w-4" />
                 </Button>
@@ -79,7 +76,7 @@ export const getPropertyColumns = (
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => setDeletePropertyId(machinery.id)}
+                  onClick={() => setDeletePropertyId(property.id)}
                   className="text-red-500 hover:text-red-700"
                 >
                   <Trash2 className="h-4 w-4" />

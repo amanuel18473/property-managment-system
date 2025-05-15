@@ -1,6 +1,8 @@
 "use server";
 
+import { tokenNames } from "@/middleware";
 import { cookies } from "next/headers";
+// import Cookies from "universal-cookie";
 
 export async function setAuthCookies(
   name = "access_token",
@@ -15,6 +17,10 @@ export async function setAuthCookies(
     maxAge: 1 * 60 * 60,
     ...options,
   });
+}
+export async function getAccessToken(): Promise<string | undefined> {
+  const cookieStore = await cookies();
+  return cookieStore.get(tokenNames.ACCESS_TOKEN)?.value;
 }
 
 export async function getAuthCookie(name = "accessToken") {
