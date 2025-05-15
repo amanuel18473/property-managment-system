@@ -5,16 +5,14 @@ export type Property = {
   status: string;
   price: number;
   currency: string;
-  area:string;
+  area: string;
   rooms?: {
     total: number;
     bedrooms: number;
     bathrooms: number;
+    bedRooms?: number;
+    bathRooms?: number;
   };
-  // area: {
-  //   value: number;
-  //   unit: string;
-  // };
   agency: {
     id: string;
     name: string;
@@ -35,9 +33,15 @@ export type Property = {
     longitude: number;
   };
   category?: {
-    id:string;
+    id: string;
     name: string;
     slug?: string;
   };
-  images?: string[]; 
+  images?: string[];
+  furnished?: string;
+  floor?: number;
+  duration?: {
+    startDate: string;
+    endDate: string;
+  };
 };
