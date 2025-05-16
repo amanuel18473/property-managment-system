@@ -13,8 +13,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Category, CategoryType } from "@/types/category";
-import { createCategory, getAllCategories, updateCategory } from "@/services/category.service";
+import { createCategory, getAllCategories, updateCategory, deleteCategory } from "@/services/category.service";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
 export function CategoryManagement() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -22,16 +23,22 @@ export function CategoryManagement() {
   const [categoryName, setCategoryName] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const data = await getAllCategories();
-        setCategories(data);
-      } catch (error) {
-        console.error("Failed to fetch categories:", error);
-      }
-    };
+  const fetchCategories = async () => {
+     setIsLoading(true); 
+    try {
+      const data = await getAllCategories();
+      setCategories(data);
+    } catch (error) {
+      console.error("Failed to fetch categories:", error);
+    } finally {
+    setIsLoading(false); // hide spinner
+  }
+  };
+   useEffect(() => {
     fetchCategories();
   }, []);
 
@@ -42,11 +49,13 @@ export function CategoryManagement() {
   };
 
   const handleCreateCategory = async () => {
+    setIsLoading(true);
     try {
       console.log("Creating category with:", { categoryName, selectedType }); // Debug log
       const created = await createCategory(categoryName, selectedType);
       setCategories((prev) => [...prev, created]);
       resetForm();
+      await fetchCategories();
     } catch (error) {
       type AxiosError = {
         response?: {
@@ -64,6 +73,8 @@ export function CategoryManagement() {
         fullError: error, // Log the full error object for debugging
       });
       alert("Failed to create category. Please check the server.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -75,27 +86,37 @@ export function CategoryManagement() {
   };
 
   const handleUpdateCategory = async () => {
-    if (!editingCategory || !editingCategory._id) {
-      console.error("Editing category or its ID is missing.");
-      return;
-    }
+    if (!editingCategory || !editingCategory._id) return;
+    setIsLoading(true);
     try {
-      console.log("Updating category with:", { id: editingCategory._id, name: categoryName });
-      const updated = await updateCategory(editingCategory._id, categoryName, selectedType);
-      setCategories((prev) =>
-        prev.map((cat) =>
-          cat._id === editingCategory._id ? { ...cat, name: updated.name } : cat
-        )
-      );
+      await updateCategory(editingCategory._id, categoryName, selectedType);
       resetForm();
+      await fetchCategories();
     } catch (error) {
-      console.error("Update failed:", error);
       alert("Failed to update category. Please check the server.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const handleDeleteCategory = (id: string) => {
-    setCategories((prev) => prev.filter((cat) => cat.id !== id));
+  const handleDeleteCategory = (category: Category) => {
+    setCategoryToDelete(category);
+    setDeleteDialogOpen(true);
+  };
+
+  const confirmDeleteCategory = async () => {
+    if (!categoryToDelete || !categoryToDelete._id) return;
+    setIsLoading(true);
+    setDeleteDialogOpen(false); // Close dialog immediately after clicking Delete
+    try {
+      await deleteCategory(categoryToDelete._id);
+      setCategoryToDelete(null);
+      await fetchCategories();
+    } catch {
+      alert("Failed to delete category. Please check the server.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const filteredCategories = categories.filter((cat) => cat.type === selectedType);
@@ -142,14 +163,15 @@ export function CategoryManagement() {
           </DialogContent>
         </Dialog>
       </div>
-
-     <div className="grid gap-4">
-  {filteredCategories.length === 0 ? (
+<div className="grid gap-4">
+  {isLoading ? (
+    <LoadingSpinner />
+  ) : filteredCategories.length === 0 ? (
     <p className="text-center text-muted-foreground py-4">No categories found</p>
   ) : (
     filteredCategories.map((category) => (
       <div
-        key={category._id} // Use `_id` as the unique key
+        key={category._id}
         className="flex items-center justify-between p-4 border rounded-lg"
       >
         <div>
@@ -160,7 +182,7 @@ export function CategoryManagement() {
           <Button variant="ghost" size="icon" onClick={() => handleEditCategory(category)}>
             <Pencil className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" onClick={() => handleDeleteCategory(category.id)}>
+          <Button variant="ghost" size="icon" onClick={() => handleDeleteCategory(category)}>
             <Trash2 className="h-4 w-4" />
           </Button>
         </div>
@@ -168,6 +190,24 @@ export function CategoryManagement() {
     ))
   )}
 </div>
+
+
+{/* Delete Confirmation Dialog */}
+<Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Are you sure you want to delete this category?</DialogTitle>
+    </DialogHeader>
+    <div className="flex justify-end gap-2 mt-4">
+      <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
+        Cancel
+      </Button>
+      <Button variant="destructive" onClick={confirmDeleteCategory}>
+        Delete
+      </Button>
+    </div>
+  </DialogContent>
+</Dialog>
     </div>
   );
 }

@@ -23,7 +23,8 @@ export const getPropertyById = async (id: string): Promise<Property> => {
   return res.data;
 };
 
-export const createProperty = async (data: Property) => {
+// Accepts custom payload for create
+export const createProperty = async (data: any) => {
   const res = await axiosInstance.post(propertyBaseUrl, data);
   return res.data;
 };

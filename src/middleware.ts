@@ -55,22 +55,22 @@ export async function middleware(req: NextRequest) {
   //     }
 
       return NextResponse.next();
-    }
+  //   }
 
-    if (isProtected(pathname)) {
-      const loginUrl = req.nextUrl.clone();
-      loginUrl.pathname = "/login";
-      // loginUrl.searchParams.set("from", pathname);
-      return NextResponse.redirect(loginUrl);
-    }
+  //   if (isProtected(pathname)) {
+  //     const loginUrl = req.nextUrl.clone();
+  //     loginUrl.pathname = "/login";
+  //     // loginUrl.searchParams.set("from", pathname);
+  //     return NextResponse.redirect(loginUrl);
+  //   }
 
-    return NextResponse.next();
-  } catch (err) {
-    const response = NextResponse.redirect(new URL("/login", req.url));
-    response.cookies.delete(tokenNames.ACCESS_TOKEN);
-    response.cookies.delete(tokenNames.REFRESH_TOKEN);
-    return response;
-  }
+  //   return NextResponse.next();
+  // } catch (err) {
+  //   const response = NextResponse.redirect(new URL("/login", req.url));
+  //   response.cookies.delete(tokenNames.ACCESS_TOKEN);
+  //   response.cookies.delete(tokenNames.REFRESH_TOKEN);
+  //   return response;
+  // }
       // return NextResponse.next();
 
 }
