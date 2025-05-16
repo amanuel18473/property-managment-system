@@ -21,6 +21,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Property } from "@/types/property.type";
+import { useCategories } from "@/hooks/properties/useCategories";
 
 import FormInput from "@/components/shared/form-input";
 import { propertySchema } from "@/lib/validation/property-validation";
@@ -40,13 +41,14 @@ const DEFAULT_VALUES: Partial<Property> = {
   area: "",
   status: "Buy",
   agency: { id: "", name: "", contact: { phone: "", email: "" } },
-  rooms: { total: 0, bedrooms: 0, bathrooms: 0 },
+  rooms: { bedRooms: 0, bathRooms: 0 },
   additionalFeatures: [],
-  location: { latitude: 0, longitude: 0 },
+  location: "",
   images: [],
   furnished: "",
   floor: 0,
   duration: { startDate: new Date().toISOString(), endDate: new Date().toISOString() },
+  category: { id: "", name: "" },
 };
 
 export function PropertyFormDialog({
@@ -55,6 +57,8 @@ export function PropertyFormDialog({
   open,
   onOpenChange,
 }: PropertyDialogProps) {
+  const { data: categories = [] } = useCategories();
+
   const defaultValues = useMemo(() => {
     return initialData ?? DEFAULT_VALUES;
   }, [initialData]);
@@ -169,6 +173,40 @@ export function PropertyFormDialog({
               {errors.status?.message && (
                 <span className="text-sm text-red-500">
                   {errors.status.message}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="category">Category</Label>
+              <Controller
+                control={control}
+                name="category.id"
+                render={({ field }) => (
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Array.isArray(categories) && categories
+                        .filter((cat: any) => cat.type === "Property")
+                        .map((cat: any) => (
+                          <SelectItem key={cat._id || cat.id} value={cat._id || cat.id}>
+                            {cat.name}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              {errors.category?.id && (
+                <span className="text-sm text-red-500">
+                  {errors.category.id.message}
                 </span>
               )}
             </div>

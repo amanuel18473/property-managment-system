@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import axiosInstance from "@/lib/axios-instance";
+import { deleteCategory } from "@/services/category.service";
 
 interface Category {
   _id: string;
@@ -22,7 +23,7 @@ export const useCategories = () => {
         console.log("Fetching categories from:", `${axiosInstance.defaults.baseURL}/categoris`);
         const {data}= await axiosInstance.get<CategoriesResponse>("/categoris");
         console.log("Categories response:", data); // Debug log
-        return data?.categories;
+        return data?.doc;
       } catch (error: any) {
         console.error("Error fetching categories:", {
           message: error.message,
@@ -36,4 +37,10 @@ export const useCategories = () => {
     retry: 1, // Only retry once on failure
     staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
   });
+};
+
+export const useDeleteCategory = () => {
+  return async (id: string) => {
+    await deleteCategory(id);
+  };
 };

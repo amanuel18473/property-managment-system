@@ -1,17 +1,14 @@
 export type Property = {
   id: string;
   name: string;
-  type: string;
+  type?: string;
   status: string;
   price: number;
   currency: string;
   area: string;
-  rooms?: {
-    total: number;
-    bedrooms: number;
-    bathrooms: number;
-    bedRooms?: number;
-    bathRooms?: number;
+  rooms: {
+    bedRooms: number;
+    bathRooms: number;
   };
   agency: {
     id: string;
@@ -28,17 +25,14 @@ export type Property = {
     country: string;
   };
   additionalFeatures: string[];
-  location: {
-    latitude: number;
-    longitude: number;
-  };
-  category?: {
+  location: string; // Changed to Google Maps URL string
+  category: {
     id: string;
-    name: string;
+    name?: string;
     slug?: string;
   };
-  images?: string[];
-  furnished?: string;
+  images: string[];
+  furnished: string;
   floor?: number;
   duration?: {
     startDate: string;

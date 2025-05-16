@@ -15,11 +15,17 @@ export default function PropertyCard({
   item,
   variant = "grid",
 }: PropertyCardProps) {
-  const images =
-    item.images?.length || item.images?.length
-      ? item.images || item.images || []
-      : ["/placeholder.jpg"]; // Make sure you have this image in your public folder
-console.log(item);
+  // Sanitize images: only allow valid URLs or paths, fallback to placeholder
+  const images = Array.isArray(item.images) && item.images.length > 0
+    ? item.images.filter(
+        (img) =>
+          typeof img === "string" &&
+          img.trim() !== "" &&
+          (img.startsWith("/") || img.startsWith("http"))
+      )
+    : ["/placeholder.jpg"];
+  if (images.length === 0) images.push("/placeholder.jpg");
+
   const categoryName = item.category?.name || "Unknown";
 
   const [isBookmarked, setIsBookmarked] = useState(false);
@@ -96,10 +102,10 @@ console.log(item);
         </div>
 
         <div className="text-sm font-bold text-blue-800 flex items-center gap-1">
-          ETB {item.price} ;
+          ETB {item.price}
         </div>
          <div className="text-sm font-bold text-blue-800 flex items-center gap-1">
-           {categoryName} ;
+           {categoryName}
         </div>
 
         {/* <div className="flex items-center gap-2 text-xs text-gray-600">
@@ -119,8 +125,8 @@ console.log(item);
               {typeof item.area === "number" ? " sq.m" : ""}
             </span> 
               <>
-                <span className="flex items-center gap-1">🛏 {item.rooms?.bedrooms}</span>
-                <span className="flex items-center gap-1">🛁 {item.rooms?.bathrooms}</span>
+                <span className="flex items-center gap-1">🛏 {item.rooms?.bathRooms}</span>
+                <span className="flex items-center gap-1">🛁 {item.rooms?.bedRooms}</span>
               </>
             
           </div>

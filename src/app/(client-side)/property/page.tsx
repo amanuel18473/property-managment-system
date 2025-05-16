@@ -131,19 +131,7 @@ export default function PropertyPage() {
               <NoResults />
             ) : (
               <>
-                <Grid
-                  items={filteredItems.map((item) => ({
-                    id: item.id,
-                    name: item.name,
-                    price: `${item.price} ${item.currency}`,
-                    status: item.status,
-                    imageUrl: item.images ?? [], // fallback to empty array if missing
-                    location: `${item.address.city}, ${item.address.country}`,
-                    area: item.area ?? [],
-                    beds: item.rooms?.bedrooms,
-                    showers: item.rooms?.bathrooms,
-                  }))}
-                />
+                <Grid items={filteredItems} />
 
                 <div className="flex justify-end items-center gap-2 mt-6">
                   {[1, 2, 3, 4].map((num) => (
