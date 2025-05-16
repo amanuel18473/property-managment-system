@@ -1,23 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import Cookies from "universal-cookie";
 import LanguageChoice from "../shared/language-choice";
-import { tokenNames } from "@/middleware";
 import toast from "react-hot-toast";
 import { logoutHandler } from "@/services/auth/auth-service";
 import { useRouter } from "next/navigation";
+import { useAuthContext } from "@/context/auth-provider";
 
 export default function HeroNavbar() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const cookies = new Cookies();
+  const { isAuthenticated, setIsAuthenticated, setUser, setAccessToken } =
+    useAuthContext();
   const router = useRouter();
-
-  useEffect(() => {
-    const token = cookies.get(tokenNames.ACCESS_TOKEN);
-    setIsAuthenticated(!!token);
-  }, []);
 
   const handleLogout = async () => {
     console.log("🚪 Logging out...");
@@ -28,7 +21,11 @@ export default function HeroNavbar() {
       if (res.success) {
         toast.success(res.message || "Logout successful");
         console.log(" Logout successful:", res);
+
+        setUser(null);
+        setAccessToken(null);
         setIsAuthenticated(false);
+
         router.replace("/login");
       } else {
         toast.error(res.message || "Logout failed. Please try again.");
@@ -43,7 +40,6 @@ export default function HeroNavbar() {
   return (
     <nav className="w-full bg-transparent py-4 px-6">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
-        {/* Logo */}
         <Link
           href="/"
           className="text-primary-yellow text-2xl font-extrabold tracking-wide"
@@ -51,7 +47,6 @@ export default function HeroNavbar() {
           Trust Properties
         </Link>
 
-        {/* Right Side Links */}
         <div className="flex items-center gap-6">
           <Link
             href="/about-us"
@@ -66,10 +61,8 @@ export default function HeroNavbar() {
             Contact Us
           </Link>
 
-          {/* Language Selector */}
           <LanguageChoice />
 
-          {/* Auth Links */}
           {isAuthenticated ? (
             <button
               onClick={handleLogout}

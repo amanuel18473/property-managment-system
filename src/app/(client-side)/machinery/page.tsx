@@ -14,7 +14,7 @@ export default function MachineryListingPage() {
     availabilityType: "",
   });
   const { selectedCategory, selectedSubCategories } =
-    useMachineryFilterContext(); // This should be replaced with the actual selected category from the context or props
+    useMachineryFilterContext();
   const { data: machineryResponse, isLoading } = useMachineryList({
     categoryId: selectedCategory?.id,
     subcategory: selectedSubCategories,

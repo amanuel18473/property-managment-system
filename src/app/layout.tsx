@@ -4,6 +4,7 @@ import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import QueryProvider from "@/components/providers/QueryProvider";
 import { MachineryFilterProvider } from "@/context/machinery-filter-context";
+import { AuthProvider } from "@/context/auth-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -74,9 +75,11 @@ export default function RootLayout({
       >
         <Toaster position="top-center" reverseOrder={false} />
 
-        <QueryProvider>
-          <MachineryFilterProvider>{children}</MachineryFilterProvider>
-        </QueryProvider>
+        <AuthProvider>
+          <QueryProvider>
+            <MachineryFilterProvider>{children}</MachineryFilterProvider>
+          </QueryProvider>
+        </AuthProvider>
       </body>
     </html>
   );

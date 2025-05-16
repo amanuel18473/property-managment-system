@@ -3,7 +3,7 @@
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import toast from "react-hot-toast";
@@ -22,10 +22,21 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { XCircle, Mail, Lock, Loader2, EyeOff, Eye } from "lucide-react";
+import { useAuthContext } from "@/context/auth-provider";
+import { jwtDecode } from "jwt-decode";
+import { DecodedToken } from "@/middleware";
 
 export default function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  const {
+    isAuthenticated,
+    setIsAuthenticated,
+    setUser,
+    setAccessToken,
+    accessToken,
+  } = useAuthContext();
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -45,21 +56,51 @@ export default function LoginForm() {
 
     try {
       const result = await loginHandler(data);
+      console.warn("login result", result);
 
       if (!result.success) {
+        setIsAuthenticated(false);
         toast.error(result.message || "Login failed. Please try again.");
         return;
       }
+      const {
+        user,
+        accessToken: token,
+        message,
+        status,
+        statusCode,
+        statusText,
+      } = result;
 
-      toast.success(result.message || "Login successful.");
+      if (user && token) {
+        const { role } = jwtDecode<DecodedToken>(token);
+        setAccessToken(token);
+
+        console.log("login result", result);
+        console.log("accessToken", accessToken);
+
+        // setIsAdmin(role === "admin");
+
+        // setUser(user);
+        setIsAuthenticated(true);
+
+        toast.success(message || "Login successful.");
+      }
       router.replace(callbackUrl);
     } catch (error: any) {
+      setIsAuthenticated(false);
+      setUser(null);
       console.error("Login error:", error);
       toast.error(error?.message || "Unexpected error during login.");
     } finally {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    console.log("login page");
+    console.log("isAuthenticated", isAuthenticated);
+  }, [isAuthenticated]);
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gray-50">

@@ -2,7 +2,6 @@
 
 import { tokenNames } from "@/middleware";
 import { cookies } from "next/headers";
-// import Cookies from "universal-cookie";
 
 export async function setAuthCookies(
   name = "access_token",
@@ -14,6 +13,7 @@ export async function setAuthCookies(
     path: "/",
     secure: true,
     sameSite: "strict",
+    httpOnly: true,
     maxAge: 1 * 60 * 60,
     ...options,
   });
