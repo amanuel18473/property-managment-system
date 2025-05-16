@@ -102,10 +102,10 @@ export default function PropertyCard({
         </div>
 
         <div className="text-sm font-bold text-blue-800 flex items-center gap-1">
-          ETB {item.price} ;
+          ETB {item.price}
         </div>
          <div className="text-sm font-bold text-blue-800 flex items-center gap-1">
-           {categoryName} ;
+           {categoryName}
         </div>
 
         {/* <div className="flex items-center gap-2 text-xs text-gray-600">
