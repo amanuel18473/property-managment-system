@@ -4,9 +4,9 @@ import { RegistrationObject } from "@/lib/validation/registration-validation";
 import { LoginObject } from "@/lib/validation/login-validation";
 import axios from "axios";
 import { User } from "@/types/user.type";
-import { setAuthCookies } from "@/lib/cookie-handler";
-import { DecodedToken, tokenNames } from "@/middleware";
-import { jwtDecode } from "jwt-decode";
+// import { setAuthCookies } from "@/lib/cookie-handler";
+// import { DecodedToken, tokenNames } from "@/middleware";
+// import { jwtDecode } from "jwt-decode";
 
 export type AuthResponse = {
   success: boolean;
@@ -42,15 +42,21 @@ export async function getMyProfile(): Promise<AuthResponse> {
         statusText: response.statusText,
       };
     }
-  } catch (error: any) {
-    const message =
-      error.response?.data?.message || error.message || "Profile fetch failed.";
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error)) {
+      return {
+        success: false,
+        message: error.response?.data?.message || "Profile fetch failed.",
+        statusCode: error.response?.status || 500,
+        statusText: error.response?.statusText,
+      };
+    }
 
     return {
       success: false,
-      message: message,
-      statusCode: error?.response?.status || 500,
-      statusText: error?.response?.statusText,
+      message: "Profile fetch failed.",
+      statusCode: 500,
+      statusText: "Internal Server Error",
     };
   }
 }
@@ -98,19 +104,21 @@ export async function loginHandler(data: LoginObject): Promise<AuthResponse> {
       statusCode: response.status,
       statusText: response.statusText,
     };
-  } catch (error: any) {
-    const statusCode = error?.response?.status ?? 500;
-    const message =
-      error?.response?.data?.message ||
-      error?.message ||
-      "Unexpected server error during login.";
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error)) {
+      return {
+        success: false,
+        message: error.response?.data?.message || "Login failed.",
+        statusCode: error.response?.status || 500,
+        statusText: error.response?.statusText,
+      };
+    }
 
     return {
       success: false,
-      message,
-      status: "fail",
-      statusCode,
-      statusText: error?.response?.statusText ?? "Internal Server Error",
+      message: "Login failed.",
+      statusCode: 500,
+      statusText: "Internal Server Error",
     };
   }
 }
@@ -179,13 +187,22 @@ export async function activateAccount(
       statusCode: response.status,
       statusText: response.statusText,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error)) {
+      return {
+        success: false,
+        status: "fail",
+        message: error.response?.data?.message || "Activation failed",
+        statusCode: error.response?.status || 500,
+        statusText: error.response?.statusText,
+      };
+    }
     return {
       success: false,
       status: "fail",
-      message: error?.response?.data?.message || "Activation failed",
-      statusCode: error?.response?.status || 500,
-      statusText: error?.response?.statusText,
+      message: "Activation failed",
+      statusCode: 500,
+      statusText: "Internal Server Error",
     };
   }
 }
@@ -201,16 +218,22 @@ export async function logoutHandler() {
     } else {
       return { ...response.data };
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.log("logoutHandler error", error);
-
-    const errorMessage =
-      error?.response?.data?.message || error.message || "Unknown error";
+    if (axios.isAxiosError(error)) {
+      return {
+        success: false,
+        message: error.response?.data?.message || "Unknown error",
+        statusCode: error.response?.status || 500,
+        statusText: error.response?.statusText,
+      };
+    }
 
     return {
       success: false,
-      message: errorMessage,
-      status: error?.response?.status || 500,
+      message: "Unknown error",
+      statusCode: 500,
+      statusText: "Internal Server Error",
     };
   }
 }
@@ -248,12 +271,19 @@ export async function forgotPasswordHandler(data: {
       statusCode: response.status,
       statusText: response.statusText,
     };
-  } catch (error: any) {
-    const statusCode = error?.response?.status ?? 500;
-    const message =
-      error?.response?.data?.message ||
-      error?.message ||
-      "Unexpected server error during password reset.";
+  } catch (error: unknown) {
+    let statusCode = 500;
+    let message = "Unexpected server error during password reset.";
+    let statusText = "Internal Server Error";
+
+    if (axios.isAxiosError(error)) {
+      statusCode = error.response?.status ?? 500;
+      message =
+        error.response?.data?.message ||
+        error.message ||
+        "Unexpected server error during password reset.";
+      statusText = error.response?.statusText ?? "Internal Server Error";
+    }
 
     if (process.env.NODE_ENV !== "production") {
       console.error("Password reset error details:", error);
@@ -263,7 +293,7 @@ export async function forgotPasswordHandler(data: {
       success: false,
       message,
       statusCode,
-      statusText: error?.response?.statusText ?? "Internal Server Error",
+      statusText,
     };
   }
 }
@@ -287,12 +317,20 @@ export async function resetNewPasswordHandler({
       statusCode: res.status,
       statusText: res.statusText,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error)) {
+      return {
+        success: false,
+        message: error.response?.data?.message || "Password reset failed.",
+        statusCode: error.response?.status || 500,
+        statusText: error.response?.statusText,
+      };
+    }
     return {
       success: false,
-      message: error.response?.data?.message || "Password reset failed.",
-      statusCode: error.response?.status || 500,
-      statusText: error.response?.statusText,
+      message: "Password reset failed.",
+      statusCode: 500,
+      statusText: "Internal Server Error",
     };
   }
 }

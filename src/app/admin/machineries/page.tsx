@@ -39,7 +39,7 @@ export default function MachineryPage() {
     return Array.from(new Set(machineries.map((item) => item.status)));
   }, [machineries]);
 
-  const handleSaveMachinery = (data: any) => {
+  const handleSaveMachinery = (data: MachineryItem) => {
     if (editingMachinery) {
       // Update existing machinery
       setMachineries(
@@ -51,7 +51,6 @@ export default function MachineryPage() {
     } else {
       // Add new machinery
       const newMachinery = {
-        id: Math.random().toString(36).substr(2, 9),
         ...data,
       };
       setMachineries([...machineries, newMachinery]);

@@ -3,7 +3,7 @@
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import toast from "react-hot-toast";
@@ -36,6 +36,7 @@ export default function LoginForm() {
     setUser,
     setAccessToken,
     accessToken,
+    setIsAdmin,
   } = useAuthContext();
 
   const router = useRouter();
@@ -63,14 +64,7 @@ export default function LoginForm() {
         toast.error(result.message || "Login failed. Please try again.");
         return;
       }
-      const {
-        user,
-        accessToken: token,
-        message,
-        status,
-        statusCode,
-        statusText,
-      } = result;
+      const { user, accessToken: token, message } = result;
 
       if (user && token) {
         const { role } = jwtDecode<DecodedToken>(token);
@@ -79,7 +73,7 @@ export default function LoginForm() {
         console.log("login result", result);
         console.log("accessToken", accessToken);
 
-        // setIsAdmin(role === "admin");
+        setIsAdmin(role === "admin");
 
         // setUser(user);
         setIsAuthenticated(true);
@@ -87,11 +81,15 @@ export default function LoginForm() {
         toast.success(message || "Login successful.");
       }
       router.replace(callbackUrl);
-    } catch (error: any) {
+    } catch (error: unknown) {
       setIsAuthenticated(false);
       setUser(null);
       console.error("Login error:", error);
-      toast.error(error?.message || "Unexpected error during login.");
+      if (error instanceof Error) {
+        toast.error(error.message || "Unexpected error during login.");
+      } else {
+        toast.error("Unexpected error during login.");
+      }
     } finally {
       setIsLoading(false);
     }

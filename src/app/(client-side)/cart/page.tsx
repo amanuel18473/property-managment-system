@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { ChevronLeft, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import Image from "next/image";

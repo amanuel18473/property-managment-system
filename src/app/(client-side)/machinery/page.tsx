@@ -9,16 +9,13 @@ import { Button } from "@/components/ui/button";
 
 export default function MachineryListingPage() {
   const [currentPage, setCurrentPage] = useState(1);
-  const [filters, setFilters] = useState({
-    category: "",
-    condition: "",
-    availabilityType: "",
-  });
+
   const { selectedCategory, selectedSubCategories } =
     useMachineryFilterContext();
   const { data: machineryResponse, isLoading } = useMachineryList({
     categoryId: selectedCategory?.id,
     subcategory: selectedSubCategories,
+    page: currentPage,
   });
 
   useEffect(() => {

@@ -10,7 +10,6 @@ import {
 } from "@/hooks/machineries/useMachineries";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { ItemDetailImageOverview } from "@/components/details/item-detail-image-overview";
-import { ItemDetailOverview } from "@/components/details/item-detail-overview";
 import { ItemDetailTabs } from "@/components/details/item-detail-tabs";
 import { Star, MapPinIcon } from "lucide-react";
 
@@ -33,7 +32,14 @@ export default function MachineryDetailPage() {
       <div className="relative">
         <ItemDetailImageOverview images={machinery.imageUrls} />
         <div className="relative -top-5 left-0 right-0 ">
-          <BookingNameCard {...machinery} />
+          <BookingNameCard
+            availabilityType={machinery.availabilityType}
+            category={machinery.category}
+            subCategory={machinery.subCategory}
+            location={machinery.location}
+            price={machinery.price as unknown as string}
+            name={machinery.name}
+          />
         </div>
       </div>
       {/* <ItemDetailOverview
@@ -83,6 +89,8 @@ export function BookingNameCard({
   rating?: string;
   views?: number;
 }) {
+  console.log("rating", rating);
+  console.log("views", views);
   return (
     <div className="flex flex-col md:flex-row justify-between items-center gap-4 p-4 bg-white rounded-xl shadow-md w-full max-w-5xl mx-auto">
       <div className="flex flex-col gap-2 w-full md:w-2/3">

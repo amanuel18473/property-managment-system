@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import toast from "react-hot-toast";
 import { Eye, EyeOff, Lock } from "lucide-react";
 
 import AuthInput from "@/components/shared/auth-input";
 import { Button } from "@/components/ui/button";
 import { resetNewPasswordHandler } from "@/services/auth/auth-service";
+import toast from "react-hot-toast";
+import { useRouter } from "next/router";
 
 type NewPasswordFormData = {
   password: string;
@@ -28,9 +28,13 @@ const schema = yup.object().shape({
     .oneOf([yup.ref("password")], "Passwords must match"),
 });
 
-export default function ResetNewPasswordPage({ params }) {
-  // const { token } = params;
-  // const router = useRouter();
+export default function ResetNewPasswordPage({
+  params,
+}: {
+  params: { token: string };
+}) {
+  const { token } = params;
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -43,21 +47,21 @@ export default function ResetNewPasswordPage({ params }) {
   });
 
   const onSubmit = async (data: NewPasswordFormData) => {
-    // try {
-    //   const result = await resetNewPasswordHandler({
-    //     token,
-    //     newPassword: data.password,
-    //   });
-    //   if (!result.success) {
-    //     toast.error(result.message);
-    //     return;
-    //   }
-    //   toast.success("Password reset successful. Please login.");
-    //   router.replace("/login");
-    // } catch (err: any) {
-    //   console.error("Error resetting password:", err);
-    //   toast.error("Something went wrong. Please try again.");
-    // }
+    try {
+      const result = await resetNewPasswordHandler({
+        token,
+        newPassword: data.password,
+      });
+      if (!result.success) {
+        toast.error(result.message);
+        return;
+      }
+      toast.success("Password reset successful. Please login.");
+      router.replace("/login");
+    } catch (err: unknown) {
+      console.error("Error resetting password:", err);
+      toast.error("Something went wrong. Please try again.");
+    }
   };
 
   return (

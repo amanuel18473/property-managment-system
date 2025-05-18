@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useFieldArray } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,6 +10,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -17,239 +19,391 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
-import { MachineryItem } from "@/types/machinery.interface";
+import { Input } from "@/components/ui/input";
+import {
+  CreateMachineryItem,
+  Condition,
+  AvailabilityType,
+  Status,
+} from "@/types/machinery.type";
 import { machineryValidationSchema } from "@/lib/validation/machinery-validation";
 import FormInput from "@/components/shared/form-input";
-import { Textarea } from "../ui/textarea";
+
+interface MachineryFormDialogProps {
+  onSave: (data: CreateMachineryItem) => void;
+  initialData?: CreateMachineryItem | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
 
 export function MachineryFormDialog({
   onSave,
   initialData,
   open,
   onOpenChange,
-}: {
-  onSave: (data: Partial<MachineryItem>) => void;
-  initialData?: MachineryItem | null;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
+}: MachineryFormDialogProps) {
   const {
     register,
     handleSubmit,
     reset,
-    setValue,
+    control,
+    watch,
     formState: { errors },
-  } = useForm<MachineryItem>({
+  } = useForm<CreateMachineryItem>({
     resolver: yupResolver(machineryValidationSchema),
     defaultValues: {
-      title: "",
-      description: "",
-      category: "construction",
+      name: "",
       brand: "",
       model: "",
-      status: "for_sale",
-      year: new Date().getFullYear(),
       price: 0,
-      rentPrice: 0,
-      locatedAt: "",
-      agent: {
+      quantity: 1,
+      condition: Condition.New,
+      videoUrl: undefined,
+      imageUrls: [""],
+      description: undefined,
+      availabilityType: AvailabilityType.Buy,
+      status: Status.Buy,
+      location: "",
+      category: "",
+      subCategory: "",
+      batch: {
+        isBatched: false,
+        serialNumber: undefined,
+      },
+      manufacturer: {
         name: "",
-        phone: "",
-        email: "",
         company: "",
+        year: "",
+      },
+      specification: {
+        fullType: undefined,
+        enginePower: undefined,
+        engineType: undefined,
       },
     },
   });
 
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "imageUrls",
+  });
+
+  const isBatched = watch("batch.isBatched");
+
   useEffect(() => {
     if (initialData) {
-      const formFields = [
-        "title",
-        "description",
-        "category",
-        "brand",
-        "model",
-        "status",
-        "year",
-        "price",
-        "rentPrice",
-        "locatedAt",
-        "agent",
-      ] as const;
-
-      formFields.forEach((key) => {
-        if (key in initialData) {
-          setValue(key, initialData[key]);
-        }
+      reset({
+        ...initialData,
+        imageUrls: initialData.imageUrls.length ? initialData.imageUrls : [""],
       });
-    }
-  }, [initialData, setValue]);
-
-  const onSubmit = (data: MachineryItem) => {
-    onSave(data);
-    onOpenChange(false);
-    if (!initialData) {
+    } else {
       reset();
     }
+  }, [initialData, reset]);
+
+  const onSubmit = (data: CreateMachineryItem) => {
+    onSave({
+      ...data,
+      imageUrls: data.imageUrls.filter((url) => url.trim() !== ""),
+    });
+    onOpenChange(false);
+    if (!initialData) reset();
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {initialData ? "Edit" : "Add New"} Machinery
           </DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          {/* Basic Info */}
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             <FormInput
-              label="Title"
-              type="text"
-              placeholder="Enter machinery title"
-              {...register("title")}
-              error={errors.title?.message}
+              placeholder="Enter name"
+              label="Name"
+              {...register("name")}
+              error={errors.name?.message}
             />
+            <FormInput
+              placeholder="Enter brand"
+              label="Brand"
+              {...register("brand")}
+              error={errors.brand?.message}
+            />
+            <FormInput
+              placeholder="Enter model"
+              label="Model"
+              {...register("model")}
+              error={errors.model?.message}
+            />
+          </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="category">Category</Label>
+          {/* Pricing and Condition */}
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <FormInput
+              placeholder="Enter price"
+              label="Price"
+              type="number"
+              step="0.01"
+              {...register("price")}
+              error={errors.price?.message}
+            />
+            <FormInput
+              placeholder="Enter quantity"
+              label="Quantity"
+              type="number"
+              {...register("quantity")}
+              error={errors.quantity?.message}
+            />
+            <div>
+              <Label>Condition</Label>
               <Select
-                onValueChange={(value) => setValue("category", value)}
-                defaultValue="construction"
+                {...register("condition")}
+                defaultValue={initialData?.condition || Condition.New}
+                onValueChange={(value) =>
+                  (control._formValues.condition = value as Condition)
+                }
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select category" />
+                  <SelectValue placeholder="Select condition" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="construction">Construction</SelectItem>
-                  <SelectItem value="agriculture">Agriculture</SelectItem>
-                  <SelectItem value="industrial">Industrial</SelectItem>
+                  {Object.values(Condition).map((condition) => (
+                    <SelectItem key={condition} value={condition}>
+                      {condition}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
-              {errors.category && (
+              {errors.condition && (
                 <span className="text-sm text-red-500">
-                  {errors.category.message}
+                  {errors.condition.message}
                 </span>
               )}
             </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="description">Description</Label>
-            <Textarea
-              id="description"
-              {...register("description")}
-              placeholder="Enter description"
+
+          {/* Status and Availability */}
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div>
+              <Label>Status</Label>
+              <Select
+                {...register("status")}
+                defaultValue={initialData?.status || Status.Buy}
+                onValueChange={(value) =>
+                  (control._formValues.status = value as Status)
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select status" />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.values(Status).map((status) => (
+                    <SelectItem key={status} value={status}>
+                      {status}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.status && (
+                <span className="text-sm text-red-500">
+                  {errors.status.message}
+                </span>
+              )}
+            </div>
+            <div>
+              <Label>Availability</Label>
+              <Select
+                {...register("availabilityType")}
+                defaultValue={
+                  initialData?.availabilityType || AvailabilityType.Buy
+                }
+                onValueChange={(value) =>
+                  (control._formValues.availabilityType =
+                    value as AvailabilityType)
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select availability" />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.values(AvailabilityType).map((type) => (
+                    <SelectItem key={type} value={type}>
+                      {type}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.availabilityType && (
+                <span className="text-sm text-red-500">
+                  {errors.availabilityType.message}
+                </span>
+              )}
+            </div>
+            <FormInput
+              placeholder="Enter location"
+              label="Location"
+              {...register("location")}
+              error={errors.location?.message}
             />
-            {errors.description?.message && (
+          </div>
+
+          {/* Batch Info */}
+          <div className="grid grid-cols-2 gap-4">
+            <FormInput
+              placeholder="Enter serial number"
+              label="Serial Number"
+              disabled={!isBatched}
+              {...register("batch.serialNumber")}
+              error={errors.batch?.serialNumber?.message}
+            />
+            <div>
+              <Label>Is Batched</Label>
+              <input
+                type="checkbox"
+                {...register("batch.isBatched")}
+                className="mt-2"
+              />
+            </div>
+          </div>
+
+          {/* Manufacturer */}
+          <div className="grid grid-cols-3 gap-4">
+            <FormInput
+              placeholder="Enter manufacturer name"
+              label="Manufacturer Name"
+              {...register("manufacturer.name")}
+              error={errors.manufacturer?.name?.message}
+            />
+            <FormInput
+              placeholder="Enter company"
+              label="Company"
+              {...register("manufacturer.company")}
+              error={errors.manufacturer?.company?.message}
+            />
+            <FormInput
+              placeholder="Enter year (YYYY)"
+              label="Year"
+              {...register("manufacturer.year")}
+              error={errors.manufacturer?.year?.message}
+            />
+          </div>
+
+          {/* Specification */}
+          <div className="grid grid-cols-3 gap-4">
+            <FormInput
+              placeholder="Enter full type"
+              label="Full Type (Optional)"
+              {...register("specification.fullType")}
+              error={errors.specification?.fullType?.message}
+            />
+            <FormInput
+              placeholder="Enter engine power"
+              label="Engine Power (Optional)"
+              {...register("specification.enginePower")}
+              error={errors.specification?.enginePower?.message}
+            />
+            <FormInput
+              placeholder="Enter engine type"
+              label="Engine Type (Optional)"
+              {...register("specification.engineType")}
+              error={errors.specification?.engineType?.message}
+            />
+          </div>
+          {errors.specification && errors.specification.message && (
+            <span className="text-sm text-red-500">
+              {errors.specification.message}
+            </span>
+          )}
+
+          {/* Category */}
+          <div className="grid grid-cols-2 gap-4">
+            <FormInput
+              placeholder="Enter category"
+              label="Category"
+              {...register("category")}
+              error={errors.category?.message}
+            />
+            <FormInput
+              placeholder="Enter sub-category"
+              label="Sub Category"
+              {...register("subCategory")}
+              error={errors.subCategory?.message}
+            />
+          </div>
+
+          {/* Media */}
+          <div className="space-y-4">
+            <FormInput
+              placeholder="Enter video URL"
+              label="Video URL (Optional)"
+              {...register("videoUrl")}
+              error={errors.videoUrl?.message}
+            />
+            <div>
+              <Label>Image URLs (At least one required)</Label>
+              {fields.map((field, index) => (
+                <div key={field.id} className="flex gap-2 mt-2">
+                  <Input
+                    placeholder="Enter image URL"
+                    {...register(`imageUrls.${index}`)}
+                    className="flex-grow"
+                  />
+                  {fields.length > 1 && (
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      onClick={() => remove(index)}
+                    >
+                      Remove
+                    </Button>
+                  )}
+                </div>
+              ))}
+              {errors.imageUrls && (
+                <span className="text-sm text-red-500">
+                  {errors.imageUrls.message ||
+                  errors.imageUrls.some((err) => err?.message)
+                    ? "Each image must be a valid URL"
+                    : null}
+                </span>
+              )}
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-2"
+                onClick={() => append("")}
+              >
+                Add Image URL
+              </Button>
+            </div>
+          </div>
+
+          {/* Description */}
+          <div>
+            <Label>Description (Optional)</Label>
+            <Textarea
+              {...register("description")}
+              placeholder="Enter detailed description"
+            />
+            {errors.description && (
               <span className="text-sm text-red-500">
                 {errors.description.message}
               </span>
             )}
           </div>
 
-          <FormInput
-            label="Brand"
-            placeholder="Enter brand"
-            type="text"
-            {...register("brand")}
-            error={errors.brand?.message}
-          />
-
-          <div className="grid grid-cols-3 gap-4">
-            <FormInput
-              label="Brand"
-              placeholder="Enter brand"
-              type="text"
-              {...register("brand")}
-              error={errors.brand?.message}
-            />
-
-            <FormInput
-              label="Model"
-              placeholder="Enter model"
-              type="text"
-              {...register("model")}
-              error={errors.year?.message}
-            />
-
-            <FormInput
-              label="Year"
-              placeholder="Enter Year"
-              type="number"
-              {...register("year")}
-              error={errors.year?.message}
-            />
-          </div>
-
-          <div className="grid grid-cols-3 gap-4">
-            <FormInput
-              label="Sale Price"
-              placeholder="Enter price"
-              type="number"
-              {...register("price")}
-              error={errors.price?.message}
-            />
-
-            <FormInput
-              label="Rent Price"
-              placeholder="Enter rent price"
-              type="number"
-              {...register("rentPrice")}
-              error={errors.rentPrice?.message}
-            />
-
-            <FormInput
-              label="Location"
-              placeholder="Enter location"
-              type="text"
-              {...register("locatedAt")}
-              error={errors.locatedAt?.message}
-            />
-          </div>
-
-          <div className="space-y-4">
-            <h3 className="font-medium">Agent Information</h3>
-            <div className="grid grid-cols-2 gap-4">
-              <FormInput
-                label="Agent Name"
-                placeholder="Enter agent name"
-                type="text"
-                {...register("agent.name")}
-                error={errors.agent?.name?.message}
-              />
-
-              <FormInput
-                label="Agent Phone"
-                placeholder="Enter agent phone"
-                type="text"
-                {...register("agent.phone")}
-                error={errors.agent?.phone?.message}
-              />
-
-              <FormInput
-                label="Agent Email"
-                placeholder="Enter agent email"
-                type="email"
-                {...register("agent.email")}
-                error={errors.agent?.email?.message}
-              />
-
-              <FormInput
-                label="Agent Company"
-                placeholder="Enter agent company"
-                type="text"
-                {...register("agent.company")}
-                error={errors.agent?.company?.message}
-              />
-            </div>
-          </div>
-
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-3">
             <Button
-              type="button"
               variant="outline"
-              onClick={() => onOpenChange(false)}
+              type="button"
+              onClick={() => {
+                reset();
+                onOpenChange(false);
+              }}
             >
               Cancel
             </Button>
