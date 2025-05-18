@@ -55,7 +55,7 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
   }, [emblaApi, onSelect]);
 
   return (
-    <Card className="group relative max-w-sm m-0 p-0 overflow-hidden rounded-xl transition-all duration-300 border border-gray-200 shadow hover:shadow-xl">
+    <Card className="group relative w-72 max-md:w-sm m-0 p-0 overflow-hidden rounded-md transition-all duration-300 border border-gray-200 shadow hover:shadow-xl">
       <div className="absolute top-4 left-4 z-10">
         <Badge
           variant="secondary"
@@ -69,10 +69,10 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
         <div ref={emblaRef} className="overflow-hidden">
           <div className="flex">
             {item.imageUrls.map((img, idx) => (
-              <div key={idx} className=" w-full flex-none  h-70 object-cover">
+              <div key={idx} className=" w-full flex-none  h-60 object-cover">
                 <ImageWithFallback
                   src={img}
-                  alt="machinery-image"
+                  alt={item.name}
                   width={1000}
                   height={1000}
                   className="w-full h-70 object-cover transition-transform duration-500 hover:scale-105"
@@ -219,9 +219,9 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
             <Link
               href={`/machinery/${item.id}`}
               as={`/machinery/${slugify(item.name)}-${item.id}`}
-              className="bg-primary-yellow/80 hover:bg-primary-yellow text-black font-medium rounded-full px-5 py-2 shadow-md transition-all duration-300 flex items-center"
+              className="text-sm lg:text-base bg-primary-yellow/80 hover:bg-primary-yellow text-black font-medium rounded-full px-5 py-2 shadow-md transition-all duration-300 flex items-center"
             >
-              View Details
+              View Detail
               <ArrowRight className="ml-1.5 h-3.5 w-3.5 opacity-70" />
             </Link>
           </div>

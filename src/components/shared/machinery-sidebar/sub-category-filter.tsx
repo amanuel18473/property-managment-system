@@ -7,7 +7,7 @@ import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import { slugify } from "@/lib/slugify";
 import { SubCategory } from "@/types/category.type";
 import { useEffect } from "react";
-import { useMachineryFilterContext } from "@/context/machinery-filter-context";
+import { useMachineryFilterContext } from "@/context/machinery-filter-provider";
 
 export default function SubCategoriesFilterCard({
   subCategories,

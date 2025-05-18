@@ -41,7 +41,7 @@ export const useMachineryList = ({
 };
 
 //**======== get a single machinery ======== */
-export const useMachinery = (id: string) =>
+export const useMachinery = ({ id }: { id: string }) =>
   useQuery({
     queryKey: ["machinery", id],
     queryFn: () => getMachineryById(id),

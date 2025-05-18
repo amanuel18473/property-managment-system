@@ -1,10 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useTheme } from "@/hooks/useToggleThem"; // Corrected import path
 
-export default function LoadingSpinner() {
+export default function LoadingSpinner({
+  title = "Checking Authorization",
+  message = " Please wait while we verify your credentials and prepare your the content",
+}: {
+  title?: string;
+  message?: string;
+}) {
   const [dots, setDots] = useState("");
-  const { theme, mounted } = useTheme(); // <- Use your theme hook
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -13,51 +17,25 @@ export default function LoadingSpinner() {
     return () => clearInterval(interval);
   }, []);
 
-  if (!mounted) return null; // Avoid hydration mismatch
-
   return (
-    <div
-      className={`flex flex-col items-center justify-center min-h-screen bg-gradient-to-br 
-        ${
-          theme === "dark"
-            ? "from-gray-900 to-gray-800"
-            : "from-gray-100 to-gray-50"
-        }`}
-    >
-      {/* Spinner Container */}
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-gray-100 to-gray-50 dark:from-gray-900 dark:to-gray-800">
       <div className="relative w-28 h-28 sm:w-24 sm:h-24">
         <div className="absolute inset-0 border-4 border-transparent border-t-blue-500 rounded-full animate-spin"></div>
         <div className="absolute inset-4 border-4 border-transparent border-t-blue-400 rounded-full animate-spin-reverse"></div>
         <div className="absolute inset-8 border-4 border-transparent border-t-blue-300 rounded-full animate-spin"></div>
       </div>
 
-      {/* Loading Text */}
-      <p
-        className={`mt-4 text-lg font-medium ${
-          theme === "dark" ? "text-gray-300" : "text-gray-700"
-        }`}
-      >
-        Checking Authorization{dots}
+      <p className="mt-4 text-lg font-medium text-gray-700 dark:text-gray-300">
+        {title} {dots}
       </p>
-      <p
-        className={`mt-2 text-sm text-center max-w-xs ${
-          theme === "dark" ? "text-gray-400" : "text-gray-500"
-        }`}
-      >
-        Please wait while we verify your credentials and prepare your the
-        content
+      <p className="mt-2 text-sm text-center max-w-xs text-gray-500 dark:text-gray-400">
+        {message}
       </p>
 
-      {/* Progress Bar */}
-      <div
-        className={`w-60 sm:w-48 h-1.5 rounded-full mt-6 overflow-hidden relative ${
-          theme === "dark" ? "bg-gray-700" : "bg-gray-300"
-        }`}
-      >
+      <div className="w-60 sm:w-48 h-1.5 rounded-full mt-6 overflow-hidden relative bg-gray-300 dark:bg-gray-700">
         <div className="absolute h-full w-1/3 bg-blue-500 rounded-full animate-progress"></div>
       </div>
 
-      {/* Tailwind Animations */}
       <style jsx>{`
         @keyframes spin-reverse {
           from {

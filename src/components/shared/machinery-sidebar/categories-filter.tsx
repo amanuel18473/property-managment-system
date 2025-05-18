@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import { Category } from "@/types/category.type";
 import { slugify } from "@/lib/slugify";
-import { useMachineryFilterContext } from "@/context/machinery-filter-context";
+import { useMachineryFilterContext } from "@/context/machinery-filter-provider";
 import { useEffect } from "react";
 
 export default function CategoriesFilterCard({

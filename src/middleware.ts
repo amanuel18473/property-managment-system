@@ -35,13 +35,15 @@ export async function middleware(req: NextRequest) {
   const accessToken = req.cookies.get(tokenNames.ACCESS_TOKEN)?.value;
   const refreshToken = req.cookies.get(tokenNames.REFRESH_TOKEN)?.value;
 
+  console.log("Refresh token in middleware", refreshToken);
+
+  console.log("Access token in middleware", accessToken);
+
   try {
     if (refreshToken) {
-      console.log("Refresh token", refreshToken);
       await setAuthCookies(tokenNames.REFRESH_TOKEN, refreshToken);
     }
     if (accessToken) {
-      console.log("Access token", accessToken);
       const decoded = jwtDecode<DecodedToken>(accessToken);
 
       if (isTokenExpired(decoded)) {
@@ -64,9 +66,16 @@ export async function middleware(req: NextRequest) {
         return NextResponse.redirect(new URL("/", req.url));
       }
 
-      return NextResponse.next();
+      if (isProtected(pathname)) {
+        const loginUrl = req.nextUrl.clone();
+        loginUrl.pathname = "/login";
+        loginUrl.searchParams.set("from", pathname);
+        return NextResponse.redirect(loginUrl);
+      }
     }
+    return NextResponse.next();
   } catch (err) {
+    console.error(err);
     const response = NextResponse.redirect(new URL("/login", req.url));
     // response.cookies.set(tokenNames.ACCESS_TOKEN, "", { maxAge: 0 });
     // response.cookies.set(tokenNames.REFRESH_TOKEN, "", { maxAge: 0 });

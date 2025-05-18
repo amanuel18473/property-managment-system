@@ -1,3 +1,4 @@
+"use client";
 import React from "react";
 import {
   LucideIcon,
@@ -11,7 +12,6 @@ import Link from "next/link";
 import Image from "next/image";
 
 // --- Type Definitions ---
-
 interface FooterLink {
   label: string;
   href: string;
@@ -23,16 +23,13 @@ interface FooterLinkColumnProps {
   icon?: LucideIcon;
 }
 
-// --- Configuration Data ---
-
-const footerLinks: { [key: string]: FooterLink[] } = {
+const footerLinks = {
   company: [
     { label: "About Us", href: "/about" },
     { label: "Our Team", href: "/team" },
     { label: "Careers", href: "/careers" },
     { label: "Blog", href: "/blog" },
   ],
-
   property: [
     { label: "Browse Properties", href: "/property" },
     { label: "Property Sales", href: "/property/sales" },
@@ -55,26 +52,31 @@ const contactInfo = {
   email: "info@trustbusinessgroup.com",
 };
 
-// --- Helper Components ---
-
 const FooterLinkColumn: React.FC<FooterLinkColumnProps> = ({
   title,
   links,
   icon: Icon,
 }) => (
-  <div>
-    <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-      {Icon && <Icon size={20} className="text-primary-yellow" />}
+  <div className="transition-all duration-300 hover:translate-y-[-2px]">
+    <h3 className="text-lg font-semibold mb-4 flex items-center gap-2 text-white">
+      {Icon && (
+        <Icon
+          size={20}
+          className="text-yellow-400 transition-transform duration-300 group-hover:scale-110"
+        />
+      )}
       {title}
     </h3>
     <ul className="space-y-2.5">
-      {links.map((link: FooterLink) => (
+      {links.map((link) => (
         <li key={link.label}>
           <Link
             href={link.href}
-            className="text-sm text-gray-400 hover:text-primary-yellow transition"
+            className="text-sm text-gray-400 hover:text-yellow-400 transition-all duration-300 relative group"
+            aria-label={`Navigate to ${link.label}`}
           >
-            {link.label}
+            <span className="relative z-10">{link.label}</span>
+            <span className="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 group-hover:w-full transition-all duration-300"></span>
           </Link>
         </li>
       ))}
@@ -82,25 +84,25 @@ const FooterLinkColumn: React.FC<FooterLinkColumnProps> = ({
   </div>
 );
 
-// --- Main Footer Component ---
-
 export default function HeroFooter() {
   return (
-    <footer className="bg-gray-900 text-white">
+    <footer className="bg-gradient-to-br from-gray-900 to-gray-950 text-white">
       {/* Top Section */}
       <div className="max-w-screen-xl mx-auto px-6 py-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-x-8 gap-y-12">
           {/* Brand & Socials */}
           <div className="sm:col-span-2 lg:col-span-2">
-            <div className="flex items-center gap-3 mb-4">
-              <Image
-                src="/images/trust-property-logo.png"
-                alt="Trust Business Group Logo"
-                width={40}
-                height={40}
-                className="rounded-full bg-white p-0.5"
-              />
-              <h2 className="text-xl font-bold text-primary-yellow uppercase tracking-wider">
+            <div className="flex items-center gap-3 mb-4 group">
+              <div className="relative group-hover:rotate-6 transition-transform duration-300">
+                <Image
+                  src="/images/trust-property-logo.png"
+                  alt="Trust Business Group Logo"
+                  width={40}
+                  height={40}
+                  className="rounded-full bg-white p-0.5 shadow-md transition-transform duration-300 group-hover:scale-110"
+                />
+              </div>
+              <h2 className="text-xl font-bold text-yellow-400 uppercase tracking-wider">
                 Trust Business Group
               </h2>
             </div>
@@ -109,7 +111,7 @@ export default function HeroFooter() {
             </p>
           </div>
 
-          {/* Footer Links Columns */}
+          {/* Footer Links */}
           <FooterLinkColumn
             title="Property"
             links={footerLinks.property}
@@ -126,20 +128,44 @@ export default function HeroFooter() {
           <div className="lg:col-span-1 md:col-span-2 sm:col-span-1">
             <h3 className="text-lg font-semibold mb-4">Contact Us</h3>
             <ul className="space-y-3.5 text-sm">
-              <li className="flex items-start gap-3 text-gray-400">
-                <MapPin
-                  className="text-primary-yellow mt-0.5 shrink-0"
-                  size={18}
-                />
-                <span className="leading-snug">{contactInfo.address}</span>
+              <li className="flex items-start gap-3 text-gray-400 group">
+                <div className="bg-gray-800 p-2 rounded-full group-hover:bg-yellow-400 group-hover:text-gray-900 transition-colors duration-300">
+                  <MapPin
+                    className="text-yellow-400 group-hover:text-gray-900 transition-colors duration-300"
+                    size={18}
+                  />
+                </div>
+                <span className="leading-snug group-hover:text-yellow-400 transition-colors duration-300">
+                  {contactInfo.address}
+                </span>
               </li>
-              <li className="flex items-center gap-3 text-gray-400 hover:text-primary-yellow transition">
-                <Phone className="text-primary-yellow shrink-0" size={18} />
-                <a href={`tel:${contactInfo.phone}`}>{contactInfo.phone}</a>
+              <li className="flex items-center gap-3 text-gray-400 group">
+                <div className="bg-gray-800 p-2 rounded-full group-hover:bg-yellow-400 group-hover:text-gray-900 transition-colors duration-300">
+                  <Phone
+                    className="text-yellow-400 group-hover:text-gray-900 transition-colors duration-300"
+                    size={18}
+                  />
+                </div>
+                <a
+                  href={`tel:${contactInfo.phone}`}
+                  className="group-hover:text-yellow-400 transition-colors duration-300"
+                >
+                  {contactInfo.phone}
+                </a>
               </li>
-              <li className="flex items-center gap-3 text-gray-400 hover:text-primary-yellow transition">
-                <Mail className="text-primary-yellow shrink-0" size={18} />
-                <a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a>
+              <li className="flex items-center gap-3 text-gray-400 group">
+                <div className="bg-gray-800 p-2 rounded-full group-hover:bg-yellow-400 group-hover:text-gray-900 transition-colors duration-300">
+                  <Mail
+                    className="text-yellow-400 group-hover:text-gray-900 transition-colors duration-300"
+                    size={18}
+                  />
+                </div>
+                <a
+                  href={`mailto:${contactInfo.email}`}
+                  className="group-hover:text-yellow-400 transition-colors duration-300 text-wrap line-clamp-2  max-w-fit"
+                >
+                  {contactInfo.email}
+                </a>
               </li>
             </ul>
           </div>
@@ -147,37 +173,29 @@ export default function HeroFooter() {
       </div>
 
       {/* Bottom Bar */}
-      <div className="border-t border-gray-900 bg-gray-950">
+      <div className="border-t border-gray-800 bg-gray-950">
         <div className="max-w-screen-xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-gray-500">
             &copy; {new Date().getFullYear()} Trust Business Group. All Rights
             Reserved.
           </p>
           <div className="flex gap-x-6 gap-y-2 text-xs flex-wrap justify-center">
-            <Link
-              href="/terms"
-              className="text-gray-500 hover:text-primary-yellow transition"
-            >
-              Terms of Service
-            </Link>
-            <Link
-              href="/privacy"
-              className="text-gray-500 hover:text-primary-yellow transition"
-            >
-              Privacy Policy
-            </Link>
-            <Link
-              href="/help"
-              className="text-gray-500 hover:text-primary-yellow transition"
-            >
-              Help Center
-            </Link>
-            <Link
-              href="/faqs"
-              className="text-gray-500 hover:text-primary-yellow transition"
-            >
-              FAQs
-            </Link>
+            {[
+              { label: "Terms of Service", href: "/terms" },
+              { label: "Privacy Policy", href: "/privacy" },
+              { label: "Help Center", href: "/help" },
+              { label: "FAQs", href: "/faqs" },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="text-gray-500 hover:text-yellow-400 transition-all duration-300 relative group"
+                aria-label={item.label}
+              >
+                <span className="relative z-10">{item.label}</span>
+                <span className="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 group-hover:w-full transition-all duration-300"></span>
+              </Link>
+            ))}
           </div>
         </div>
         <div className="flex justify-center items-center p-3 font-sans">

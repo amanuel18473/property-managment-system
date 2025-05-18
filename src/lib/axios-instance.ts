@@ -5,35 +5,35 @@ const axiosInstance = axios.create({
   withCredentials: true,
 });
 
-axiosInstance.interceptors.response.use(
-  (response) => response,
-  async (error: AxiosError) => {
-    const originalRequest = error.config as any;
+// axiosInstance.interceptors.response.use(
+//   (response) => response,
+//   async (error: AxiosError) => {
+//     const originalRequest = error.config as any;
 
-    if (
-      error.response?.status === 401 &&
-      !originalRequest._retry &&
-      !originalRequest.url.includes("/auths/refresh")
-    ) {
-      originalRequest._retry = true;
+//     if (
+//       error.response?.status === 401 &&
+//       !originalRequest._retry &&
+//       !originalRequest.url.includes("/auths/refresh")
+//     ) {
+//       originalRequest._retry = true;
 
-      try {
-        await axiosInstance.get("/auths/refresh");
+//       try {
+//         await axiosInstance.get("/auths/refresh");
 
-        return axiosInstance(originalRequest);
-      } catch (refreshError: any) {
-        console.error("❌ Token refresh failed:", refreshError);
+//         return axiosInstance(originalRequest);
+//       } catch (refreshError: any) {
+//         console.error("❌ Token refresh failed:", refreshError);
 
-        if (typeof window !== "undefined") {
-          window.location.href = "/login";
-        }
+//         if (typeof window !== "undefined") {
+//           window.location.href = "/login";
+//         }
 
-        return axiosInstance(originalRequest);
-      }
-    }
+//         return axiosInstance(originalRequest);
+//       }
+//     }
 
-    return Promise.reject(error);
-  }
-);
+//     return Promise.reject(error);
+//   }
+// );
 
 export default axiosInstance;

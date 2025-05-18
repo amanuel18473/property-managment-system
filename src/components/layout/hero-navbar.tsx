@@ -31,9 +31,12 @@ export default function HeroNavbar() {
         toast.error(res.message || "Logout failed. Please try again.");
         console.warn("Logout failed:", res);
       }
-    } catch (err: any) {
-      const message = err?.message || "An unexpected error occurred";
-      toast.error(message);
+    } catch (err: unknown) {
+      const message =
+        err && typeof err === "object" && "message" in err
+          ? (err as { message?: string }).message
+          : "An unexpected error occurred";
+      toast.error(message || "An unexpected error occurred");
     }
   };
 

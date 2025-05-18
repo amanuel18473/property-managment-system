@@ -12,7 +12,7 @@ export const ItemDetailOverview = ({
   title: string;
   price: string;
   rating?: string;
-  views: number;
+  views?: number;
   address: string;
   city: string;
   area?: string;
@@ -55,11 +55,10 @@ export const ItemDetailOverview = ({
               {address}, {city}
             </p>
             <span className="text-sm text-gray-600">{area}</span>
-            
           </div>
           <button className="ml-0 px-4 py-2 bg-primary-yellow text-white rounded hover:bg-yellow-700 transition w-40">
-              Book Now
-            </button>
+            Book Now
+          </button>
         </div>
 
         {/* Right side content */}

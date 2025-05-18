@@ -1,6 +1,10 @@
 // services/machineryService.ts
 
-import { MachineryResponse, MachineryItem } from "@/types/machinery.type";
+import {
+  MachineryResponse,
+  MachineryItem,
+  MachineryResponseById,
+} from "@/types/machinery.type";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import axios from "axios";
 
@@ -43,8 +47,11 @@ export const getAllMachinery = async ({
 };
 
 // ** ==== fetch a single machinery ==== */
-export const getMachineryById = async (id: string): Promise<MachineryItem> => {
+export const getMachineryById = async (
+  id: string
+): Promise<MachineryResponseById> => {
   const res = await axiosMachineryInstance.get(`/machinery/${id}`);
+  console.log("fetched machinery by id", res);
   return res.data;
 };
 
