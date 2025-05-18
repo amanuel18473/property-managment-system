@@ -65,16 +65,7 @@ export async function middleware(req: NextRequest) {
       }
 
       return NextResponse.next();
-  //   }
-
-  //   if (isProtected(pathname)) {
-  //     const loginUrl = req.nextUrl.clone();
-  //     loginUrl.pathname = "/login";
-  //     // loginUrl.searchParams.set("from", pathname);
-  //     return NextResponse.redirect(loginUrl);
-  //   }
-
-    return NextResponse.next();
+    }
   } catch (err) {
     const response = NextResponse.redirect(new URL("/login", req.url));
     // response.cookies.set(tokenNames.ACCESS_TOKEN, "", { maxAge: 0 });
