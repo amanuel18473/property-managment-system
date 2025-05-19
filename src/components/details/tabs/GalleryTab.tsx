@@ -8,17 +8,9 @@ import clsx from "clsx";
 import { useHasMounted } from "@/hooks/useHasMounted"; // Adjust path based on your folder structure
 import { Card, CardContent } from "@/components/ui/card";
 
-const images = [
-    "/images/property/img2.png",
-    "/images/property/img1.png",
-    "/images/property/img3.png",
-    "/images/property/img1.png",
-    "/images/property/img2.png",
-    "/images/property/img3.png",
-];
-
-export const GalleryTab = () => {
+export const GalleryTab = ({ images = [] }: { images?: string[] }) => {
   const hasMounted = useHasMounted();
+  const validImages = (images && images.length > 0 ? images : ["/placeholder.jpg"]).map(img => img || "/placeholder.jpg");
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false });
   const [selectedIndex, setSelectedIndex] = useState(0);
 
@@ -43,7 +35,7 @@ export const GalleryTab = () => {
         <div className="relative">
           <div className="overflow-hidden rounded-xl" ref={emblaRef}>
             <div className="flex">
-              {images.map((img, index) => (
+              {validImages.map((img, index) => (
                 <img
                   key={index}
                   src={img}
@@ -72,7 +64,7 @@ export const GalleryTab = () => {
 
           {/* Dots */}
           <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-2">
-            {images.map((_, index) => (
+            {validImages.map((_, index) => (
               <div
                 key={index}
                 className={clsx(

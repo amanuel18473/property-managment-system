@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 
 export default function PropertiesPage() {
+  
   const { data: properties = [], isLoading, error } = useProperties();
   const createPropertyMutation = useCreateProperty();
   const updatePropertyMutation = useUpdateProperty();
@@ -23,39 +24,24 @@ export default function PropertiesPage() {
   const [editingProperty, setEditingProperty] = useState<Property | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
+  // Only send required and provided optional fields
   const handleSaveProperty = (data: Partial<Property>) => {
-    const payload: Property = {
-      id: editingProperty?.id || Math.random().toString(36).substr(2, 9),
-      name: data.name || "",
-      type: data.type || "Apartment",
-      status: data.status || "rent",
-      price: data.price || 9500,
-      currency: data.currency || "ETB",
-      area: data.area || "110",
-      rooms: data.rooms || { total: 4, bedrooms: 2, bathrooms: 2 },
-      agency: data.agency || { id: "681cfe6fdea1d9654f57b8df", name: "", contact: { phone: "", email: "" } },
-      description: data.description || "Modern apartment with city view, close to main road.",
-      address: data.address || { street: "Bole Road", city: "Addis Ababa", country: "Ethiopia" },
-      additionalFeatures: data.additionalFeatures || ["balcony", "elevator", "parking"],
-      location:data.location || "https://www.google.com/maps/place/9.0342,38.7469",
-      category: data.category || { id: "6824403e1184b7521c7f70be", name: "" },
-      images: data.images || ["image1", "image2"],
-      furnished: data.furnished || "fully furnished",
-      floor: data.floor || 5,
-      duration: data.duration || { startDate: "2025-05-15T00:00:00.000Z", endDate: "2026-05-15T00:00:00.000Z" },
-    };
-
     if (editingProperty) {
+      // Ensure id is present for update
       updatePropertyMutation.mutate(
-        { id: editingProperty.id, data: payload },
+        { id: editingProperty.id, data: { ...data, id: editingProperty.id } as Property },
         {
-          onSuccess: () => setEditingProperty(null),
+          onSuccess: () => {
+            setEditingProperty(null);
+            setIsDialogOpen(false);
+          },
         }
       );
     } else {
-      createPropertyMutation.mutate(payload);
+      createPropertyMutation.mutate(data, {
+        onSuccess: () => setIsDialogOpen(false),
+      });
     }
-    setIsDialogOpen(false);
   };
 
   const handleEditProperty = (property: Property) => {
@@ -72,11 +58,13 @@ export default function PropertiesPage() {
 
   return (
     <main className="p-6 space-y-6">
-     <div className="flex flex-row items-center justify-between pb-2">
+      <div className="flex flex-row items-center justify-between pb-2">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-2xl font-bold">Property</h1>
         </div>
-        <Button onClick={() => setIsDialogOpen(true)}>
+               
+
+        <Button onClick={() => { setEditingProperty(null); setIsDialogOpen(true); }}>
           <PlusCircle className="mr-2 h-4 w-4" /> Add Property
         </Button>
       </div>
@@ -85,6 +73,7 @@ export default function PropertiesPage() {
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         onSave={handleSaveProperty}
+        initialData={editingProperty}
       />
 
       <PropertyDataTable<Property, unknown>
@@ -100,13 +89,6 @@ export default function PropertiesPage() {
         categories={[]}
         statuses={[]}
         clearAllFilters={() => {}}
-      />
-
-      <PropertyFormDialog
-        onSave={handleSaveProperty}
-        initialData={editingProperty}
-        open={isDialogOpen}
-        onOpenChange={setIsDialogOpen}
       />
     </main>
   );

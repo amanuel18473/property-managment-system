@@ -6,8 +6,10 @@ import { VideoTab } from "@/components/details/tabs/VideoTab";
 import { MapTab } from "./tabs/MapTab";
 
 export const ItemDetailTabs = ({ item }) => (
-  <Tabs defaultValue="about" className="w-full pt-5">
-    <TabsList className="flex flex-wrap justify-center gap-4 p-2  bg-gray-50 rounded-xl shadow-sm">
+  <Tabs defaultValue="about" className="w-full pt-4">
+    
+    <Card className="mt-4 p-5 md:p-8 bg-white shadow-lg rounded-xl transition-all">
+    <TabsList className="flex flex-wrap justify-center gap-4 p-2 rounded-xl shadow-sm">
       {[
         { value: "about", label: "About" },
         { value: "feature", label: "Features" },
@@ -25,17 +27,20 @@ export const ItemDetailTabs = ({ item }) => (
       ))}
     </TabsList>
 
-    <Card className="mt-4 p-5 md:p-8 bg-white shadow-lg rounded-xl transition-all">
       <TabsContent value="about">
-        <p className="text-gray-700 leading-relaxed">{item.description}</p>
+        <div className="w-full aspect-[21/9]">
+          <p className="text-gray-700 leading-relaxed p-6 text-lg md:text-xl lg:text-2xl bg-gray-50 rounded-xl shadow-md h-full flex items-center justify-center">
+            {item.description}
+          </p>
+        </div>
       </TabsContent>
 
-      <TabsContent value="feature">
-        <FeatureTab />
-      </TabsContent>
+      {/* <TabsContent value="feature" className="w-full aspect-[16/6]">
+        <FeatureTab features={item.additionalFeatures || item.features || []} />
+      </TabsContent> */}
 
-      <TabsContent value="gallery">
-        <GalleryTab />
+      <TabsContent value="gallery"  className="w-full aspect-[16/6]">
+        <GalleryTab images={item.images && item.images.length > 0 ? item.images : ["/placeholder.jpg"]} />
       </TabsContent>
 
       <TabsContent value="video">
