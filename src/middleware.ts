@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtDecode } from "jwt-decode";
+import { setAuthCookies } from "./lib/cookie-handler";
 
 export type DecodedToken = {
   role?: string;
@@ -32,47 +33,54 @@ function isTokenExpired(decoded: DecodedToken): boolean {
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const accessToken = req.cookies.get(tokenNames.ACCESS_TOKEN)?.value;
+  const refreshToken = req.cookies.get(tokenNames.REFRESH_TOKEN)?.value;
 
-  // try {
-  //   if (accessToken) {
-  //     const decoded = jwtDecode<DecodedToken>(accessToken);
+  console.log("Refresh token in middleware", refreshToken);
 
-  //     if (isTokenExpired(decoded)) {
-  //       console.warn("Token expired.");
-  //       const response = NextResponse.redirect(new URL("/login", req.url));
+  console.log("Access token in middleware", accessToken);
 
-  //       response.cookies.delete(tokenNames.ACCESS_TOKEN);
-  //       response.cookies.delete(tokenNames.REFRESH_TOKEN);
-  //       return response;
-  //     }
+  try {
+    if (refreshToken) {
+      await setAuthCookies(tokenNames.REFRESH_TOKEN, refreshToken);
+    }
+    if (accessToken) {
+      const decoded = jwtDecode<DecodedToken>(accessToken);
 
-  //     if (pathname.startsWith("/admin") && decoded.role !== "admin") {
-  //       return NextResponse.redirect(new URL("/unauthorized", req.url));
-  //     }
+      if (isTokenExpired(decoded)) {
+        console.warn("Token expired.");
+        const response = NextResponse.redirect(new URL("/login", req.url));
 
-  //     if (isAuthPage(pathname)) {
-  //       return NextResponse.redirect(new URL("/", req.url));
-  //     }
+        response.cookies.delete(tokenNames.ACCESS_TOKEN);
+        response.cookies.delete(tokenNames.REFRESH_TOKEN);
+        return response;
+      }
+      await setAuthCookies(tokenNames.ACCESS_TOKEN, accessToken, {
+        maxAge: decoded.exp,
+      });
 
-      return NextResponse.next();
-  //   }
+      if (pathname.startsWith("/admin") && decoded.role !== "admin") {
+        return NextResponse.redirect(new URL("/unauthorized", req.url));
+      }
 
-  //   if (isProtected(pathname)) {
-  //     const loginUrl = req.nextUrl.clone();
-  //     loginUrl.pathname = "/login";
-  //     // loginUrl.searchParams.set("from", pathname);
-  //     return NextResponse.redirect(loginUrl);
-  //   }
+      if (isAuthPage(pathname)) {
+        return NextResponse.redirect(new URL("/", req.url));
+      }
 
-  //   return NextResponse.next();
-  // } catch (err) {
-  //   const response = NextResponse.redirect(new URL("/login", req.url));
-  //   response.cookies.delete(tokenNames.ACCESS_TOKEN);
-  //   response.cookies.delete(tokenNames.REFRESH_TOKEN);
-  //   return response;
-  // }
-      // return NextResponse.next();
-
+      if (isProtected(pathname)) {
+        const loginUrl = req.nextUrl.clone();
+        loginUrl.pathname = "/login";
+        loginUrl.searchParams.set("from", pathname);
+        return NextResponse.redirect(loginUrl);
+      }
+    }
+    return NextResponse.next();
+  } catch (err) {
+    console.error(err);
+    const response = NextResponse.redirect(new URL("/login", req.url));
+    // response.cookies.set(tokenNames.ACCESS_TOKEN, "", { maxAge: 0 });
+    // response.cookies.set(tokenNames.REFRESH_TOKEN, "", { maxAge: 0 });
+    return response;
+  }
 }
 
 export const config = {

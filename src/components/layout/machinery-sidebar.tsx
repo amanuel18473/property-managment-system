@@ -1,31 +1,24 @@
 "use client";
 
-import SubCategoriesFilterCard from "../shared/sidebar/sub-category-filter";
-import CategoriesFilterCard from "../shared/sidebar/categories-filter";
+import SubCategoriesFilterCard from "../shared/machinery-sidebar/sub-category-filter";
+import CategoriesFilterCard from "../shared/machinery-sidebar/categories-filter";
 import DropdownFilter, {
   DropDownItems,
-} from "../shared/sidebar/dropdown-filter";
-import ActiveFitersCard from "../shared/sidebar/activer-filters";
-import BuyRentToggle from "../shared/sidebar/buy-rent-toggle";
+} from "../shared/machinery-sidebar/dropdown-filter";
+import ActiveFitersCard from "../shared/machinery-sidebar/activer-filters";
+import BuyRentToggle from "../shared/machinery-sidebar/buy-rent-toggle";
 
 import { useUpdateSearchParams } from "@/hooks/use-params";
 import { Card } from "../ui/card";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
-import CheckboxFilter from "../shared/sidebar/checkbox-filter";
-import {
-  useCategoryById,
-  useCategoryList,
-} from "@/hooks/machineries/useMachineryCategory";
-import { useContext, useEffect } from "react";
+import CheckboxFilter from "../shared/machinery-sidebar/checkbox-filter";
+import { useCategoryList } from "@/hooks/machineries/useMachineryCategory";
 import { useSearchParams } from "next/navigation";
 import { slugify } from "@/lib/slugify";
 import SubCategoriesFilterCardSkeleton from "../loading-skeleton/subcategories-fileter-loading-skeleton";
 import CategoriesFilterCardSkeleton from "../loading-skeleton/categoris-filter-loading-skeleton";
 import BuyRentToggleSkeleton from "../loading-skeleton/buy-or-rent-skeleton";
-import {
-  MachineryFilterProvider,
-  useMachineryFilterContext,
-} from "@/context/machinery-filter-context";
+import { useMachineryFilterContext } from "@/context/machinery-filter-provider";
 
 export const locations: DropDownItems[] = [
   { id: "all", label: "Select Location" },
@@ -77,8 +70,6 @@ export const fuelTypeOptions = [
 ];
 
 export default function MachinerySidebar() {
-  const { selectedCategory: s } = useMachineryFilterContext();
-
   const { data: categoriesResponse, isLoading } = useCategoryList();
   const { allSelectedParams } = useUpdateSearchParams();
   const searchParams = useSearchParams();
@@ -126,7 +117,7 @@ export default function MachinerySidebar() {
           </>
         )}
 
-        {!isLoading && (
+        {true && (
           <>
             <DropdownFilter
               title="Location"

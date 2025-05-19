@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -15,7 +15,7 @@ import {
   Sun,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useTheme } from "@/hooks/useToggleThem";
+import { useTheme } from "@/hooks/useToggleTheme";
 
 const routes = [
   {
@@ -69,9 +69,7 @@ export function AdminNav() {
     <div className="space-y-4 py-4">
       <div className="px-3 py-2">
         <div className="flex items-center justify-between mb-2 px-4">
-          <h2 className="text-lg font-semibold tracking-tight">
-            Admin Panel
-          </h2>
+          <h2 className="text-lg font-semibold tracking-tight">Admin Panel</h2>
           <Button
             variant="ghost"
             size="icon"
@@ -104,4 +102,4 @@ export function AdminNav() {
       </div>
     </div>
   );
-} 
+}

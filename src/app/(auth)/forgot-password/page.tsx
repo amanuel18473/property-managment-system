@@ -17,7 +17,6 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { forgotPasswordHandler } from "@/services/auth/auth-service";
 import toast from "react-hot-toast";
-import { useRouter } from "next/navigation";
 
 type resetPasswordObject = {
   email: string;
@@ -41,8 +40,6 @@ export default function ResetPasswordForm() {
     resolver: yupResolver(resetPasswordValidationSchema),
   });
 
-  const router = useRouter();
-
   const resetPassword = async (data: resetPasswordObject) => {
     try {
       const response = await forgotPasswordHandler(data);
@@ -57,9 +54,13 @@ export default function ResetPasswordForm() {
       console.log(" Reset password request:", data);
       // navigate to next page
       return;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(" Unexpected error during password reset:", error);
-      toast.error(error?.message || "An unexpected error occurred");
+      if (error instanceof Error) {
+        toast.error(error.message || "An unexpected error occurred");
+      } else {
+        toast.error("An unexpected error occurred");
+      }
     }
   };
 

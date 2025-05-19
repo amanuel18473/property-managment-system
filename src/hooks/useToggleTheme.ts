@@ -6,12 +6,13 @@ export function useTheme() {
   const [theme, setTheme] = useState<Theme>("light");
   const [mounted, setMounted] = useState(false);
 
-  // After mounting, we have access to the window object
   useEffect(() => {
     setMounted(true);
     const storedTheme = localStorage.getItem("theme") as Theme | null;
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    
+    const prefersDark = window.matchMedia(
+      "(prefers-color-scheme: dark)"
+    ).matches;
+
     if (storedTheme) {
       setTheme(storedTheme);
     } else if (prefersDark) {
@@ -31,7 +32,6 @@ export function useTheme() {
     localStorage.setItem("theme", theme);
   }, [theme, mounted]);
 
-  // **** listen to OS-level theme changes ****//
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     const handleChange = () => {
@@ -43,7 +43,6 @@ export function useTheme() {
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
 
-  // **** Toggle between light and dark ****//
   const toggleTheme = () => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   };

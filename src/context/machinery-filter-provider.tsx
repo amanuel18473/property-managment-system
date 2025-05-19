@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useMemo, ReactNode } from "react";
+import { createContext, useContext, useState, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import { slugify } from "@/lib/slugify";
@@ -12,8 +12,16 @@ type SubCategory = { id: string; name: string };
 type MachineryFilterContextType = {
   selectedCategory?: Category;
   selectedSubCategories: SubCategory[];
+  selectedDropDownItems: Record<string, string>;
   handleSelectCategory: (category: Category) => void;
   handleSelectSubCategory: (sub: SubCategory) => void;
+  handleSelectDropDownItem: ({
+    searchParamKey,
+    value,
+  }: {
+    searchParamKey: string;
+    value?: string;
+  }) => void;
 };
 
 const MachineryFilterContext = createContext<
@@ -25,7 +33,8 @@ export const MachineryFilterProvider = ({
 }: {
   children: ReactNode;
 }) => {
-  const { updateUrlParam, updateMultiUrlParams } = useUpdateSearchParams();
+  const { updateMultiUrlParams, updateUrlParam, clearFilter } =
+    useUpdateSearchParams();
   const router = useRouter();
 
   const [selectedCategory, setSelectedCategory] = useState<
@@ -35,9 +44,16 @@ export const MachineryFilterProvider = ({
     SubCategory[] | []
   >([]);
 
+  const [selectedDropDownItems, setSelectedDropDownItems] = useState<{
+    [key: string]: string;
+  }>({});
+
   const handleSelectCategory = (category: Category) => {
+    router.replace(
+      `machinery?${SearchFiltersParam.CATEGORY}=${slugify(category.name)}`
+    );
+    setSelectedSubCategories([]);
     setSelectedCategory(category);
-    updateUrlParam(SearchFiltersParam.CATEGORY, slugify(category.name));
   };
 
   const handleSelectSubCategory = (sub: SubCategory) => {
@@ -52,15 +68,43 @@ export const MachineryFilterProvider = ({
     updateMultiUrlParams(SearchFiltersParam.SUBCATEGORY, slugify(sub.name));
   };
 
-  const value = useMemo(
-    () => ({
-      selectedCategory,
-      selectedSubCategories,
-      handleSelectCategory,
-      handleSelectSubCategory,
-    }),
-    [selectedCategory, selectedSubCategories]
-  );
+  const handleSelectDropDownItem = ({
+    searchParamKey,
+    value,
+  }: {
+    searchParamKey: string;
+    value?: string;
+  }) => {
+    setSelectedDropDownItems((prev) => {
+      console.log("selectedDropDownItems", prev);
+      if (!value) {
+        const { [searchParamKey]: __, ...rest } = prev;
+        console.log("rest", __);
+        return rest;
+      }
+      if (!prev)
+        return {
+          [searchParamKey]: value,
+        };
+
+      return {
+        ...prev,
+        [searchParamKey]: value,
+      };
+    });
+    if (value) {
+      updateUrlParam(searchParamKey, value);
+    } else clearFilter(searchParamKey);
+  };
+
+  const value = {
+    selectedCategory,
+    selectedSubCategories,
+    handleSelectCategory,
+    handleSelectSubCategory,
+    selectedDropDownItems,
+    handleSelectDropDownItem,
+  };
 
   return (
     <MachineryFilterContext.Provider value={value}>

@@ -10,7 +10,7 @@ export function useUpdateSearchParams(basePath = "/machinery") {
   const updateUrlParam = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString());
 
-    if (value === "all") {
+    if (value.includes("select")) {
       params.delete(key);
     } else {
       params.set(key, value);
@@ -39,6 +39,14 @@ export function useUpdateSearchParams(basePath = "/machinery") {
     router.replace(`${basePath}?${params.toString()}`);
   };
 
+  const clearFilter = (searchParamKey: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+
+    params.delete(searchParamKey);
+
+    router.replace(`${basePath}?${params.toString()}`);
+  };
+
   const clearFilters = () => {
     router.replace(`${basePath}`);
   };
@@ -62,5 +70,6 @@ export function useUpdateSearchParams(basePath = "/machinery") {
     updateMultiUrlParams,
     clearFilters,
     allSelectedParams,
+    clearFilter,
   };
 }

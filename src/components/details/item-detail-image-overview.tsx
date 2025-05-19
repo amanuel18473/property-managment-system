@@ -1,6 +1,8 @@
 import ImageWithFallback from "../shared/image-with-fallback";
+import ImageWithFallback from "../shared/image-with-fallback";
 
 export const ItemDetailImageOverview = ({ images }: { images: string[] }) => {
+  if (!images || images.length === 0) return null;
   if (!images || images.length === 0) return null;
 
   return (

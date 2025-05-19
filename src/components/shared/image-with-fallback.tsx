@@ -20,7 +20,7 @@ export default function ImageWithFallback({
   return (
     <Image
       {...props}
-      src={imgSrc}
+      src={imgSrc || fallbackSrc}
       alt={alt}
       quality={100}
       loader={universalLoader}
