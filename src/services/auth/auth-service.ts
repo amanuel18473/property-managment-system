@@ -75,6 +75,8 @@ export async function loginHandler(data: LoginObject): Promise<AuthResponse> {
 
     const response = await axiosInstance.post("/auths/login", data);
 
+    console.log("login response", response);
+
     console.log("login response", response.data);
 
     const { success, user, accessToken, message, status } = response.data || {};
@@ -89,12 +91,6 @@ export async function loginHandler(data: LoginObject): Promise<AuthResponse> {
       };
     }
 
-    // if (accessToken) {
-    //   axiosInstance.defaults.headers.common[
-    //     "Authorization"
-    //   ] = `Bearer ${accessToken}`;
-    // }
-
     return {
       success: success,
       message: message || "Login successful.",
@@ -108,9 +104,13 @@ export async function loginHandler(data: LoginObject): Promise<AuthResponse> {
     if (axios.isAxiosError(error)) {
       return {
         success: false,
-        message: error.response?.data?.message || "Login failed.",
-        statusCode: error.response?.status || 500,
-        statusText: error.response?.statusText,
+        message:
+          error.response?.data?.message ||
+          error.response?.statusText ||
+          error.message ||
+          "Login failed.",
+        statusCode: error.response?.status || error.status || 500,
+        statusText: error.response?.statusText || error.code,
       };
     }
 
@@ -155,6 +155,8 @@ export async function registerationHandler(
         success: false,
         message:
           error.response?.data?.message ||
+          error.response?.statusText ||
+          error.message ||
           "Registration failed due to server error.",
         statusCode: error.response?.status || 500,
         statusText: error.response?.statusText,
@@ -192,7 +194,11 @@ export async function activateAccount(
       return {
         success: false,
         status: "fail",
-        message: error.response?.data?.message || "Activation failed",
+        message:
+          error.response?.data?.message ||
+          error.response?.statusText ||
+          error.message ||
+          "Activation failed",
         statusCode: error.response?.status || 500,
         statusText: error.response?.statusText,
       };
@@ -223,7 +229,11 @@ export async function logoutHandler() {
     if (axios.isAxiosError(error)) {
       return {
         success: false,
-        message: error.response?.data?.message || "Unknown error",
+        message:
+          error.response?.data?.message ||
+          error.response?.statusText ||
+          error.message ||
+          "Unknown error",
         statusCode: error.response?.status || 500,
         statusText: error.response?.statusText,
       };
@@ -280,6 +290,7 @@ export async function forgotPasswordHandler(data: {
       statusCode = error.response?.status ?? 500;
       message =
         error.response?.data?.message ||
+        error.response?.statusText ||
         error.message ||
         "Unexpected server error during password reset.";
       statusText = error.response?.statusText ?? "Internal Server Error";
@@ -321,7 +332,11 @@ export async function resetNewPasswordHandler({
     if (axios.isAxiosError(error)) {
       return {
         success: false,
-        message: error.response?.data?.message || "Password reset failed.",
+        message:
+          error.response?.data?.message ||
+          error.response?.statusText ||
+          error.message ||
+          "Password reset failed.",
         statusCode: error.response?.status || 500,
         statusText: error.response?.statusText,
       };

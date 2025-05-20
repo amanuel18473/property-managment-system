@@ -76,7 +76,11 @@ export const updateMachinery = async ({
 };
 
 // ** ==== delete a machinery ==== */
-export const deleteMachinery = async (id: string): Promise<void> => {
+export const deleteMachinery = async ({
+  id,
+}: {
+  id: string;
+}): Promise<void> => {
   const res = await axiosMachineryInstance.delete(`/machinery/${id}`);
   return res.data;
 };

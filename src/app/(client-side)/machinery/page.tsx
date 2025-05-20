@@ -45,7 +45,7 @@ export default function MachineryListingPage() {
         machineryResponse.data.length > 0 && (
           <div className="flex flex-wrap gap-4">
             {machineryResponse.data.map((item) => (
-              <ItemCard key={item.name} item={item} />
+              <ItemCard key={item.id} item={item} />
             ))}
           </div>
         )}

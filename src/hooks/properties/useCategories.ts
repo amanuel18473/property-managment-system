@@ -20,8 +20,13 @@ export const useCategories = () => {
     queryKey: ["categories"],
     queryFn: async () => {
       try {
-        console.log("Fetching categories from:", `${axiosInstance.defaults.baseURL}/categoris`);
-        const {data}= await axiosInstance.get<CategoriesResponse>("/categoris");
+        console.log(
+          "Fetching categories from:",
+          `${axiosInstance.defaults.baseURL}/categoris`
+        );
+        const { data } = await axiosInstance.get<CategoriesResponse>(
+          "/categoris"
+        );
         console.log("Categories response:", data); // Debug log
         return data?.doc;
       } catch (error: any) {
@@ -29,7 +34,7 @@ export const useCategories = () => {
           message: error.message,
           response: error.response?.data,
           status: error.response?.status,
-          config: error.config
+          config: error.config,
         });
         throw error;
       }

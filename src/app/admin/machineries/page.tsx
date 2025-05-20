@@ -1,9 +1,13 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { demoMachineryData, MachineryItem } from "@/types/machinery.interface";
 import { Button } from "@/components/ui/button";
-import { PlusCircle } from "lucide-react";
+import {
+  PlusCircle,
+  RefreshCcw,
+  Filter,
+  SlidersHorizontal,
+} from "lucide-react";
 import { getMachineryColumns } from "./machinery-columns";
 import { MachineryDataTable } from "./machinery-data-table";
 import {
@@ -17,55 +21,81 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { MachineryFormDialog } from "@/components/admin/machinery-form-dialog";
+import { MachineryItem } from "@/types/machinery.type";
+import {
+  useDeleteMachinery,
+  useMachineryList,
+} from "@/hooks/machineries/useMachineries";
+import LoadingSpinner from "@/components/LoadingSpinner";
+import toast from "react-hot-toast";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 export default function MachineryPage() {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingMachinery, setEditingMachinery] =
     useState<MachineryItem | null>(null);
   const [deleteMachineryId, setDeleteMachineryId] = useState<string | null>(
     null
   );
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [machineries, setMachineries] = useState(demoMachineryData);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(10);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
 
-  // Derived categories and statuses from data
+  const {
+    data: machineryResponse,
+    isLoading: isLoadingMachinery,
+    isError: isErrorMachinery,
+    error: errorMachinery,
+    refetch: refetchMachinery,
+    isFetching: isFetchingMachinery,
+  } = useMachineryList({
+    page: currentPage,
+    limit: itemsPerPage,
+    search: searchQuery,
+  });
+
+  const { mutateAsync: deleteMachinery, isPending: isDeletingMachinery } =
+    useDeleteMachinery();
+
   const categories = useMemo(() => {
-    return Array.from(new Set(machineries.map((item) => item.category)));
-  }, [machineries]);
+    return Array.from(
+      new Set(machineryResponse?.data?.map((item) => item.category))
+    );
+  }, [machineryResponse]);
 
   const statuses = useMemo(() => {
-    return Array.from(new Set(machineries.map((item) => item.status)));
-  }, [machineries]);
-
-  const handleSaveMachinery = (data: MachineryItem) => {
-    if (editingMachinery) {
-      // Update existing machinery
-      setMachineries(
-        machineries.map((mach) =>
-          mach.id === editingMachinery.id ? { ...mach, ...data } : mach
-        )
-      );
-      setEditingMachinery(null);
-    } else {
-      // Add new machinery
-      const newMachinery = {
-        ...data,
-      };
-      setMachineries([...machineries, newMachinery]);
-    }
-    setIsDialogOpen(false);
-  };
+    return Array.from(
+      new Set(machineryResponse?.data?.map((item) => item.status))
+    );
+  }, [machineryResponse]);
 
   const handleEditMachinery = (machinery: MachineryItem) => {
     setEditingMachinery(machinery);
     setIsDialogOpen(true);
   };
 
-  const handleDeleteMachinery = (machineryId: string) => {
-    setMachineries(machineries.filter((mach) => mach.id !== machineryId));
-    setDeleteMachineryId(null);
+  const handleDeleteMachinery = async (machineryId: string) => {
+    try {
+      const res = await deleteMachinery({ id: machineryId });
+      if (res.code === 200) {
+        toast.success(res.message || "Machinery deleted successfully.");
+        refetchMachinery();
+      }
+    } catch (error: any) {
+      toast.error(error?.message || "Failed to delete machinery.");
+    } finally {
+      setDeleteMachineryId(null);
+    }
   };
 
   const clearAllFilters = () => {
@@ -74,71 +104,134 @@ export default function MachineryPage() {
     setCategoryFilter(null);
   };
 
-  // Apply global search filter
-  const filteredData = useMemo(() => {
-    if (!searchQuery && !statusFilter && !categoryFilter) return machineries;
-
-    return machineries.filter((item) => {
-      const matchesSearch =
-        searchQuery === "" ||
-        Object.values(item).some(
-          (value) =>
-            typeof value === "string" &&
-            value.toLowerCase().includes(searchQuery.toLowerCase())
-        );
-
-      const matchesStatus = !statusFilter || item.status === statusFilter;
-      const matchesCategory =
-        !categoryFilter || item.category === categoryFilter;
-
-      return matchesSearch && matchesStatus && matchesCategory;
-    });
-  }, [machineries, searchQuery, statusFilter, categoryFilter]);
-
   const columns = getMachineryColumns(handleEditMachinery, (id: string) =>
     setDeleteMachineryId(id)
   );
 
-  return (
-    <main className="p-6 space-y-6">
-      <div>
-        <div className="flex flex-row items-center justify-between pb-2">
-          <div className="flex justify-between items-center mb-6">
-            <h1 className="text-2xl font-bold">Machinery</h1>
-          </div>
-          <Button
-            onClick={() => {
-              setEditingMachinery(null);
-              setIsDialogOpen(true);
-            }}
-          >
-            <PlusCircle className="mr-2 h-4 w-4" /> Add Machinery
-          </Button>
-        </div>
+  const activeFiltersCount = [searchQuery, statusFilter, categoryFilter].filter(
+    Boolean
+  ).length;
 
-        <div>
-          <MachineryDataTable
-            columns={columns}
-            data={filteredData}
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            statusFilter={statusFilter}
-            setStatusFilter={setStatusFilter}
-            categoryFilter={categoryFilter}
-            setCategoryFilter={setCategoryFilter}
-            totalItems={machineries.length}
-            categories={categories}
-            statuses={statuses}
-            clearAllFilters={clearAllFilters}
-          />
-        </div>
-      </div>
+  return (
+    <>
+      <Card className="min-h-[calc(100vh-5rem)]">
+        <CardHeader>
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+              <CardTitle className="text-2xl font-bold">Machinery</CardTitle>
+              {!isLoadingMachinery && (
+                <p className="text-muted-foreground text-sm">
+                  {machineryResponse?.pagination?.total || 0} total items
+                </p>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-3 items-center">
+              <Popover open={showFilters} onOpenChange={setShowFilters}>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" className="h-9 px-3">
+                    <Filter className="h-4 w-4 mr-2" />
+                    Filters
+                    {activeFiltersCount > 0 && (
+                      <Badge
+                        className="ml-2 bg-primary text-primary-foreground"
+                        variant="secondary"
+                      >
+                        {activeFiltersCount}
+                      </Badge>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-[280px] p-0" align="end">
+                  <div className="p-4 border-b">
+                    <h4 className="font-medium">Filter Machinery</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Narrow down results with these filters
+                    </p>
+                  </div>
+                </PopoverContent>
+              </Popover>
+
+              <Button
+                variant="outline"
+                onClick={() => refetchMachinery()}
+                className="h-9"
+              >
+                <RefreshCcw className="mr-2 h-4 w-4" />
+                {isFetchingMachinery ? "Refreshing..." : "Refresh"}
+              </Button>
+
+              <Button
+                onClick={() => {
+                  setEditingMachinery(null);
+                  setIsDialogOpen(true);
+                }}
+                className="h-9"
+              >
+                <PlusCircle className="mr-2 h-4 w-4" /> Add Machinery
+              </Button>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {isLoadingMachinery ? (
+            <div className="flex justify-center items-center p-8">
+              <LoadingSpinner title="Loading machinery inventory..." />
+            </div>
+          ) : isErrorMachinery ? (
+            <div className="text-center space-y-4 p-8 bg-gray-100 dark:bg-gray-800 rounded-lg">
+              <p className="text-red-500 font-medium">
+                Unable to load machinery data.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {errorMachinery?.message || "An unexpected error occurred."}
+              </p>
+              <Button onClick={() => refetchMachinery()}>
+                <RefreshCcw className="mr-2 h-4 w-4" /> Try again
+              </Button>
+            </div>
+          ) : machineryResponse?.data?.length === 0 ? (
+            <div className="text-center text-muted-foreground p-12 bg-gray-100 dark:bg-gray-800 rounded-lg">
+              <div className="mb-4">
+                <SlidersHorizontal className="h-12 w-12 mx-auto text-muted-foreground" />
+              </div>
+              <h3 className="text-lg font-medium mb-2">No machinery found</h3>
+              <p className="text-sm max-w-md mx-auto mb-4">
+                {activeFiltersCount > 0
+                  ? "Try adjusting your filters or search query to see more results."
+                  : "Your machinery inventory is empty. Add your first item to get started."}
+              </p>
+              {activeFiltersCount > 0 && (
+                <Button variant="outline" onClick={clearAllFilters}>
+                  Clear all filters
+                </Button>
+              )}
+            </div>
+          ) : (
+            <MachineryDataTable
+              columns={columns}
+              data={machineryResponse?.data || []}
+              searchQuery={searchQuery}
+              setSearchQuery={setSearchQuery}
+              statusFilter={statusFilter}
+              setStatusFilter={setStatusFilter}
+              categoryFilter={categoryFilter}
+              setCategoryFilter={setCategoryFilter}
+              totalItems={machineryResponse?.pagination?.total || 0}
+              categories={categories}
+              statuses={statuses}
+              clearAllFilters={clearAllFilters}
+            />
+          )}
+        </CardContent>
+      </Card>
 
       <MachineryFormDialog
-        onSave={handleSaveMachinery}
         initialData={editingMachinery}
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
+        onSuccess={() => {
+          refetchMachinery();
+        }}
       />
 
       <AlertDialog
@@ -147,25 +240,28 @@ export default function MachineryPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>Confirm Deletion</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the
-              machinery from your inventory.
+              This action cannot be undone. The machinery will be permanently
+              removed from your inventory.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() =>
-                deleteMachineryId && handleDeleteMachinery(deleteMachineryId)
-              }
-              className="bg-red-500 hover:bg-red-600"
+              disabled={isDeletingMachinery}
+              onClick={() => {
+                if (deleteMachineryId) {
+                  handleDeleteMachinery(deleteMachineryId);
+                }
+              }}
+              className="bg-red-500 hover:bg-red-600 text-white"
             >
-              Delete
+              {isDeletingMachinery ? "Deleting..." : "Delete Machinery"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </main>
+    </>
   );
 }

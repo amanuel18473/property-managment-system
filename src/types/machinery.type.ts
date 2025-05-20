@@ -13,21 +13,19 @@ export type MachineryResponseById = {
   data: MachineryItem;
 };
 
+export type Pagination = {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+};
+
 export type MachineryItem = {
-  batch: {
-    isBatched: boolean;
-    serialNumber: string;
-  };
-  manufacturer: {
-    name: string;
-    company: string;
-    year: string;
-  };
-  specification: {
-    fullType: string;
-    enginePower: string;
-    engineType: string;
-  };
+  batch: Batch;
+  manufacturer: Manufacturer;
+  specification: Specification;
   _id: string;
   id: string;
   name: string;
@@ -36,11 +34,11 @@ export type MachineryItem = {
   model: string;
   brand: string;
   description: string;
-  condition: string;
+  condition: Condition;
   videoUrl: string;
   imageUrls: string[];
-  availabilityType: string;
-  status: string;
+  availabilityType: AvailabilityType;
+  status: Status;
   location: string;
   createdAt: string;
   updatedAt: string;
@@ -48,6 +46,37 @@ export type MachineryItem = {
   category: string;
   subCategory: string;
 };
+
+type Specification = {
+  feulType: string;
+  enginePower: string;
+  engineType: string;
+};
+
+type Manufacturer = {
+  name: string;
+  company: string;
+  year: string;
+};
+
+type Batch = {
+  isBatched: boolean;
+  serialNumber: string;
+};
+
+export type MachineryItemWithIdAndImageUrls = MachineryItem & {
+  id: string;
+  _id: string;
+  imageUrls: string[];
+};
+
+export type MachineryItemWithImageUrls = MachineryItem & {
+  imageUrls: string[];
+};
+
+export type MachineryItemWithId = MachineryItem & { id: string; _id: string };
+
+export type MachineryFormData = Omit<MachineryItem, "id" | "_id">;
 
 export enum Condition {
   New = "New",
@@ -66,48 +95,3 @@ export enum Status {
   Sold = "Sold",
   Rented = "Rented",
 }
-
-export type CreateMachineryItem = {
-  name: string; // Machinery item name
-  brand: string; // Brand of the machinery
-  model: string; // Model identifier
-  price: number; // Price for buying or renting
-  quantity: number; // Number of units available
-  condition: Condition; // Condition of the machinery
-  videoUrl?: string; // Optional video URL showcasing the machinery
-  imageUrls: string[]; // Array of image URLs (at least one required)
-  description?: string; // Optional description of the machinery
-  availabilityType: AvailabilityType; // Whether available for buy or rent
-  status: Status; // Current status of the item
-  location: string; // Physical location of the machinery
-  category: string; // Main category (e.g., Construction, Agriculture)
-  subCategory: string; // Sub-category (e.g., Excavator, Tractor)
-  batch: {
-    isBatched: boolean; // Indicates if item is part of a batch
-    serialNumber?: string; // Serial number, required if isBatched is true
-  };
-  manufacturer: {
-    name: string; // Manufacturer's name
-    company: string; // Manufacturer's company name
-    year: string; // Manufacturing year (4-digit)
-  };
-  specification: {
-    fullType?: string; // Full type/model specification
-    enginePower?: string; // Engine power details
-    engineType?: string; // Engine type (e.g., Diesel, Electric)
-  };
-};
-
-export type Pagination = {
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-  hasNextPage: boolean;
-  hasPrevPage: boolean;
-};
-
-export type Batch = {
-  isBatched: boolean;
-  serialNumber: string;
-};
