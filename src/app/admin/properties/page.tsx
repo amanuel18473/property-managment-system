@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PropertyFormDialog } from "@/components/admin/properties/property-form-dialog";
+import { PropertyFormDialog } from "@/components/admin/property-form-dialog";
 import { getPropertyColumns } from "./property-columns";
 import { PropertyDataTable } from "./property-data-table";
 import { Property } from "@/types/property.type";

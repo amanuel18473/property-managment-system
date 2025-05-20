@@ -32,7 +32,7 @@ interface PropertyDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-const DEFAULT_VALUES: any = {
+const DEFAULT_VALUES= {
   name: "",
   status: "sell",
   category: { id: "" },
