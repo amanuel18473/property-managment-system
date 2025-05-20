@@ -20,7 +20,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { MachineryFormDialog } from "@/components/admin/machinery-form-dialog";
+import { MachineryFormDialog } from "@/components/admin/machineries/machinery-form-dialog";
 import { MachineryItem } from "@/types/machinery.type";
 import {
   useDeleteMachinery,

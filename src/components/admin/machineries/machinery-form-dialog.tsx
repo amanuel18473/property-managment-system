@@ -26,9 +26,9 @@ import {
 } from "@/lib/validation/machinery-validation";
 import FormInput from "@/components/shared/form-input";
 import { Separator } from "@radix-ui/react-separator";
-import { Card, CardContent } from "../ui/card";
-import ImageWithFallback from "../shared/image-with-fallback";
-import { Input } from "../ui/input";
+import { Card, CardContent } from "../../ui/card";
+import ImageWithFallback from "../../shared/image-with-fallback";
+import { Input } from "../../ui/input";
 import { Upload, X } from "lucide-react";
 import {
   useCreateMachinery,
