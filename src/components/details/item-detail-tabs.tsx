@@ -35,9 +35,9 @@ export const ItemDetailTabs = ({ item }) => (
         </div>
       </TabsContent>
 
-      {/* <TabsContent value="feature" className="w-full aspect-[16/6]">
+      <TabsContent value="feature" className="w-full aspect-[16/6]">
         <FeatureTab features={item.additionalFeatures || item.features || []} />
-      </TabsContent> */}
+      </TabsContent>
 
       <TabsContent value="gallery"  className="w-full aspect-[16/6]">
         <GalleryTab images={item.images && item.images.length > 0 ? item.images : ["/placeholder.jpg"]} />

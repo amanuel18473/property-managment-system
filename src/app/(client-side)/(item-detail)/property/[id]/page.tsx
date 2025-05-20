@@ -30,7 +30,7 @@ export default function PropertyDetailPage() {
       .catch(() => setError("Failed to fetch property details"))
       .finally(() => setLoading(false));
   }, [id]);
-   const categoryId = property?.category.id || "";
+  const categoryId = property && property.category ? property.category.id : "";
   const { data: relatedItems = [] } = usePropertiesByCategory(categoryId);
 
   // Filter out current property and limit to 5
