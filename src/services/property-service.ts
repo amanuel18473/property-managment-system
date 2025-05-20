@@ -1,5 +1,8 @@
+
+"use server"
 import axiosInstance from "@/lib/axios-instance";
 import { Property } from "@/types/property.type";
+import { console } from "inspector";
 
 const propertyBaseUrl = "/properties";
 
@@ -13,20 +16,19 @@ export const getPropertiesByCategoryId = async (
   const response = await axiosInstance.get(`/properties/property/${categoryId}`);
   return response.data.doc;
 };
-// export const getPropertiesByCategoryId = async (categoryId: string): Promise<Property> => {
-//   const res = await axiosInstance.get(`/properties/property/${categoryId}`);
-//   return res.data;
-// };
 
 export const getPropertyById = async (id: string): Promise<Property> => {
   const res = await axiosInstance.get(`${propertyBaseUrl}/${id}`);
-  return res.data;
+  return res.data.doc; // assuming `property` key based on your code
 };
 
 // Accepts custom payload for create
-export const createProperty = async (data: any) => {
+export const createProperty = async (data: any) => {  
+  console.log("createProperty ~ data:", data);
   const res = await axiosInstance.post(propertyBaseUrl, data);
+  console.log("createProperty!!!!!!!!!!!!!!!! ~ res:", res);
   return res.data;
+  
 };
 
 export const updateProperty = async (id: string, data: Property) => {

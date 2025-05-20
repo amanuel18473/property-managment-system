@@ -9,7 +9,6 @@ import {
 } from "@/services/property-service";
 import { Property } from "@/types/property.type";
 
-// Define the payload type for property creation
 export type CreatePropertyPayload = {
   name: string;
   status: string;
@@ -23,13 +22,19 @@ export type CreatePropertyPayload = {
   address: { street: string; city: string; country: string };
   images: string[];
   features: string[];
-  location: { latitude: number; longitude: number };
+  location: string; // ✅ fixed
   floor: number;
+  videoURL: string; // ✅ added
 };
 
+
 //**=====get all properties====== */
-export const useProperties = () =>
-  useQuery({ queryKey: ["properties"], queryFn: getAllProperties });
+export const useProperties = () =>{
+  console.log("getting all properties");
+  const res= useQuery({ queryKey: ["properties"], queryFn: getAllProperties });
+  console.log("🚀 ~ file: useProperties.ts:20 ~ useProperties ~ res:", res);
+  return res;
+}
 
 //**=====get a single property====== */
 export const useProperty = (id: string) =>
@@ -41,32 +46,32 @@ export const useCreateProperty = () => {
   return useMutation({
     mutationFn: async (data: Partial<Property> & { locationLat?: number; locationLng?: number }) => {
       // Transform data to match API requirements
-      const payload: CreatePropertyPayload = {
-        name: data.name || "",
-        status: data.status || "rent",
-        furnished: data.furnished || "",
-        price: data.price || 0,
-        rooms: {
-          bedRooms: data.rooms?.bedRooms || 0,
-          bathRooms: data.rooms?.bathRooms || 0,
-        },
-        area: data.area || "",
-        category: data.category?.id || "",
-        agency: data.agency?.id || "",
-        description: data.description || "",
-        address: {
-          street: data.address?.street || "",
-          city: data.address?.city || "",
-          country: data.address?.country || "",
-        },
-        images: data.images || [],
-        features: data.additionalFeatures || [],
-        location: {
-          latitude: (data as any).locationLat || 0,
-          longitude: (data as any).locationLng || 0,
-        },
-        floor: data.floor || 0,
-      };
+     const payload: CreatePropertyPayload = {
+  name: data.name || "",
+  status: data.status || "rent",
+  furnished: data.furnished || "",
+ price: Number(data.price) || 0,
+floor: Number(data.floor) || 0,
+rooms: {
+  bedRooms: Number(data.rooms?.bedRooms) || 0,
+  bathRooms: Number(data.rooms?.bathRooms) || 0,
+},
+
+  area: data.area || "",
+  category: data.category?.id || "",
+  agency: data.agency?.id || "",
+  description: data.description || "",
+  address: {
+    street: data.address?.street || "",
+    city: data.address?.city || "",
+    country: data.address?.country || "",
+  },
+  images: data.images || [],
+  features: data.features || [],
+  location: data.location || "",
+  videoURL: data.videoURL || "", // ✅ added
+};
+
       return createProperty(payload);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["properties"] }),

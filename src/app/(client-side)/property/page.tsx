@@ -55,16 +55,9 @@ export default function PropertyPage() {
   }, [selectedCategory, selectedAction]);
   
 
-  useEffect(() => {
-    if (selectedCategory) {
-      const filtered = properties.filter(
-        (item) => item.category?.id === selectedCategory
-      );
-      setFilteredItems(filtered);
-    } else {
-      setFilteredItems(properties);
-    }
-  }, [selectedCategory, properties]);
+ useEffect(() => {
+  setFilteredItems(properties);
+}, [properties]);
 
   return (
     <main className="space-y-8 bg-gray-50 min-h-screen">

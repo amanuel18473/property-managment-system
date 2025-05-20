@@ -15,37 +15,45 @@ import {
   LucidePanelTop
 } from "lucide-react";
 
-const features = [
-  { icon: LucideWifi, label: "WIFI" },
-  { icon: LucideUserPlus, label: "Doctor on call" },
-  { icon: LucideParkingCircle, label: "Free Parking Area" },
-  { icon: LucideShieldCheck, label: "Security Guard" },
-  { icon: LucideDoorOpen, label: "Emergency Exit" },
-  { icon: LucideBuilding2, label: "Elevator Lift" },
-  { icon: LucideShirt, label: "Laundry Service" },
-  { icon: LucideHome, label: "Backyard" },
-  { icon: LucideZap, label: "24/7 Power Supply" },
-  { icon: LucideSnowflake, label: "Air Conditioning" },
-  { icon: LucidePanelTop, label: "Kitchen" },
-  { icon: LucideDroplet, label: "Water Supply" },
-  { icon: LucideDoorOpen, label: "Balcony" },
-];
+const iconMap: Record<string, any> = {
+  WIFI: LucideWifi,
+  "Doctor on call": LucideUserPlus,
+  "Free Parking Area": LucideParkingCircle,
+  "Security Guard": LucideShieldCheck,
+  "Emergency Exit": LucideDoorOpen,
+  "Elevator Lift": LucideBuilding2,
+  "Laundry Service": LucideShirt,
+  Backyard: LucideHome,
+  "24/7 Power Supply": LucideZap,
+  "Air Conditioning": LucideSnowflake,
+  Kitchen: LucidePanelTop,
+  "Water Supply": LucideDroplet,
+  Balcony: LucideDoorOpen,
+  // Add more mappings as needed
+};
 
-export const FeatureTab = () => {
+export const FeatureTab = ({ features = [] }: { features?: string[] }) => {
   return (
-      <CardContent className="w-full p-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-          {features.map((feature, index) => (
-            <Badge
-              key={index}
-              variant="outline"
-              className="flex items-center gap-2 border-orange-400 text-orange-800 rounded-full px-4 py-2 text-sm font-medium"
-            >
-              <feature.icon className="w-4 h-4" />
-              <span>{feature.label}</span>
-            </Badge>
-          ))}
-        </div>
-      </CardContent>
+    <CardContent className="w-full p-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+        {features.length > 0 ? (
+          features.map((label, index) => {
+            const Icon = iconMap[label] || LucidePanelTop;
+            return (
+              <Badge
+                key={index}
+                variant="outline"
+                className="flex items-center gap-2 border-orange-400 text-orange-800 rounded-full px-4 py-2 text-sm font-medium"
+              >
+                <Icon className="w-4 h-4" />
+                <span>{label}</span>
+              </Badge>
+            );
+          })
+        ) : (
+          <span className="text-gray-500">No features listed.</span>
+        )}
+      </div>
+    </CardContent>
   );
 };

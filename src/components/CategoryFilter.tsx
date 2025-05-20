@@ -32,9 +32,8 @@ export default function CategoryFilter({
         ) : (
           <div className="max-h-60 overflow-y-auto pr-1">
             <ul className="space-y-0">
-              {categories?.map((category) => {
+              {(categories as { type: string; _id: string; name: string }[] | undefined)?.filter((category) => category.type === "Property").map((category) => {
                 const isSelected = selectedCategory === category._id;
-
                 return (
                   <li
                     key={`category-${category._id}`}

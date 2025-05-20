@@ -2,7 +2,7 @@
 
 export const VideoTab = () => {
   return (
-      <div className="w-full aspect-[21/9]">
+      <div className="w-full aspect-[16/6]">
         <iframe
           className="rounded-xl w-full h-full"
           src="https://www.youtube.com/embed/L3wKzyIN1yk"
