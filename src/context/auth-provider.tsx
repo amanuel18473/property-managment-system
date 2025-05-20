@@ -49,7 +49,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setAccessToken(null);
       }
     };
-    // getProfile();
+    getProfile();
   });
 
   useEffect(() => {

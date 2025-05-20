@@ -1,245 +1,189 @@
-type LocationMap = {
-  latitude: string;
-  longitude: string;
-};
+import { MachineryItem } from "./machinery.type";
 
-type Agent = {
-  name: string;
-  phone: string;
-  email: string;
-  company: string;
-};
-
-export type MachineryItem = {
-  id: string;
-  title: string;
-  description: string;
-  category: "agriculture" | "construction" | "industrial" | string;
-  brand: string;
-  model: string;
-  status: "for_sale" | "for_rent" | "sold" | "rented";
-  year: number;
-  imagesUrl: string[];
-  videoUrl?: string;
-  locatedAt: string;
-  price: number;
-  rentPrice: number;
-  locationMap?: LocationMap;
-  isFeatured: boolean;
-  agent: Agent;
-};
-
-export const demoMachineryData: MachineryItem[] = [
+export const sampleMachineryItems: MachineryItem[] = [
   {
-    id: "mach-002",
-    title: "CAT 320D Excavator",
-    description:
-      "Powerful and versatile excavator designed for heavy construction operations. Features advanced hydraulic system, spacious operator cabin with excellent visibility, and fuel-efficient engine. Ideal for earthmoving, trenching, and demolition work.",
-    category: "construction",
+    _id: "1",
+    id: "1",
+    name: "CAT D6 Bulldozer",
+    price: 250000,
+    quantity: 2,
+    model: "D6T",
     brand: "Caterpillar",
-    status: "for_sale",
-    model: "320D",
-    year: 2018,
-    imagesUrl: [
-      "/images/machinery/machinery-1.png",
-      "/images/machinery/machinery-2.png",
-      "/images/machinery/machinery-3.png",
+    description:
+      "Heavy-duty bulldozer suitable for large construction projects.",
+    condition: "Used",
+    videoUrl: "https://example.com/videos/bulldozer-demo.mp4",
+    imageUrls: [
+      "https://example.com/images/bulldozer-1.jpg",
+      "https://example.com/images/bulldozer-2.jpg",
     ],
-    price: 82000,
-    rentPrice: 500,
-    locatedAt: "Addis Ababa",
-    isFeatured: false,
-    agent: {
-      name: "Zelalem Yitbarek",
-      phone: "+251-911-234-567",
-      email: "zelalem@propertyhub.et",
-      company: "ExploreX Realtors",
+    availabilityType: "Rent",
+    status: "Rented",
+    location: "Addis Ababa",
+    createdAt: "2025-05-10T10:00:00Z",
+    updatedAt: "2025-05-12T14:30:00Z",
+    __v: 0,
+    category: "Construction",
+    subCategory: "Bulldozer",
+    batch: {
+      isBatched: true,
+      serialNumber: "CATD6T-98234",
+    },
+    manufacturer: {
+      name: "Caterpillar Inc.",
+      company: "CAT Corp",
+      year: "2018",
+    },
+    specification: {
+      fullType: "Track-Type Tractor",
+      enginePower: "215 HP",
+      engineType: "Caterpillar C9.3B",
     },
   },
   {
-    id: "mach-003",
-    title: "Miller Welding Machine",
-    description:
-      "Industrial-grade welding machine ideal for manufacturing use. Equipped with advanced inverter technology, multi-process capabilities, and precise control settings. Perfect for professional welding shops and industrial applications requiring high-quality welds.",
-    category: "industrial",
-    brand: "Miller",
-    status: "for_sale",
-    model: "Maxstar 161",
-    year: 2022,
-    imagesUrl: [
-      "/images/machinery/machinery-2.png",
-      "/images/machinery/machinery-1.png",
-      "/images/machinery/machinery-3.png",
-    ],
-    price: 3500,
-    rentPrice: 60,
-    locatedAt: "Hawassa",
-    isFeatured: true,
-    agent: {
-      name: "Zelalem Yitbarek",
-      phone: "+251-911-234-567",
-      email: "zelalem@propertyhub.et",
-      company: "ExploreX Realtors",
-    },
-  },
-  {
-    id: "mach-001",
-    title: "John Deere 5055E Tractor",
-    description:
-      "Reliable and efficient tractor suitable for medium-scale farming operations. Features a powerful engine, comfortable operator station, and versatile hydraulic system. Perfect for plowing, planting, harvesting, and various agricultural applications.",
-    category: "agriculture",
-    brand: "John Deere",
-    model: "5055E",
-    status: "for_sale",
-    year: 2020,
-    imagesUrl: [
-      "/images/excavator.png",
-      "/images/crane.png",
-      "/images/crane.png",
-    ],
-    price: 25000,
-    rentPrice: 150,
-
-    locatedAt: "Bahir Dar",
-    isFeatured: true,
-    agent: {
-      name: "Zelalem Yitbarek",
-      phone: "+251-911-234-567",
-      email: "zelalem@propertyhub.et",
-      company: "ExploreX Realtors",
-    },
-  },
-  {
-    id: "mach-004",
-    title: "Kubota Rice Combine Harvester",
-    description:
-      "Efficient rice harvesting machine with minimal labor requirements and high output capacity. Features advanced grain separation technology, adjustable cutting height, and spacious grain tank. Designed for maximum productivity in rice harvesting operations.",
-    category: "agriculture",
-    status: "for_rent",
-    brand: "Kubota",
-    model: "DC-70",
-    year: 2021,
-    imagesUrl: [
-      "/images/machinery/machinery-3.png",
-      "/images/machinery/machinery-1.png",
-      "/images/machinery/machinery-2.png",
-    ],
-    price: 18000,
-    rentPrice: 200,
-
-    locatedAt: "Gondar",
-    isFeatured: false,
-    agent: {
-      name: "Zelalem Yitbarek",
-      phone: "+251-911-234-567",
-      email: "zelalem@propertyhub.et",
-      company: "ExploreX Realtors",
-    },
-  },
-  {
-    id: "mach-005",
-    title: "Volvo Wheel Loader",
-    description:
-      "Heavy-duty loader designed for rugged terrain and maximum efficiency. Features advanced hydraulic system, ergonomic cabin design, and superior fuel economy. Ideal for construction sites, quarries, and material handling applications with its robust build and reliable performance.",
-    category: "construction",
-    status: "for_sale",
+    _id: "2",
+    id: "2",
+    name: "Volvo EC210 Excavator",
+    price: 190000,
+    quantity: 1,
+    model: "EC210",
     brand: "Volvo",
-    model: "L90H",
-    year: 2023,
-    imagesUrl: [
-      "/images/machinery/machinery-1.png",
-      "/images/machinery/machinery-2.png",
-      "/images/machinery/machinery-3.png",
-    ],
-    price: 60000,
-    rentPrice: 450,
-    locatedAt: "Mekelle",
-    isFeatured: true,
-    agent: {
-      name: "Zelalem Yitbarek",
-      phone: "+251-911-234-567",
-      email: "zelalem@propertyhub.et",
-      company: "ExploreX Realtors",
+    description: "Fuel-efficient excavator with strong digging capacity.",
+    condition: "New",
+    videoUrl: "",
+    imageUrls: ["https://example.com/images/excavator.jpg"],
+    availabilityType: "Buy",
+    status: "Buy",
+    location: "Bahir Dar",
+    createdAt: "2025-05-11T09:15:00Z",
+    updatedAt: "2025-05-11T09:15:00Z",
+    __v: 0,
+    category: "Construction",
+    subCategory: "Excavator",
+    batch: {
+      isBatched: false,
+      serialNumber: "",
+    },
+    manufacturer: {
+      name: "Volvo Construction",
+      company: "Volvo Group",
+      year: "2024",
+    },
+    specification: {
+      fullType: "Hydraulic Excavator",
+      enginePower: "165 HP",
+      engineType: "Volvo D6E",
     },
   },
   {
-    id: "mach-006",
-    title: "Bosch Industrial Drill",
-    description:
-      "High-performance industrial drill designed for heavy-duty operations. Features variable speed control, vibration dampening technology, and ergonomic design for extended use. Perfect for concrete drilling, demolition work, and professional construction applications.",
-    category: "industrial",
-    status: "for_sale",
-    brand: "Bosch",
-    model: "GBH 5-40 DCE",
-    year: 2022,
-    imagesUrl: [
-      "/images/property/img2.png",
-      "/images/property/img1.png",
-      "/images/property/img3.png",
+    _id: "3",
+    id: "3",
+    name: "John Deere 8R Tractor",
+    price: 135000,
+    quantity: 5,
+    model: "8R 280",
+    brand: "John Deere",
+    description: "High-power agricultural tractor with advanced GPS controls.",
+    condition: "New",
+    videoUrl: "https://example.com/videos/tractor.mp4",
+    imageUrls: [
+      "https://example.com/images/tractor-front.jpg",
+      "https://example.com/images/tractor-side.jpg",
     ],
-    price: 1200,
-    rentPrice: 25,
-
-    locatedAt: "Jimma",
-    isFeatured: false,
-    agent: {
-      name: "Zelalem Yitbarek",
-      phone: "+251-911-234-567",
-      email: "zelalem@propertyhub.et",
-      company: "ExploreX Realtors",
+    availabilityType: "Buy",
+    status: "Sold",
+    location: "Hawassa",
+    createdAt: "2025-05-01T12:00:00Z",
+    updatedAt: "2025-05-14T08:00:00Z",
+    __v: 0,
+    category: "Agriculture",
+    subCategory: "Tractor",
+    batch: {
+      isBatched: true,
+      serialNumber: "JD8R-44812",
+    },
+    manufacturer: {
+      name: "John Deere",
+      company: "Deere & Company",
+      year: "2023",
+    },
+    specification: {
+      fullType: "Row Crop Tractor",
+      enginePower: "280 HP",
+      engineType: "JD PowerTech PVS",
     },
   },
   {
-    id: "mach-007",
-    title: "New Holland Baler",
-    description:
-      "Efficient hay baler featuring high compaction capabilities and low fuel consumption. Equipped with automatic tension control, easy-to-use monitor system, and durable pickup mechanism. Perfect for professional farmers looking to maximize their hay and straw baling operations.",
-    category: "agriculture",
-    status: "for_rent",
-    brand: "New Holland",
-    model: "Roll-Belt 450",
-    year: 2020,
-    imagesUrl: [
-      "/images/property/img2.png",
-      "/images/property/img1.png",
-      "/images/property/img3.png",
-    ],
-    price: 10000,
-    rentPrice: 120,
-
-    locatedAt: "Debre Markos",
-    isFeatured: true,
-    agent: {
-      name: "Zelalem Yitbarek",
-      phone: "+251-911-234-567",
-      email: "zelalem@propertyhub.et",
-      company: "ExploreX Realtors",
+    _id: "4",
+    id: "4",
+    name: "Komatsu WA380 Loader",
+    price: 220000,
+    quantity: 3,
+    model: "WA380-8",
+    brand: "Komatsu",
+    description: "Efficient wheel loader with high payload and fuel savings.",
+    condition: "Refurbished",
+    videoUrl: "",
+    imageUrls: ["https://example.com/images/loader.jpg"],
+    availabilityType: "Rent",
+    status: "Rent",
+    location: "Mekelle",
+    createdAt: "2025-05-03T07:45:00Z",
+    updatedAt: "2025-05-05T16:20:00Z",
+    __v: 0,
+    category: "Construction",
+    subCategory: "Loader",
+    batch: {
+      isBatched: true,
+      serialNumber: "KMTWA-30721",
+    },
+    manufacturer: {
+      name: "Komatsu Ltd.",
+      company: "Komatsu Group",
+      year: "2017",
+    },
+    specification: {
+      fullType: "Wheel Loader",
+      enginePower: "191 HP",
+      engineType: "Komatsu SAA6D107E-3",
     },
   },
   {
-    id: "mach-012",
-    title: "Caterpillar Hydraulic Excavator",
-    description:
-      "Powerful excavator engineered for construction and heavy lifting operations. Features advanced hydraulic system, fuel-efficient engine, and state-of-the-art operator cabin with enhanced visibility and comfort. Ideal for large-scale construction projects, mining operations, and infrastructure development.",
-    category: "construction",
-    status: "for_rent",
-    brand: "Caterpillar",
-    model: "CAT 320D",
-    year: 2019,
-    imagesUrl: [
-      "/images/property/img2.png",
-      "/images/property/img1.png",
-      "/images/property/img3.png",
+    _id: "5",
+    id: "5",
+    name: "Hitachi ZX200 Excavator",
+    price: 178000,
+    quantity: 4,
+    model: "ZX200",
+    brand: "Hitachi",
+    description: "Reliable and productive excavator for all terrains.",
+    condition: "Used",
+    videoUrl: "https://example.com/videos/zx200.mp4",
+    imageUrls: [
+      "https://example.com/images/zx200-1.jpg",
+      "https://example.com/images/zx200-2.jpg",
     ],
-    price: 45000,
-    rentPrice: 300,
-    locatedAt: "Addis Ababa",
-    isFeatured: false,
-    agent: {
-      name: "Zelalem Yitbarek",
-      phone: "+251-911-234-567",
-      email: "zelalem@propertyhub.et",
-      company: "ExploreX Realtors",
+    availabilityType: "Rent",
+    status: "Rented",
+    location: "Dire Dawa",
+    createdAt: "2025-04-29T13:00:00Z",
+    updatedAt: "2025-05-13T11:10:00Z",
+    __v: 0,
+    category: "Construction",
+    subCategory: "Excavator",
+    batch: {
+      isBatched: false,
+      serialNumber: "",
+    },
+    manufacturer: {
+      name: "Hitachi Construction Machinery",
+      company: "Hitachi Ltd.",
+      year: "2019",
+    },
+    specification: {
+      fullType: "Crawler Excavator",
+      enginePower: "168 HP",
+      engineType: "Isuzu 6BG1",
     },
   },
 ];

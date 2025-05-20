@@ -18,7 +18,7 @@ export default function LoadingSpinner({
   }, []);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-gray-100 to-gray-50 dark:from-gray-900 dark:to-gray-800">
+    <div className="flex flex-col items-center justify-center bg-transparent ">
       <div className="relative w-28 h-28 sm:w-24 sm:h-24">
         <div className="absolute inset-0 border-4 border-transparent border-t-blue-500 rounded-full animate-spin"></div>
         <div className="absolute inset-4 border-4 border-transparent border-t-blue-400 rounded-full animate-spin-reverse"></div>
