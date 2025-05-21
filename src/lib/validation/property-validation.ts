@@ -1,39 +1,32 @@
-import * as yup from "yup";
+import { z } from "zod";
 
-export const propertySchema = yup.object().shape({
-  name: yup.string().required("Name is required"),
-  price: yup.number().typeError("Price must be a number").required("Price is required"),
-  address: yup.object().shape({
-    street: yup.string().required("Street is required"),
-    city: yup.string().required("City is required"),
-    country: yup.string().required("Country is required"),
+export const propertySchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  status: z.enum(["sell", "rent"]),
+  furnished: z.string().min(1, "Furnished status is required"),
+  price: z.coerce.number().min(0, "Price must be a positive number"),
+  area: z.string().min(1, "Area is required"),
+  floor: z.coerce.number().min(0, "Floor must be a non-negative number"),
+  rooms: z.object({
+    bedRooms: z.coerce.number().min(0, "Bedrooms must be a non-negative number"),
+    bathRooms: z.coerce.number().min(0, "Bathrooms must be a non-negative number"),
   }),
-  description: yup.string().required("Description is required"),
-  area: yup.string().required("Area is required"),
-  status: yup.string().oneOf(["Buy", "Rent"]).required("Status is required"),
-  agency: yup.object().shape({
-    id: yup.string(),
-    name: yup.string(),
-    contact: yup.object().shape({
-      phone: yup.string().required("Agent phone is required"),
-      email: yup.string().email("Invalid email").required("Agent email is required"),
-    }),
+  address: z.object({
+    street: z.string().min(1, "Street is required"),
+    city: z.string().min(1, "City is required"),
+    country: z.string().min(1, "Country is required"),
   }),
-  rooms: yup.object().shape({
-    bedRooms: yup.number().required("Bedrooms required"),
-    bathRooms: yup.number().required("Bathrooms required"),
-  }),
-  additionalFeatures: yup.array().of(yup.string()),
-  location: yup.string(),
-  images: yup.array().of(yup.string()),
-  furnished: yup.string(),
-  floor: yup.number(),
-  duration: yup.object().shape({
-    startDate: yup.string(),
-    endDate: yup.string(),
-  }),
-  category: yup.object().shape({
-    id: yup.string().required("Category is required"),
-    name: yup.string(),
-  }),
+  location: z.string().url("Invalid URL format").optional(),
+  category: z.string().min(1, "Category is required"),
+  agency: z.string().min(1, "Agency is required"),
+  description: z.string().min(1, "Description is required"),
+  videoURL: z.string().url("Invalid URL format").optional(),
+  images: z.preprocess(
+    (val) => (typeof val === "string" ? val.split(",").map((s) => s.trim()) : val),
+    z.array(z.string().url("Invalid image URL")).min(1, "At least one image is required")
+  ),
+  features: z.preprocess(
+    (val) => (typeof val === "string" ? val.split(",").map((s) => s.trim()) : val),
+    z.array(z.string().min(1, "Feature cannot be empty")).min(1, "At least one feature is required")
+  ),
 });

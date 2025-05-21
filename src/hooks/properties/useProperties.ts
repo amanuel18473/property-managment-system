@@ -11,21 +11,29 @@ import { Property } from "@/types/property.type";
 
 export type CreatePropertyPayload = {
   name: string;
-  status: string;
+  status: "rent" | "sale";
   furnished: string;
   price: number;
-  rooms: { bedRooms: number; bathRooms: number };
-  area: string;
-  category: string;
-  agency: string;
-  description: string;
-  address: { street: string; city: string; country: string };
-  images: string[];
-  features: string[];
-  location: string; // ✅ fixed
   floor: number;
-  videoURL: string; // ✅ added
+  rooms: {
+    bedRooms: number;
+    bathRooms: number;
+  };
+  area: string;
+  category: string; // ID
+  agency: string; // ID
+  description: string;
+  address: {
+    street: string;
+    city: string;
+    country: string;
+  };
+  images: string[]; // URLs or file paths
+  features: string[];
+  location: string;
+  videoURL: string;
 };
+
 
 
 //**=====get all properties====== */
@@ -39,44 +47,22 @@ export const useProperties = () =>{
 //**=====get a single property====== */
 export const useProperty = (id: string) =>
   useQuery({ queryKey: ["property", id], queryFn: () => getPropertyById(id) });
+//**=====get properties by category====== */
 
-//**=====create a new property====== */
 export const useCreateProperty = () => {
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (data: Partial<Property> & { locationLat?: number; locationLng?: number }) => {
-      // Transform data to match API requirements
-     const payload: CreatePropertyPayload = {
-  name: data.name || "",
-  status: data.status || "rent",
-  furnished: data.furnished || "",
- price: Number(data.price) || 0,
-floor: Number(data.floor) || 0,
-rooms: {
-  bedRooms: Number(data.rooms?.bedRooms) || 0,
-  bathRooms: Number(data.rooms?.bathRooms) || 0,
-},
 
-  area: data.area || "",
-  category: data.category?.id || "",
-  agency: data.agency?.id || "",
-  description: data.description || "",
-  address: {
-    street: data.address?.street || "",
-    city: data.address?.city || "",
-    country: data.address?.country || "",
-  },
-  images: data.images || [],
-  features: data.features || [],
-  location: data.location || "",
-  videoURL: data.videoURL || "", // ✅ added
-};
-
-      return createProperty(payload);
+  const res= useMutation({
+    
+    mutationFn:createProperty,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["properties"] });
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["properties"] }),
   });
+  console.log("🚀@@@@@@@@@@ ~ file: useProperties.ts:60 ~ useCreateProperty ~ res:", res);
+  return res;
 };
+
 
 export const usePropertiesByCategory = (categoryId: string) =>
   useQuery({

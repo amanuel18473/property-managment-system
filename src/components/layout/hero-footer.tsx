@@ -95,10 +95,10 @@ export default function HeroFooter() {
             <div className="flex items-center gap-3 mb-4 group">
               <div className="relative group-hover:rotate-6 transition-transform duration-300">
                 <Image
-                  src="/images/trust-property-logo.png"
+                  src="/images/trust-property-logo1.png"
                   alt="Trust Business Group Logo"
-                  width={40}
-                  height={40}
+                  width={60}
+                  height={60}
                   className="rounded-full bg-white p-0.5 shadow-md transition-transform duration-300 group-hover:scale-110"
                 />
               </div>

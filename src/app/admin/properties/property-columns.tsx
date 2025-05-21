@@ -13,7 +13,7 @@ import { ArrowUpDown, Pencil, Trash2 } from "lucide-react";
 
 export const getPropertyColumns = (
   handleEditProperty: (property: Property) => void,
-  setDeletePropertyId: (id: string) => void
+  handleDeleteIconClick: (property: Property) => void
 ): ColumnDef<Property>[] => [
   {
     accessorKey: "name",
@@ -36,8 +36,8 @@ export const getPropertyColumns = (
         variant="default"
         className={cn(
           "text-xs",
-          row.getValue("status") === "Buy" && "bg-blue-500",
-          row.getValue("status") === "Rent" && "bg-green-500",
+          row.getValue("status") === "sell" && "bg-blue-500",
+          row.getValue("status") === "rent" && "bg-green-500",
           row.getValue("status") === "sold" && "bg-red-500",
           row.getValue("status") === "rented" && "bg-yellow-500"
         )}
@@ -76,7 +76,7 @@ export const getPropertyColumns = (
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => setDeletePropertyId(property.id)}
+                  onClick={() => handleDeleteIconClick(property)}
                   className="text-red-500 hover:text-red-700"
                 >
                   <Trash2 className="h-4 w-4" />
