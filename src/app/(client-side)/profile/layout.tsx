@@ -22,12 +22,10 @@ export default function ProfilePage({
   history,
   notification,
   settings,
-  help,
 }: {
   history: React.ReactNode;
   notification: React.ReactNode;
   settings: React.ReactNode;
-  help: React.ReactNode;
 }) {
   const [activeTab, setActiveTab] = useState<string>("history");
 
@@ -163,23 +161,6 @@ export default function ProfilePage({
               </span>
               <ChevronRight className="ml-auto h-5 w-5 opacity-70" />
             </Button>
-
-            <Button
-              variant="outline"
-              onClick={() => setActiveTab("help")}
-              className={cn(
-                "w-full justify-start p-4 rounded-xl flex items-center gap-4 transition-all duration-200 ",
-                activeTab === "help"
-                  ? "bg-blue-500 hover:bg-blue-600 text-white hover:text-white"
-                  : "bg-white hover:bg-blue-50 text-gray-700"
-              )}
-            >
-              <span className="flex items-center gap-3">
-                <HelpCircle className="size-4 text-blue-500" />
-                Help & Support
-              </span>
-              <ChevronRight className="ml-auto size-4 opacity-70" />
-            </Button>
           </div>
 
           <div className="border-t"></div>
@@ -197,9 +178,7 @@ export default function ProfilePage({
           ? history
           : activeTab === "notifications"
           ? notification
-          : activeTab === "settings"
-          ? settings
-          : help}
+          : settings}
       </div>
     </div>
   );

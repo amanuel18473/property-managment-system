@@ -79,8 +79,9 @@ export default function LoginForm() {
         setIsAuthenticated(true);
 
         toast.success(message || "Login successful.");
+        return;
       }
-      router.replace(callbackUrl);
+      // router.replace(callbackUrl);
     } catch (error: unknown) {
       setIsAuthenticated(false);
       setUser(null);

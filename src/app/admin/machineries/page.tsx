@@ -92,7 +92,12 @@ export default function MachineryPage() {
         refetchMachinery();
       }
     } catch (error: any) {
-      toast.error(error?.message || "Failed to delete machinery.");
+      toast.error(
+        error?.message ||
+          error?.response?.message ||
+          error?.response?.data?.message ||
+          "Failed to delete machinery."
+      );
     } finally {
       setDeleteMachineryId(null);
     }
@@ -228,7 +233,10 @@ export default function MachineryPage() {
       <MachineryFormDialog
         initialData={editingMachinery}
         open={isDialogOpen}
-        onOpenChange={setIsDialogOpen}
+        onOpenChange={() => {
+          setEditingMachinery(null);
+          setIsDialogOpen(false);
+        }}
         onSuccess={() => {
           refetchMachinery();
         }}

@@ -35,9 +35,9 @@ export async function middleware(req: NextRequest) {
   const accessToken = req.cookies.get(tokenNames.ACCESS_TOKEN)?.value;
   const refreshToken = req.cookies.get(tokenNames.REFRESH_TOKEN)?.value;
 
-  // console.log("Refresh token in middleware", refreshToken);
+  console.log("Refresh token in middleware", refreshToken);
 
-  // console.log("Access token in middleware", accessToken);
+  console.log("Access token in middleware", accessToken);
 
   try {
     if (refreshToken) {

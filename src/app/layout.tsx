@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Poppins } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import QueryProvider from "@/components/providers/QueryProvider";
@@ -13,6 +13,12 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+const poppins = Poppins({
+  variable: "--font-poppins",
+  weight: ["400", "700"],
   subsets: ["latin"],
 });
 
@@ -71,15 +77,17 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${poppins.variable} bg-background text-foreground`}
       >
         <Toaster position="top-center" reverseOrder={false} />
 
-        <AuthProvider>
-          <QueryProvider>
-            <MachineryFilterProvider>{children}</MachineryFilterProvider>
-          </QueryProvider>
-        </AuthProvider>
+        <div className="font-poppins">
+          <AuthProvider>
+            <QueryProvider>
+              <MachineryFilterProvider>{children}</MachineryFilterProvider>
+            </QueryProvider>
+          </AuthProvider>
+        </div>
       </body>
     </html>
   );

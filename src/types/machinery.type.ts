@@ -48,7 +48,7 @@ export type MachineryItem = {
 };
 
 type Specification = {
-  feulType: string;
+  fuelType: string;
   enginePower: string;
   engineType: string;
 };
@@ -79,19 +79,18 @@ export type MachineryItemWithId = MachineryItem & { id: string; _id: string };
 export type MachineryFormData = Omit<MachineryItem, "id" | "_id">;
 
 export enum Condition {
-  New = "New",
-  Used = "Used",
-  Refurbished = "Refurbished",
+  New = "new",
+  Used = "used",
 }
 
 export enum AvailabilityType {
-  Buy = "Buy",
-  Rent = "Rent",
+  Buy = "buy",
+  Rent = "rent",
+  Sold = "sold",
+  Rented = "rented",
 }
 
 export enum Status {
-  Buy = "Buy",
-  Rent = "Rent",
-  Sold = "Sold",
-  Rented = "Rented",
+  Active = "active",
+  Inactive = "inactive",
 }
