@@ -53,13 +53,13 @@ export const metadata: Metadata = {
     siteName: "Trust Property Management",
     images: [
       {
-        url: "/images/trust-property-logo.png",
+        url: "/images/trust-property-logo1.png",
         width: 1200,
         height: 630,
         alt: "Trust Property Management Open Graph Image",
       },
       {
-        url: "/images/trust-machinery-logo.png",
+        url: "/images/trust-machinery-logo1.png",
         width: 1200,
         height: 630,
         alt: "Trust Machinery Open Graph Image",

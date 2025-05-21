@@ -1,5 +1,5 @@
 export type Property = {
-  id: string;
+  // id: string;
   _id: string;
   name: string;
   type?: string;
@@ -28,7 +28,7 @@ export type Property = {
   features: string[];
  location: string; // Changed to Google Maps URL string
  videoURL: string;
-  additionalFeatures: string;
+  // additionalFeatures: string;
   category: {
     id: string;
     name?: string;
