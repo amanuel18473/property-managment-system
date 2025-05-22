@@ -87,6 +87,7 @@ export function PropertyFormDialog({
   }, [defaultValues, reset]);
 
   const onSubmit = async (data: z.infer<typeof propertySchema>) => {
+    console.log("Form data:", data);
     try {
       const payload = {
         ...data,
@@ -111,8 +112,10 @@ export function PropertyFormDialog({
           error?.response?.data?.message ||
           "An error occurred"
       );
+      console.log("Error details:", error);
     }
   };
+  console.log("PropertyFormDialog ~ initialData:", initialData);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">

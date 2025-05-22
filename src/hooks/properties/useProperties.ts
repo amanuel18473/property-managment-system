@@ -75,7 +75,7 @@ export const usePropertiesByCategory = (categoryId: string) =>
 export const useUpdateProperty = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Property }) =>
+    mutationFn: ({ id, data }: { id: string; data: Partial<Property> }) =>
       updateProperty(id, data),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ["properties"] }),

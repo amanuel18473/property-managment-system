@@ -2,14 +2,18 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Property } from "@/types/property.type";
 
 // Accepts agency object from property, maps to agent fields for display
-export const ContactAgent = ({ agent }: { agent: any }) => {
+export const ContactAgent = ({ agent }: { agent: Property["agency"] | undefined }) => {
+  if (!agent) return null; // Prevent error if agent is null or undefined
   // Map backend agency to agent fields
-  const name = agent.fullName || agent.name || "";
-  const email = agent.email || "Not Provided";
-  const phone = agent.phone || "Not Provided";
-  const profilePicture = agent.profilePicture || "/images/default-avatar.png";
+  const name = agent.name || "";
+  const email = agent.contact?.email || "Not Provided";
+  const phone = agent.contact?.phone || "Not Provided";
+  // No profilePicture or role in agency type, use defaults
+  const profilePicture = "/images/default-avatar.png";
+  const role = "Sale Officer";
 
   return (
     <Card className="max-w-md mt-8">
@@ -25,7 +29,7 @@ export const ContactAgent = ({ agent }: { agent: any }) => {
           <div>
             <p className="text-sm font-medium">{name}</p>
             <p className="text-sm text-gray-600">
-              {agent.role || "Sale Officer"}
+              {role}
             </p>
           </div>
         </div>

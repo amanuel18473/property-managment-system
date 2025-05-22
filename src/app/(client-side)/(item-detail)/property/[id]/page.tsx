@@ -11,8 +11,7 @@ import { Property } from "@/types/property.type";
 import NoDataAvailable from "@/components/NoDataAvailable";
 import NavbarDetails from "@/components/details/navbar-details";
 import RelatedList from "@/components/details/RelatedList";
-import { propertyItems } from "@/data/propertyData";
-import { usePropertiesByCategory } from "@/hooks/properties/useProperties";
+import { useProperties } from "@/hooks/properties/useProperties";
 
 export default function PropertyDetailPage() {
   const params = useParams();
@@ -30,13 +29,12 @@ export default function PropertyDetailPage() {
       .catch(() => setError("Failed to fetch property details"))
       .finally(() => setLoading(false));
   }, [id]);
-  const categoryId = property && property.category ? property.category.id : "";
-  const { data: relatedItems = [] } = usePropertiesByCategory(categoryId);
+  const { data: allProperties = [] } = useProperties();
 
-  // Filter out current property and limit to 5
-  const filteredRelatedItems = relatedItems
+  // Get the last 5 properties, excluding the current one
+  const relatedListItems = allProperties
     .filter((item) => item._id !== id)
-    .slice(0, 5);
+    .slice(-5);
 
   if (loading) return <div className="py-10 text-center">Loading...</div>;
   if (error || !property) return <NoDataAvailable />;
@@ -62,9 +60,9 @@ export default function PropertyDetailPage() {
           <ContactAgent agent={property.agency} />
         </div>
       </div>
-      {filteredRelatedItems.length > 0 && (
+      {relatedListItems.length > 0 && (
         <div className="w-full pt-4">
-          <RelatedList items={filteredRelatedItems} />
+          <RelatedList list={relatedListItems} property={property} />
         </div>
       )}
     </div>

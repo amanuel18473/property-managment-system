@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import ImageCarousel from "./ImageCarousel";
+import ImageWithFallback from "./shared/image-with-fallback";
 import Link from "next/link";
 import { Property } from "../types/property.type";
 
@@ -17,7 +17,7 @@ export default function PropertyCard({
 }: PropertyCardProps) {
   // Sanitize images: only allow valid URLs or paths, fallback to placeholder
   const images = Array.isArray(item.images) && item.images.length > 0
-    ? item.images.filter(
+    ? item.images.map(img => img || "/placeholder.jpg").filter(
         (img) =>
           typeof img === "string" &&
           img.trim() !== "" &&
@@ -68,7 +68,13 @@ export default function PropertyCard({
     >
       <div className="relative h-[300px] overflow-hidden">
         <div className="absolute inset-0">
-          <ImageCarousel images={images} />
+          <ImageWithFallback
+            src={images[0]}
+            alt={item.name}
+            fill
+            className="object-cover"
+            fallbackSrc="/placeholder.jpg"
+          />
         </div>
         <span
           className={`absolute top-2 left-2 px-2 py-1 text-xs font-semibold rounded-md text-white ${item.status === "sell" ? "bg-[#00157F]" : "bg-orange-500"
@@ -134,7 +140,7 @@ export default function PropertyCard({
           <div className="pt-1">
             <Link
               className="text-xs px-3 py-1 text-primary-yellow border border-primary-yellow rounded-full shadow hover:bg-primary-yellow hover:text-white transition-all"
-              href={`/property/${item.id}`}
+              href={`/property/${item._id}`}
             >
               Details
             </Link>
