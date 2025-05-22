@@ -9,7 +9,8 @@ import { Eye, EyeOff, Lock } from "lucide-react";
 import AuthInput from "@/components/shared/auth-input";
 import { Button } from "@/components/ui/button";
 import { resetNewPasswordHandler } from "@/services/auth/auth-service";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
+
 import { useRouter } from "next/router";
 
 type NewPasswordFormData = {

@@ -23,7 +23,7 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 
 export default function PropertiesPage() {
   const { data: properties = [], isLoading, error } = useProperties();
@@ -34,14 +34,19 @@ export default function PropertiesPage() {
   const [editingProperty, setEditingProperty] = useState<Property | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [propertyToDelete, setPropertyToDelete] = useState<Property | null>(null);
+  const [propertyToDelete, setPropertyToDelete] = useState<Property | null>(
+    null
+  );
 
   // Only send required and provided optional fields
   const handleSaveProperty = (data: Partial<Property>) => {
     if (editingProperty) {
       // Ensure id is present for update
       updatePropertyMutation.mutate(
-        { id: editingProperty._id, data: { ...data, id: editingProperty._id } as Property },
+        {
+          id: editingProperty._id,
+          data: { ...data, id: editingProperty._id } as Property,
+        },
         {
           onSuccess: () => {
             setEditingProperty(null);
@@ -90,7 +95,12 @@ export default function PropertiesPage() {
           <h1 className="text-2xl font-bold">Property</h1>
         </div>
 
-        <Button onClick={() => { setEditingProperty(null); setIsDialogOpen(true); }}>
+        <Button
+          onClick={() => {
+            setEditingProperty(null);
+            setIsDialogOpen(true);
+          }}
+        >
           <PlusCircle className="mr-2 h-4 w-4" /> Add Property
         </Button>
       </div>
@@ -107,12 +117,16 @@ export default function PropertiesPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Property</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete this property? This action cannot be undone.
+              Are you sure you want to delete this property? This action cannot
+              be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteProperty} className="bg-red-600 hover:bg-red-700">
+            <AlertDialogAction
+              onClick={handleDeleteProperty}
+              className="bg-red-600 hover:bg-red-700"
+            >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>

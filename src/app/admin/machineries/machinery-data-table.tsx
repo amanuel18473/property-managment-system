@@ -31,6 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { Category } from "@/types/category.type";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -42,7 +43,7 @@ interface DataTableProps<TData, TValue> {
   categoryFilter: string | null;
   setCategoryFilter: (value: string | null) => void;
   totalItems: number;
-  categories: string[];
+  categories: Category[];
   statuses: string[];
   clearAllFilters: () => void;
 }
@@ -103,8 +104,8 @@ export function MachineryDataTable<TData, TValue>({
             <SelectContent>
               <SelectItem value="all">All categories</SelectItem>
               {categories.map((category) => (
-                <SelectItem key={category} value={category}>
-                  {category}
+                <SelectItem key={category.id} value={category.id}>
+                  {category.name}
                 </SelectItem>
               ))}
             </SelectContent>

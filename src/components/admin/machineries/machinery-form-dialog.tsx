@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,10 +18,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Condition, AvailabilityType, Status } from "@/types/machinery.type";
+import {
+  Condition,
+  AvailabilityType,
+  Status,
+  MachineryItem,
+} from "@/types/machinery.type";
 import {
   MachineryFormData,
   machinerySchema,
+  transformInitialData,
 } from "@/lib/validation/machinery-validation";
 import FormInput from "@/components/shared/form-input";
 import { Separator } from "@radix-ui/react-separator";
@@ -34,9 +39,15 @@ import {
   useCreateMachinery,
   useUpdateMachinery,
 } from "@/hooks/machineries/useMachineries";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+
+import { useCategoryList } from "@/hooks/machineries/useMachineryCategory";
+import { CategoryResponse, Category } from "@/types/category.type";
+import { isAxiosError } from "axios";
 
 interface MachineryFormDialogProps {
-  initialData?: MachineryFormData | null;
+  initialData?: MachineryItem | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
@@ -51,12 +62,13 @@ const defaultMachineryData: MachineryFormData = {
   condition: Condition.New,
   videoUrl: undefined,
   imageUrls: [""],
+  newImages: [],
   description: undefined,
   availabilityType: AvailabilityType.Buy,
-  status: Status.Buy,
+  status: Status.Active,
   location: "",
-  category: "",
-  subCategory: "",
+  categoryId: "",
+  subCategoryId: "",
   batch: {
     isBatched: false,
     serialNumber: undefined,
@@ -67,7 +79,7 @@ const defaultMachineryData: MachineryFormData = {
     year: "",
   },
   specification: {
-    fullType: undefined,
+    fuelType: undefined,
     enginePower: undefined,
     engineType: undefined,
   },
@@ -79,79 +91,191 @@ export function MachineryFormDialog({
   onOpenChange,
   onSuccess,
 }: MachineryFormDialogProps) {
+  const { data: categoryListResponse, isLoading: isLoadingCategory } =
+    useCategoryList();
+
   const { mutateAsync: updateMachinery, isPending: isUpdatingMachinery } =
     useUpdateMachinery();
 
   const { mutateAsync: createMachinery, isPending: isCreatingMachinery } =
     useCreateMachinery();
 
-  const [imageFiles, setImageFiles] = useState<File[]>([]);
-  const [imagePreviewUrls, setImagePreviewUrls] = useState<string[]>([]);
+  const [categoriesData, setCategoriesData] = useState<CategoryResponse>();
+  const [selectedCategory, setSelectedCategory] = useState<Category>();
+
+  const [imageState, setImageState] = useState<{
+    newFiles: File[];
+    newPreviewUrls: string[];
+    existingUrls: string[];
+  }>({
+    newFiles: [],
+    newPreviewUrls: [],
+    existingUrls: [],
+  });
 
   const {
     register,
     handleSubmit,
     reset,
-    control,
     watch,
+    setValue,
     formState: { errors },
   } = useForm<MachineryFormData>({
     resolver: zodResolver(machinerySchema),
-    defaultValues: initialData || defaultMachineryData,
-  });
-
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: "imageUrls",
   });
 
   const isBatched = watch("batch.isBatched");
 
+  //******* useEffect setting initial data from props ********//
   useEffect(() => {
     if (initialData) {
-      reset({
+      const selectedCategory = categoriesData?.data.find(
+        (category) => category.name === initialData.category
+      );
+
+      const selectedSubCategory = selectedCategory?.subCategories?.find(
+        (sub) => sub.name === initialData.subCategory
+      );
+
+      setSelectedCategory(selectedCategory);
+
+      const transformedInitialData = transformInitialData({
         ...initialData,
-        imageUrls: initialData.imageUrls || [],
+        category: selectedCategory?.id || "",
+        subCategory: selectedSubCategory?.id || "",
+      });
+      reset({
+        ...transformedInitialData,
+        imageUrls: initialData.imageUrls || [""],
+      });
+
+      setImageState({
+        newFiles: [],
+        newPreviewUrls: [],
+        existingUrls: transformedInitialData.imageUrls || [],
       });
     } else {
-      reset();
-      setImageFiles([]);
-      setImagePreviewUrls([]);
+      reset(defaultMachineryData);
+      setImageState({
+        newFiles: [],
+        newPreviewUrls: [],
+        existingUrls: [],
+      });
     }
-  }, [initialData, reset, open]);
+  }, [initialData, categoriesData, reset]);
 
+  //******* useEffect for revoking image URLs after component unmounts ********//
+  useEffect(() => {
+    return () => {
+      imageState.newPreviewUrls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [imageState.newPreviewUrls]);
+
+  //******* useEffect for setting categories data from response ********//
+  useEffect(() => {
+    if (categoryListResponse) {
+      setCategoriesData(categoryListResponse);
+    }
+  }, [categoryListResponse]);
+
+  //*******  handling image uploads ********//
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) return;
 
     const newFiles = Array.from(e.target.files);
-    setImageFiles((prev) => [...prev, ...newFiles]);
-
     const newPreviewUrls = newFiles.map((file) => URL.createObjectURL(file));
-    setImagePreviewUrls((prev) => [...prev, ...newPreviewUrls]);
 
-    // Add empty strings to imageUrls for each new file
-    // These will be replaced with actual URLs after upload
-    newFiles.forEach(() => append(""));
+    setImageState((prev) => ({
+      ...prev,
+      newFiles: [...prev.newFiles, ...newFiles],
+      newPreviewUrls: [...prev.newPreviewUrls, ...newPreviewUrls],
+    }));
+
+    setValue("newImages", newFiles, { shouldValidate: true });
   };
 
-  const removeImage = (index: number) => {
-    // Remove from preview and files array
-    setImagePreviewUrls((prev) => prev.filter((_, i) => i !== index));
-    setImageFiles((prev) => prev.filter((_, i) => i !== index));
+  //*******  handling image removals ********//
+  const removeNewImage = (index: number) => {
+    setImageState((prev) => {
+      URL.revokeObjectURL(prev.newPreviewUrls[index]);
 
-    // Remove from form
-    remove(index);
+      const newPreviewUrls = prev.newPreviewUrls.filter((_, i) => i !== index);
+      const newFiles = prev.newFiles.filter((_, i) => i !== index);
+
+      setValue("newImages", newFiles, { shouldValidate: true });
+
+      return {
+        ...prev,
+        newFiles: newFiles,
+        newPreviewUrls: newPreviewUrls,
+      };
+    });
+  };
+
+  //*******  handling image removals from existing images url ********//
+  const removeExistingImage = (index: number) => {
+    setImageState((prev) => {
+      const existingUrls = prev.existingUrls.filter((_, i) => i !== index);
+
+      setValue("imageUrls", existingUrls, { shouldValidate: true });
+
+      return {
+        ...prev,
+        existingUrls: existingUrls,
+      };
+    });
   };
 
   const onSubmit = async (data: MachineryFormData) => {
     try {
       if (initialData) {
-        await updateMachinery({ id: initialData.id, ...data });
+        const res = await updateMachinery({
+          id: initialData.id,
+          data: {
+            ...data,
+            imageUrls: imageState.existingUrls,
+            newImages: imageState.newFiles,
+          },
+        });
+        console.log("res", res);
+        toast.success("Machinery updated successfully");
       } else {
-        await createMachinery(data);
+        await createMachinery({
+          data: data,
+          image: imageState.newFiles,
+        });
+        toast.success("Machinery created successfully");
+        return;
       }
-    } catch (error) {
+
+      onOpenChange(false);
+      if (onSuccess) onSuccess();
+      imageState.newPreviewUrls.forEach((url) => URL.revokeObjectURL(url));
+      setImageState({
+        newFiles: [],
+        newPreviewUrls: [],
+        existingUrls: [],
+      });
+    } catch (error: unknown) {
       console.error("Error submitting form:", error);
+
+      if (isAxiosError(error)) {
+        if (error.response?.data?.message)
+          toast.error(error.response.data.message);
+        if (error.response) {
+          toast.error(
+            error.response.data?.message || "Server error. Please try again."
+          );
+        } else if (error.request) {
+          toast.error("No response from server. Please check your connection.");
+        } else {
+          toast.error(`Request setup failed: ${error.message}`);
+        }
+      } else if (error instanceof Error) {
+        toast.error(`Unexpected error: ${error.message}`);
+      } else {
+        toast.error("An unknown error occurred.");
+      }
     }
   };
 
@@ -190,23 +314,24 @@ export function MachineryFormDialog({
               label="Price"
               type="number"
               step="0.01"
-              {...register("price")}
+              {...register("price", { valueAsNumber: true })}
               error={errors.price?.message}
             />
             <FormInput
               placeholder="Enter quantity"
               label="Quantity"
               type="number"
-              {...register("quantity")}
+              {...register("quantity", { valueAsNumber: true })}
               error={errors.quantity?.message}
             />
             <div className="space-y-1">
               <Label className="text-sm">Condition</Label>
               <Select
-                {...register("condition")}
                 defaultValue={initialData?.condition || Condition.New}
                 onValueChange={(value) =>
-                  (control._formValues.condition = value as Condition)
+                  setValue("condition", value as Condition, {
+                    shouldValidate: true,
+                  })
                 }
               >
                 <SelectTrigger>
@@ -231,10 +356,9 @@ export function MachineryFormDialog({
             <div className="space-y-2">
               <Label>Status</Label>
               <Select
-                {...register("status")}
-                defaultValue={initialData?.status || Status.Buy}
+                defaultValue={initialData?.status || Status.Active}
                 onValueChange={(value) =>
-                  (control._formValues.status = value as Status)
+                  setValue("status", value as Status, { shouldValidate: true })
                 }
               >
                 <SelectTrigger>
@@ -257,13 +381,13 @@ export function MachineryFormDialog({
             <div className="space-y-2">
               <Label>Availability</Label>
               <Select
-                {...register("availabilityType")}
                 defaultValue={
                   initialData?.availabilityType || AvailabilityType.Buy
                 }
                 onValueChange={(value) =>
-                  (control._formValues.availabilityType =
-                    value as AvailabilityType)
+                  setValue("availabilityType", value as AvailabilityType, {
+                    shouldValidate: true,
+                  })
                 }
               >
                 <SelectTrigger>
@@ -296,7 +420,7 @@ export function MachineryFormDialog({
               <input
                 type="checkbox"
                 {...register("batch.isBatched")}
-                className="mt-2"
+                className="ml-2"
               />
             </div>
             <FormInput
@@ -334,8 +458,8 @@ export function MachineryFormDialog({
             <FormInput
               placeholder="Enter fuel type"
               label="Fuel Type"
-              {...register("specification.fullType")}
-              error={errors.specification?.fullType?.message}
+              {...register("specification.fuelType")}
+              error={errors.specification?.fuelType?.message}
             />
             <FormInput
               placeholder="Enter engine power"
@@ -356,18 +480,70 @@ export function MachineryFormDialog({
             </span>
           )}
           <div className="grid grid-cols-2 gap-4 justify-start">
-            <FormInput
-              placeholder="Enter category"
-              label="Category"
-              {...register("category")}
-              error={errors.category?.message}
-            />
-            <FormInput
-              placeholder="Enter sub-category"
-              label="Sub Category"
-              {...register("subCategory")}
-              error={errors.subCategory?.message}
-            />
+            <div className="space-y-1">
+              <Label className="text-sm">Category</Label>
+              <Select
+                defaultValue={selectedCategory?.id}
+                onValueChange={(value) => {
+                  setSelectedCategory(
+                    categoriesData?.data.find(
+                      (category) => category.id === value
+                    )
+                  );
+                  setValue("categoryId", value, {
+                    shouldValidate: true,
+                  });
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select categories" />
+                </SelectTrigger>
+                <SelectContent>
+                  {categoriesData?.data &&
+                    Object.values(categoriesData.data).map((categories) => (
+                      <SelectItem key={categories.id} value={categories.id}>
+                        {categories.name}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+              {errors.categoryId && (
+                <span className="text-sm text-red-500">
+                  {errors.categoryId?.message}
+                </span>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-sm">Sub Category</Label>
+              <Select
+                defaultValue={selectedCategory?.subCategories[0]?.id}
+                onValueChange={(value) =>
+                  setValue("subCategoryId", value, {
+                    shouldValidate: true,
+                  })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select Sub categories" />
+                </SelectTrigger>
+                <SelectContent>
+                  {selectedCategory &&
+                    Object.values(selectedCategory.subCategories).map(
+                      (subCategory) => (
+                        <SelectItem key={subCategory.id} value={subCategory.id}>
+                          {subCategory.name}
+                        </SelectItem>
+                      )
+                    )}
+                </SelectContent>
+              </Select>
+              {errors.categoryId && (
+                <span className="text-sm text-red-500">
+                  {errors.subCategoryId?.message}
+                </span>
+              )}
+            </div>
           </div>
           <div className="space-y-4">
             <FormInput
@@ -377,79 +553,118 @@ export function MachineryFormDialog({
               error={errors.videoUrl?.message}
             />
             <Separator />
+
+            {/* Image Upload Section */}
             <div className="space-y-4">
-              <h3 className="text-lg font-medium">Images & Media</h3>
-
-              <div className="space-y-4">
-                <Label>Machinery Images</Label>
-                <div className="grid grid-cols-1 gap-4">
-                  <div className="border-2 border-dashed rounded-lg p-4 text-center">
-                    <Input
-                      type="file"
-                      multiple
-                      accept="image/*"
-                      className="hidden"
-                      id="image-upload"
-                      onChange={handleImageUpload}
-                    />
-                    <Label
-                      htmlFor="image-upload"
-                      className="flex flex-col items-center justify-center py-6 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900 rounded-md transition-colors"
-                    >
-                      <Upload className="h-10 w-10 text-muted-foreground mb-2" />
-                      <p className="font-medium">Click to upload images</p>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        SVG, PNG, JPG or GIF (max. 10MB per file)
-                      </p>
-                    </Label>
-                  </div>
-
-                  {imagePreviewUrls.length > 0 && (
-                    <div className="space-y-3">
-                      <h4 className="text-sm font-medium">Uploaded Images</h4>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        {imagePreviewUrls.map((url, index) => (
-                          <Card
-                            key={index}
-                            className="overflow-hidden group relative"
-                          >
-                            <CardContent className="p-0">
-                              <div className="relative aspect-square">
-                                <ImageWithFallback
-                                  src={url}
-                                  alt={`Machinery image ${index + 1}`}
-                                  fill
-                                  className="w-full h-full object-cover"
-                                />
-                                <Button
-                                  type="button"
-                                  size="icon"
-                                  variant="destructive"
-                                  className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                                  onClick={() => removeImage(index)}
-                                >
-                                  <X className="h-4 w-4" />
-                                </Button>
-                              </div>
-                              <div className="p-2 text-center text-xs truncate">
-                                {imageFiles[index]?.name}
-                              </div>
-                            </CardContent>
-                          </Card>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+              <Label>Machinery Images</Label>
+              <div className="grid grid-cols-1 gap-4">
+                <div className="border-2 border-dashed rounded-lg p-4 text-center">
+                  <Input
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    className="hidden"
+                    id="image-upload"
+                    onChange={handleImageUpload}
+                  />
+                  <Label
+                    htmlFor="image-upload"
+                    className="flex flex-col items-center justify-center py-6 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900 rounded-md transition-colors"
+                  >
+                    <Upload className="h-10 w-10 text-muted-foreground mb-2" />
+                    <p className="font-medium">Click to upload images</p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      SVG, PNG, JPG or GIF (max. 5MB per file)
+                    </p>
+                  </Label>
                 </div>
-              </div>
 
-              <div className="space-y-2 mt-6">
-                <FormInput
-                  placeholder="Enter YouTube or Vimeo URL"
-                  label="Video URL (Optional)"
-                  {...register("videoUrl")}
-                  error={errors.videoUrl?.message}
-                />
+                {errors.newImages && (
+                  <p className="text-sm text-red-500 mt-1">
+                    {errors.newImages.message}
+                  </p>
+                )}
+
+                {imageState.existingUrls.length > 0 && (
+                  <div className="space-y-3">
+                    <h4 className="text-sm font-medium">Existing Images</h4>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      {imageState.existingUrls.map((url, index) => (
+                        <Card
+                          key={`existing-${index}`}
+                          className="overflow-hidden group relative"
+                        >
+                          <CardContent className="p-0">
+                            <div className="relative aspect-square">
+                              <ImageWithFallback
+                                src={url}
+                                alt={`Machinery image ${index + 1}`}
+                                fill
+                                className="w-full h-full object-cover"
+                              />
+                              <Button
+                                type="button"
+                                size="icon"
+                                variant="destructive"
+                                className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                                onClick={() => removeExistingImage(index)}
+                              >
+                                <X className="h-4 w-4" />
+                              </Button>
+                            </div>
+                            <div className="p-2 text-center text-xs truncate">
+                              Existing Image {index + 1}
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {imageState.newPreviewUrls.length > 0 && (
+                  <div className="space-y-3">
+                    <h4 className="text-sm font-medium">New Images</h4>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      {imageState.newPreviewUrls.map((url, index) => (
+                        <Card
+                          key={`new-${index}`}
+                          className="overflow-hidden group relative"
+                        >
+                          <CardContent className="p-0">
+                            <div className="relative aspect-square">
+                              <ImageWithFallback
+                                src={url}
+                                alt={`New machinery image ${index + 1}`}
+                                fill
+                                className="w-full h-full object-cover"
+                              />
+                              <Button
+                                type="button"
+                                size="icon"
+                                variant="destructive"
+                                className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                                onClick={() => removeNewImage(index)}
+                              >
+                                <X className="h-4 w-4" />
+                              </Button>
+                            </div>
+                            <div className="p-2 text-center text-xs truncate">
+                              {imageState.newFiles[index]?.name ||
+                                `New Image ${index + 1}`}
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {errors.imageUrls && (
+                  <span className="text-sm text-red-500">
+                    {errors.imageUrls.message}
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -470,14 +685,29 @@ export function MachineryFormDialog({
               variant="outline"
               type="button"
               onClick={() => {
+                imageState.newPreviewUrls.forEach((url) =>
+                  URL.revokeObjectURL(url)
+                );
+                setImageState({
+                  newFiles: [],
+                  newPreviewUrls: [],
+                  existingUrls: [],
+                });
                 reset();
                 onOpenChange(false);
               }}
             >
               Cancel
             </Button>
-            <Button type="submit">
-              {initialData ? "Update" : "Add"} Machinery
+            <Button
+              type="submit"
+              disabled={isCreatingMachinery || isUpdatingMachinery}
+            >
+              {isCreatingMachinery || isUpdatingMachinery
+                ? "Saving..."
+                : initialData
+                ? "Update Machinery"
+                : "Add Machinery"}
             </Button>
           </div>
         </form>

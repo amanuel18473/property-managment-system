@@ -24,7 +24,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCategories } from "@/hooks/properties/useCategories";
 import FormInput from "@/components/shared/form-input";
 import { useCreateProperty } from "@/hooks/properties/useProperties";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
+
 import { propertySchema } from "@/lib/validation/property-validation";
 
 const DEFAULT_VALUES = {
@@ -93,11 +94,17 @@ export function PropertyFormDialog({
         ...data,
         images:
           typeof data.images === "string"
-            ? data.images.split(",").map((s) => s.trim()).filter(Boolean)
+            ? data.images
+                .split(",")
+                .map((s) => s.trim())
+                .filter(Boolean)
             : [],
         features:
           typeof data.features === "string"
-            ? data.features.split(",").map((s) => s.trim()).filter(Boolean)
+            ? data.features
+                .split(",")
+                .map((s) => s.trim())
+                .filter(Boolean)
             : [],
       };
       const res = await createProperty(payload);
@@ -174,7 +181,10 @@ export function PropertyFormDialog({
                       {categories
                         .filter((cat) => cat.type === "Property")
                         .map((cat) => (
-                          <SelectItem key={cat._id || cat.id} value={cat._id || cat.id}>
+                          <SelectItem
+                            key={cat._id || cat.id}
+                            value={cat._id || cat.id}
+                          >
                             {cat.name}
                           </SelectItem>
                         ))}

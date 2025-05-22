@@ -21,7 +21,8 @@ import {
   RegistrationObject,
   registrationValidationSchema,
 } from "@/lib/validation/registration-validation";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
+
 import { registerationHandler } from "@/services/auth/auth-service";
 import { useRouter } from "next/navigation";
 
@@ -45,28 +46,45 @@ export default function RegistrationForm() {
 
     try {
       const result = await registerationHandler(data);
+      console.log("Registration result:", result);
 
       if (!result.success) {
-        toast.error(result.message || "Registration failed. Please try again.");
+        toast.error("Registration Failed", {
+          description:
+            result.message || "Please verify your details and try again.",
+        });
         return;
       }
 
       if (!result.activationToken) {
-        toast.error(
-          "An unexpected error occurred. Please try to register again."
-        );
+        toast.error("Unexpected Error", {
+          description:
+            "Could not retrieve activation token. Try registering again.",
+        });
 
         router.replace("/register");
         return;
       }
 
-      toast.success(result.message || "Registration successful!");
-      router.push(
-        `/activate-account?token=${encodeURIComponent(result.activationToken)}`
-      );
+      toast.success("Registration Successful", {
+        description:
+          result.message || "Please check your email to activate your account.",
+        className: "bg-green-100 border-l-4 border-green-500 text-green-900",
+        descriptionClassName: "text-sm text-green-700",
+      });
+
+      // router.push(
+      //   `/activate-account?token=${encodeURIComponent(result.activationToken)}`
+      // );
     } catch (error) {
       console.error("Registration error:", error);
-      toast.error("An unexpected error occurred. Please try again later.");
+
+      toast.error("Something Went Wrong", {
+        description:
+          typeof error === "string"
+            ? error
+            : error?.message || "An unexpected error occurred.",
+      });
     } finally {
       setIsSubmitting(false);
     }

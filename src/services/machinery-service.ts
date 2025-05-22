@@ -1,5 +1,6 @@
 // services/machineryService.ts
 
+import { MachineryFormData } from "@/lib/validation/machinery-validation";
 import {
   MachineryResponse,
   MachineryItem,
@@ -56,10 +57,22 @@ export const getMachineryById = async (
 };
 
 // ** ==== create a new machinery ==== */
-export const createMachinery = async (
-  data: MachineryItem
-): Promise<MachineryItem> => {
-  const res = await axiosMachineryInstance.post("/machinery", data);
+export const createMachinery = async ({
+  data,
+  image,
+}: {
+  data: MachineryFormData;
+  image: File[];
+}): Promise<MachineryItem> => {
+  const res = await axiosMachineryInstance.post(
+    "/machinery/machinery",
+    { data, image },
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    }
+  );
   return res.data;
 };
 
@@ -69,7 +82,7 @@ export const updateMachinery = async ({
   data,
 }: {
   id: string;
-  data: Partial<MachineryItem>;
+  data: Partial<MachineryFormData>;
 }): Promise<MachineryItem> => {
   const res = await axiosMachineryInstance.put(`/machinery/${id}`, data);
   return res.data;

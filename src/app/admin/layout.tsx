@@ -36,6 +36,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@radix-ui/react-tooltip";
+import HeroFooter from "@/components/layout/hero-footer";
 
 export default function AdminLayout({
   children,
