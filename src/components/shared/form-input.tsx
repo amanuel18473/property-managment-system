@@ -28,7 +28,7 @@ const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
             type={type}
             placeholder={placeholder}
             className={cn(
-              "bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100",
+              "bg-white dark:bg-stone-900 text-gray-900 dark:text-gray-100",
               "placeholder-gray-400 dark:placeholder-gray-500",
               "border-gray-300 dark:border-gray-700",
               "focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-primary-600 dark:focus-visible:ring-primary-500",

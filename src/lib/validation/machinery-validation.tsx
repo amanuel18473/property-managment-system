@@ -32,7 +32,7 @@ export const machinerySchema = z.object({
     .refine((val) => !val || /^https?:\/\/\S+$/.test(val), {
       message: "Video URL must be valid",
     }),
-  imageUrls: z.array(z.string()).min(1, "At least one image is required"),
+  imageUrls: z.array(z.string()),
   newImages: z
     .array(
       z

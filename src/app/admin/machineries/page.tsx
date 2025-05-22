@@ -21,13 +21,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { MachineryFormDialog } from "@/components/admin/machineries/machinery-form-dialog";
-import { MachineryItem } from "@/types/machinery.type";
+import { AvailabilityType, MachineryItem } from "@/types/machinery.type";
 import {
   useDeleteMachinery,
   useMachineryList,
 } from "@/hooks/machineries/useMachineries";
 import LoadingSpinner from "@/components/LoadingSpinner";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -35,6 +35,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { isAxiosError } from "axios";
+import { useCategoryList } from "@/hooks/machineries/useMachineryCategory";
 
 export default function MachineryPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -45,7 +47,7 @@ export default function MachineryPage() {
   );
 
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage] = useState(10);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
@@ -64,20 +66,21 @@ export default function MachineryPage() {
     search: searchQuery,
   });
 
+  const { data: categoryListResponse, isLoading: isLoadingCategory } =
+    useCategoryList();
+
   const { mutateAsync: deleteMachinery, isPending: isDeletingMachinery } =
     useDeleteMachinery();
 
-  const categories = useMemo(() => {
-    return Array.from(
-      new Set(machineryResponse?.data?.map((item) => item.category))
-    );
-  }, [machineryResponse]);
-
-  const statuses = useMemo(() => {
-    return Array.from(
-      new Set(machineryResponse?.data?.map((item) => item.status))
-    );
-  }, [machineryResponse]);
+  const statuses = useMemo(
+    () => [
+      AvailabilityType.Buy,
+      AvailabilityType.Rent,
+      AvailabilityType.Sold,
+      AvailabilityType.Rented,
+    ],
+    []
+  );
 
   const handleEditMachinery = (machinery: MachineryItem) => {
     setEditingMachinery(machinery);
@@ -87,17 +90,39 @@ export default function MachineryPage() {
   const handleDeleteMachinery = async (machineryId: string) => {
     try {
       const res = await deleteMachinery({ id: machineryId });
+
       if (res.code === 200) {
-        toast.success(res.message || "Machinery deleted successfully.");
+        toast.success("Deleted Successfully", {
+          description:
+            res.message || "The machinery has been removed from your list.",
+        });
         refetchMachinery();
+      } else {
+        toast.error("Unexpected Server Response", {
+          description: res.message || "Please try again later.",
+        });
       }
-    } catch (error: any) {
-      toast.error(
-        error?.message ||
-          error?.response?.message ||
-          error?.response?.data?.message ||
-          "Failed to delete machinery."
-      );
+    } catch (error: unknown) {
+      console.error("Delete machinery error:", error);
+
+      if (isAxiosError(error)) {
+        const errorMessage =
+          error.response?.data?.message ||
+          error.message ||
+          "An unexpected error occurred while deleting the machinery.";
+
+        toast.error("Deletion Failed", {
+          description: errorMessage,
+        });
+      } else if (error instanceof Error) {
+        toast.error("Something Went Wrong", {
+          description: error.message,
+        });
+      } else {
+        toast.error("Unknown Error", {
+          description: "Failed to delete machinery. Please try again.",
+        });
+      }
     } finally {
       setDeleteMachineryId(null);
     }
@@ -222,7 +247,7 @@ export default function MachineryPage() {
               categoryFilter={categoryFilter}
               setCategoryFilter={setCategoryFilter}
               totalItems={machineryResponse?.pagination?.total || 0}
-              categories={categories}
+              categories={categoryListResponse?.data || []}
               statuses={statuses}
               clearAllFilters={clearAllFilters}
             />

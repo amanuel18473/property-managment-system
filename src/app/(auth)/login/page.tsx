@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import {
   LoginObject,
   loginValidationSchema,
@@ -57,39 +57,51 @@ export default function LoginForm() {
 
     try {
       const result = await loginHandler(data);
-      console.warn("login result", result);
 
       if (!result.success) {
         setIsAuthenticated(false);
-        toast.error(result.message || "Login failed. Please try again.");
+
+        toast.error("Login Failed", {
+          description:
+            result.message || "Incorrect email or password. Please try again.",
+        });
+
         return;
       }
+
       const { user, accessToken: token, message } = result;
 
       if (user && token) {
         const { role } = jwtDecode<DecodedToken>(token);
         setAccessToken(token);
 
-        console.log("login result", result);
-        console.log("accessToken", accessToken);
-
         setIsAdmin(role === "admin");
-
-        // setUser(user);
         setIsAuthenticated(true);
 
-        toast.success(message || "Login successful.");
+        toast.success(message || "Login Successful", {
+          description: `Welcome back, ${user?.fullName || "User"}!`,
+        });
+
+        // router.replace(callbackUrl);
         return;
       }
-      // router.replace(callbackUrl);
+
+      toast.error("Login Failed", {
+        description: "Missing user or token in response.",
+      });
     } catch (error: unknown) {
       setIsAuthenticated(false);
       setUser(null);
       console.error("Login error:", error);
+
       if (error instanceof Error) {
-        toast.error(error.message || "Unexpected error during login.");
+        toast.error("Unexpected Error", {
+          description: error.message,
+        });
       } else {
-        toast.error("Unexpected error during login.");
+        toast.error("Unexpected Error", {
+          description: "Something went wrong. Please try again later.",
+        });
       }
     } finally {
       setIsLoading(false);

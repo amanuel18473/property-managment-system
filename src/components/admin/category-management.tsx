@@ -21,7 +21,7 @@ import {
 } from "@/services/category.service";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import LoadingSpinner from "@/components/LoadingSpinner";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 
 export function CategoryManagement() {
   const [categories, setCategories] = useState<Category[]>([]);

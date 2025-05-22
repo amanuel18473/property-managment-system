@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Poppins } from "next/font/google";
 import "./globals.css";
-import { Toaster } from "react-hot-toast";
+import { Toaster } from "sonner";
 import QueryProvider from "@/components/providers/QueryProvider";
 import { MachineryFilterProvider } from "@/context/machinery-filter-provider";
 import { AuthProvider } from "@/context/auth-provider";
@@ -79,7 +79,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${poppins.variable} bg-background text-foreground`}
       >
-        <Toaster position="top-center" reverseOrder={false} />
+        <Toaster position="top-center" richColors />
 
         <div className="font-poppins">
           <AuthProvider>

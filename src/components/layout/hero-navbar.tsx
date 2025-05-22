@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import LanguageChoice from "../shared/language-choice";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
+
 import { logoutHandler } from "@/services/auth/auth-service";
 import { useRouter } from "next/navigation";
 import { useAuthContext } from "@/context/auth-provider";

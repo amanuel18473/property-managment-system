@@ -16,7 +16,7 @@ import {
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { forgotPasswordHandler } from "@/services/auth/auth-service";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 
 type resetPasswordObject = {
   email: string;

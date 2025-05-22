@@ -40,7 +40,8 @@ import {
   useUpdateMachinery,
 } from "@/hooks/machineries/useMachineries";
 import { useForm } from "react-hook-form";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
+
 import { useCategoryList } from "@/hooks/machineries/useMachineryCategory";
 import { CategoryResponse, Category } from "@/types/category.type";
 import { isAxiosError } from "axios";
@@ -125,6 +126,7 @@ export function MachineryFormDialog({
 
   const isBatched = watch("batch.isBatched");
 
+  //******* useEffect setting initial data from props ********//
   useEffect(() => {
     if (initialData) {
       const selectedCategory = categoriesData?.data.find(
@@ -189,8 +191,7 @@ export function MachineryFormDialog({
       newPreviewUrls: [...prev.newPreviewUrls, ...newPreviewUrls],
     }));
 
-    const allImageUrls = [...imageState.existingUrls, ...newPreviewUrls];
-    setValue("imageUrls", allImageUrls, { shouldValidate: true });
+    setValue("newImages", newFiles, { shouldValidate: true });
   };
 
   //*******  handling image removals ********//
@@ -201,8 +202,7 @@ export function MachineryFormDialog({
       const newPreviewUrls = prev.newPreviewUrls.filter((_, i) => i !== index);
       const newFiles = prev.newFiles.filter((_, i) => i !== index);
 
-      const allImageUrls = [...prev.existingUrls, ...newPreviewUrls];
-      setValue("imageUrls", allImageUrls, { shouldValidate: true });
+      setValue("newImages", newFiles, { shouldValidate: true });
 
       return {
         ...prev,
@@ -217,8 +217,7 @@ export function MachineryFormDialog({
     setImageState((prev) => {
       const existingUrls = prev.existingUrls.filter((_, i) => i !== index);
 
-      const allImageUrls = [...existingUrls, ...prev.newPreviewUrls];
-      setValue("imageUrls", allImageUrls, { shouldValidate: true });
+      setValue("imageUrls", existingUrls, { shouldValidate: true });
 
       return {
         ...prev,
@@ -241,11 +240,6 @@ export function MachineryFormDialog({
         console.log("res", res);
         toast.success("Machinery updated successfully");
       } else {
-        console.log("final data", {
-          ...data,
-          imageUrls: imageState.newFiles,
-        });
-
         await createMachinery({
           data: data,
           image: imageState.newFiles,
@@ -256,10 +250,18 @@ export function MachineryFormDialog({
 
       onOpenChange(false);
       if (onSuccess) onSuccess();
+      imageState.newPreviewUrls.forEach((url) => URL.revokeObjectURL(url));
+      setImageState({
+        newFiles: [],
+        newPreviewUrls: [],
+        existingUrls: [],
+      });
     } catch (error: unknown) {
       console.error("Error submitting form:", error);
 
       if (isAxiosError(error)) {
+        if (error.response?.data?.message)
+          toast.error(error.response.data.message);
         if (error.response) {
           toast.error(
             error.response.data?.message || "Server error. Please try again."
@@ -274,13 +276,6 @@ export function MachineryFormDialog({
       } else {
         toast.error("An unknown error occurred.");
       }
-    } finally {
-      imageState.newPreviewUrls.forEach((url) => URL.revokeObjectURL(url));
-      setImageState({
-        newFiles: [],
-        newPreviewUrls: [],
-        existingUrls: [],
-      });
     }
   };
 
@@ -579,10 +574,16 @@ export function MachineryFormDialog({
                     <Upload className="h-10 w-10 text-muted-foreground mb-2" />
                     <p className="font-medium">Click to upload images</p>
                     <p className="text-sm text-muted-foreground mt-1">
-                      SVG, PNG, JPG or GIF (max. 10MB per file)
+                      SVG, PNG, JPG or GIF (max. 5MB per file)
                     </p>
                   </Label>
                 </div>
+
+                {errors.newImages && (
+                  <p className="text-sm text-red-500 mt-1">
+                    {errors.newImages.message}
+                  </p>
+                )}
 
                 {imageState.existingUrls.length > 0 && (
                   <div className="space-y-3">
