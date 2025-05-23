@@ -31,7 +31,7 @@ export interface MachineryTransaction {
   itemCode: string;
   itemName: string;
   itemQuantity: number;
-  usedFor: "Rent" | "Sale" | string;
+  usedFor: "Rent" | "Sell" | string;
   status: TransactionStatus;
 }
 
