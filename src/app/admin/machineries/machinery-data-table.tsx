@@ -37,6 +37,10 @@ interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   searchQuery: string;
+  currentPage: number;
+  setCurrentPage: (value: number) => void;
+  itemsPerPage: number;
+  setItemsPerPage: (value: number) => void;
   setSearchQuery: (value: string) => void;
   statusFilter: string | null;
   setStatusFilter: (value: string | null) => void;
@@ -52,6 +56,10 @@ export function MachineryDataTable<TData, TValue>({
   columns,
   data,
   searchQuery,
+  currentPage,
+  setCurrentPage,
+  itemsPerPage,
+  setItemsPerPage,
   setSearchQuery,
   statusFilter,
   setStatusFilter,
@@ -65,12 +73,20 @@ export function MachineryDataTable<TData, TValue>({
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
+  // Calculate total pages
+  const totalPages = Math.ceil(totalItems / itemsPerPage);
+
   const table = useReactTable({
     data,
     columns,
+    manualPagination: true,
     state: {
       sorting,
       columnFilters,
+      pagination: {
+        pageIndex: currentPage - 1,
+        pageSize: itemsPerPage,
+      },
     },
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
@@ -78,7 +94,23 @@ export function MachineryDataTable<TData, TValue>({
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
+    pageCount: totalPages,
   });
+
+  // Handle page changes
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 1 && newPage <= totalPages) {
+      setCurrentPage(newPage);
+    }
+  };
+
+  // Handle items per page changes
+  const handleItemsPerPageChange = (value: string) => {
+    const newPageSize = Number(value);
+    setItemsPerPage(newPageSize);
+    // Reset to page 1 when changing items per page
+    setCurrentPage(1);
+  };
 
   return (
     <div className="space-y-4">
@@ -88,7 +120,11 @@ export function MachineryDataTable<TData, TValue>({
           <Input
             placeholder="Search machineries..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              // Reset to page 1 when searching
+              setCurrentPage(1);
+            }}
             className="pl-8"
           />
         </div>
@@ -96,7 +132,11 @@ export function MachineryDataTable<TData, TValue>({
         <div className="flex gap-2">
           <Select
             value={categoryFilter || undefined}
-            onValueChange={setCategoryFilter}
+            onValueChange={(value) => {
+              setCategoryFilter(value === "all" ? null : value);
+              // Reset to page 1 when filtering
+              setCurrentPage(1);
+            }}
           >
             <SelectTrigger className="w-[180px]">
               <SelectValue placeholder="Filter by category" />
@@ -113,7 +153,11 @@ export function MachineryDataTable<TData, TValue>({
 
           <Select
             value={statusFilter || undefined}
-            onValueChange={setStatusFilter}
+            onValueChange={(value) => {
+              setStatusFilter(value === "all" ? null : value);
+              // Reset to page 1 when filtering
+              setCurrentPage(1);
+            }}
           >
             <SelectTrigger className="w-[180px]">
               <SelectValue placeholder="Filter by status" />
@@ -163,7 +207,7 @@ export function MachineryDataTable<TData, TValue>({
             </TableHeader>
 
             <TableBody>
-              {table.getRowModel().rows?.length ? (
+              {data.length > 0 ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow key={row.id} className="hover:bg-muted/50">
                     {row.getVisibleCells().map((cell, index) => (
@@ -199,7 +243,7 @@ export function MachineryDataTable<TData, TValue>({
 
       <div className="flex items-center justify-between">
         <div className="flex-1 text-sm text-muted-foreground">
-          Showing {table.getRowModel().rows.length} of {totalItems} items
+          Showing {data.length} of {totalItems} items
           {(searchQuery || statusFilter || categoryFilter) && " (filtered)"}
         </div>
 
@@ -207,15 +251,11 @@ export function MachineryDataTable<TData, TValue>({
           <div className="flex items-center space-x-2">
             <p className="text-sm font-medium">Rows per page</p>
             <Select
-              value={`${table.getState().pagination.pageSize}`}
-              onValueChange={(value) => {
-                table.setPageSize(Number(value));
-              }}
+              value={`${itemsPerPage}`}
+              onValueChange={handleItemsPerPageChange}
             >
               <SelectTrigger className="h-8 w-[70px]">
-                <SelectValue
-                  placeholder={table.getState().pagination.pageSize}
-                />
+                <SelectValue placeholder={`${itemsPerPage}`} />
               </SelectTrigger>
               <SelectContent side="top">
                 {[5, 10, 20, 30, 40, 50].map((pageSize) => (
@@ -228,16 +268,15 @@ export function MachineryDataTable<TData, TValue>({
           </div>
 
           <div className="flex w-[100px] items-center justify-center text-sm font-medium">
-            Page {table.getState().pagination.pageIndex + 1} of{" "}
-            {table.getPageCount()}
+            Page {currentPage} of {totalPages || 1}
           </div>
 
           <div className="flex items-center space-x-2">
             <Button
               variant="outline"
               className="hidden h-8 w-8 p-0 lg:flex"
-              onClick={() => table.setPageIndex(0)}
-              disabled={!table.getCanPreviousPage()}
+              onClick={() => handlePageChange(1)}
+              disabled={currentPage <= 1}
             >
               <span className="sr-only">Go to first page</span>
               <ChevronLeft className="h-4 w-4" />
@@ -246,8 +285,8 @@ export function MachineryDataTable<TData, TValue>({
             <Button
               variant="outline"
               className="h-8 w-8 p-0"
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage <= 1}
             >
               <span className="sr-only">Go to previous page</span>
               <ChevronLeft className="h-4 w-4" />
@@ -255,8 +294,8 @@ export function MachineryDataTable<TData, TValue>({
             <Button
               variant="outline"
               className="h-8 w-8 p-0"
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage >= totalPages}
             >
               <span className="sr-only">Go to next page</span>
               <ChevronRight className="h-4 w-4" />
@@ -264,8 +303,8 @@ export function MachineryDataTable<TData, TValue>({
             <Button
               variant="outline"
               className="hidden h-8 w-8 p-0 lg:flex"
-              onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-              disabled={!table.getCanNextPage()}
+              onClick={() => handlePageChange(totalPages)}
+              disabled={currentPage >= totalPages}
             >
               <span className="sr-only">Go to last page</span>
               <ChevronRight className="h-4 w-4" />

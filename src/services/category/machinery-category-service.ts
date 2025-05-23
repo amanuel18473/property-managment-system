@@ -5,9 +5,14 @@ import {
   UpdateCategoryInput,
 } from "@/types/category.type";
 import { axiosMachineryInstance } from "../machinery-service";
+import axios from "axios";
 
 export const getAllCategories = async (): Promise<CategoryResponse> => {
-  const res = await axiosMachineryInstance.get("/machinery/categories");
+  // const res = await axiosMachineryInstance.get("/machinery/categories");
+  // console.log("getAllCategories", res);
+  const res = await axios.get(
+    `${process.env.NEXT_PUBLIC_API_MACHINERY}/machinery/categories`
+  );
   return res.data;
 };
 

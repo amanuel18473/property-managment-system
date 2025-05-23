@@ -19,6 +19,10 @@ import SubCategoriesFilterCardSkeleton from "../loading-skeleton/subcategories-f
 import CategoriesFilterCardSkeleton from "../loading-skeleton/categoris-filter-loading-skeleton";
 import BuyRentToggleSkeleton from "../loading-skeleton/buy-or-rent-skeleton";
 import { useMachineryFilterContext } from "@/context/machinery-filter-provider";
+import { useEffect } from "react";
+import { getAllCategories } from "@/services/category/machinery-category-service";
+import axios from "axios";
+import { axiosMachineryInstance } from "@/services/machinery-service";
 
 export const locations: DropDownItems[] = [
   { id: "all", label: "Select Location" },

@@ -9,24 +9,23 @@ import { Button } from "@/components/ui/button";
 
 export default function MachineryListingPage() {
   const [currentPage, setCurrentPage] = useState(1);
+  const [limit, setLimit] = useState(20);
+  const [search, setSearch] = useState<string | undefined>(undefined);
 
   const { selectedCategory, selectedSubCategories } =
     useMachineryFilterContext();
   const { data: machineryResponse, isLoading } = useMachineryList({
+    page: currentPage,
+    limit,
     categoryId: selectedCategory?.id,
     subcategory: selectedSubCategories,
-    page: currentPage,
+    search: undefined,
   });
-
-  useEffect(() => {
-    if (!machineryResponse) return;
-    console.log("machineryResponse", machineryResponse);
-  }, [machineryResponse]);
 
   return (
     <div className="container mx-auto px-4 ">
       {isLoading && (
-        <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
+        <div className="flex flex-wrap gap-4">
           {Array.from({ length: 6 }).map((_, index) => (
             <ItemCardSkeleton key={index} />
           ))}

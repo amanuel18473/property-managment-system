@@ -62,7 +62,7 @@ const defaultMachineryData: MachineryFormData = {
   condition: Condition.New,
   videoUrl: undefined,
   imageUrls: [""],
-  newImages: [],
+  images: [],
   description: undefined,
   availabilityType: AvailabilityType.Buy,
   status: Status.Active,
@@ -191,7 +191,7 @@ export function MachineryFormDialog({
       newPreviewUrls: [...prev.newPreviewUrls, ...newPreviewUrls],
     }));
 
-    setValue("newImages", newFiles, { shouldValidate: true });
+    setValue("images", newFiles, { shouldValidate: true });
   };
 
   //*******  handling image removals ********//
@@ -202,7 +202,7 @@ export function MachineryFormDialog({
       const newPreviewUrls = prev.newPreviewUrls.filter((_, i) => i !== index);
       const newFiles = prev.newFiles.filter((_, i) => i !== index);
 
-      setValue("newImages", newFiles, { shouldValidate: true });
+      setValue("images", newFiles, { shouldValidate: true });
 
       return {
         ...prev,
@@ -234,17 +234,23 @@ export function MachineryFormDialog({
           data: {
             ...data,
             imageUrls: imageState.existingUrls,
-            newImages: imageState.newFiles,
+            images: imageState.newFiles,
           },
         });
         console.log("res", res);
         toast.success("Machinery updated successfully");
       } else {
-        await createMachinery({
-          data: data,
-          image: imageState.newFiles,
+        console.log("form data befor sent", {
+          ...data,
+          images: imageState.newFiles,
         });
-        toast.success("Machinery created successfully");
+        const res = await createMachinery({
+          data: {
+            ...data,
+            images: imageState.newFiles,
+          },
+        });
+        toast.success(res.message || "Machinery created successfully");
         return;
       }
 
@@ -287,7 +293,11 @@ export function MachineryFormDialog({
             {initialData ? "Edit" : "Add New"} Machinery
           </DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 text-sm">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          encType="multipart/form-data"
+          className="space-y-6 text-sm"
+        >
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4 justify-start">
             <FormInput
               placeholder="Enter name"
@@ -579,9 +589,9 @@ export function MachineryFormDialog({
                   </Label>
                 </div>
 
-                {errors.newImages && (
+                {errors.images && (
                   <p className="text-sm text-red-500 mt-1">
-                    {errors.newImages.message}
+                    {errors.images.message}
                   </p>
                 )}
 
