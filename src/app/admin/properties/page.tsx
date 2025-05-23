@@ -25,6 +25,29 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 
+// Helper to extract error message from unknown error
+function getApiErrorMessage(error: unknown): string {
+  if (typeof error === "string") return error;
+  if (error && typeof error === "object") {
+    if (
+      "response" in error &&
+      error.response &&
+      typeof error.response === "object" &&
+      "data" in error.response &&
+      error.response.data &&
+      typeof error.response.data === "object" &&
+      "message" in error.response.data &&
+      typeof error.response.data.message === "string"
+    ) {
+      return error.response.data.message;
+    }
+    if ("message" in error && typeof error.message === "string") {
+      return error.message;
+    }
+  }
+  return "An unexpected error occurred.";
+}
+
 export default function PropertiesPage() {
   const { data: properties = [], isLoading, error } = useProperties();
   const createPropertyMutation = useCreateProperty();
@@ -37,29 +60,71 @@ export default function PropertiesPage() {
   const [propertyToDelete, setPropertyToDelete] = useState<Property | null>(
     null
   );
+function getChangedFields<T>(original: T, updated: Partial<T>): Partial<T> {
+  const changed: Partial<T> = {};
+
+  for (const key in updated) {
+    if (Object.prototype.hasOwnProperty.call(updated, key)) {
+      const originalValue = original[key];
+      const updatedValue = updated[key];
+
+      // Handle nested objects if needed (deep compare)
+      if (
+        typeof updatedValue === "object" && updatedValue !== null &&
+        typeof originalValue === "object" && originalValue !== null
+      ) {
+        const nestedChanges = getChangedFields(originalValue, updatedValue);
+        if (Object.keys(nestedChanges).length > 0) {
+          changed[key] = nestedChanges as any;
+        }
+      } else if (updatedValue !== originalValue) {
+        changed[key] = updatedValue;
+      }
+    }
+  }
+
+  return changed;
+}
 
   // Only send required and provided optional fields
-  const handleSaveProperty = (data: Partial<Property>) => {
-    if (editingProperty) {
-      // Ensure id is present for update
-      updatePropertyMutation.mutate(
-        {
-          id: editingProperty._id,
-          data: { ...data, id: editingProperty._id } as Property,
-        },
-        {
-          onSuccess: () => {
-            setEditingProperty(null);
-            setIsDialogOpen(false);
-          },
-        }
-      );
-    } else {
-      createPropertyMutation.mutate(data, {
-        onSuccess: () => setIsDialogOpen(false),
-      });
+const handleSaveProperty = (data: Partial<Property>) => {
+  if (editingProperty) {
+    // Get only changed fields by comparing form data with editingProperty
+    const changedData = getChangedFields(editingProperty, data);
+
+    // If nothing changed, you might want to skip update or notify user
+    if (Object.keys(changedData).length === 0) {
+      toast.info("No changes detected");
+      setIsDialogOpen(false);
+      setEditingProperty(null);
+      return;
     }
-  };
+
+    updatePropertyMutation.mutate(
+      {
+        id: editingProperty._id,
+        data: changedData,
+      },
+      {
+        onSuccess: () => {
+          setEditingProperty(null);
+          setIsDialogOpen(false);
+        },
+        onError: (error: unknown) => {
+          toast.error(getApiErrorMessage(error));
+        },
+      }
+    );
+  } else {
+    createPropertyMutation.mutate(data, {
+      onSuccess: () => setIsDialogOpen(false),
+      onError: (error: unknown) => {
+        toast.error(getApiErrorMessage(error));
+      },
+    });
+  }
+};
+
 
   const handleEditProperty = (property: Property) => {
     setEditingProperty(property);
@@ -79,8 +144,8 @@ export default function PropertiesPage() {
         setPropertyToDelete(null);
         toast.success("Property deleted successfully");
       },
-      onError: () => {
-        toast.error("Failed to delete property");
+      onError: (error: unknown) => {
+        toast.error(getApiErrorMessage(error));
       },
     });
   };

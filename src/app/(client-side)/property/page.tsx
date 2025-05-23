@@ -125,7 +125,16 @@ export default function PropertyPage() {
             {loading ? (
               <p className="text-gray-600">Loading properties...</p>
             ) : error ? (
-              <p className="text-red-500">{error}</p>
+              <div className="flex flex-col items-center justify-center min-h-[300px]">
+                <div className="text-3xl font-bold text-red-600 mb-2">Failed to fetch properties</div>
+                <div className="text-base text-gray-700 mb-4 text-center max-w-md">
+                  Sorry, we couldn&apos;t load the properties at this time. Please check your internet connection or try again later.<br />
+                  If the problem persists, contact support.
+                </div>
+                <Button onClick={() => window.location.reload()} variant="destructive">
+                  Retry
+                </Button>
+              </div>
             ) : filteredItems.length === 0 ? (
               <NoResults />
             ) : (

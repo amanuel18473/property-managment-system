@@ -34,13 +34,31 @@ export function CategoryManagement() {
     null
   );
   const [isLoading, setIsLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string>("");
 
   const fetchCategories = async () => {
     setIsLoading(true);
+    setFetchError("");
     try {
       const data = await getAllCategories();
       setCategories(data);
-    } catch (error) {
+    } catch (error: unknown) {
+      let message = "Failed to fetch categories. Please try again later.";
+      const isNetworkError =
+        typeof error === "object" &&
+        error !== null &&
+        (("message" in error &&
+          typeof (error as { message?: unknown }).message === "string" &&
+          (error as { message: string }).message === "Network Error") ||
+          ("code" in error &&
+            typeof (error as { code?: unknown }).code === "string" &&
+            (error as { code: string }).code === "ERR_NETWORK"));
+      if (isNetworkError || !window.navigator.onLine) {
+        message =
+          "No internet connection. Please check your network and try again.";
+      }
+      setFetchError(message);
+      toast.error(message);
       console.error("Failed to fetch categories:", error);
     } finally {
       setIsLoading(false); // hide spinner
@@ -64,23 +82,23 @@ export function CategoryManagement() {
       setCategories((prev) => [...prev, created]);
       resetForm();
       await fetchCategories();
-    } catch (error) {
-      type AxiosError = {
-        response?: {
-          data?: unknown;
-          status?: number;
-        };
-        message?: string;
-      };
-
-      const axiosError = error as AxiosError;
-      console.error("Create failed:", {
-        message: axiosError.message || "Unknown error",
-        response: axiosError.response?.data || "No response data",
-        status: axiosError.response?.status || "No status",
-        fullError: error, // Log the full error object for debugging
-      });
-      alert("Failed to create category. Please check the server.");
+    } catch (error: unknown) {
+      let message = "Failed to create category. Please check the server.";
+      const isNetworkError =
+        typeof error === "object" &&
+        error !== null &&
+        (("message" in error &&
+          typeof (error as { message?: unknown }).message === "string" &&
+          (error as { message: string }).message === "Network Error") ||
+          ("code" in error &&
+            typeof (error as { code?: unknown }).code === "string" &&
+            (error as { code: string }).code === "ERR_NETWORK"));
+      if (isNetworkError || !window.navigator.onLine) {
+        message =
+          "No internet connection. Please check your network and try again.";
+      }
+      toast.error(message);
+      console.error("Create failed:", error);
     } finally {
       setIsLoading(false);
     }
@@ -101,8 +119,22 @@ export function CategoryManagement() {
       resetForm();
       await fetchCategories();
     } catch (error: unknown) {
+      let message = "Failed to update category. Please check the server.";
+      const isNetworkError =
+        typeof error === "object" &&
+        error !== null &&
+        (("message" in error &&
+          typeof (error as { message?: unknown }).message === "string" &&
+          (error as { message: string }).message === "Network Error") ||
+          ("code" in error &&
+            typeof (error as { code?: unknown }).code === "string" &&
+            (error as { code: string }).code === "ERR_NETWORK"));
+      if (isNetworkError || !window.navigator.onLine) {
+        message =
+          "No internet connection. Please check your network and try again.";
+      }
+      toast.error(message);
       console.error("Failed to update category:", error);
-      toast.error("Failed to update category. Please check the server.");
     } finally {
       setIsLoading(false);
     }
@@ -121,8 +153,23 @@ export function CategoryManagement() {
       await deleteCategory(categoryToDelete._id);
       setCategoryToDelete(null);
       await fetchCategories();
-    } catch {
-      alert("Failed to delete category. Please check the server.");
+    } catch (error: unknown) {
+      let message = "Failed to delete category. Please check the server.";
+      const isNetworkError =
+        typeof error === "object" &&
+        error !== null &&
+        (("message" in error &&
+          typeof (error as { message?: unknown }).message === "string" &&
+          (error as { message: string }).message === "Network Error") ||
+          ("code" in error &&
+            typeof (error as { code?: unknown }).code === "string" &&
+            (error as { code: string }).code === "ERR_NETWORK"));
+      if (isNetworkError || !window.navigator.onLine) {
+        message =
+          "No internet connection. Please check your network and try again.";
+      }
+      toast.error(message);
+      console.error("Failed to delete category:", error);
     } finally {
       setIsLoading(false);
     }
@@ -184,7 +231,16 @@ export function CategoryManagement() {
         </Dialog>
       </div>
       <div className="grid gap-4">
-        {isLoading ? (
+        {fetchError ? (
+          <div className="flex flex-col items-center justify-center min-h-[200px]">
+            <div className="text-xl font-bold text-red-600 mb-2">
+              {fetchError}
+            </div>
+            <Button onClick={fetchCategories} variant="destructive">
+              Retry
+            </Button>
+          </div>
+        ) : isLoading ? (
           <LoadingSpinner />
         ) : filteredCategories.length === 0 ? (
           <p className="text-center text-muted-foreground py-4">

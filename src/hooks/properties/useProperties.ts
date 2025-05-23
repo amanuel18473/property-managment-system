@@ -57,9 +57,7 @@ export const useCreateProperty = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["properties"] });
     },
-  });
-  console.log("🚀@@@@@@@@@@ ~ file: useProperties.ts:60 ~ useCreateProperty ~ res:", res);
-  return res;
+  }); return res;
 };
 
 

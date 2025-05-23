@@ -22,10 +22,10 @@ export const useCategories = () => {
       try {
         console.log(
           "Fetching categories from:",
-          `${axiosInstance.defaults.baseURL}/categoris`
+          `${axiosInstance.defaults.baseURL}/categories`
         );
         const { data } = await axiosInstance.get<CategoriesResponse>(
-          "/categoris"
+          "/categories"
         );
         console.log("Categories response:", data); // Debug log
         return data?.doc;
