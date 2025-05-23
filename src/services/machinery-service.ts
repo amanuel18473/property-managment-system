@@ -1,5 +1,6 @@
-// services/machineryService.ts
+"use server";
 
+import axiosInstance from "@/lib/axios-instance";
 import { MachineryFormData } from "@/lib/validation/machinery-validation";
 import {
   MachineryResponse,
@@ -59,20 +60,18 @@ export const getMachineryById = async (
 // ** ==== create a new machinery ==== */
 export const createMachinery = async ({
   data,
-  image,
 }: {
   data: MachineryFormData;
-  image: File[];
 }): Promise<MachineryItem> => {
-  const res = await axiosMachineryInstance.post(
-    "/machinery/machinery",
-    { data, image },
-    {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    }
-  );
+  const formData = changeToFormData(data);
+
+  // POST request
+  const res = await axiosInstance.post("/machinery/machinery", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+
   return res.data;
 };
 
@@ -84,7 +83,12 @@ export const updateMachinery = async ({
   id: string;
   data: Partial<MachineryFormData>;
 }): Promise<MachineryItem> => {
-  const res = await axiosMachineryInstance.put(`/machinery/${id}`, data);
+  const formData = changeToFormData(data as MachineryFormData);
+  const res = await axiosMachineryInstance.put(`/machinery/${id}`, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
   return res.data;
 };
 
@@ -96,4 +100,37 @@ export const deleteMachinery = async ({
 }): Promise<void> => {
   const res = await axiosMachineryInstance.delete(`/machinery/${id}`);
   return res.data;
+};
+
+//***==== formating the data ====== */
+const changeToFormData = (data: MachineryFormData) => {
+  const formData = new FormData();
+
+  formData.append("name", data.name ?? "");
+  formData.append("brand", data.brand ?? "");
+  formData.append("model", data.model ?? "");
+  formData.append("price", data.price.toString());
+  formData.append("quantity", data.quantity?.toString() ?? "1");
+  formData.append("condition", data.condition ?? "");
+  formData.append("videoUrl", data.videoUrl ?? "");
+  formData.append("description", data.description ?? "");
+  formData.append("availabilityType", data.availabilityType ?? "");
+  formData.append("status", data.status ?? "");
+  formData.append("location", data.location ?? "");
+  formData.append("categoryId", data.categoryId ?? "");
+  formData.append("subCategoryId", data.subCategoryId ?? "");
+
+  if (Array.isArray(data.images)) {
+    data.images.forEach((image) => {
+      if (image) formData.append("images", image);
+    });
+  }
+
+  formData.append("imageUrls", JSON.stringify(data.imageUrls ?? [""]));
+
+  formData.append("batch", JSON.stringify(data.batch));
+  formData.append("manufacturer", JSON.stringify(data.manufacturer));
+  formData.append("specification", JSON.stringify(data.specification));
+
+  return formData;
 };

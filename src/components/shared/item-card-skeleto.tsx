@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 
 export default function ItemCardSkeleton() {
   return (
-    <Card className="max-w-sm m-0 p-0 overflow-hidden rounded-xl border border-gray-200 shadow animate-pulse">
+    <Card className="group relative w-80 max-md:w-sm m-0 p-0 overflow-hidden rounded-md transition-all duration-300 border border-gray-200 shadow hover:shadow-xl">
       {/* Badge */}
       <div className="absolute top-4 left-4 z-10">
         <div className="h-5 w-16 bg-gray-300 rounded-full" />

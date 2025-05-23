@@ -12,7 +12,12 @@ import Image from "next/image";
 
 // import { getAllProperties } from "@/services/propertyService";
 import { Property } from "@/types/property.type";
-import { getAllProperties, getPropertiesByCategoryId } from "@/services/property-service";
+import {
+  getAllProperties,
+  getPropertiesByCategoryId,
+} from "@/services/property-service";
+import { useCategories } from "@/hooks/properties/useCategories";
+import { useProperties } from "@/hooks/properties/useProperties";
 
 export default function PropertyPage() {
   const [selectedAction, setSelectedAction] = useState<"buy" | "rent">("buy");
@@ -22,10 +27,15 @@ export default function PropertyPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // const { data: categoriesResponse, isLoading: isCategoriesLoading } =
+  //   useCategories();
+  // const { data: propertiesResponse, isLoading: isPropertiesLoading } =
+  //   useProperties();
+
   // useEffect(() => {
-  //   const bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
-  //   setBookmarkCount(bookmarks.length);
-  // }, []);
+  //   console.log("fetching property and category responses");
+  //   console.log(categoriesResponse, propertiesResponse);
+  // }, [categoriesResponse, propertiesResponse]);
 
   useEffect(() => {
     const fetchProperties = async () => {
@@ -37,11 +47,9 @@ export default function PropertyPage() {
         } else {
           data = await getAllProperties();
         }
-  
+
         setProperties(data);
-        const filtered = data.filter(
-          (item) => item.status === selectedAction
-        );
+        const filtered = data.filter((item) => item.status === selectedAction);
         setFilteredItems(filtered);
       } catch (err) {
         console.error(err);
@@ -50,14 +58,13 @@ export default function PropertyPage() {
         setLoading(false);
       }
     };
-  
+
     fetchProperties();
   }, [selectedCategory, selectedAction]);
-  
 
- useEffect(() => {
-  setFilteredItems(properties);
-}, [properties]);
+  useEffect(() => {
+    setFilteredItems(properties);
+  }, [properties]);
 
   return (
     <main className="space-y-8 bg-gray-50 min-h-screen">
@@ -105,7 +112,6 @@ export default function PropertyPage() {
           <div className="flex-1 space-y-8">
             {!selectedCategory && (
               <div className="flex justify-center">
-                
                 <Image
                   src="/images/advertisement.jpg"
                   alt="Header Banner"
@@ -137,7 +143,11 @@ export default function PropertyPage() {
 
                 <div className="flex justify-end items-center gap-2 mt-6">
                   {[1, 2, 3, 4].map((num) => (
-                    <Button key={num} variant="outline" className="px-3 py-1 h-auto">
+                    <Button
+                      key={num}
+                      variant="outline"
+                      className="px-3 py-1 h-auto"
+                    >
                       {num}
                     </Button>
                   ))}

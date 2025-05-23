@@ -108,7 +108,7 @@ export function AdminNav({ collapsed = false }) {
   };
 
   return (
-    <div className="py-6 px-3 space-y-6">
+    <div className="py-2 px-3 space-y-6 overflow-y-scroll h-[calc(100vh-5rem)]">
       <nav className="space-y-1.5">
         <TooltipProvider delayDuration={200}>
           {routes.map((route) => {

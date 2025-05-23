@@ -6,14 +6,16 @@ import {
   getAllCategories,
   getCategoryById,
   updateCategory,
-} from "@/services/category/category-service";
+} from "@/services/category/machinery-category-service";
+
+const key = "categories";
 
 export const useCategoryList = () =>
-  useQuery({ queryKey: ["categories"], queryFn: getAllCategories });
+  useQuery({ queryKey: [key], queryFn: getAllCategories });
 
 export const useCategoryById = (id: string) =>
   useQuery({
-    queryKey: ["categories", id],
+    queryKey: [key, id],
     queryFn: () => getCategoryById(id),
   });
 
@@ -22,7 +24,7 @@ export const useCreateCategory = () => {
   return useMutation({
     mutationFn: createCategory,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["categories"] });
+      queryClient.invalidateQueries({ queryKey: [key] });
     },
   });
 };
@@ -32,8 +34,8 @@ export const useUpdateCategory = () => {
   return useMutation({
     mutationFn: updateCategory,
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["categories", variables.id] });
-      queryClient.invalidateQueries({ queryKey: ["categories"] });
+      queryClient.invalidateQueries({ queryKey: [key, variables.id] });
+      queryClient.invalidateQueries({ queryKey: [key] });
     },
   });
 };
@@ -43,7 +45,7 @@ export const useDeleteCategory = () => {
   return useMutation({
     mutationFn: deleteCategory,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["categories"] });
+      queryClient.invalidateQueries({ queryKey: [key] });
     },
   });
 };

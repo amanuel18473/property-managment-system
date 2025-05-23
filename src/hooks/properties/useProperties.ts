@@ -38,9 +38,8 @@ export type CreatePropertyPayload = {
 
 //**=====get all properties====== */
 export const useProperties = () =>{
-  console.log("getting all properties");
   const res= useQuery({ queryKey: ["properties"], queryFn: getAllProperties });
-  console.log("🚀 ~ file: useProperties.ts:20 ~ useProperties ~ res:", res);
+  console.log("property service res:", res);
   return res;
 }
 

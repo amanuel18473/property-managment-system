@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   PlusCircle,
@@ -71,6 +71,19 @@ export default function MachineryPage() {
 
   const { mutateAsync: deleteMachinery, isPending: isDeletingMachinery } =
     useDeleteMachinery();
+
+  useEffect(() => {
+    if (machineryResponse?.pagination) {
+      setItemsPerPage(machineryResponse?.pagination?.limit);
+      setCurrentPage(machineryResponse?.pagination?.page);
+    }
+  }, [machineryResponse]);
+
+  useEffect(() => {
+    if (categoryListResponse) {
+      console.log("categoryListResponse", categoryListResponse);
+    }
+  }, [categoryListResponse]);
 
   const statuses = useMemo(
     () => [
@@ -240,6 +253,10 @@ export default function MachineryPage() {
             <MachineryDataTable
               columns={columns}
               data={machineryResponse?.data || []}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              itemsPerPage={itemsPerPage}
+              setItemsPerPage={setItemsPerPage}
               searchQuery={searchQuery}
               setSearchQuery={setSearchQuery}
               statusFilter={statusFilter}
