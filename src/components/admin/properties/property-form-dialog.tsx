@@ -163,38 +163,19 @@ export function PropertyFormDialog({
     }));
   };
 
+
+
   const onSubmit = async (data: PropertyFormData) => {
     console.log("PropertyFormDialog ~~~~~~~~~~~~~~ data:", data);
     try {
       // Convert image files to base64 strings
-      const imagePromises = imageState.newFiles.map(file => {
-        return new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const base64String = reader.result as string;
-            // Remove the data URL prefix (e.g., "data:image/jpeg;base64,")
-            const base64Data = base64String.split(',')[1];
-            resolve(base64Data);
-          };
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-      });
-
-      console.log("PropertyFormDialog ~~~~~~~++++++++++++++++==~~~~~~~ imagePromises:", imagePromises);
-
-      const base64Images = await Promise.all(imagePromises);
       
-      // Combine existing URLs with new base64 images
-      const allImages = [...imageState.existingUrls, ...base64Images];
-
       const propertyData: PropertyFormData = {
         ...data,
-        images: allImages,
+        images: imageState.newFiles,
       };
-
       console.log("PropertyFormDialog ++++++++++++++++ propertyData:", propertyData);
-      await onSave(propertyData);
+       onSave(propertyData);
       console.log("PropertyFormDialog ++++++++++++++++ propertyData after onSave:", propertyData);
       onOpenChange(false);
       toast.success(initialData ? "Property updated successfully" : "Property created successfully");

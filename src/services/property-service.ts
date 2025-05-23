@@ -64,13 +64,10 @@ export const createProperty = async (data: CreatePropertyPayload) => {
         if (image instanceof File) {
           formData.append("images", image);
         } else if (typeof image === "string") {
-          // If it's a base64 string, append it directly
           formData.append("imageUrls", image);
         }
       });
     }
-
-    console.log("Sending form data:", Object.fromEntries(formData.entries()));
 
     const res = await axiosInstance.post('/properties', formData, {
       headers: {

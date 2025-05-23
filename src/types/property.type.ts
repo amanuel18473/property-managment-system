@@ -33,7 +33,7 @@ export type Property = {
     id: string;
     name?: string;
   };
-  images: string[];
+  imagUrls: string[];
   furnished: string;
   floor?: number;
 };
