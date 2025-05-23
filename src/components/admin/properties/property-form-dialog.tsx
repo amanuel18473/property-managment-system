@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,25 +26,7 @@ import { Upload, X } from "lucide-react";
 import { useCategories } from "@/hooks/properties/useCategories";
 import FormInput from "@/components/shared/form-input";
 import { toast } from "sonner";
-
-// Define the form default values and types directly, using the expected structure
-const DEFAULT_VALUES = {
-  name: "",
-  status: "sell",
-  furnished: "",
-  price: 0,
-  area: "",
-  floor: 0,
-  rooms: { bedRooms: 0, bathRooms: 0 },
-  address: { street: "", city: "", country: "" },
-  location: "",
-  category: "",
-  // agency: "",
-  description: "",
-  videoURL: "",
-  images: [],
-  features: [],
-};
+import { Property, PropertyFormData } from "@/types/property.type";
 
 function getErrorMessage(error: unknown): string | undefined {
   if (!error) return undefined;
@@ -55,12 +37,37 @@ function getErrorMessage(error: unknown): string | undefined {
   return undefined;
 }
 
+const DEFAULT_VALUES: PropertyFormData = {
+  name: "",
+  status: "sell",
+  furnished: "",
+  price: 0,
+  currency: "USD",
+  area: "",
+  floor: 0,
+  rooms: { bedRooms: 0, bathRooms: 0 },
+  address: { street: "", city: "", country: "" },
+  location: "",
+  category: { id: "", name: "" },
+  description: "",
+  videoURL: "",
+  images: [],
+  features: [],
+  agency: {
+    id: "default",
+    name: "Default Agency",
+    contact: {
+      phone: "",
+      email: ""
+    }
+  }
+};
+
 interface PropertyDialogProps {
-  initialData?: import("@/types/property.type").Property | null;
+  initialData?: Property | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-onCreate?: (data: Partial<import("@/types/property.type").Property>) => void;
-  onUpdate?: (data: Partial<import("@/types/property.type").Property>) => void;
+  onSave: (data: PropertyFormData) => void;
 }
 
 export function PropertyFormDialog({
@@ -71,38 +78,14 @@ export function PropertyFormDialog({
 }: PropertyDialogProps) {
   const { data: categories = [] } = useCategories();
 
-  // Convert initialData to form values (category/agency as string IDs)
-  const defaultValues = useMemo<typeof DEFAULT_VALUES>(() => {
-    if (initialData) {
-      return {
-        ...initialData,
-        status: initialData.status === "sell" || initialData.status === "rent" ? initialData.status : "sell",
-        images: Array.isArray(initialData.images)
-          ? initialData.images
-          : typeof initialData.images === "string"
-            ? (initialData.images as string).split(",").map((s: string) => s.trim()).filter(Boolean)
-            : [],
-        features: Array.isArray(initialData.features)
-          ? initialData.features
-          : typeof initialData.features === "string"
-            ? (initialData.features as string).split(",").map((s: string) => s.trim()).filter(Boolean)
-            : [],
-        category: typeof initialData.category === "object" && initialData.category?.id ? initialData.category.id : "",
-        // agency: typeof initialData.agency === "object" && initialData.agency?.id ? initialData.agency.id : "",
-        floor: typeof initialData.floor === "number" ? initialData.floor : 0,
-      };
-    }
-    return DEFAULT_VALUES;
-  }, [initialData]);
-
   const {
     register,
     control,
     handleSubmit,
     reset,
-    formState: { errors, dirtyFields }, // <-- add dirtyFields
-  } = useForm({
-    defaultValues,
+    formState: { errors, dirtyFields },
+  } = useForm<PropertyFormData>({
+    defaultValues: DEFAULT_VALUES,
   });
 
   const [imageState, setImageState] = useState<{
@@ -116,72 +99,45 @@ export function PropertyFormDialog({
   });
 
   useEffect(() => {
-    reset(defaultValues);
-  }, [defaultValues, reset]);
+    if (initialData) {
+      const existingImages = Array.isArray(initialData.images) 
+        ? initialData.images 
+        : typeof initialData.images === "string"
+          ? (initialData.images as string).split(",").map((s: string) => s.trim()).filter(Boolean)
+          : [];
 
-  const onSubmit = async (data: typeof DEFAULT_VALUES) => {
-    console.log("Submitting property data:", data);
-    try {
-      // Only include dirty fields if updating
-      let filteredData = data;
-      if (initialData) {
-        filteredData = Object.keys(dirtyFields).reduce((acc, key) => {
-          // @ts-ignore
-          acc[key] = data[key];
-          return acc;
-        }, {} as typeof DEFAULT_VALUES);
-      }
-      const imagesArr = Array.isArray(filteredData.images)
-        ? filteredData.images
-        : typeof filteredData.images === "string"
-          ? (filteredData.images as string).split(",").map((s: string) => s.trim()).filter(Boolean)
-          : [];
-      const featuresArr = Array.isArray(filteredData.features)
-        ? filteredData.features
-        : typeof filteredData.features === "string"
-          ? (filteredData.features as string).split(",").map((s: string) => s.trim()).filter(Boolean)
-          : [];
-      // Convert category/agency back to string for backend
-      const payload = {
-        ...filteredData,
-        images: imagesArr,
-        features: featuresArr,
-        category: filteredData.category, // send as string
-        // agency: filteredData.agency, // if needed, send as string
-      };
-      console.log("Submitting property data:", payload);
-      onSave(payload);
-      onOpenChange(false);
-      toast.success(initialData ? "Property updated successfully" : "Property created successfully");
-    } catch (error: unknown) {
-      console.error("Error creating property:", error);
-      let message = "An error occurred";
-      const isNetworkError =
-        typeof error === 'object' && error !== null &&
-        (("message" in error && typeof (error as { message?: unknown }).message === "string" && (error as { message: string }).message === "Network Error") ||
-         ("code" in error && typeof (error as { code?: unknown }).code === "string" && (error as { code: string }).code === 'ERR_NETWORK'));
-      if (isNetworkError || !window.navigator.onLine) {
-        message = "No internet connection. Please check your network and try again.";
-      } else if (typeof error === 'object' && error !== null) {
-        if ("response" in error && error.response && typeof error.response === 'object') {
-          const response = error.response as { data?: { message?: string } };
-          if (response.data && typeof response.data.message === 'string') {
-            message = response.data.message;
-          }
-        } else if ("message" in error && typeof (error as { message?: unknown }).message === "string") {
-          message = (error as { message: string }).message;
-        }
-      }
-      toast.error(message);
-      console.log("Error details:", error);
+      setImageState({
+        newFiles: [],
+        newPreviewUrls: [],
+        existingUrls: existingImages,
+      });
+
+      reset({
+        ...initialData,
+        images: existingImages,
+      });
+    } else {
+      reset(DEFAULT_VALUES);
+      setImageState({
+        newFiles: [],
+        newPreviewUrls: [],
+        existingUrls: [],
+      });
     }
-  };
+  }, [initialData, reset]);
 
-  // Handle image upload
+  useEffect(() => {
+    return () => {
+      imageState.newPreviewUrls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [imageState.newPreviewUrls]);
+
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) return;
+    
     const newFiles = Array.from(e.target.files);
     const newPreviewUrls = newFiles.map((file) => URL.createObjectURL(file));
+    
     setImageState((prev) => ({
       ...prev,
       newFiles: [...prev.newFiles, ...newFiles],
@@ -189,7 +145,6 @@ export function PropertyFormDialog({
     }));
   };
 
-  // Remove new image
   const removeNewImage = (index: number) => {
     setImageState((prev) => {
       URL.revokeObjectURL(prev.newPreviewUrls[index]);
@@ -201,7 +156,6 @@ export function PropertyFormDialog({
     });
   };
 
-  // Remove existing image
   const removeExistingImage = (index: number) => {
     setImageState((prev) => ({
       ...prev,
@@ -209,7 +163,28 @@ export function PropertyFormDialog({
     }));
   };
 
-  console.log("PropertyFormDialog ~ initialData:", initialData);
+
+
+  const onSubmit = async (data: PropertyFormData) => {
+    console.log("PropertyFormDialog ~~~~~~~~~~~~~~ data:", data);
+    try {
+      // Convert image files to base64 strings
+      
+      const propertyData: PropertyFormData = {
+        ...data,
+        images: imageState.newFiles,
+      };
+      console.log("PropertyFormDialog ++++++++++++++++ propertyData:", propertyData);
+       onSave(propertyData);
+      console.log("PropertyFormDialog ++++++++++++++++ propertyData after onSave:", propertyData);
+      onOpenChange(false);
+      toast.success(initialData ? "Property updated successfully" : "Property created successfully");
+    } catch (error) {
+      console.error("Error creating property:", error);
+      toast.error(error instanceof Error ? error.message : "An error occurred");
+    }
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -221,7 +196,7 @@ export function PropertyFormDialog({
               : "Fill in the details to add a new property."}
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data" className="space-y-6">
           <FormInput
             label="Name"
             {...register("name")}
@@ -241,7 +216,7 @@ export function PropertyFormDialog({
                       <SelectValue placeholder="Select status" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="sell">Buy</SelectItem>
+                      <SelectItem value="sell">Sell</SelectItem>
                       <SelectItem value="rent">Rent</SelectItem>
                     </SelectContent>
                   </Select>
@@ -258,7 +233,7 @@ export function PropertyFormDialog({
               <Label>Category</Label>
               <Controller
                 control={control}
-                name="category"
+                name="category.id"
                 render={({ field }) => (
                   <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger>
@@ -279,9 +254,9 @@ export function PropertyFormDialog({
                   </Select>
                 )}
               />
-              {errors.category && (
+              {errors.category?.id && (
                 <span className="text-sm text-red-500">
-                  {errors.category.message}
+                  {errors.category.id.message}
                 </span>
               )}
             </div>
@@ -484,15 +459,27 @@ export function PropertyFormDialog({
               error={getErrorMessage(errors.videoURL)}
               placeholder="Enter video URL"
             />
-            {/* <FormInput
-              label="Agency"
-              {...register("agency")}
-              error={getErrorMessage(errors.agency)}
-              placeholder="Enter agency ID"
-            /> */}
           </div>
 
-          <div className="flex justify-end pt-4">
+          <div className="flex justify-end gap-3">
+            <Button
+              variant="outline"
+              type="button"
+              onClick={() => {
+                imageState.newPreviewUrls.forEach((url) =>
+                  URL.revokeObjectURL(url)
+                );
+                setImageState({
+                  newFiles: [],
+                  newPreviewUrls: [],
+                  existingUrls: [],
+                });
+                reset();
+                onOpenChange(false);
+              }}
+            >
+              Cancel
+            </Button>
             <Button type="submit">
               {initialData ? "Update Property" : "Create Property"}
             </Button>

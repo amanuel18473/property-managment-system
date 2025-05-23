@@ -11,7 +11,7 @@ import { Property } from "@/types/property.type";
 
 export type CreatePropertyPayload = {
   name: string;
-  status: "rent" | "sale";
+  status: "rent" | "sell";
   furnished: string;
   price: number;
   floor: number;

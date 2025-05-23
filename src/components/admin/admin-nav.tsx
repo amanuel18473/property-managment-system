@@ -11,7 +11,7 @@ import {
   Settings,
   LayoutDashboard,
   Truck,
-  BellRing,
+  Megaphone,
   ChevronRight,
 } from "lucide-react";
 import {
@@ -60,9 +60,9 @@ const routes = [
     badge: "23",
   },
   {
-    label: "Notifications",
-    icon: BellRing,
-    href: "/admin/notification",
+    label: "Advertisements",
+    icon: Megaphone,
+    href: "/admin/advertisements",
     badge: "4",
   },
   {
