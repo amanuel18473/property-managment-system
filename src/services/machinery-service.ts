@@ -13,8 +13,7 @@ import axios from "axios";
 export const axiosMachineryInstance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_MACHINERY,
   headers: {
-    "Content-Type": "application/json",
-    Accept: "application/json",
+    "Content-Type": "multipart/form-data",
   },
 });
 
@@ -26,10 +25,16 @@ export const getAllMachinery = async ({
   categoryId,
   subcategory,
   filters,
+  limit,
+  page,
+  search,
 }: {
   categoryId?: string;
   subcategory?: { id: string; name: string }[];
   filters?: MachineryFilters;
+  limit?: number;
+  page?: number;
+  search?: string;
 }): Promise<MachineryResponse> => {
   // Base URL for fetching all machineries
   let url = "/machinery/machineries";
@@ -42,6 +47,9 @@ export const getAllMachinery = async ({
     params: {
       ...filters,
       subcategoryIds: subcategory?.map((s) => s.id).join(","),
+      page,
+      limit,
+      search,
     },
   });
 
@@ -66,11 +74,15 @@ export const createMachinery = async ({
   const formData = changeToFormData(data);
 
   // POST request
-  const res = await axiosInstance.post("/machinery/machinery", formData, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
-  });
+  const res = await axios.post(
+    process.env.NEXT_PUBLIC_API_MACHINERY + "/machinery/machinery",
+    formData,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    }
+  );
 
   return res.data;
 };
@@ -84,11 +96,16 @@ export const updateMachinery = async ({
   data: Partial<MachineryFormData>;
 }): Promise<MachineryItem> => {
   const formData = changeToFormData(data as MachineryFormData);
-  const res = await axiosMachineryInstance.put(`/machinery/${id}`, formData, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
-  });
+  console.log("form data", formData);
+  const res = await axios.put(
+    process.env.NEXT_PUBLIC_API_MACHINERY + `/machinery/${id}`,
+    formData,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    }
+  );
   return res.data;
 };
 

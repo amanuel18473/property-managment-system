@@ -92,7 +92,6 @@ export default function LoginForm() {
     } catch (error: unknown) {
       setIsAuthenticated(false);
       setUser(null);
-      console.error("Login error:", error);
 
       if (error instanceof Error) {
         toast.error("Unexpected Error", {
@@ -107,11 +106,6 @@ export default function LoginForm() {
       setIsLoading(false);
     }
   };
-
-  useEffect(() => {
-    console.log("login page");
-    console.log("isAuthenticated", isAuthenticated);
-  }, [isAuthenticated]);
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gray-50">

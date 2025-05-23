@@ -14,14 +14,11 @@ export default function HeroNavbar() {
   const router = useRouter();
 
   const handleLogout = async () => {
-    console.log("🚪 Logging out...");
-
     try {
       const res = await logoutHandler();
 
       if (res.success) {
         toast.success(res.message || "Logout successful");
-        console.log(" Logout successful:", res);
 
         setUser(null);
         setAccessToken(null);
@@ -30,7 +27,6 @@ export default function HeroNavbar() {
         router.replace("/login");
       } else {
         toast.error(res.message || "Logout failed. Please try again.");
-        console.warn("Logout failed:", res);
       }
     } catch (err: unknown) {
       const message =
