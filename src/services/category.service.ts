@@ -10,7 +10,7 @@ export const createCategory = async (name: string, type: string) => {
 
 export const getAllCategories = async (): Promise<Category[]> => {
   try {
-    const response = await axiosInstance.get("/categoris");
+    const response = await axiosInstance.get("/categories");
     console.log("Fetched categories@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@:", response.data);
     return response.data.doc || []; // Return an empty array if `doc` is undefined
   } catch (error) {
