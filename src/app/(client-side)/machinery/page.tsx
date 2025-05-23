@@ -1,26 +1,40 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import ItemCard from "@/components/shared/item-card";
 import ItemCardSkeleton from "@/components/shared/item-card-skeleto";
 import { useMachineryList } from "@/hooks/machineries/useMachineries";
 import EmptyState from "@/components/shared/empty-state";
+import ErrorState from "@/components/shared/error-state";
 import { useMachineryFilterContext } from "@/context/machinery-filter-provider";
 import { Button } from "@/components/ui/button";
 
 export default function MachineryListingPage() {
   const [currentPage, setCurrentPage] = useState(1);
-  const [limit, setLimit] = useState(20);
-  const [search, setSearch] = useState<string | undefined>(undefined);
+  const [limit] = useState(20);
 
   const { selectedCategory, selectedSubCategories } =
     useMachineryFilterContext();
-  const { data: machineryResponse, isLoading } = useMachineryList({
+  const {
+    data: machineryResponse,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useMachineryList({
     page: currentPage,
     limit,
     categoryId: selectedCategory?.id,
     subcategory: selectedSubCategories,
-    search: undefined,
   });
+
+  if (isError || error) {
+    return (
+      <ErrorState
+        message={error?.message || "Failed to load machinery data"}
+        onRetry={refetch}
+      />
+    );
+  }
 
   return (
     <div className="container mx-auto px-4 ">
@@ -53,7 +67,7 @@ export default function MachineryListingPage() {
         <div className="place-self-end mt-8 flex justify-center items-center gap-2">
           <Button
             variant="outline"
-            disabled={machineryResponse?.pagination?.hasPrevPage}
+            disabled={!machineryResponse?.pagination?.hasPrevPage}
             className="px-4 py-2 border rounded-lg disabled:opacity-50 hover:bg-gray-50"
             onClick={() => setCurrentPage((prev) => prev - 1)}
           >
@@ -64,7 +78,7 @@ export default function MachineryListingPage() {
           </span>
           <Button
             variant="outline"
-            disabled={machineryResponse?.pagination?.hasNextPage}
+            disabled={!machineryResponse?.pagination?.hasNextPage}
             className="px-4 py-2 border"
             onClick={() => setCurrentPage((prev) => prev + 1)}
           >

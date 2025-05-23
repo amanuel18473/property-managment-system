@@ -9,7 +9,12 @@ import {
   FileText,
   MessageSquare,
   LogOut,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { AdminNav } from "@/components/admin/admin-nav";
 
 const navigation = [
   { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
@@ -21,39 +26,45 @@ const navigation = [
   { name: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
-export function Sidebar() {
-  const pathname = usePathname();
+interface SidebarProps {
+  sidebarCollapsed: boolean;
+  toggleSidebar: () => void;
+}
 
+export function Sidebar({ sidebarCollapsed, toggleSidebar }: SidebarProps) {
   return (
-    <div className="flex h-full w-64 flex-col bg-white border-r">
-      <div className="flex h-16 items-center px-6 border-b">
-        <h1 className="text-xl font-semibold">Admin Panel</h1>
+    <aside
+      className={cn(
+        "hidden md:flex flex-col border-r bg-card transition-all duration-300 ease-in-out z-20 h-screen",
+        sidebarCollapsed ? "w-20" : "w-72"
+      )}
+    >
+      <div className="p-4 border-b flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Building2 className="h-6 w-6 text-primary flex-shrink-0" />
+          {!sidebarCollapsed && (
+            <span className="text-xl font-bold tracking-tight text-primary transition-opacity duration-300">
+              Admin Panel
+            </span>
+          )}
+        </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={toggleSidebar}
+          className="rounded-full hover:bg-muted"
+        >
+          {sidebarCollapsed ? (
+            <ChevronRight className="h-5 w-5" />
+          ) : (
+            <ChevronLeft className="h-5 w-5" />
+          )}
+        </Button>
       </div>
-      <nav className="flex-1 space-y-1 px-3 py-4">
-        {navigation.map((item) => {
-          const isActive = pathname === item.href;
-          return (
-            <Link
-              key={item.name}
-              href={item.href}
-              className={`flex items-center px-3 py-2 text-sm font-medium rounded-md ${
-                isActive
-                  ? "bg-gray-100 text-gray-900"
-                  : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-              }`}
-            >
-              <item.icon className="mr-3 h-5 w-5" />
-              {item.name}
-            </Link>
-          );
-        })}
-      </nav>
-      <div className="border-t p-4">
-        <button className="flex w-full items-center px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-md">
-          <LogOut className="mr-3 h-5 w-5" />
-          Logout
-        </button>
+
+      <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-muted">
+        <AdminNav collapsed={sidebarCollapsed} />
       </div>
-    </div>
+    </aside>
   );
 }

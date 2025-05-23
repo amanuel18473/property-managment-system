@@ -18,11 +18,6 @@ import { slugify } from "@/lib/slugify";
 import SubCategoriesFilterCardSkeleton from "../loading-skeleton/subcategories-fileter-loading-skeleton";
 import CategoriesFilterCardSkeleton from "../loading-skeleton/categoris-filter-loading-skeleton";
 import BuyRentToggleSkeleton from "../loading-skeleton/buy-or-rent-skeleton";
-import { useMachineryFilterContext } from "@/context/machinery-filter-provider";
-import { useEffect } from "react";
-import { getAllCategories } from "@/services/category/machinery-category-service";
-import axios from "axios";
-import { axiosMachineryInstance } from "@/services/machinery-service";
 
 export const locations: DropDownItems[] = [
   { id: "all", label: "Select Location" },
@@ -74,7 +69,12 @@ export const fuelTypeOptions = [
 ];
 
 export default function MachinerySidebar() {
-  const { data: categoriesResponse, isLoading } = useCategoryList();
+  const {
+    data: categoriesResponse,
+    isLoading,
+    isFetching,
+    isPending,
+  } = useCategoryList();
   const { allSelectedParams } = useUpdateSearchParams();
   const searchParams = useSearchParams();
   const selectedCategory =
@@ -121,7 +121,7 @@ export default function MachinerySidebar() {
           </>
         )}
 
-        {true && (
+        {!isLoading && (
           <>
             <DropdownFilter
               title="Location"

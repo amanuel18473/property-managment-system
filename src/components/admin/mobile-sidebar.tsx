@@ -1,0 +1,34 @@
+import { Building2, Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { AdminNav } from "@/components/admin/admin-nav";
+
+export function MobileSidebar() {
+  return (
+    <Sheet>
+      <SheetTrigger asChild className="md:hidden">
+        <Button
+          variant="outline"
+          size="icon"
+          className="fixed left-4 top-4 z-40 rounded-full shadow-md"
+          aria-label="Open menu"
+        >
+          <Menu className="h-5 w-5" />
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="left" className="w-72 p-0">
+        <div className="p-4 border-b flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Building2 className="h-6 w-6 text-primary" />
+            <span className="text-xl font-bold tracking-tight text-primary">
+              Admin Panel
+            </span>
+          </div>
+        </div>
+        <div className="flex-1 overflow-y-auto h-[calc(100vh-180px)]">
+          <AdminNav collapsed={false} />
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

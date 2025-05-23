@@ -72,19 +72,6 @@ export default function MachineryPage() {
   const { mutateAsync: deleteMachinery, isPending: isDeletingMachinery } =
     useDeleteMachinery();
 
-  useEffect(() => {
-    if (machineryResponse?.pagination) {
-      setItemsPerPage(machineryResponse?.pagination?.limit);
-      setCurrentPage(machineryResponse?.pagination?.page);
-    }
-  }, [machineryResponse]);
-
-  useEffect(() => {
-    if (categoryListResponse) {
-      console.log("categoryListResponse", categoryListResponse);
-    }
-  }, [categoryListResponse]);
-
   const statuses = useMemo(
     () => [
       AvailabilityType.Buy,
