@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import ItemCard from "@/components/shared/item-card";
 import ItemCardSkeleton from "@/components/shared/item-card-skeleto";
 import { useMachineryList } from "@/hooks/machineries/useMachineries";
@@ -22,6 +22,7 @@ export default function MachineryListingPage() {
 
   const { selectedCategory, selectedSubCategories } =
     useMachineryFilterContext();
+
   const {
     data: machineryResponse,
     isLoading,
@@ -35,26 +36,11 @@ export default function MachineryListingPage() {
     subcategory: selectedSubCategories,
   });
 
+  // Pagination info
   const totalPages = machineryResponse?.pagination?.totalPages || 1;
   const totalItems = machineryResponse?.pagination?.total || 0;
 
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const handleLimitChange = (value: string) => {
-    setLimit(Number(value));
-    setCurrentPage(1); // Reset to first page when changing limit
-  };
-
-  useEffect(() => {
-    if (machineryResponse) {
-      setCurrentPage(machineryResponse?.pagination?.page || 1);
-      setLimit(machineryResponse?.pagination?.limit || 20);
-    }
-  }, [machineryResponse]);
-
+  // ----- Early Returns -----
   if (isError || error) {
     return (
       <ErrorState
@@ -64,46 +50,59 @@ export default function MachineryListingPage() {
     );
   }
 
-  return (
-    <div className="container mx-auto px-4">
-      {isLoading && (
+  if (isLoading) {
+    return (
+      <div className="container mx-auto px-4">
         <div className="flex flex-wrap gap-4">
-          {Array.from({ length: 6 }).map((_, index) => (
+          {Array.from({ length: limit }).map((_, index) => (
             <ItemCardSkeleton key={index} />
           ))}
         </div>
-      )}
+      </div>
+    );
+  }
 
-      {!isLoading &&
-        (!machineryResponse?.data || machineryResponse.data.length === 0) && (
-          <div className="text-center py-12">
-            <EmptyState />
-          </div>
-        )}
+  const machineryData = machineryResponse?.data || [];
 
-      {!isLoading &&
-        machineryResponse?.data &&
-        machineryResponse.data.length > 0 && (
-          <div className="flex flex-wrap gap-4">
-            {machineryResponse.data.map((item) => (
-              <ItemCard key={item.id} item={item} />
-            ))}
-          </div>
-        )}
+  if (machineryData.length === 0) {
+    return (
+      <div className="container mx-auto px-4 text-center py-12">
+        <EmptyState />
+      </div>
+    );
+  }
 
+  // ----- Main Render -----
+  return (
+    <div className="container mx-auto px-4">
+      <div className="flex flex-wrap gap-4">
+        {machineryData.map((item) => (
+          <ItemCard key={item.id} item={item} />
+        ))}
+      </div>
+
+      {/* Pagination */}
       {machineryResponse?.pagination && (
         <div className="mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+          {/* Items per page selector */}
           <div className="flex items-center gap-2">
             <span className="text-sm text-gray-600">Items per page:</span>
-            <Select value={limit.toString()} onValueChange={handleLimitChange}>
+            <Select
+              value={limit.toString()}
+              onValueChange={(val) => {
+                setLimit(Number(val));
+                setCurrentPage(1);
+              }}
+            >
               <SelectTrigger className="w-[100px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="10">10</SelectItem>
-                <SelectItem value="20">20</SelectItem>
-                <SelectItem value="50">50</SelectItem>
-                <SelectItem value="100">100</SelectItem>
+                {[10, 20, 50, 100].map((val) => (
+                  <SelectItem key={val} value={val.toString()}>
+                    {val}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
             <span className="text-sm text-gray-600">
@@ -112,18 +111,18 @@ export default function MachineryListingPage() {
             </span>
           </div>
 
+          {/* Page Navigation */}
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
               size="icon"
-              disabled={
-                !machineryResponse?.pagination?.hasPrevPage || isLoading
-              }
-              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={!machineryResponse.pagination.hasPrevPage}
+              onClick={() => setCurrentPage(currentPage - 1)}
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
 
+            {/* Static page buttons (improve with dynamic logic later) */}
             {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
               const pageNum = i + 1;
               return (
@@ -131,8 +130,7 @@ export default function MachineryListingPage() {
                   key={pageNum}
                   variant={currentPage === pageNum ? "default" : "outline"}
                   size="icon"
-                  disabled={isLoading}
-                  onClick={() => handlePageChange(pageNum)}
+                  onClick={() => setCurrentPage(pageNum)}
                   className="w-8 h-8"
                 >
                   {pageNum}
@@ -146,8 +144,7 @@ export default function MachineryListingPage() {
                 <Button
                   variant="outline"
                   size="icon"
-                  disabled={isLoading}
-                  onClick={() => handlePageChange(totalPages)}
+                  onClick={() => setCurrentPage(totalPages)}
                   className="w-8 h-8"
                 >
                   {totalPages}
@@ -158,10 +155,8 @@ export default function MachineryListingPage() {
             <Button
               variant="outline"
               size="icon"
-              disabled={
-                !machineryResponse?.pagination?.hasNextPage || isLoading
-              }
-              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={!machineryResponse.pagination.hasNextPage}
+              onClick={() => setCurrentPage(currentPage + 1)}
             >
               <ChevronRight className="h-4 w-4" />
             </Button>

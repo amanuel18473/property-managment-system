@@ -34,7 +34,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 export const getMachineryColumns = (
   handleEditMachinery: (machinery: MachineryItem) => void,
   setDeleteMachineryId: (id: string) => void,
-  handleViewDetails?: (machinery: MachineryItem) => void
 ): ColumnDef<MachineryItem>[] => [
   {
     accessorKey: "imageUrls",

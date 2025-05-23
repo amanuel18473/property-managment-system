@@ -10,6 +10,8 @@ import {
   useCreateProperty,
   useUpdateProperty,
   useDeleteProperty,
+  CreatePropertyPayload,
+  UpdatePropertyPayload,
 } from "@/hooks/properties/useProperties";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
@@ -24,8 +26,17 @@ import {
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import ErrorState from "@/components/shared/error-state";
+import { isAxiosError } from "axios";
 
-// Helper to extract error message from unknown error
 function getApiErrorMessage(error: unknown): string {
   if (typeof error === "string") return error;
   if (error && typeof error === "object") {
@@ -49,115 +60,100 @@ function getApiErrorMessage(error: unknown): string {
 }
 
 export default function PropertiesPage() {
-  const { data: properties = [], isLoading, error } = useProperties();
-  const createPropertyMutation = useCreateProperty();
-  const updatePropertyMutation = useUpdateProperty();
-  const deletePropertyMutation = useDeleteProperty();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [limit, setLimit] = useState(20);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
 
+  const {
+    data: propertiesResponse,
+    isLoading,
+    error,
+    refetch: refechProperty,
+  } = useProperties({
+    page: currentPage,
+    limit,
+    search: searchQuery,
+    status: statusFilter,
+    category: categoryFilter,
+  });
+
+  const { mutateAsync: deleteProperty, isPending: isDeletingProperty } =
+    useDeleteProperty();
+
+  const [deletePropertyId, setDeletePropertyId] = useState<string | null>(null);
   const [editingProperty, setEditingProperty] = useState<Property | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [propertyToDelete, setPropertyToDelete] = useState<Property | null>(
-    null
-  );
-function getChangedFields<T>(original: T, updated: Partial<T>): Partial<T> {
-  const changed: Partial<T> = {};
 
-  for (const key in updated) {
-    if (Object.prototype.hasOwnProperty.call(updated, key)) {
-      const originalValue = original[key];
-      const updatedValue = updated[key];
-
-      // Handle nested objects if needed (deep compare)
-      if (
-        typeof updatedValue === "object" && updatedValue !== null &&
-        typeof originalValue === "object" && originalValue !== null
-      ) {
-        const nestedChanges = getChangedFields(originalValue, updatedValue);
-        if (Object.keys(nestedChanges).length > 0) {
-          changed[key] = nestedChanges as any;
-        }
-      } else if (updatedValue !== originalValue) {
-        changed[key] = updatedValue;
-      }
-    }
-  }
-
-  return changed;
-}
-
-  // Only send required and provided optional fields
-const handleSaveProperty = (data: Partial<Property>) => {
-  if (editingProperty) {
-    // Get only changed fields by comparing form data with editingProperty
-    const changedData = getChangedFields(editingProperty, data);
-
-    // If nothing changed, you might want to skip update or notify user
-    if (Object.keys(changedData).length === 0) {
-      toast.info("No changes detected");
-      setIsDialogOpen(false);
-      setEditingProperty(null);
-      return;
-    }
-
-    updatePropertyMutation.mutate(
-      {
-        id: editingProperty._id,
-        data: changedData,
-      },
-      {
-        onSuccess: () => {
-          setEditingProperty(null);
-          setIsDialogOpen(false);
-        },
-        onError: (error: unknown) => {
-          toast.error(getApiErrorMessage(error));
-        },
-      }
-    );
-  } else {
-    createPropertyMutation.mutate(data, {
-      onSuccess: () => setIsDialogOpen(false),
-      onError: (error: unknown) => {
-        toast.error(getApiErrorMessage(error));
-      },
-    });
-  }
-};
-
+  // Pagination info
+  // const totalPages = propertiesResponse?.pagination?.totalPages || 1;
+  // const totalItems = propertiesResponse?.pagination?.total || 0;
+  // const properties = propertiesResponse?.data || [];
 
   const handleEditProperty = (property: Property) => {
     setEditingProperty(property);
     setIsDialogOpen(true);
   };
 
-  const handleDeleteIconClick = (property: Property) => {
-    setPropertyToDelete(property);
-    setDeleteDialogOpen(true);
+  const handleDeleteProperty = async (deletePropertyId: string) => {
+    try {
+      const res = await deleteProperty(deletePropertyId);
+
+      if (res.code === 200) {
+        toast.success("Deleted Successfully", {
+          description:
+            res.message || "The machinery has been removed from your list.",
+        });
+        refechProperty();
+      } else {
+        toast.error("Unexpected Server Response", {
+          description: res.message || "Please try again later.",
+        });
+      }
+    } catch (error: unknown) {
+      console.error("Delete property error:", error);
+
+      if (isAxiosError(error)) {
+        const errorMessage =
+          error.response?.data?.message ||
+          error.message ||
+          "An unexpected error occurred while deleting the property.";
+
+        toast.error("Deletion Failed", {
+          description: errorMessage,
+        });
+      } else if (error instanceof Error) {
+        toast.error("Something Went Wrong", {
+          description: error.message,
+        });
+      } else {
+        toast.error("Unknown Error", {
+          description: "Failed to delete property. Please try again.",
+        });
+      }
+    } finally {
+      setDeletePropertyId(null);
+    }
   };
 
-  const handleDeleteProperty = () => {
-    if (!propertyToDelete) return;
-    deletePropertyMutation.mutate(propertyToDelete._id, {
-      onSuccess: () => {
-        setDeleteDialogOpen(false);
-        setPropertyToDelete(null);
-        toast.success("Property deleted successfully");
-      },
-      onError: (error: unknown) => {
-        toast.error(getApiErrorMessage(error));
-      },
-    });
+  const clearAllFilters = () => {
+    setSearchQuery("");
+    setStatusFilter(null);
+    setCategoryFilter(null);
+    setCurrentPage(1);
   };
 
-  if (isLoading) return <p>Loading properties...</p>;
-  if (error) return <p>Error loading properties: {error.message}</p>;
+  if (isLoading) return <div className="p-6">Loading properties...</div>;
+  if (error)
+    return <ErrorState message={error.message} onRetry={refechProperty} />;
 
   return (
     <main className="p-6 space-y-6">
       <div className="flex flex-row items-center justify-between pb-2">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold">Property</h1>
+          <h1 className="text-2xl font-bold">Properties</h1>
         </div>
 
         <Button
@@ -173,11 +169,14 @@ const handleSaveProperty = (data: Partial<Property>) => {
       <PropertyFormDialog
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
-        onSave={handleSaveProperty}
         initialData={editingProperty}
+        onSuccess={() => refechProperty()}
       />
 
-      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+      <AlertDialog
+        open={!!deletePropertyId}
+        onOpenChange={() => setDeletePropertyId(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Property</AlertDialogTitle>
@@ -187,31 +186,143 @@ const handleSaveProperty = (data: Partial<Property>) => {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeletingProperty}>
+              Cancel
+            </AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleDeleteProperty}
+              onClick={() => {
+                if (deletePropertyId) {
+                  handleDeleteProperty(deletePropertyId);
+                }
+              }}
               className="bg-red-600 hover:bg-red-700"
+              disabled={isDeletingProperty}
             >
-              Delete
+              {isDeletingProperty ? "Deleting..." : "Delete"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      <PropertyDataTable<Property, unknown>
-        columns={getPropertyColumns(handleEditProperty, handleDeleteIconClick)}
-        data={properties}
-        searchQuery={""}
-        setSearchQuery={() => {}}
-        statusFilter={null}
-        setStatusFilter={() => {}}
-        categoryFilter={null}
-        setCategoryFilter={() => {}}
-        totalItems={properties.length}
+      <PropertyDataTable
+        columns={getPropertyColumns(handleEditProperty, (id: string) =>
+          setDeletePropertyId(id)
+        )}
+        data={propertiesResponse?.doc || []}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        statusFilter={statusFilter}
+        setStatusFilter={setStatusFilter}
+        categoryFilter={categoryFilter}
+        setCategoryFilter={setCategoryFilter}
+        totalItems={propertiesResponse?.result || 0}
         categories={[]}
         statuses={[]}
-        clearAllFilters={() => {}}
+        clearAllFilters={clearAllFilters}
       />
+
+      {/* Pagination */}
+      {
+        // propertiesResponse?.pagination && (
+        // <div className="mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+        //   {/* Items per page selector */}
+        //   <div className="flex items-center gap-2">
+        //     <span className="text-sm text-gray-600">Items per page:</span>
+        //     <Select
+        //       value={limit.toString()}
+        //       onValueChange={(val) => {
+        //         setLimit(Number(val));
+        //         setCurrentPage(1);
+        //       }}
+        //       disabled={
+        //         isCreatingProperty || isUpdatingProperty || isDeletingProperty
+        //       }
+        //     >
+        //       <SelectTrigger className="w-[100px]">
+        //         <SelectValue />
+        //       </SelectTrigger>
+        //       <SelectContent>
+        //         {[10, 20, 50, 100].map((val) => (
+        //           <SelectItem key={val} value={val.toString()}>
+        //             {val}
+        //           </SelectItem>
+        //         ))}
+        //       </SelectContent>
+        //     </Select>
+        //     <span className="text-sm text-gray-600">
+        //       Showing {(currentPage - 1) * limit + 1} to{" "}
+        //       {Math.min(currentPage * limit, totalItems)} of {totalItems} items
+        //     </span>
+        //   </div>
+        //   {/* Page Navigation */}
+        //   <div className="flex items-center gap-2">
+        //     <Button
+        //       variant="outline"
+        //       size="icon"
+        //       disabled={
+        //         !propertiesResponse.pagination.hasPrevPage ||
+        //         isCreatingProperty ||
+        //         isUpdatingProperty ||
+        //         isDeletingProperty
+        //       }
+        //       onClick={() => setCurrentPage(currentPage - 1)}
+        //     >
+        //       <ChevronLeft className="h-4 w-4" />
+        //     </Button>
+        //     {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+        //       const pageNum = i + 1;
+        //       return (
+        //         <Button
+        //           key={pageNum}
+        //           variant={currentPage === pageNum ? "default" : "outline"}
+        //           size="icon"
+        //           onClick={() => setCurrentPage(pageNum)}
+        //           className="w-8 h-8"
+        //           disabled={
+        //             isCreatingProperty ||
+        //             isUpdatingProperty ||
+        //             isDeletingProperty
+        //           }
+        //         >
+        //           {pageNum}
+        //         </Button>
+        //       );
+        //     })}
+        //     {totalPages > 5 && (
+        //       <>
+        //         <span className="px-2">...</span>
+        //         <Button
+        //           variant="outline"
+        //           size="icon"
+        //           onClick={() => setCurrentPage(totalPages)}
+        //           className="w-8 h-8"
+        //           disabled={
+        //             isCreatingProperty ||
+        //             isUpdatingProperty ||
+        //             isDeletingProperty
+        //           }
+        //         >
+        //           {totalPages}
+        //         </Button>
+        //       </>
+        //     )}
+        //     <Button
+        //       variant="outline"
+        //       size="icon"
+        //       disabled={
+        //         !propertiesResponse.pagination.hasNextPage ||
+        //         isCreatingProperty ||
+        //         isUpdatingProperty ||
+        //         isDeletingProperty
+        //       }
+        //       onClick={() => setCurrentPage(currentPage + 1)}
+        //     >
+        //       <ChevronRight className="h-4 w-4" />
+        //     </Button>
+        //   </div>
+        // </div>
+        // )
+      }
     </main>
   );
 }

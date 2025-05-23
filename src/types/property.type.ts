@@ -1,55 +1,31 @@
-export type Property = {
-  // id: string;
+export interface PropertyResponse {
+  message: string;
+  status: "success" | "error" | string;
+  result: number;
+  code: number;
+  // pagination?: Pagination;
+  doc: Property[];
+}
+
+export interface Pagination {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+}
+
+export interface Property {
   _id: string;
+  id: string;
   name: string;
-  type?: string;
-  status: string;
+  status: "buy" | "rent" | "rented" | "sold" | string;
+  furnished: "semi-furnished" | "furnished" | "unfurnished" | string;
   price: number;
-  currency: string;
   area: string;
-  rooms: {
-    bedRooms: number;
-    bathRooms: number;
-  };
-  agency: {
-    id: string;
-    name: string;
-    contact: {
-      phone: string;
-      email: string;
-    };
-  };
-  description: string;
-  address: {
-    street: string;
-    city: string;
-    country: string;
-  };
-  features: string[];
-  location: string; // Changed to Google Maps URL string
-  videoURL: string;
-  // additionalFeatures: string;
-  category: {
-    id: string;
-    name?: string;
-  };
-  imagUrls: string[];
-  furnished: string;
-  floor?: number;
-};
-
-export type CreatePropertyPayload = {
-  name: string;
-  status: "rent" | "sell";
-  furnished: string;
-  price: number;
   floor: number;
-  rooms: {
-    bedRooms: number;
-    bathRooms: number;
-  };
-  area: string;
-  category: string | { id: string; name?: string };
+  category: string | null;
   agency: {
     id: string;
     name: string;
@@ -59,17 +35,17 @@ export type CreatePropertyPayload = {
     };
   };
   description: string;
-  address: {
+  features: string[];
+  imageUrls: string[];
+  createdAt: string;
+  updatedAt: string;
+  rooms?: {
+    bedRooms: number;
+    bathRooms: number;
+  };
+  address?: {
     street: string;
     city: string;
     country: string;
   };
-  images: (File | string)[];
-  features: string[];
-  location: string;
-  videoURL: string;
-};
-
-export type PropertyFormData = Omit<Property, '_id'> & {
-  images: (File | string)[];
-};
+}

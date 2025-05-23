@@ -7,12 +7,12 @@ import {
   deleteProperty,
   getPropertiesByCategoryId,
 } from "@/services/property-service";
-import { Property } from "@/types/property.type";
+import { Property, PropertyResponse } from "@/types/property.type";
 
 export type CreatePropertyPayload = {
   name: string;
-  status: "rent" | "sell";
-  furnished: string;
+  status: "buy" | "rent" | "rented" | "sold";
+  furnished: "semi-furnished" | "furnished" | "unfurnished";
   price: number;
   floor: number;
   rooms: {
@@ -28,63 +28,92 @@ export type CreatePropertyPayload = {
     city: string;
     country: string;
   };
-  images: string[]; // URLs or file paths
+  images: (File | string)[]; // URLs or file paths
   features: string[];
   location: string;
   videoURL: string;
 };
 
-
+export type UpdatePropertyPayload = Partial<CreatePropertyPayload>;
 
 //**=====get all properties====== */
-export const useProperties = () =>{
-  const res= useQuery({ queryKey: ["properties"], queryFn: getAllProperties });
-  console.log("property service res:", res);
-  return res;
-}
+export const useProperties = ({
+  page,
+  limit,
+  search,
+  status,
+  category,
+}: {
+  page: number;
+  limit: number;
+  search: string;
+  status?: string | null;
+  category?: string | null;
+}) => {
+  return useQuery<PropertyResponse>({
+    queryKey: ["properties", page, limit, search, status, category],
+    queryFn: () =>
+      getAllProperties({
+        page,
+        limit,
+        search,
+        status,
+        category,
+      }),
+  });
+};
 
 //**=====get a single property====== */
 export const useProperty = (id: string) =>
-  useQuery({ queryKey: ["property", id], queryFn: () => getPropertyById(id) });
+  useQuery<Property>({
+    queryKey: ["property", id],
+    queryFn: () => getPropertyById(id),
+  });
+
 //**=====get properties by category====== */
-
-export const useCreateProperty = () => {
-  const queryClient = useQueryClient();
-
-  const res= useMutation({
-    
-    mutationFn:createProperty,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["properties"] });
-    },
-  }); return res;
-};
-
-
 export const usePropertiesByCategory = (categoryId: string) =>
-  useQuery({
+  useQuery<Property[]>({
     queryKey: ["properties", categoryId],
     queryFn: () => getPropertiesByCategoryId(categoryId),
     enabled: !!categoryId, // Only fetch if categoryId is provided
   });
 
+//**=====create a property====== */
+export const useCreateProperty = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<Property, Error, CreatePropertyPayload>({
+    mutationFn: createProperty,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["properties"] });
+    },
+  });
+};
+
 //**=====update a property====== */
 export const useUpdateProperty = () => {
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<Property> }) =>
-      updateProperty(id, data),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["properties"] }),
+
+  return useMutation<
+    Property,
+    Error,
+    { id: string; data: UpdatePropertyPayload }
+  >({
+    mutationFn: ({ id, data }) => updateProperty(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["properties"] });
+    },
   });
 };
 
 //**=====delete a property====== */
 export const useDeleteProperty = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+
+  return useMutation<void, Error, string>({
     mutationFn: deleteProperty,
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["properties"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["properties"] });
+    },
   });
 };
