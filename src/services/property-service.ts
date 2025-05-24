@@ -95,13 +95,9 @@ export const updateProperty = async ({
   return res.data;
 };
 
-export const deleteProperty = async (id: string): Promise<void> => {
-  try {
-    const res = await axiosInstance.delete(`${propertyBaseUrl}/${id}`);
-    return res.data;
-  } catch (error) {
-    return handleApiError(error);
-  }
+export const deleteProperty = async (id: string) => {
+  const res = await axiosInstance.delete(`${propertyBaseUrl}/${id}`);
+  return res.data;
 };
 // export const createBookmark = async (name: string, type: string) => {
 //   console.log("Creating booking:", { itemType, item });
