@@ -99,7 +99,7 @@ export const useUpdateProperty = () => {
     Error,
     { id: string; data: UpdatePropertyPayload }
   >({
-    mutationFn: ({ id, data }) => updateProperty(id, data),
+    mutationFn: ({ id, data }) => updateProperty({ id, data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["properties"] });
     },

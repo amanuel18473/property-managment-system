@@ -1,11 +1,9 @@
 "use server";
 import axiosInstance from "@/lib/axios-instance";
 import { Property, PropertyResponse } from "@/types/property.type";
-import {
-  CreatePropertyPayload,
-  UpdatePropertyPayload,
-} from "@/hooks/properties/useProperties";
+
 import axios from "axios";
+import { PropertyFormData } from "@/lib/validation/property-validation";
 
 const propertyBaseUrl = "/properties";
 
@@ -63,80 +61,38 @@ const handleApiError = (error: unknown): never => {
 };
 
 export const createProperty = async (
-  data: CreatePropertyPayload
+  data: PropertyFormData
 ): Promise<Property> => {
-  try {
-    const formData = new FormData();
+  const transformedFormedData = transformToPropertyFormData(data);
+  const res = await axiosInstance.post("/properties", transformedFormedData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+  return res.data;
+};
 
-    // Add each field individually
-    formData.append("name", data.name);
-    formData.append("status", data.status);
-    formData.append("furnished", data.furnished);
-    formData.append("price", data.price.toString());
-    formData.append("area", data.area);
-    formData.append("floor", data.floor.toString());
-    formData.append("rooms", JSON.stringify(data.rooms));
-    formData.append("address", JSON.stringify(data.address));
-    formData.append("category", data.category);
-    formData.append("description", data.description);
-    formData.append("location", data.location);
-    formData.append("videoURL", data.videoURL);
-    formData.append("features", JSON.stringify(data.features));
-    formData.append("agency", data.agency);
+export const updateProperty = async ({
+  id,
+  data,
+}: {
+  id: string;
+  data: PropertyFormData;
+}): Promise<Property> => {
+  const transformedFormedData = transformToPropertyFormData(data);
 
-    // Handle images
-    if (data.images && Array.isArray(data.images)) {
-      data.images.forEach((image) => {
-        if (image instanceof File) {
-          formData.append("images", image);
-        } else if (typeof image === "string") {
-          formData.append("imageUrls", image);
-        }
-      });
-    }
+  console.log("property form data before updating", transformedFormedData);
 
-    const res = await axiosInstance.post("/properties", formData, {
+  const res = await axiosInstance.patch(
+    `${propertyBaseUrl}/${id}`,
+    transformedFormedData,
+    {
       headers: {
         "Content-Type": "multipart/form-data",
       },
-    });
-    return res.data;
-  } catch (error) {
-    return handleApiError(error);
-  }
-};
-
-export const updateProperty = async (
-  id: string,
-  data: UpdatePropertyPayload
-): Promise<Property> => {
-  try {
-    const formData = new FormData();
-
-    // Add only the fields that are present in the data
-    Object.entries(data).forEach(([key, value]) => {
-      if (value !== undefined) {
-        if (typeof value === "object") {
-          formData.append(key, JSON.stringify(value));
-        } else {
-          formData.append(key, value.toString());
-        }
-      }
-    });
-
-    const res = await axiosInstance.patch(
-      `${propertyBaseUrl}/${id}`,
-      formData,
-      {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      }
-    );
-    return res.data;
-  } catch (error) {
-    return handleApiError(error);
-  }
+    }
+  );
+  return res.data;
 };
 
 export const deleteProperty = async (id: string): Promise<void> => {
@@ -163,3 +119,33 @@ export const deleteProperty = async (id: string): Promise<void> => {
 //     return []; // Return an empty array in case of an error
 //   }
 // };
+
+const transformToPropertyFormData = (data: PropertyFormData) => {
+  const formData = new FormData();
+
+  // Add each field individually
+  formData.append("name", data.name);
+  formData.append("status", data.status);
+  formData.append("furnished", data.furnished);
+  formData.append("price", data.price.toString());
+  formData.append("area", data.area);
+  formData.append("floor", data.floor.toString());
+  formData.append("rooms", JSON.stringify(data.rooms));
+  formData.append("address", JSON.stringify(data.address));
+  formData.append("category", data.category);
+  formData.append("description", data.description);
+  formData.append("location", JSON.stringify(data.location));
+  formData.append("videoURL", JSON.stringify(data.videoURL));
+  formData.append("features", JSON.stringify(data.features));
+  formData.append("agency", data.agency);
+
+  if (Array.isArray(data.images)) {
+    data.images.forEach((image) => {
+      if (image) formData.append("images", image);
+    });
+  }
+
+  formData.append("imageUrls", JSON.stringify(data.imageUrls ?? [""]));
+
+  return formData;
+};

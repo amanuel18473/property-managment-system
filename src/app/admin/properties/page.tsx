@@ -85,7 +85,6 @@ export default function PropertiesPage() {
   const [deletePropertyId, setDeletePropertyId] = useState<string | null>(null);
   const [editingProperty, setEditingProperty] = useState<Property | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   // Pagination info
   // const totalPages = propertiesResponse?.pagination?.totalPages || 1;
