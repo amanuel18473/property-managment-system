@@ -54,9 +54,9 @@ const routes = [
     badge: null,
   },
   {
-    label: "Customers",
+    label: "Agents",
     icon: Users,
-    href: "/admin/customers",
+    href: "/admin/agents",
     badge: "23",
   },
   {
