@@ -43,6 +43,7 @@ export const machinerySchema = z
         .refine((file) => file.type.startsWith("image/"), {
           message: "Only image files are allowed",
         })
+        .optional()
     ),
     description: z.string().optional(),
     availabilityType: z.nativeEnum(AvailabilityType, {

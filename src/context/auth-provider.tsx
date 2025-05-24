@@ -34,7 +34,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [accessToken, setAccessToken] = useState<string | null>(null);
 
   useEffect(() => {
-    console.log("AuthProvider user data", user);
     const getProfile = async () => {
       const res = await getMyProfile();
       console.log("getProfile", res);
@@ -51,10 +50,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
     // getProfile();
   });
-
-  useEffect(() => {
-    console.log("AuthProvider access token", accessToken);
-  }, [accessToken]);
 
   return (
     <AuthContext.Provider

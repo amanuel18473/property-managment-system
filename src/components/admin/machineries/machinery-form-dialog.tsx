@@ -91,6 +91,7 @@ export function MachineryFormDialog({
   onOpenChange,
   onSuccess,
 }: MachineryFormDialogProps) {
+  console.log("initial data", initialData);
   const { data: categoryListResponse, isLoading: isLoadingCategory } =
     useCategoryList();
 
@@ -122,6 +123,7 @@ export function MachineryFormDialog({
     formState: { errors },
   } = useForm<MachineryFormData>({
     resolver: zodResolver(machinerySchema),
+    defaultValues: initialData || defaultMachineryData,
   });
 
   const isBatched = watch("batch.isBatched");
@@ -165,11 +167,11 @@ export function MachineryFormDialog({
   }, [initialData, categoriesData, reset]);
 
   //******* useEffect for revoking image URLs after component unmounts ********//
-  useEffect(() => {
-    return () => {
-      imageState.newPreviewUrls.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, [imageState.newPreviewUrls]);
+  // useEffect(() => {
+  //   return () => {
+  //     imageState.newPreviewUrls.forEach((url) => URL.revokeObjectURL(url));
+  //   };
+  // }, [imageState.newPreviewUrls]);
 
   //******* useEffect for setting categories data from response ********//
   useEffect(() => {

@@ -4,15 +4,23 @@ import {
   CreateCategoryInput,
   UpdateCategoryInput,
 } from "@/types/category.type";
-import { axiosMachineryInstance } from "../machinery-service";
+// import { axiosMachineryInstance } from "../machinery-service";
 import axios from "axios";
 
+export const axiosMachineryInstance = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_MACHINERY,
+  headers: {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  },
+});
+
 export const getAllCategories = async (): Promise<CategoryResponse> => {
-  // const res = await axiosMachineryInstance.get("/machinery/categories");
-  // console.log("getAllCategories", res);
-  const res = await axios.get(
-    `${process.env.NEXT_PUBLIC_API_MACHINERY}/machinery/categories`
-  );
+  const res = await axiosMachineryInstance.get("/machinery/categories");
+  console.log("getAllCategories", res);
+  // const res = await axios.get(
+  //   `${process.env.NEXT_PUBLIC_API_MACHINERY}/machinery/categories`
+  // );
   return res.data;
 };
 

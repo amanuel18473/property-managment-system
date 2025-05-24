@@ -13,7 +13,7 @@ type MachineryFilters = Partial<Record<SearchFiltersParam, string>>;
 
 //**======== get all / filtered machineries ======== */
 export const useMachineryList = ({
-  limit,
+  limit = 20,
   search,
   page = 1,
   categoryId,
@@ -32,11 +32,21 @@ export const useMachineryList = ({
     queryKey: [
       "machinery",
       page,
+      limit,
+      page,
       categoryId,
       subcategory,
       filters ? JSON.stringify(filters) : null,
     ],
-    queryFn: () => getAllMachinery({ categoryId, filters, subcategory }),
+    queryFn: () =>
+      getAllMachinery({
+        categoryId,
+        filters,
+        subcategory,
+        page,
+        limit,
+        search,
+      }),
   });
 };
 
