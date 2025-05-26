@@ -17,23 +17,15 @@ export interface Pagination {
 }
 
 export interface Property {
-  _id: string;
   id: string;
   name: string;
-  status: "sell" | "rent" | "rented" | "sold" | string;
-  furnished: "semi-furnished" | "furnished" | "unfurnished" | string;
+  status: "Sell" | "Rent" | "Rented" | "Sold" | string;
+  furnishType: "Furnished" | "Semi-furnished" | "Unfurnished" | string;
   price: number;
-  area: string;
+  squareArea: string;
   floor: number;
   category: string | null;
-  agency: {
-    id: string;
-    name: string;
-    contact: {
-      phone: string;
-      email: string;
-    };
-  };
+  agentId?: string;
   description: string;
   features: string[];
   imageUrls: string[];
@@ -48,4 +40,6 @@ export interface Property {
     city: string;
     country: string;
   };
+  mapUrl?: string;
+  videoUrl?: string;
 }

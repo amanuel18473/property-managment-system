@@ -29,14 +29,12 @@ export const createCategory = async (name: string, type: string, subCategories?:
     payload.subcategories = subCategories;
   }
   const response = await axiosInstance.post("/category", payload);
-  console.log("Category created:", response.data);
   return response.data;
 };
 
 export const getAllCategories = async (): Promise<{ data: Category[] }> => {
   try {
     const response = await axiosInstance.get("/categories");
-    console.log("Fetched categories@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@:", response.data);
     // Always return the full API response for flexibility
     return { data: response.data.data || [] };
   } catch (error) {

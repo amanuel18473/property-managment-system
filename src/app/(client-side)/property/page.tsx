@@ -29,6 +29,8 @@ export default function PropertyPage() {
     page: currentPage,
     limit,
     search,
+    category: selectedCategory || null,
+    status: selectedAction === "sell" ? "Sell" : "Rent",
   });
 
   const totalResults = propertiesResponse?.result || 0;
@@ -37,14 +39,13 @@ export default function PropertyPage() {
   const hasPrevPage = currentPage > 1;
   const hasNextPage = currentPage < totalPages;
 
-  useEffect(() => {
-    if (propertiesResponse) {
-      console.log(propertiesResponse);
-    }
-  }, [propertiesResponse]);
-
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
+  };
+
+  const handleCategorySelect = (categoryId: string) => {
+    setSelectedCategory(categoryId);
+    setCurrentPage(1); // Reset to first page when changing category
   };
 
   if (isLoading) {
@@ -67,7 +68,6 @@ export default function PropertyPage() {
     );
   }
 
-  // Early return: Error
   if (isError) {
     return (
       <main className="space-y-8 bg-gray-50 min-h-screen">
@@ -115,7 +115,7 @@ export default function PropertyPage() {
             <SheetContent side="left" className="w-80 space-y-6 p-4">
               <CategoryFilter
                 selectedCategory={selectedCategory}
-                onSelect={setSelectedCategory}
+                onSelect={handleCategorySelect}
               />
               <Filters
                 selectedAction={selectedAction}
@@ -129,7 +129,7 @@ export default function PropertyPage() {
           <aside className="w-80 hidden lg:block sticky top-6 self-start h-[calc(100vh-3rem)] overflow-y-auto pr-2 space-y-6">
             <CategoryFilter
               selectedCategory={selectedCategory}
-              onSelect={setSelectedCategory}
+              onSelect={handleCategorySelect}
             />
             <Filters
               selectedAction={selectedAction}
@@ -139,7 +139,7 @@ export default function PropertyPage() {
 
           <div className="flex-1 space-y-8">
             <div className={isFetching ? "opacity-50 pointer-events-none" : ""}>
-              <Grid items={propertiesResponse?.doc || []} />
+              <Grid items={properties} />
             </div>
 
             {/* Pagination */}

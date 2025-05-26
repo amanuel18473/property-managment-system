@@ -50,18 +50,18 @@ interface PropertyFormDialogProps {
 
 const defaultPropertyData: PropertyFormData = {
   name: "",
-  status: PropertyStatus.buy,
-  furnished: PropertyFurnished.unfurnished,
+  status: PropertyStatus.Sell,
+  furnishType: PropertyFurnished.Unfurnished,
   price: 0,
   floor: 0,
   rooms: { bedRooms: 0, bathRooms: 0 },
-  area: "",
+  squareArea: "",
   category: "",
-  agency: "",
+  agentId: "",
   description: "",
   address: { street: "", city: "", country: "" },
-  location: "",
-  videoURL: "",
+  mapUrl:"",
+  videoUrl: "",
   imageUrls: [],
   images: [],
   features: [],
@@ -267,11 +267,11 @@ export function PropertyFormDialog({
               <Label>Furnished</Label>
               <Controller
                 control={control}
-                name="furnished"
+                name="furnishType"
                 render={({ field }) => (
                   <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select furnished status" />
+                      <SelectValue placeholder="Select furnishType status" />
                     </SelectTrigger>
                     <SelectContent>
                       {Object.values(PropertyFurnished).map((furnished) => (
@@ -289,9 +289,9 @@ export function PropertyFormDialog({
                   </Select>
                 )}
               />
-              {errors.furnished && (
+              {errors.furnishType && (
                 <span className="text-sm text-red-500">
-                  {errors.furnished.message}
+                  {errors.furnishType.message}
                 </span>
               )}
             </div>
@@ -308,8 +308,8 @@ export function PropertyFormDialog({
             />
             <FormInput
               label="Area"
-              {...register("area")}
-              error={errors.area?.message}
+              {...register("squareArea")}
+              error={errors.squareArea?.message}
               placeholder="Enter area"
             />
             <FormInput
@@ -364,32 +364,50 @@ export function PropertyFormDialog({
             <Controller
               control={control}
               name="category"
-              render={({ field }) => (
-                <Select onValueChange={field.onChange} value={field.value}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(
-                      categories as Array<{
-                        id?: string;
-                        _id?: string;
-                        name: string;
-                        type?: string;
-                      }>
-                    )
-                      .filter((cat) => cat.type === "Property")
-                      .map((cat) => (
-                        <SelectItem
-                          key={cat._id || cat.id || ""}
-                          value={cat._id || cat.id || ""}
-                        >
-                          {cat.name}
-                        </SelectItem>
-                      ))}
-                  </SelectContent>
-                </Select>
-              )}
+              render={({ field }) => {
+                // Normalize type for robust filtering (capitalize first letter)
+                const normalizedCategories = (categories as Array<{
+                  id?: string;
+                  _id?: string;
+                  name: string;
+                  type?: string;
+                }>)
+                  .map((cat) => ({
+                    ...cat,
+                    type:
+                      typeof cat.type === "string"
+                        ? cat.type.charAt(0).toUpperCase() + cat.type.slice(1).toLowerCase()
+                        : cat.type,
+                  }));
+                // Filter for Property categories 
+                const propertyCategories = normalizedCategories.filter(
+                  (cat) => cat.type === "Property"
+                );
+                console.log("Property Categories:~~~~~~~~~~~~~~~~~~~~~~~~", propertyCategories);
+                return (
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {propertyCategories.length === 0 ? (
+                        <div className="px-4 py-2 text-muted-foreground">
+                          No property categories found
+                        </div>
+                      ) : (
+                        propertyCategories.map((cat) => (
+                          <SelectItem
+                            key={cat._id || cat.id || ""}
+                            value={cat._id || cat.id || ""}
+                          >
+                            {cat.name}
+                          </SelectItem>
+                        ))
+                      )}
+                    </SelectContent>
+                  </Select>
+                );
+              }}
             />
             {errors.category && (
               <span className="text-sm text-red-500">
@@ -415,14 +433,14 @@ export function PropertyFormDialog({
           <div className="grid grid-cols-2 gap-4">
             <FormInput
               label="Location (URL)"
-              {...register("location")}
-              error={errors.location?.message}
+              {...register("mapUrl")}
+              error={errors.mapUrl?.message}
               placeholder="Enter location URL"
             />
             <FormInput
               label="Video Tour (URL)"
-              {...register("videoURL")}
-              error={errors.videoURL?.message}
+              {...register("videoUrl")}
+              error={errors.videoUrl?.message}
               placeholder="Enter video URL"
             />
           </div>
