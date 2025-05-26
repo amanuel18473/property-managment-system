@@ -31,9 +31,9 @@ const footerLinks = {
     { label: "Blog", href: "/blog" },
   ],
   property: [
-    { label: "Browse Properties", href: "/property" },
-    { label: "Property Sales", href: "/property/sales" },
-    { label: "Property Rentals", href: "/property/rentals" },
+    { label: "Browse Properties", href: "/properties" },
+    { label: "Property Sales", href: "/properties?status=Sell" },
+    { label: "Property Rentals", href: "/properties?status=Rent" },
   ],
   machinery: [
     { label: "Browse Machinery", href: "/machinery" },

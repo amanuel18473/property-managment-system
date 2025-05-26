@@ -38,8 +38,8 @@ const features = [
 ];
 
 type FiltersProps = {
-  selectedAction: "buy" | "rent";
-  setSelectedAction: (action: "buy" | "rent") => void;
+  selectedAction: "sell" | "rent";
+  setSelectedAction: (action: "sell" | "rent") => void;
 };
 
 // type Feature = {
@@ -99,18 +99,18 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
         {/* Buy / Rent Toggle */}
         <CardContent>
         <div className="flex bg-gray-100 p-1 rounded-md">
-          {["buy", "rent"].map((action) => (
+          {["sell", "rent"].map((action) => (
             <Button
               key={action}
-              onClick={() => setSelectedAction(action as "buy" | "rent")}
+              onClick={() => setSelectedAction(action as "sell" | "rent")}
               className={`w-1/2 px-6 py-1 text-sm rounded-md ${
-          selectedAction === action
-            ? "bg-primary-yellow text-white hover:bg-primary-yellow"
-            : "bg-transparent text-black"
+                selectedAction === action
+                  ? "bg-primary-yellow text-white hover:bg-primary-yellow"
+                  : "bg-transparent text-black"
               }`}
               variant="ghost"
             >
-              {action.charAt(0).toUpperCase() + action.slice(1)}
+              {action === "sell" ? "Buy" : "Rent"}
             </Button>
           ))}
         </div>

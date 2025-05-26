@@ -3,14 +3,16 @@ import { Property } from "@/types/property.type";
 
 // Enums
 export const PropertyStatus = {
-  rent: "rent",
-  buy: "sell",
+  Rent: "Rent",
+  Sell: "Sell",
+  Rented: "Rented",
+  Sold: "Sold",
 } as const;
 
 export const PropertyFurnished = {
-  furnished: "furnished",
-  semiFurnished: "semi-furnished",
-  unfurnished: "unfurnished",
+  Furnished: "Furnished",
+  "Semi-furnished": "Semi-furnished",
+  Unfurnished: "Unfurnished",
 } as const;
 
 // Types from enums
@@ -20,22 +22,21 @@ export type PropertyFurnished = keyof typeof PropertyFurnished;
 // Validation Schema
 export const propertySchema = z.object({
   name: z.string().min(1, "Name is required"),
-  status: z.enum(["rent", "sell"], {
+  status: z.enum(["Rent", "Sell", "Rented", "Sold"], {
     errorMap: () => ({ message: "Status is required" }),
   }),
-  furnished: z.enum(["furnished", "semi-furnished", "unfurnished"], {
+  furnishType: z.enum(["Furnished", "Semi-furnished", "Unfurnished"], {
     errorMap: () => ({ message: "Furnishing status is required" }),
   }),
-  description: z.string().optional(),
   price: z
     .number({ invalid_type_error: "Price must be a number" })
     .min(0, "Price must be at least 0"),
   floor: z
     .number({ invalid_type_error: "Floor must be a number" })
     .min(0, "Floor must be at least 0"),
-  area: z.string().min(1, "Area is required"),
+  squareArea: z.string().min(1, "Area is required"),
   category: z.string().min(1, "Category is required"),
-  agency: z.string().optional(),
+  agentId: z.string().optional(),
 
   rooms: z.object({
     bedRooms: z
@@ -52,8 +53,8 @@ export const propertySchema = z.object({
     country: z.string().min(1, "Country is required"),
   }),
 
-  location: z.string().optional(),
-  videoURL: z.string().url("Invalid video URL").optional().or(z.literal("")),
+  mapUrl: z.string().optional(),
+  videoUrl: z.string().url("Invalid video URL").optional().or(z.literal("")),
   description: z.string().optional(),
   imageUrls: z.array(z.string().url()).optional(),
   images: z.array(z.instanceof(File)).optional(),
@@ -65,20 +66,20 @@ export type PropertyFormData = z.infer<typeof propertySchema>;
 export const transformInitialData = (item: Property): PropertyFormData => {
   return {
     name: item.name || "",
-    status: (item.status as keyof typeof PropertyStatus) || PropertyStatus.buy,
-    furnished:
-      (item.furnished as keyof typeof PropertyFurnished) ||
-      PropertyFurnished.unfurnished,
+    status: (item.status as keyof typeof PropertyStatus) || PropertyStatus.Sell,
+    furnishType:
+      (item.furnishType as keyof typeof PropertyFurnished) ||
+      PropertyFurnished.Unfurnished,
     price: item.price || 0,
     floor: item.floor || 0,
     rooms: item.rooms || { bedRooms: 0, bathRooms: 0 },
-    area: item.area || "",
+    squareArea: item.squareArea || "",
     category: item.category || "",
-    agency: item.agency?.id || "",
+    agentId: item.agentId || "",
     description: item.description || "",
     address: item.address || { street: "", city: "", country: "" },
-    location: "",
-    videoURL: "",
+    mapUrl: item.mapUrl || "",
+    videoUrl: item.videoUrl || "",
     imageUrls: item.imageUrls || [],
     images: [],
     features: item.features || [],

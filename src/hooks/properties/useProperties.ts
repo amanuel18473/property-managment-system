@@ -8,21 +8,20 @@ import {
   getPropertiesByCategoryId,
 } from "@/services/property-service";
 import { Property, PropertyResponse } from "@/types/property.type";
-import { PropertyFormData } from "@/lib/validation/property-validation";
 
 export type CreatePropertyPayload = {
   name: string;
-  status: "sell" | "rent" | "rented" | "sold";
-  furnished: "semi-furnished" | "furnished" | "unfurnished";
+  status: "Sell" | "Rent" | "Rented" | "Sold";
+  furnishType:  "Furnished" |"Semi-furnished" | "Unfurnished";
   price: number;
   floor: number;
   rooms: {
     bedRooms: number;
     bathRooms: number;
   };
-  area: string;
-  category: string; // ID
-  agency: string; // ID
+  squareArea: string;
+  category: string; // IDD
+  agentId: string; // ID
   description: string;
   address: {
     street: string;
@@ -31,8 +30,9 @@ export type CreatePropertyPayload = {
   };
   images: (File | string)[]; // URLs or file paths
   features: string[];
-  location: string;
-  videoURL: string;
+  mapUrl: string;
+  videoUrl: string;
+  
 };
 
 export type UpdatePropertyPayload = Partial<CreatePropertyPayload>;

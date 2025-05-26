@@ -7,11 +7,7 @@ import { PropertyDataTable } from "./property-data-table";
 import { Property } from "@/types/property.type";
 import {
   useProperties,
-  useCreateProperty,
-  useUpdateProperty,
   useDeleteProperty,
-  CreatePropertyPayload,
-  UpdatePropertyPayload,
 } from "@/hooks/properties/useProperties";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
@@ -26,14 +22,6 @@ import {
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import ErrorState from "@/components/shared/error-state";
 import { isAxiosError } from "axios";
 
