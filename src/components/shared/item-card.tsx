@@ -125,14 +125,14 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
               {item.price}
             </p>
             <p className="text-lg font-semibold text-blue-600 mr-2">
-              {item.subCategory}
+              {item.subcategory.name}
             </p>
           </div>
 
           <div className="flex items-center text-gray-500 gap-4 mt-2">
             <div className="flex items-center text-xs">
               <MapPin size={12} className="mr-1" />
-              <span>{item.location}</span>
+              <span>{item.address.city}</span>
             </div>
             <div className="flex items-center text-xs text-muted-foreground">
               <Clock size={12} className="mr-1" />

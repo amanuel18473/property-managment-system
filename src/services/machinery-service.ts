@@ -1,6 +1,3 @@
-"use server";
-
-import axiosInstance from "@/lib/axios-instance";
 import { MachineryFormData } from "@/lib/validation/machinery-validation";
 import {
   MachineryResponse,
@@ -10,14 +7,16 @@ import {
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import axios from "axios";
 
-export const axiosMachineryInstance = axios.create({
+// ** ==== fetch all machineries ==== */
+
+export const axiosMachinery = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_MACHINERY,
+  withCredentials: true,
   headers: {
-    "Content-Type": "multipart/form-data",
+    "Content-Type": "application/json",
+    Accept: "application/json",
   },
 });
-
-// ** ==== fetch all machineries ==== */
 
 type MachineryFilters = Partial<Record<SearchFiltersParam, string>>;
 
@@ -37,22 +36,28 @@ export const getAllMachinery = async ({
   search?: string;
 }): Promise<MachineryResponse> => {
   // Base URL for fetching all machineries
-  let url = "/machinery/machineries";
+  let url = "/machineries";
 
   if (categoryId) {
-    url = `/machinery/categorized/${categoryId}`;
+    url = `/machineries/${categoryId}`;
   }
 
-  const res = await axiosMachineryInstance.get(url, {
-    params: {
-      ...filters,
-      subcategoryIds: subcategory?.map((s) => s.id).join(","),
-      page,
-      limit,
-      search,
-    },
-  });
+  console.log("Fetching machineries with search:", search);
+  const rawParams = {
+    ...filters,
+    subcategoryIds: subcategory?.map((s) => s.id).join(","),
+    page,
+    limit,
+    search,
+  };
 
+  const params = Object.fromEntries(
+    Object.entries(rawParams).filter(
+      ([, value]) => value !== undefined && value !== null && value !== ""
+    )
+  );
+
+  const res = await axiosMachinery.get(url, { params });
   return res.data;
 };
 
@@ -60,8 +65,7 @@ export const getAllMachinery = async ({
 export const getMachineryById = async (
   id: string
 ): Promise<MachineryResponseById> => {
-  const res = await axiosMachineryInstance.get(`/machinery/${id}`);
-  console.log("fetched machinery by id", res);
+  const res = await axiosMachinery.get(`/machinery/${id}`);
   return res.data;
 };
 
@@ -75,7 +79,7 @@ export const createMachinery = async ({
 
   // POST request
   const res = await axios.post(
-    process.env.NEXT_PUBLIC_API_MACHINERY + "/machinery/machinery",
+    process.env.NEXT_PUBLIC_API_MACHINERY + "/machinery",
     formData,
     {
       headers: {
@@ -97,7 +101,7 @@ export const updateMachinery = async ({
 }): Promise<MachineryItem> => {
   const formData = changeToFormData(data as MachineryFormData);
   console.log("form data", formData);
-  const res = await axios.put(
+  const res = await axios.patch(
     process.env.NEXT_PUBLIC_API_MACHINERY + `/machinery/${id}`,
     formData,
     {
@@ -115,7 +119,7 @@ export const deleteMachinery = async ({
 }: {
   id: string;
 }): Promise<void> => {
-  const res = await axiosMachineryInstance.delete(`/machinery/${id}`);
+  const res = await axiosMachinery.delete(`/machinery/${id}`);
   return res.data;
 };
 
@@ -134,8 +138,8 @@ const changeToFormData = (data: MachineryFormData) => {
   formData.append("availabilityType", data.availabilityType ?? "");
   formData.append("status", data.status ?? "");
   formData.append("location", data.location ?? "");
-  formData.append("categoryId", data.categoryId ?? "");
-  formData.append("subCategoryId", data.subCategoryId ?? "");
+  formData.append("category", data.categoryId ?? "");
+  formData.append("subCategory", data.subCategoryId ?? "");
 
   if (Array.isArray(data.images)) {
     data.images.forEach((image) => {

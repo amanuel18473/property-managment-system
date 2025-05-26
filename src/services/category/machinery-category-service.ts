@@ -4,55 +4,47 @@ import {
   CreateCategoryInput,
   UpdateCategoryInput,
 } from "@/types/category.type";
-// import { axiosMachineryInstance } from "../machinery-service";
-import axios from "axios";
-
-export const axiosMachineryInstance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_MACHINERY,
-  headers: {
-    "Content-Type": "application/json",
-    Accept: "application/json",
-  },
-});
+import { axiosMachinery } from "../machinery-service";
 
 export const getAllCategories = async (): Promise<CategoryResponse> => {
-  const res = await axiosMachineryInstance.get("/machinery/categories");
-  console.log("getAllCategories", res);
+  const res = await axiosMachinery.get("/categories", {
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    params: {
+      type: "Machinery",
+    },
+  });
   // const res = await axios.get(
-  //   `${process.env.NEXT_PUBLIC_API_MACHINERY}/machinery/categories`
+  //   `${process.env.NEXT_PUBLIC_API_MACHINERY}/categories`
   // );
   return res.data;
 };
 
 export const getCategoryById = async (id: string): Promise<Category> => {
-  const res = await axiosMachineryInstance.get(`/machinery/categories/${id}`);
+  const res = await axiosMachinery.get(`/categories/${id}`);
   return res.data.data;
 };
 
 export const createCategory = async (
-  payload: CreateCategoryInput
+  data: CreateCategoryInput
 ): Promise<Category> => {
-  const res = await axiosMachineryInstance.post(
-    "/machinery/categories",
-    payload
-  );
+  const res = await axiosMachinery.post("/categories", data);
   return res.data.data;
 };
 
 export const updateCategory = async ({
   id,
-  payload,
+  data,
 }: {
   id: string;
-  payload: UpdateCategoryInput;
+  data: UpdateCategoryInput;
 }): Promise<Category> => {
-  const res = await axiosMachineryInstance.patch(
-    `/machinery/categories/${id}`,
-    payload
-  );
+  const res = await axiosMachinery.patch(`/machinery/categories/${id}`, data);
   return res.data.data;
 };
 
 export const deleteCategory = async (id: string): Promise<void> => {
-  await axiosMachineryInstance.delete(`/machinery/categories/${id}`);
+  await axiosMachinery.delete(`/categories/${id}`);
 };

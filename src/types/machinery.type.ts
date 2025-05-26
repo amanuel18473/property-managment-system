@@ -22,35 +22,70 @@ export type Pagination = {
   hasPrevPage: boolean;
 };
 
+export enum Condition {
+  New = "New",
+  Used = "Used",
+}
+
+export enum AvailabilityType {
+  Rent = "Rent",
+  Buy = "Buy",
+  Rented = "Rented",
+  Sold = "Sold",
+}
+
+export enum Status {
+  Active = "Active",
+  Inactive = "Inactive",
+  Maintenance = "Maintenance",
+}
+
 export type MachineryItem = {
-  batch: Batch;
-  manufacturer: Manufacturer;
-  specification: Specification;
   _id: string;
   id: string;
   name: string;
-  price: number;
+  price: string;
   quantity: number;
-  model: string;
-  brand: string;
+  model?: string;
+  brand?: string;
   description: string;
+
+  batch: Batch;
+
+  manufacturer: Manufacturer;
+
   condition: Condition;
-  videoUrl: string;
+
+  specification?: Specification;
+
+  videoUrl?: string;
   imageUrls: string[];
+  mapUrl?: string;
+
   availabilityType: AvailabilityType;
   status: Status;
-  location: string;
+
+  agent?: string;
+  category: {
+    id: string;
+    name: string;
+    _id: string;
+  };
+  subcategory: {
+    id: string;
+    name: string;
+    _id: string;
+  };
+
+  address: Address;
   createdAt: string;
   updatedAt: string;
-  __v: number;
-  category: string;
-  subCategory: string;
 };
 
 type Specification = {
-  fuelType: string;
-  enginePower: string;
-  engineType: string;
+  fuelType?: string;
+  enginePower?: string;
+  engineType?: string;
 };
 
 type Manufacturer = {
@@ -59,38 +94,13 @@ type Manufacturer = {
   year: string;
 };
 
+type Address = {
+  country?: string;
+  city: string;
+  street?: string;
+};
+
 type Batch = {
   isBatched: boolean;
   serialNumber: string;
 };
-
-export type MachineryItemWithIdAndImageUrls = MachineryItem & {
-  id: string;
-  _id: string;
-  imageUrls: string[];
-};
-
-export type MachineryItemWithImageUrls = MachineryItem & {
-  imageUrls: string[];
-};
-
-export type MachineryItemWithId = MachineryItem & { id: string; _id: string };
-
-export type MachineryFormData = Omit<MachineryItem, "id" | "_id">;
-
-export enum Condition {
-  New = "new",
-  Used = "used",
-}
-
-export enum AvailabilityType {
-  Buy = "buy",
-  Rent = "rent",
-  Sold = "sold",
-  Rented = "rented",
-}
-
-export enum Status {
-  Active = "active",
-  Inactive = "inactive",
-}

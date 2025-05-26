@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   PlusCircle,
   RefreshCcw,
   Filter,
   SlidersHorizontal,
+  X,
+  Search,
 } from "lucide-react";
 import { getMachineryColumns } from "./machinery-columns";
 import { MachineryDataTable } from "./machinery-data-table";
@@ -26,7 +28,6 @@ import {
   useDeleteMachinery,
   useMachineryList,
 } from "@/hooks/machineries/useMachineries";
-import LoadingSpinner from "@/components/LoadingSpinner";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -38,6 +39,18 @@ import {
 import { isAxiosError } from "axios";
 import { useCategoryList } from "@/hooks/machineries/useMachineryCategory";
 import { useDebounce } from "use-debounce";
+import MachineryListLoading from "./loading";
+import MachineryError from "./error";
+import { SearchFiltersParam } from "@/types/search-filters-param.enum";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function MachineryPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -67,10 +80,18 @@ export default function MachineryPage() {
     page: currentPage,
     limit: itemsPerPage,
     search: debouncedSearch,
+    categoryId: categoryFilter || undefined,
+    filters: statusFilter
+      ? { [SearchFiltersParam.TYPE]: statusFilter }
+      : undefined,
   });
 
-  const { data: categoryListResponse, isLoading: isLoadingCategory } =
-    useCategoryList();
+  const {
+    data: categoryListResponse,
+    isLoading: isCategoriesLoading,
+    isError: isCategoryError,
+    error: categoryError,
+  } = useCategoryList();
 
   const { mutateAsync: deleteMachinery, isPending: isDeletingMachinery } =
     useDeleteMachinery();
@@ -92,19 +113,11 @@ export default function MachineryPage() {
 
   const handleDeleteMachinery = async (machineryId: string) => {
     try {
-      const res = await deleteMachinery({ id: machineryId });
-
-      if (res.code === 200) {
-        toast.success("Deleted Successfully", {
-          description:
-            res.message || "The machinery has been removed from your list.",
-        });
-        refetchMachinery();
-      } else {
-        toast.error("Unexpected Server Response", {
-          description: res.message || "Please try again later.",
-        });
-      }
+      await deleteMachinery({ id: machineryId });
+      toast.success("Deleted Successfully", {
+        description: "The machinery has been removed from your list.",
+      });
+      refetchMachinery();
     } catch (error: unknown) {
       console.error("Delete machinery error:", error);
 
@@ -145,6 +158,25 @@ export default function MachineryPage() {
     Boolean
   ).length;
 
+  useEffect(() => {
+    console.log(
+      "machinery list image urls",
+      machineryResponse?.data[0].imageUrls[0]
+    );
+  }, [machineryResponse]);
+
+  useEffect(() => {
+    if (isCategoryError) {
+      toast.error("Failed to load categories data.", {
+        description: categoryError?.message || "Please try again later.",
+      });
+    }
+  }, [isCategoryError, categoryError]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch, statusFilter, categoryFilter]);
+
   return (
     <>
       <Card className="min-h-[calc(100vh-5rem)]">
@@ -181,6 +213,56 @@ export default function MachineryPage() {
                       Narrow down results with these filters
                     </p>
                   </div>
+                  <div className="p-4 space-y-4">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Category</label>
+                      <Select
+                        value={categoryFilter || ""}
+                        onValueChange={(value) => {
+                          setCategoryFilter(value || null);
+                          setCurrentPage(1);
+                        }}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="">All Categories</SelectItem>
+                          {isCategoriesLoading ? (
+                            <Skeleton className="h-4 w-full" />
+                          ) : (
+                            categoryListResponse?.data.map((category) => (
+                              <SelectItem key={category.id} value={category.id}>
+                                {category.name}
+                              </SelectItem>
+                            ))
+                          )}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Status</label>
+                      <Select
+                        value={statusFilter || ""}
+                        onValueChange={(value) => {
+                          setStatusFilter(value || null);
+                          setCurrentPage(1);
+                        }}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="">All Status</SelectItem>
+                          {statuses.map((status) => (
+                            <SelectItem key={status} value={status}>
+                              {status}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
                 </PopoverContent>
               </Popover>
 
@@ -188,8 +270,13 @@ export default function MachineryPage() {
                 variant="outline"
                 onClick={() => refetchMachinery()}
                 className="h-9"
+                disabled={isFetchingMachinery}
               >
-                <RefreshCcw className="mr-2 h-4 w-4" />
+                <RefreshCcw
+                  className={`mr-2 h-4 w-4 ${
+                    isFetchingMachinery ? "animate-spin" : ""
+                  }`}
+                />
                 {isFetchingMachinery ? "Refreshing..." : "Refresh"}
               </Button>
 
@@ -206,22 +293,11 @@ export default function MachineryPage() {
           </div>
         </CardHeader>
         <CardContent>
-          {isLoadingMachinery ? (
-            <div className="flex justify-center items-center p-8">
-              <LoadingSpinner title="Loading machinery inventory..." />
-            </div>
-          ) : isErrorMachinery ? (
-            <div className="text-center space-y-4 p-8 bg-gray-100 dark:bg-gray-800 rounded-lg">
-              <p className="text-red-500 font-medium">
-                Unable to load machinery data.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                {errorMachinery?.message || "An unexpected error occurred."}
-              </p>
-              <Button onClick={() => refetchMachinery()}>
-                <RefreshCcw className="mr-2 h-4 w-4" /> Try again
-              </Button>
-            </div>
+          {isErrorMachinery ? (
+            <MachineryError
+              message={errorMachinery?.message}
+              onRetry={() => refetchMachinery()}
+            />
           ) : machineryResponse?.data?.length === 0 ? (
             <div className="text-center text-muted-foreground p-12 bg-gray-100 dark:bg-gray-800 rounded-lg">
               <div className="mb-4">
@@ -240,24 +316,96 @@ export default function MachineryPage() {
               )}
             </div>
           ) : (
-            <MachineryDataTable
-              columns={columns}
-              data={machineryResponse?.data || []}
-              currentPage={currentPage}
-              setCurrentPage={setCurrentPage}
-              itemsPerPage={itemsPerPage}
-              setItemsPerPage={setItemsPerPage}
-              searchQuery={searchQuery}
-              setSearchQuery={setSearchQuery}
-              statusFilter={statusFilter}
-              setStatusFilter={setStatusFilter}
-              categoryFilter={categoryFilter}
-              setCategoryFilter={setCategoryFilter}
-              totalItems={machineryResponse?.pagination?.total || 0}
-              categories={categoryListResponse?.data || []}
-              statuses={statuses}
-              clearAllFilters={clearAllFilters}
-            />
+            <div className="space-y-4">
+              <div className="flex flex-col sm:flex-row gap-4">
+                <div className="relative flex-1">
+                  <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search machineries... by name, location"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    className="pl-8"
+                    disabled={isFetchingMachinery}
+                  />
+                  {isFetchingMachinery && (
+                    <div className="absolute right-2 top-2.5">
+                      <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex gap-2">
+                  <Select
+                    value={categoryFilter || undefined}
+                    onValueChange={(value) => {
+                      setCategoryFilter(value === "all" ? null : value);
+                      setCurrentPage(1);
+                    }}
+                  >
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="Filter by category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All categories</SelectItem>
+                      {categoryListResponse?.data.map((category) => (
+                        <SelectItem key={category.id} value={category.id}>
+                          {category.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <Select
+                    value={statusFilter || undefined}
+                    onValueChange={(value) => {
+                      setStatusFilter(value === "all" ? null : value);
+                      setCurrentPage(1);
+                    }}
+                  >
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="Filter by status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All statuses</SelectItem>
+                      {statuses.map((status) => (
+                        <SelectItem key={status} value={status}>
+                          {status.replace("_", " ")}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  {(searchQuery || statusFilter || categoryFilter) && (
+                    <Button
+                      variant="outline"
+                      onClick={clearAllFilters}
+                      size="icon"
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+              </div>
+              {isLoadingMachinery ? (
+                <MachineryListLoading />
+              ) : (
+                <MachineryDataTable
+                  columns={columns}
+                  data={machineryResponse?.data || []}
+                  currentPage={currentPage}
+                  setCurrentPage={setCurrentPage}
+                  itemsPerPage={itemsPerPage}
+                  setItemsPerPage={setItemsPerPage}
+                  searchQuery={searchQuery}
+                  statusFilter={statusFilter}
+                  categoryFilter={categoryFilter}
+                  totalItems={machineryResponse?.pagination?.total || 0}
+                />
+              )}
+            </div>
           )}
         </CardContent>
       </Card>

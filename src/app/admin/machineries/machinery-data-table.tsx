@@ -20,9 +20,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -31,7 +30,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { Category } from "@/types/category.type";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -41,15 +39,9 @@ interface DataTableProps<TData, TValue> {
   setCurrentPage: (value: number) => void;
   itemsPerPage: number;
   setItemsPerPage: (value: number) => void;
-  setSearchQuery: (value: string) => void;
   statusFilter: string | null;
-  setStatusFilter: (value: string | null) => void;
   categoryFilter: string | null;
-  setCategoryFilter: (value: string | null) => void;
   totalItems: number;
-  categories: Category[];
-  statuses: string[];
-  clearAllFilters: () => void;
 }
 
 export function MachineryDataTable<TData, TValue>({
@@ -60,20 +52,13 @@ export function MachineryDataTable<TData, TValue>({
   setCurrentPage,
   itemsPerPage,
   setItemsPerPage,
-  setSearchQuery,
   statusFilter,
-  setStatusFilter,
   categoryFilter,
-  setCategoryFilter,
   totalItems,
-  categories,
-  statuses,
-  clearAllFilters,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
-  // Calculate total pages
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
   const table = useReactTable({
@@ -97,90 +82,22 @@ export function MachineryDataTable<TData, TValue>({
     pageCount: totalPages,
   });
 
-  // Handle page changes
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && newPage <= totalPages) {
       setCurrentPage(newPage);
     }
   };
 
-  // Handle items per page changes
   const handleItemsPerPageChange = (value: string) => {
     const newPageSize = Number(value);
     setItemsPerPage(newPageSize);
-    // Reset to page 1 when changing items per page
     setCurrentPage(1);
   };
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search machineries... by name, location"
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="pl-8"
-          />
-        </div>
-
-        <div className="flex gap-2">
-          <Select
-            value={categoryFilter || undefined}
-            onValueChange={(value) => {
-              setCategoryFilter(value === "all" ? null : value);
-              // Reset to page 1 when filtering
-              setCurrentPage(1);
-            }}
-          >
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Filter by category" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All categories</SelectItem>
-              {categories.map((category) => (
-                <SelectItem key={category.id} value={category.id}>
-                  {category.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={statusFilter || undefined}
-            onValueChange={(value) => {
-              setStatusFilter(value === "all" ? null : value);
-              // Reset to page 1 when filtering
-              setCurrentPage(1);
-            }}
-          >
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Filter by status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              {statuses.map((status) => (
-                <SelectItem key={status} value={status}>
-                  {status.replace("_", " ")}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {(searchQuery || statusFilter || categoryFilter) && (
-            <Button variant="outline" onClick={clearAllFilters} size="icon">
-              <X className="h-4 w-4" />
-            </Button>
-          )}
-        </div>
-      </div>
-
       <div className="relative border rounded-lg">
-        <div className="overflow-auto max-h-fit">
+        <div className="overflow-x-auto max-h-fit">
           <Table>
             <TableHeader className="sticky top-0 bg-background z-10">
               {table.getHeaderGroups().map((headerGroup) => (
@@ -240,20 +157,24 @@ export function MachineryDataTable<TData, TValue>({
         </div>
       </div>
 
-      <div className="flex items-center justify-between">
-        <div className="flex-1 text-sm text-muted-foreground">
-          Showing {data.length} of {totalItems} items
-          {(searchQuery || statusFilter || categoryFilter) && " (filtered)"}
-        </div>
+      <div className="flex-grow"></div>
 
-        <div className="flex items-center space-x-6 lg:space-x-8">
-          <div className="flex items-center space-x-2">
-            <p className="text-sm font-medium">Rows per page</p>
+      <div className="flex items-center justify-between">
+        <div className="flex flex-col w-full items-center gap-4 md:flex-row md:justify-end md:items-center md:gap-8 px-2 py-3 bg-muted/40 rounded-lg shadow-inner border">
+          <div className="flex-1 text-sm text-muted-foreground">
+            Showing {data.length} of {totalItems} items
+            {(searchQuery || statusFilter || categoryFilter) && " (filtered)"}
+          </div>
+          {/* Rows per page */}
+          <div className="flex items-center gap-2 bg-background px-3 py-1 rounded-md shadow-sm border">
+            <span className="text-xs text-muted-foreground">
+              Rows per page:
+            </span>
             <Select
               value={`${itemsPerPage}`}
               onValueChange={handleItemsPerPageChange}
             >
-              <SelectTrigger className="h-8 w-[70px]">
+              <SelectTrigger className="h-8 w-[80px] border-none focus:ring-2 focus:ring-yellow-400">
                 <SelectValue placeholder={`${itemsPerPage}`} />
               </SelectTrigger>
               <SelectContent side="top">
@@ -266,48 +187,54 @@ export function MachineryDataTable<TData, TValue>({
             </Select>
           </div>
 
-          <div className="flex w-[100px] items-center justify-center text-sm font-medium">
-            Page {currentPage} of {totalPages || 1}
-          </div>
-
-          <div className="flex items-center space-x-2">
+          {/* Pagination Controls */}
+          <div className="flex items-center gap-4 bg-background px-3 py-1 rounded-md shadow-sm border">
             <Button
-              variant="outline"
-              className="hidden h-8 w-8 p-0 lg:flex"
+              variant="ghost"
+              className="h-8 w-8 p-0 text-muted-foreground hover:bg-yellow-100 transition"
               onClick={() => handlePageChange(1)}
               disabled={currentPage <= 1}
+              aria-label="First page"
             >
-              <span className="sr-only">Go to first page</span>
               <ChevronLeft className="h-4 w-4" />
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4 -ml-2" />
             </Button>
             <Button
-              variant="outline"
-              className="h-8 w-8 p-0"
+              variant="ghost"
+              className="h-8 w-8 p-0 text-muted-foreground hover:bg-yellow-100 transition"
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage <= 1}
+              aria-label="Previous page"
             >
-              <span className="sr-only">Go to previous page</span>
               <ChevronLeft className="h-4 w-4" />
             </Button>
+            <div className="flex items-center gap-1 px-2">
+              <span className="text-sm font-semibold text-yellow-700">
+                {currentPage}
+              </span>
+              <span className="text-xs text-muted-foreground">/</span>
+              <span className="text-xs text-muted-foreground">
+                {totalPages || 1}
+              </span>
+            </div>
             <Button
-              variant="outline"
-              className="h-8 w-8 p-0"
+              variant="ghost"
+              className="h-8 w-8 p-0 text-muted-foreground hover:bg-yellow-100 transition"
               onClick={() => handlePageChange(currentPage + 1)}
               disabled={currentPage >= totalPages}
+              aria-label="Next page"
             >
-              <span className="sr-only">Go to next page</span>
               <ChevronRight className="h-4 w-4" />
             </Button>
             <Button
-              variant="outline"
-              className="hidden h-8 w-8 p-0 lg:flex"
+              variant="ghost"
+              className="h-8 w-8 p-0 text-muted-foreground hover:bg-yellow-100 transition"
               onClick={() => handlePageChange(totalPages)}
               disabled={currentPage >= totalPages}
+              aria-label="Last page"
             >
-              <span className="sr-only">Go to last page</span>
               <ChevronRight className="h-4 w-4" />
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-4 w-4 -mr-2" />
             </Button>
           </div>
         </div>

@@ -23,6 +23,7 @@ export default function ImageWithFallback({
       src={imgSrc || fallbackSrc}
       alt={alt}
       quality={100}
+      // crossOrigin="anonymous"
       loader={universalLoader}
       unoptimized
       onError={() => setImgSrc(fallbackSrc)}

@@ -200,33 +200,38 @@ export function MachineryFormDialog({
   };
 
   //*******  handling image removals ********//
-  const removeNewImage = (index: number) => {
+  const removeNewImage = (targetUrl: string) => {
     setImageState((prev) => {
-      URL.revokeObjectURL(prev.newPreviewUrls[index]);
+      const index = prev.newPreviewUrls.findIndex((url) => url === targetUrl);
+      if (index === -1) return prev;
 
-      const newPreviewUrls = prev.newPreviewUrls.filter((_, i) => i !== index);
+      // Revoke the URL of the image being removed
+      URL.revokeObjectURL(targetUrl);
+
+      const newPreviewUrls = prev.newPreviewUrls.filter(
+        (url) => url !== targetUrl
+      );
       const newFiles = prev.newFiles.filter((_, i) => i !== index);
 
       setValue("images", newFiles, { shouldValidate: true });
 
       return {
         ...prev,
-        newFiles: newFiles,
-        newPreviewUrls: newPreviewUrls,
+        newFiles,
+        newPreviewUrls,
       };
     });
   };
 
   //*******  handling image removals from existing images url ********//
-  const removeExistingImage = (index: number) => {
+  const removeExistingImage = (targetUrl: string) => {
     setImageState((prev) => {
-      const existingUrls = prev.existingUrls.filter((_, i) => i !== index);
-
-      setValue("imageUrls", existingUrls, { shouldValidate: true });
+      const newUrls = prev.existingUrls.filter((url) => url !== targetUrl);
+      setValue("imageUrls", newUrls, { shouldValidate: true });
 
       return {
         ...prev,
-        existingUrls: existingUrls,
+        existingUrls: newUrls,
       };
     });
   };
@@ -606,7 +611,7 @@ export function MachineryFormDialog({
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       {imageState.existingUrls.map((url, index) => (
                         <Card
-                          key={`existing-${index}`}
+                          key={url}
                           className="overflow-hidden group relative"
                         >
                           <CardContent className="p-0">
@@ -622,7 +627,7 @@ export function MachineryFormDialog({
                                 size="icon"
                                 variant="destructive"
                                 className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                                onClick={() => removeExistingImage(index)}
+                                onClick={() => removeExistingImage(url)}
                               >
                                 <X className="h-4 w-4" />
                               </Button>
@@ -643,7 +648,7 @@ export function MachineryFormDialog({
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       {imageState.newPreviewUrls.map((url, index) => (
                         <Card
-                          key={`new-${index}`}
+                          key={url}
                           className="overflow-hidden group relative"
                         >
                           <CardContent className="p-0">
@@ -659,7 +664,7 @@ export function MachineryFormDialog({
                                 size="icon"
                                 variant="destructive"
                                 className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                                onClick={() => removeNewImage(index)}
+                                onClick={() => removeNewImage(url)}
                               >
                                 <X className="h-4 w-4" />
                               </Button>

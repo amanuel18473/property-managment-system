@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import ItemCard from "@/components/shared/item-card";
-import ItemCardSkeleton from "@/components/shared/item-card-skeleto";
+import ItemCardSkeleton from "@/components/loading-skeleton/item-card-skeleto";
 import { useMachineryList } from "@/hooks/machineries/useMachineries";
 import EmptyState from "@/components/shared/empty-state";
 import ErrorState from "@/components/shared/error-state";
@@ -54,7 +54,7 @@ export default function MachineryListingPage() {
     return (
       <div className="container mx-auto px-4">
         <div className="flex flex-wrap gap-4">
-          {Array.from({ length: limit }).map((_, index) => (
+          {Array.from({ length: 4 }).map((_, index) => (
             <ItemCardSkeleton key={index} />
           ))}
         </div>

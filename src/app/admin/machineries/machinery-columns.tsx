@@ -16,12 +16,14 @@ import {
   CheckCircle2,
   Edit,
 } from "lucide-react";
+
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+
 import ImageWithFallback from "@/components/shared/image-with-fallback";
 import {
   HoverCard,
@@ -39,14 +41,13 @@ export const getMachineryColumns = (
     header: "",
     cell: ({ row }) => {
       const machinery = row.original;
-      const imageUrl = machinery.imageUrls[0] || "/placeholder.svg";
       return (
         <HoverCard>
           <HoverCardTrigger asChild>
             <div className="cursor-pointer relative group">
               <Avatar className="h-14 w-14 rounded-md overflow-hidden border border-gray-200 shadow-sm transition-transform duration-300 group-hover:scale-105">
                 <AvatarImage
-                  src={imageUrl}
+                  src={(machinery.imageUrls && machinery.imageUrls[0]) ?? ""}
                   alt={machinery.name}
                   className="object-cover"
                 />
@@ -54,9 +55,9 @@ export const getMachineryColumns = (
                   {machinery.name.substring(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              {machinery.imageUrls.length > 1 && (
+              {machinery.imageUrls && machinery.imageUrls?.length > 1 && (
                 <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center bg-blue-600 text-white rounded-full shadow-md">
-                  {machinery.imageUrls.length}
+                  {machinery.imageUrls.length || 0}
                 </Badge>
               )}
             </div>
@@ -65,7 +66,7 @@ export const getMachineryColumns = (
             <div className="grid gap-4">
               <div className="aspect-video overflow-hidden rounded-md">
                 <ImageWithFallback
-                  src={imageUrl}
+                  src={machinery.imageUrls[3]!}
                   alt={machinery.name}
                   width={320}
                   height={180}
@@ -82,13 +83,13 @@ export const getMachineryColumns = (
                     variant="outline"
                     className="text-xs bg-blue-50 text-blue-700"
                   >
-                    {machinery.category}
+                    {machinery.category.name}
                   </Badge>
                   <Badge
                     variant="outline"
                     className="text-xs bg-green-50 text-green-700"
                   >
-                    {machinery.subCategory}
+                    {machinery.subcategory.name}
                   </Badge>
                   <Badge
                     variant="secondary"
@@ -131,7 +132,7 @@ export const getMachineryColumns = (
             <span>{machinery.brand}</span> • <span>{machinery.model}</span>
           </div>
           <div className="flex items-center gap-1 mt-1">
-            {machinery.condition === "new" && (
+            {machinery.condition === "New" && (
               <Badge
                 variant="secondary"
                 className="text-xs bg-green-100 text-green-800"
@@ -139,7 +140,7 @@ export const getMachineryColumns = (
                 New
               </Badge>
             )}
-            {machinery.condition === "used" && (
+            {machinery.condition === "Used" && (
               <Badge
                 variant="secondary"
                 className="text-xs bg-amber-100 text-amber-800"
@@ -163,14 +164,14 @@ export const getMachineryColumns = (
             variant="secondary"
             className="px-2 py-0.5 max-w-fit bg-purple-100 text-purple-700"
           >
-            {machinery.category}
+            {machinery.category.name}
           </Badge>
-          {machinery.subCategory && (
+          {machinery.subcategory && (
             <Badge
               variant="outline"
               className="px-2 py-0.5 text-xs max-w-fit text-gray-600"
             >
-              {machinery.subCategory}
+              {machinery.subcategory.name}
             </Badge>
           )}
         </div>
@@ -266,13 +267,13 @@ export const getMachineryColumns = (
 
       const getStatusColor = () => {
         switch (availability) {
-          case "buy":
+          case "Buy":
             return "bg-green-50 text-green-700 border-green-300";
-          case "rent":
+          case "Rent":
             return "bg-blue-50 text-blue-700 border-blue-300";
-          case "sold":
+          case "Sold":
             return "bg-red-50 text-red-700 border-red-300";
-          case "rented":
+          case "Rented":
             return "bg-amber-50 text-amber-700 border-amber-300";
           default:
             return "bg-gray-50 text-gray-700";
@@ -302,7 +303,7 @@ export const getMachineryColumns = (
     accessorKey: "location",
     header: "Location",
     cell: ({ row }) => {
-      const location = row.original.location;
+      const location = row.original.address.city;
       return (
         <div className="flex items-center text-xs text-muted-foreground min-w-[120px]">
           <MapPin className="mr-1 h-3.5 w-3.5" />
