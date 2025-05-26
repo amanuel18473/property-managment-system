@@ -17,7 +17,7 @@ export default function PropertyPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [search] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
-  const [selectedAction, setSelectedAction] = useState<"buy" | "rent">("buy");
+  const [selectedAction, setSelectedAction] = useState<"sell" | "rent">("sell");
 
   const {
     data: propertiesResponse,

@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useMemo, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,60 +25,61 @@ import ImageWithFallback from "@/components/shared/image-with-fallback";
 import { Upload, X } from "lucide-react";
 import { useCategories } from "@/hooks/properties/useCategories";
 import FormInput from "@/components/shared/form-input";
-import { toast } from "sonner";
+impo
 import { Property } from "@/types/property.type";
-import {
-  PropertyFormData,
-  propertySchema,
-  transformInitialData,
-  PropertyStatus,
-  PropertyFurnished,
-} from "@/lib/validation/property-validation";
-import { isAxiosError } from "axios";
-import {
-  useCreateProperty,
-  useUpdateProperty,
-} from "@/hooks/properties/useProperties";
+// Define the form default values and types directly, using the expected structure
+const DEFAULT_VALUES = {
+  name: "",
+  status: "sell",
+  furnished: "",
+  price: 0,
+  area: "",
+  floor: 0,
+  rooms: { bedRooms: 0, bathRooms: 0 },
+  address: { street: "", city: "", country: "" },
+  location: "",
+  category: "",
+  description: "",
+  videoURL: "",
+  images: [] as string[],
+  features: [] as string[],
+};
 
-interface PropertyFormDialogProps {
+type FormData = typeof DEFAULT_VALUES;
+
+function getErrorMessage(error: unknown): string | undefined {
+  if (!error) return undefined;
+  if (typeof error === "string") return error;
+  if (typeof error === "object" && error !== null && "message" in error && typeof (error as { message?: unknown }).message === "string") {
+    return (error as { message: string }).message;
+  }
+  return undefined;
+}
+
+interface PropertyDialogProps {
   initialData?: Property | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSuccess?: () => void;
+  onSave: (data: Partial<Property>) => void;
 }
-
-const defaultPropertyData: PropertyFormData = {
-  name: "",
-  status: PropertyStatus.buy,
-  furnished: PropertyFurnished.unfurnished,
-  price: 0,
-  floor: 0,
-  rooms: { bedRooms: 0, bathRooms: 0 },
-  area: "",
-  category: "",
-  agency: "",
-  description: "",
-  address: { street: "", city: "", country: "" },
-  location: "",
-  videoURL: "",
-  imageUrls: [],
-  images: [],
-  features: [],
-};
 
 export function PropertyFormDialog({
   initialData,
   open,
   onOpenChange,
-  onSuccess,
-}: PropertyFormDialogProps) {
-  const { mutateAsync: createProperty, isPending: isCreatingProperty } =
-    useCreateProperty();
-
-  const { mutateAsync: updateProperty, isPending: isUpdatingProperty } =
-    useUpdateProperty();
-
+  onSave,
+}: PropertyDialogProps) {
   const { data: categories = [] } = useCategories();
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, dirtyFields },
+  } = useForm<FormData>({
+    defaultValues: DEFAULT_VALUES,
+  });
 
   const [imageState, setImageState] = useState<{
     newFiles: File[];
@@ -91,30 +91,44 @@ export function PropertyFormDialog({
     existingUrls: [],
   });
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    control,
-    formState: { errors },
-  } = useForm<PropertyFormData>({
-    resolver: zodResolver(propertySchema),
-    defaultValues: initialData
-      ? transformInitialData(initialData)
-      : defaultPropertyData,
-  });
-
   useEffect(() => {
     if (initialData) {
-      const transformedData = transformInitialData(initialData);
-      reset(transformedData);
+      // Initialize image state with existing images
+      const existingImages = Array.isArray(initialData.images) 
+        ? initialData.images 
+        : typeof initialData.images === "string"
+          ? initialData.images.split(",").map((s: string) => s.trim()).filter(Boolean)
+          : [];
+
       setImageState({
         newFiles: [],
         newPreviewUrls: [],
-        existingUrls: transformedData.imageUrls || [],
+        existingUrls: existingImages,
       });
+
+      // Transform initial data to match form structure
+      const formData: FormData = {
+        name: initialData.name,
+        status: initialData.status,
+        furnished: initialData.furnished,
+        price: initialData.price,
+        area: initialData.area,
+        floor: initialData.floor || 0,
+        rooms: initialData.rooms,
+        address: initialData.address,
+        category: typeof initialData.category === "object" && initialData.category?.id 
+          ? initialData.category.id 
+          : "",
+        description: initialData.description,
+        location: initialData.location,
+        videoURL: initialData.videoURL,
+        features: initialData.features || [],
+        images: existingImages,
+      };
+
+      reset(formData);
     } else {
-      reset(defaultPropertyData);
+      reset(DEFAULT_VALUES);
       setImageState({
         newFiles: [],
         newPreviewUrls: [],
@@ -123,12 +137,94 @@ export function PropertyFormDialog({
     }
   }, [initialData, reset]);
 
+  // Cleanup image URLs when component unmounts
+  useEffect(() => {
+    return () => {
+      imageState.newPreviewUrls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [imageState.newPreviewUrls]);
+
+  const onSubmit = async (data: typeof DEFAULT_VALUES) => {
+    console.log("Submitting property data:", data);
+    try {
+      // Only include dirty fields if updating
+      let filteredData = data;
+      if (initialData) {
+        filteredData = Object.keys(dirtyFields).reduce((acc, key) => {
+          
+          acc[key] = data[key];
+          return acc;
+        }, {} as typeof DEFAULT_VALUES);
+      }
+
+      // Convert FormData to a plain object for the API
+      const propertyData: Partial<Property> = {
+        name: filteredData.name,
+        status: filteredData.status,
+        furnished: filteredData.furnished,
+        price: filteredData.price,
+        area: filteredData.area,
+        floor: filteredData.floor,
+        rooms: filteredData.rooms,
+        address: filteredData.address,
+        category: {
+          id: filteredData.category,
+        },
+        description: filteredData.description,
+        location: filteredData.location,
+        videoURL: filteredData.videoURL,
+        features: Array.isArray(filteredData.features)
+          ? filteredData.features
+          : typeof filteredData.features === "string"
+            ? (filteredData.features as string).split(",").map((s: string) => s.trim()).filter(Boolean)
+            : [],
+        images: [...imageState.existingUrls, ...imageState.newFiles],
+      };
+
+      console.log("Submitting property data:", propertyData);
+      onSave(propertyData);
+      onOpenChange(false);
+      toast.success(initialData ? "Property updated successfully" : "Property created successfully");
+    } catch (error) {
+      console.error("Error creating property:", error);
+      let message = "An error occurred";
+      const isNetworkError =
+        typeof error === 'object' && error !== null &&
+        (("message" in error && typeof (error as { message?: unknown }).message === "string" && (error as { message: string }).message === "Network Error") ||
+         ("code" in error && typeof (error as { code?: unknown }).code === "string" && (error as { code: string }).code === 'ERR_NETWORK'));
+      if (isNetworkError || !window.navigator.onLine) {
+        message = "No internet connection. Please check your network and try again.";
+      } else if (typeof error === 'object' && error !== null) {
+        if ("response" in error && error.response && typeof error.response === 'object') {
+          const response = error.response as { data?: { message?: string } };
+          if (response.data && typeof response.data.message === 'string') {
+            message = response.data.message;
+          }
+        } else if ("message" in error && typeof (error as { message?: unknown }).message === "string") {
+          message = (error as { message: string }).message;
+        }
+      }
+ing } };
+          if (response.data?.message) {
+            message = response.data.message;
+          }
+        } else {
+          message = error.message;
+        }
+      }
+
+      toast.error(message);
+      console.log("Error details:", error);
+    }
+  };
+
+  // Handle image upload
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) return;
-
+    
     const newFiles = Array.from(e.target.files);
     const newPreviewUrls = newFiles.map((file) => URL.createObjectURL(file));
-
+    
     setImageState((prev) => ({
       ...prev,
       newFiles: [...prev.newFiles, ...newFiles],
@@ -136,6 +232,7 @@ export function PropertyFormDialog({
     }));
   };
 
+  // Remove new image
   const removeNewImage = (index: number) => {
     setImageState((prev) => {
       URL.revokeObjectURL(prev.newPreviewUrls[index]);
@@ -147,6 +244,7 @@ export function PropertyFormDialog({
     });
   };
 
+  // Remove existing image
   const removeExistingImage = (index: number) => {
     setImageState((prev) => ({
       ...prev,
@@ -154,68 +252,11 @@ export function PropertyFormDialog({
     }));
   };
 
-  const onSubmit = async (data) => {
-    try {
-      if (initialData) {
-        const res = await updateProperty({
-          id: initialData.id,
-          data: {
-            ...data,
-            imageUrls: imageState.existingUrls,
-            images: imageState.newFiles,
-          },
-        });
-        console.log("res", res);
-        toast.success("Property updated successfully");
-      } else {
-        console.log("form data befor sent", {
-          ...data,
-          images: imageState.newFiles,
-        });
-        const finalData = {
-          ...data,
-          images: imageState.newFiles,
-        };
-        const res = await createProperty(finalData);
-        toast.success(res.message || "Machinery created successfully");
-        return;
-      }
-
-      onOpenChange(false);
-      if (onSuccess) onSuccess();
-      imageState.newPreviewUrls.forEach((url) => URL.revokeObjectURL(url));
-      setImageState({
-        newFiles: [],
-        newPreviewUrls: [],
-        existingUrls: [],
-      });
-    } catch (error: unknown) {
-      console.error("Error submitting form:", error);
-
-      if (isAxiosError(error)) {
-        if (error.response?.data?.message)
-          toast.error(error.response.data.message);
-        if (error.response) {
-          toast.error(
-            error.response.data?.message || "Server error. Please try again."
-          );
-        } else if (error.request) {
-          toast.error("No response from server. Please check your connection.");
-        } else {
-          toast.error(`Request setup failed: ${error.message}`);
-        }
-      } else if (error instanceof Error) {
-        toast.error(`Unexpected error: ${error.message}`);
-      } else {
-        toast.error("An unknown error occurred.");
-      }
-    }
-  };
-
+  console.log("PropertyFormDialog ~ initialData:", initialData);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[95vh] overflow-y-auto">
-        <DialogHeader className="py-2">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
           <DialogTitle>{initialData ? "Edit" : "Add New"} Property</DialogTitle>
           <DialogDescription>
             {initialData
@@ -223,20 +264,16 @@ export function PropertyFormDialog({
               : "Fill in the details to add a new property."}
           </DialogDescription>
         </DialogHeader>
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          encType="multipart/form-data"
-          className="space-y-6 text-sm"
-        >
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 justify-start">
-            <FormInput
-              label="Name"
-              {...register("name")}
-              error={errors.name?.message}
-              placeholder="Enter property name"
-            />
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <FormInput
+            label="Name"
+            {...register("name")}
+            error={getErrorMessage(errors.name)}
+            placeholder="Enter property name"
+          />
 
-            <div className="space-y-1">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
               <Label>Status</Label>
               <Controller
                 control={control}
@@ -247,11 +284,8 @@ export function PropertyFormDialog({
                       <SelectValue placeholder="Select status" />
                     </SelectTrigger>
                     <SelectContent>
-                      {Object.values(PropertyStatus).map((status) => (
-                        <SelectItem key={status} value={status}>
-                          {status.charAt(0).toUpperCase() + status.slice(1)}
-                        </SelectItem>
-                      ))}
+                      <SelectItem value="sell">Buy</SelectItem>
+                      <SelectItem value="rent">Rent</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -263,60 +297,79 @@ export function PropertyFormDialog({
               )}
             </div>
 
-            <div className="space-y-1">
-              <Label>Furnished</Label>
+            <div className="space-y-2">
+              <Label>Category</Label>
               <Controller
                 control={control}
-                name="furnished"
+                name="category"
                 render={({ field }) => (
                   <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select furnished status" />
+                      <SelectValue placeholder="Select category" />
                     </SelectTrigger>
                     <SelectContent>
-                      {Object.values(PropertyFurnished).map((furnished) => (
-                        <SelectItem key={furnished} value={furnished}>
-                          {furnished
-                            .split("-")
-                            .map(
-                              (word) =>
-                                word.charAt(0).toUpperCase() + word.slice(1)
-                            )
-                            .join(" ")}
-                        </SelectItem>
-                      ))}
+                      {(categories as Array<{ id?: string; _id?: string; name: string; type?: string }>)
+                        .filter((cat) => cat.type === "Property")
+                        .map((cat) => (
+                          <SelectItem
+                            key={cat._id || cat.id || ''}
+                            value={cat._id || cat.id || ''}
+                          >
+                            {cat.name}
+                          </SelectItem>
+                        ))}
                     </SelectContent>
                   </Select>
                 )}
               />
-              {errors.furnished && (
+              {errors.category && (
                 <span className="text-sm text-red-500">
-                  {errors.furnished.message}
+                  {errors.category.message}
                 </span>
               )}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 gap-4">
             <FormInput
               label="Price"
               type="number"
-              step="0.01"
-              {...register("price", { valueAsNumber: true })}
-              error={errors.price?.message}
+              {...register("price")}
+              error={getErrorMessage(errors.price)}
               placeholder="Enter price"
             />
             <FormInput
               label="Area"
               {...register("area")}
-              error={errors.area?.message}
+              error={getErrorMessage(errors.area)}
               placeholder="Enter area"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <FormInput
+              label="Street"
+              {...register("address.street")}
+              error={getErrorMessage(errors.address?.street)}
+              placeholder="Enter street"
+            />
+            <FormInput
+              label="City"
+              {...register("address.city")}
+              error={getErrorMessage(errors.address?.city)}
+              placeholder="Enter city"
+            />
+            <FormInput
+              label="Country"
+              {...register("address.country")}
+              error={getErrorMessage(errors.address?.country)}
+              placeholder="Enter country"
             />
             <FormInput
               label="Floor"
               type="number"
-              {...register("floor", { valueAsNumber: true })}
-              error={errors.floor?.message}
+              {...register("floor")}
+              error={getErrorMessage(errors.floor)}
               placeholder="Enter floor"
             />
           </div>
@@ -325,105 +378,16 @@ export function PropertyFormDialog({
             <FormInput
               label="Bedrooms"
               type="number"
-              {...register("rooms.bedRooms", { valueAsNumber: true })}
-              error={errors.rooms?.bedRooms?.message}
-              placeholder="Enter number of bedrooms"
+              {...register("rooms.bedRooms")}
+              error={getErrorMessage(errors.rooms?.bedRooms)}
+              placeholder="Enter bedrooms"
             />
             <FormInput
               label="Bathrooms"
               type="number"
-              {...register("rooms.bathRooms", { valueAsNumber: true })}
-              error={errors.rooms?.bathRooms?.message}
-              placeholder="Enter number of bathrooms"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <FormInput
-              label="Street"
-              {...register("address.street")}
-              error={errors.address?.street?.message}
-              placeholder="Enter street"
-            />
-            <FormInput
-              label="City"
-              {...register("address.city")}
-              error={errors.address?.city?.message}
-              placeholder="Enter city"
-            />
-            <FormInput
-              label="Country"
-              {...register("address.country")}
-              error={errors.address?.country?.message}
-              placeholder="Enter country"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <Label>Category</Label>
-            <Controller
-              control={control}
-              name="category"
-              render={({ field }) => (
-                <Select onValueChange={field.onChange} value={field.value}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(
-                      categories as Array<{
-                        id?: string;
-                        _id?: string;
-                        name: string;
-                        type?: string;
-                      }>
-                    )
-                      .filter((cat) => cat.type === "Property")
-                      .map((cat) => (
-                        <SelectItem
-                          key={cat._id || cat.id || ""}
-                          value={cat._id || cat.id || ""}
-                        >
-                          {cat.name}
-                        </SelectItem>
-                      ))}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-            {errors.category && (
-              <span className="text-sm text-red-500">
-                {errors.category.message}
-              </span>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label>Description</Label>
-            <Textarea
-              {...register("description")}
-              placeholder="Enter description"
-              className="min-h-[100px]"
-            />
-            {errors.description && (
-              <span className="text-sm text-red-500">
-                {errors.description.message}
-              </span>
-            )}
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <FormInput
-              label="Location (URL)"
-              {...register("location")}
-              error={errors.location?.message}
-              placeholder="Enter location URL"
-            />
-            <FormInput
-              label="Video Tour (URL)"
-              {...register("videoURL")}
-              error={errors.videoURL?.message}
-              placeholder="Enter video URL"
+              {...register("rooms.bathRooms")}
+              error={getErrorMessage(errors.rooms?.bathRooms)}
+              placeholder="Enter bathrooms"
             />
           </div>
 
@@ -437,11 +401,11 @@ export function PropertyFormDialog({
                   multiple
                   accept="image/*"
                   className="hidden"
-                  id="image-upload"
+                  id="property-image-upload"
                   onChange={handleImageUpload}
                 />
                 <Label
-                  htmlFor="image-upload"
+                  htmlFor="property-image-upload"
                   className="flex flex-col items-center justify-center py-6 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900 rounded-md transition-colors"
                 >
                   <Upload className="h-10 w-10 text-muted-foreground mb-2" />
@@ -452,12 +416,7 @@ export function PropertyFormDialog({
                 </Label>
               </div>
 
-              {errors.images && (
-                <p className="text-sm text-red-500 mt-1">
-                  {errors.images.message}
-                </p>
-              )}
-
+              {/* Preview Existing Images */}
               {imageState.existingUrls.length > 0 && (
                 <div className="space-y-3">
                   <h4 className="text-sm font-medium">Existing Images</h4>
@@ -495,6 +454,7 @@ export function PropertyFormDialog({
                 </div>
               )}
 
+              {/* Preview New Images */}
               {imageState.newPreviewUrls.length > 0 && (
                 <div className="space-y-3">
                   <h4 className="text-sm font-medium">New Images</h4>
@@ -523,8 +483,7 @@ export function PropertyFormDialog({
                             </Button>
                           </div>
                           <div className="p-2 text-center text-xs truncate">
-                            {imageState.newFiles[index]?.name ||
-                              `New Image ${index + 1}`}
+                            {imageState.newFiles[index]?.name || `New Image ${index + 1}`}
                           </div>
                         </CardContent>
                       </Card>
@@ -535,27 +494,138 @@ export function PropertyFormDialog({
             </div>
           </div>
 
-          <div className="flex justify-end gap-3">
-            <Button
-              variant="outline"
-              type="button"
-              onClick={() => {
-                imageState.newPreviewUrls.forEach((url) =>
-                  URL.revokeObjectURL(url)
-                );
-                setImageState({
-                  newFiles: [],
-                  newPreviewUrls: [],
-                  existingUrls: [],
-                });
+          <div className="space-y-2">
+            <Label>Description</Label>
+            <Textarea
+              {...register("description")}
+              placeholder="Enter description"
+              className="min-h-[100px]"
+            />
+            {errors.description && (
+              <span className="text-sm text-red-500">
+                {errors.description.message}
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <FormInput
+              label="Furnished"
+              {...register("furnished")}
+              error={getErrorMessage(errors.furnished)}
+              placeholder="Enter furnished status"
+            />
+            <FormInput
+              label="Location (URL)"
+              {...register("location")}
+              error={getErrorMessage(errors.location)}
+              placeholder="Enter location URL"
+            />
+            <FormInput
+              label="Video Tour (URL)"
+              {...register("videoURL")}
+              error={getErrorMessage(errors.videoURL)}
+              placeholder="Enter video URL"
+            />
+          </div>
+
+          <div className="flex justify-end pt-4">
+            <Button type="submit">
+              {initialData ? "Update Property" : "Create Property"}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}  />
+            {/* <FormInput
+              label="Agency"
+              {...register("agency")}
+              error={getErrorMessage(errors.agency)}
+              placeholder="Enter agency ID"
+            /> */}
+          </div>
+
+          <div className="flex justify-end pt-4">
+            <Button type="submit">
+              {initialData ? "Update Property" : "Create Property"}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+eviewUrls: [], existingUrls: [] });
                 reset();
                 onOpenChange(false);
               }}
             >
               Cancel
             </Button>
+            <Button type="submit" disabled={isCreatingProperty || isUpdatingProperty}>
+              {isCreatingProperty || isUpdatingProperty
+                ? "Saving..."
+                : initialData
+                ? "Update Property"
+                : "Create Property"}
+           className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                              onClick={() => removeNewImage(index)}
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </div>
+                          <div className="p-2 text-center text-xs truncate">
+                            {imageState.newFiles[index]?.name || `New Image ${index + 1}`}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Description</Label>
+            <Textarea
+              {...register("description")}
+              placeholder="Enter description"
+              className="min-h-[100px]"
+            />
+            {errors.description && (
+              <span className="text-sm text-red-500">
+                {errors.description.message}
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <FormInput
+              label="Furnished"
+              {...register("furnished")}
+              error={getErrorMessage(errors.furnished)}
+              placeholder="Enter furnished status"
+            />
+            <FormInput
+              label="Location (URL)"
+              {...register("location")}
+              error={getErrorMessage(errors.location)}
+              placeholder="Enter location URL"
+            />
+            <FormInput
+              label="Video Tour (URL)"
+              {...register("videoURL")}
+              error={getErrorMessage(errors.videoURL)}
+              placeholder="Enter video URL"
+            />
+          </div>
+
+          <div className="flex justify-end pt-4">
             <Button type="submit">
-              {initialData ? "Update Property" : "Add Property"}
+              {initialData ? "Update Property" : "Create Property"}
             </Button>
           </div>
         </form>

@@ -25,14 +25,51 @@ export const getAllProperties = async ({
   //***==== don't forget pass them in params!!!!!!! */
   //***==== don't forget pass them in params!!!!!!! */
   const res = await axiosInstance.get(propertyBaseUrl);
+  console.log("getAllProperties response:", res.data);
+  if (res.status !== 200) {
+    throw new Error("Failed to fetch properties");
+  }
+  console.log("getAllProperties response data:", res.data);
+  if (!res.data || !res.data) {
+    throw new Error("No properties found");
+  }
+  console.log("getAllProperties response doc:", res.data);    
   return res.data;
 };
 
+
+export const getPropertiesBySearch = async (
+  search: string,
+  limit: number = 10,
+  page: number = 1
+): Promise<PropertyResponse> => {
+  console.log("Fetching properties with search:", search);
+  if (!search) {
+    throw new Error("Search term is required to fetch properties");
+  }
+  console.log("Making API request to fetch properties with search:", search);
+  const response = await axiosInstance.get(
+    `${propertyBaseUrl}/search?search=${encodeURIComponent(search)}&limit=${limit}&page=${page}`
+  );
+  return response.data;
+};
 export const getPropertiesByCategoryId = async (
   categoryId: string
 ): Promise<Property[]> => {
+  console.log("Fetching properties for category ID:", categoryId);
+  if (!categoryId) {
+    throw new Error("Category ID is required to fetch properties");
+  }
+  console.log("Making API request to fetch properties for category ID:", categoryId);
+  // Ensure the categoryId is a valid string
+  if (typeof categoryId !== "string" || categoryId.trim() === "") {
+    throw new Error("Invalid category ID provided");
+  }
+  console.log("Making API request to fetch properties for category ID:", categoryId);
+  // Make the API request to fetch properties by category ID
+  console.log("Making API request to fetch properties for category ID:", categoryId);     
   const response = await axiosInstance.get(
-    `/properties/property/${categoryId}`
+    `/properties/${categoryId}`
   );
   return response.data.doc;
 };
@@ -64,12 +101,15 @@ export const createProperty = async (
   data: PropertyFormData
 ): Promise<Property> => {
   const transformedFormedData = transformToPropertyFormData(data);
-  const res = await axiosInstance.post("/properties", transformedFormedData, {
+  console.log("property form data before creating", transformedFormedData);
+  const res = await axiosInstance.post("/property", transformedFormedData, {
+  
     headers: {
       "Content-Type": "multipart/form-data",
     },
   });
   return res.data;
+  
 };
 
 export const updateProperty = async ({
@@ -84,7 +124,7 @@ export const updateProperty = async ({
   console.log("property form data before updating", transformedFormedData);
 
   const res = await axiosInstance.patch(
-    `${propertyBaseUrl}/${id}`,
+    `/property/${id}`,
     transformedFormedData,
     {
       headers: {
@@ -96,7 +136,7 @@ export const updateProperty = async ({
 };
 
 export const deleteProperty = async (id: string) => {
-  const res = await axiosInstance.delete(`${propertyBaseUrl}/${id}`);
+  const res = await axiosInstance.delete( `/property/${id}`,);
   return res.data;
 };
 // export const createBookmark = async (name: string, type: string) => {
@@ -119,19 +159,20 @@ export const deleteProperty = async (id: string) => {
 const transformToPropertyFormData = (data: PropertyFormData) => {
   const formData = new FormData();
 
-  // Add each field individually
+  // Add each field individually, matching backend schema
   formData.append("name", data.name);
-  formData.append("status", data.status);
-  formData.append("furnished", data.furnished);
+  formData.append("status", data.status); // Rent, Rented, Sell, Sold
+  formData.append("furnishType", data.furnished); // Furnished, Semi-furnished, Unfurnished
   formData.append("price", data.price.toString());
-  formData.append("area", data.area);
+  formData.append("squareArea", data.area); // was area
   formData.append("floor", data.floor.toString());
   formData.append("rooms", JSON.stringify(data.rooms));
   formData.append("address", JSON.stringify(data.address));
-  formData.append("category", data.category);
+  formData.append("categoryId", data.category); // was category
   formData.append("description", data.description);
-  formData.append("location", JSON.stringify(data.location));
-  formData.append("videoURL", JSON.stringify(data.videoURL));
+  if (data.videoURL) {
+    formData.append("videoUrl", data.videoURL);
+  }
   formData.append("features", JSON.stringify(data.features));
   formData.append("agency", data.agency);
 

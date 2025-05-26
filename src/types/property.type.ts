@@ -20,7 +20,7 @@ export interface Property {
   _id: string;
   id: string;
   name: string;
-  status: "buy" | "rent" | "rented" | "sold" | string;
+  status: "sell" | "rent" | "rented" | "sold" | string;
   furnished: "semi-furnished" | "furnished" | "unfurnished" | string;
   price: number;
   area: string;

@@ -18,15 +18,20 @@ import {
   getAllCategories,
   updateCategory,
   deleteCategory,
+  createSubCategory,
+  updateSubCategory,
+  deleteSubCategory,
 } from "@/services/category.service";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { toast } from "sonner";
+import { Card } from "../ui/card";
 
 export function CategoryManagement() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedType, setSelectedType] = useState<CategoryType>("Property");
   const [categoryName, setCategoryName] = useState("");
+  const [subCategories, setSubCategories] = useState<string[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -41,7 +46,16 @@ export function CategoryManagement() {
     setFetchError("");
     try {
       const data = await getAllCategories();
-      setCategories(data);
+      // If the API returns { data: [...] }, use data.data; if it returns an array, use data
+      const categoriesArray = Array.isArray(data) ? data : (data && Array.isArray(data.data) ? data.data : []);
+      // Debug log: see what the backend returns
+      console.log("Fetched categories raw:", categoriesArray);
+      // Normalize type to ensure filtering works (capitalize first letter)
+      const normalized = categoriesArray.map((cat) => ({
+        ...cat,
+        type: typeof cat.type === "string" ? (cat.type.charAt(0).toUpperCase() + cat.type.slice(1).toLowerCase()) : cat.type
+      }));
+      setCategories(normalized);
     } catch (error: unknown) {
       let message = "Failed to fetch categories. Please try again later.";
       const isNetworkError =
@@ -70,15 +84,33 @@ export function CategoryManagement() {
 
   const resetForm = () => {
     setCategoryName("");
+    setSubCategories([]);
     setEditingCategory(null);
     setIsDialogOpen(false);
   };
 
+  // Subcategory handlers for Machinery
+  const handleAddSubCategory = () => {
+    setSubCategories((prev) => [...prev, ""]);
+  };
+
+  const handleSubCategoryChange = (index: number, value: string) => {
+    setSubCategories((prev) => prev.map((sub, i) => (i === index ? value : sub)));
+  };
+
+  const handleRemoveSubCategory = (index: number) => {
+    setSubCategories((prev) => prev.filter((_, i) => i !== index));
+  };
+
   const handleCreateCategory = async () => {
+    if (selectedType === "Machinery" && subCategories.length === 0) {
+      toast.error("At least one subcategory is required for Machinery.");
+      return;
+    }
+    setIsDialogOpen(false); // Close dialog immediately after validation
     setIsLoading(true);
     try {
-      console.log("Creating category with:", { categoryName, selectedType }); // Debug log
-      const created = await createCategory(categoryName, selectedType);
+      const created = await createCategory(categoryName, selectedType, subCategories);
       setCategories((prev) => [...prev, created]);
       resetForm();
       await fetchCategories();
@@ -108,6 +140,10 @@ export function CategoryManagement() {
     setEditingCategory(category);
     setCategoryName(category.name);
     setSelectedType(category.type);
+    // For Machinery, just list subcategories, not editable
+    const subCats = (category as unknown as { subcategories?: string[]; subCategories?: { name: string }[] }).subcategories ||
+      ((category as unknown as { subCategories?: { name: string }[] }).subCategories || []).map((sc) => sc.name);
+    setSubCategories(subCats);
     setIsDialogOpen(true);
   };
 
@@ -115,7 +151,7 @@ export function CategoryManagement() {
     if (!editingCategory || !editingCategory._id) return;
     setIsLoading(true);
     try {
-      await updateCategory(editingCategory._id, categoryName, selectedType);
+      await updateCategory(editingCategory._id, categoryName, selectedType, subCategories);
       resetForm();
       await fetchCategories();
     } catch (error: unknown) {
@@ -147,8 +183,17 @@ export function CategoryManagement() {
 
   const confirmDeleteCategory = async () => {
     if (!categoryToDelete || !categoryToDelete._id) return;
+    // Check for subcategories before deleting
+    const subCategoriesRaw = (categoryToDelete as Record<string, unknown>)["subCategories"];
+    const subcategoriesRaw = (categoryToDelete as Record<string, unknown>)["subcategories"];
+    const hasSubCats = (Array.isArray(subCategoriesRaw) && subCategoriesRaw.length > 0) || (Array.isArray(subcategoriesRaw) && subcategoriesRaw.length > 0);
+    if (hasSubCats) {
+      toast.error("Cannot delete category with subcategories. Please delete all subcategories first.");
+      setDeleteDialogOpen(false);
+      return;
+    }
     setIsLoading(true);
-    setDeleteDialogOpen(false); // Close dialog immediately after clicking Delete
+    setDeleteDialogOpen(false);
     try {
       await deleteCategory(categoryToDelete._id);
       setCategoryToDelete(null);
@@ -178,6 +223,7 @@ export function CategoryManagement() {
   const filteredCategories = categories.filter(
     (cat) => cat.type === selectedType
   );
+  console.log("Filtered categories for type", selectedType, filteredCategories);
 
   return (
     <div className="space-y-4">
@@ -219,6 +265,37 @@ export function CategoryManagement() {
                   placeholder="Enter category name"
                 />
               </div>
+              {selectedType === "Machinery" && (
+                <div className="grid gap-2">
+                  <Label>Sub Categories</Label>
+                  {editingCategory ? (
+                    // Show as list, not editable
+                    <ul className="pl-4 list-disc">
+                      {subCategories.map((sub, idx) => (
+                        <li key={idx}>{sub}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <>
+                      {subCategories.map((sub, idx) => (
+                        <div key={idx} className="flex gap-2 items-center">
+                          <Input
+                            value={sub}
+                            onChange={(e) => handleSubCategoryChange(idx, e.target.value)}
+                            placeholder={`Sub Category ${idx + 1}`}
+                          />
+                          <Button type="button" variant="destructive" size="icon" onClick={() => handleRemoveSubCategory(idx)}>
+                            -
+                          </Button>
+                        </div>
+                      ))}
+                      <Button type="button" onClick={handleAddSubCategory}>
+                        + Add New Sub Category
+                      </Button>
+                    </>
+                  )}
+                </div>
+              )}
               <Button
                 onClick={
                   editingCategory ? handleUpdateCategory : handleCreateCategory
@@ -247,24 +324,126 @@ export function CategoryManagement() {
             No categories found
           </p>
         ) : (
+          
           filteredCategories.map((category) => (
+            
             <div
               key={category._id}
               className="flex items-center justify-between p-4 border rounded-lg"
             >
-              <div>
+              <div className="pr-10" >
                 <p className="font-medium">{category.name}</p>
                 <p className="text-sm text-muted-foreground capitalize">
                   {category.type}
                 </p>
               </div>
+              {/* Subcategories center display for Machinery with edit/delete icons */}
+          
+              {category.type === "Machinery" && (
+                  <Card className="flex-1 flex items-center justify-center p-4 rounded-lg">
+                <div className="flex-1 flex flex-col items-center">
+                  {(() => {
+                    // Type for subcategory
+                    type SubCategory = { name: string; _id?: string };
+                    // Type guard for subCategories array
+                    function isSubCategoryArray(arr: unknown): arr is SubCategory[] {
+                      return Array.isArray(arr) && arr.every(item => typeof item === "object" && item !== null && "name" in item);
+                    }
+                    // Type guard for string[]
+                    function isStringArray(arr: unknown): arr is string[] {
+                      return Array.isArray(arr) && arr.every(item => typeof item === "string");
+                    }
+                    let subcats: SubCategory[] = [];
+                    const subCategoriesRaw = (category as Record<string, unknown>)["subCategories"];
+                    const subcategoriesRaw = (category as Record<string, unknown>)["subcategories"];
+                    if (isSubCategoryArray(subCategoriesRaw)) {
+                      subcats = subCategoriesRaw;
+                    } else if (isStringArray(subcategoriesRaw)) {
+                      subcats = (subcategoriesRaw as string[]).map((name: string) => ({ name }));
+                    }
+                    return  (
+                      subcats.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">No subcategories</p>
+                      ) : (   
+                      <ul className="flex flex-wrap gap-2 justify-center">
+                        {subcats.map((sub, idx) => (
+                          <li key={sub._id || idx} className="flex items-center rounded px-2 py-1">
+                            <span className="mr-1">{sub.name}</span>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-5 w-5 p-0 text-blue-600"
+                              title="Edit Subcategory"
+                              onClick={async () => {
+                                const newName = prompt("Edit subcategory name", sub.name);
+                                if (newName && newName !== sub.name) {
+                                  if (sub._id) {
+                                    await updateSubCategory(sub._id, newName);
+                                  } else {
+                                    // fallback: update whole category
+                                    const updated = subcats.map((s, i) => i === idx ? { ...s, name: newName } : s);
+                                    await updateCategory(category._id!, category.name, category.type, updated.map((s) => s.name));
+                                  }
+                                  fetchCategories();
+                                }
+                              }}
+                            >
+                              <Pencil className="h-3 w-3" />
+                            </Button>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-5 w-5 p-0 text-red-600"
+                              title="Delete Subcategory"
+                              onClick={async () => {
+                                if (sub._id) {
+                                  if (window.confirm('Are you sure you want to delete this subcategory?')) {
+                                    await deleteSubCategory(sub._id);
+                                    fetchCategories();
+                                  }
+                                } else {
+                                  // fallback: update whole category
+                                  if (window.confirm('Are you sure you want to delete this subcategory?')) {
+                                    const updated = subcats.filter((_, i) => i !== idx);
+                                    await updateCategory(category._id!, category.name, category.type, updated.map((s) => s.name));
+                                    fetchCategories();
+                                  }
+                                }
+                              }}
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </Button>
+                          </li>
+                        ))}
+                        {/* Add new subcategory button */}
+                        <li>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-green-700 border-green-400"
+                            onClick={async () => {
+                              const newName = prompt("New subcategory name");
+                              if (newName && newName.trim()) {
+                                await createSubCategory(newName.trim(), category._id!);
+                                fetchCategories();
+                              }
+                            }}
+                          >
+                            +
+                          </Button>
+                        </li>
+                      </ul>
+                    )) ;
+                  })()}
+                </div>
+             </Card> )}
               <div className="flex items-center gap-2">
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={() => handleEditCategory(category)}
                 >
-                  <Pencil className="h-4 w-4" />
+                 <Pencil className="h-4 w-4" />
                 </Button>
                 <Button
                   variant="ghost"

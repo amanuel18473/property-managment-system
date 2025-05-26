@@ -8,10 +8,11 @@ import {
   getPropertiesByCategoryId,
 } from "@/services/property-service";
 import { Property, PropertyResponse } from "@/types/property.type";
+import { PropertyFormData } from "@/lib/validation/property-validation";
 
 export type CreatePropertyPayload = {
   name: string;
-  status: "buy" | "rent" | "rented" | "sold";
+  status: "sell" | "rent" | "rented" | "sold";
   furnished: "semi-furnished" | "furnished" | "unfurnished";
   price: number;
   floor: number;
@@ -82,7 +83,7 @@ export const usePropertiesByCategory = (categoryId: string) =>
 export const useCreateProperty = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<Property, Error, CreatePropertyPayload>({
+  return useMutation({
     mutationFn: createProperty,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["properties"] });
@@ -94,12 +95,9 @@ export const useCreateProperty = () => {
 export const useUpdateProperty = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<
-    Property,
-    Error,
-    { id: string; data: UpdatePropertyPayload }
-  >({
-    mutationFn: ({ id, data }) => updateProperty({ id, data }),
+  return useMutation
+  ({
+    mutationFn: updateProperty,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["properties"] });
     },

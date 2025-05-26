@@ -19,25 +19,11 @@ export const useCategories = () => {
   return useQuery({
     queryKey: ["categories"],
     queryFn: async () => {
-      try {
-        console.log(
-          "Fetching categories from:",
-          `${axiosInstance.defaults.baseURL}/categories`
-        );
-        const { data } = await axiosInstance.get<CategoriesResponse>(
-          "/categories"
-        );
-        console.log("Categories response:", data); // Debug log
-        return data?.doc;
-      } catch (error: any) {
-        console.error("Error fetching categories:", {
-          message: error.message,
-          response: error.response?.data,
-          status: error.response?.status,
-          config: error.config,
-        });
-        throw error;
-      }
+      const { data } = await axiosInstance.get<CategoriesResponse>(
+        "/categories"
+      );
+      // Always return an array, never undefined
+      return data?.categories || [];
     },
     retry: 1, // Only retry once on failure
     staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
