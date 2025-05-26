@@ -109,8 +109,7 @@ export const transformInitialData = (
     videoUrl: item.videoUrl || undefined,
     imageUrls:
       item.imageUrls && item.imageUrls.length > 0 ? item.imageUrls : [""],
-    newImages: [],
-
+    images: [],
     description: item.description || undefined,
     availabilityType: item.availabilityType || AvailabilityType.Buy,
     status: item.status || Status.Active,

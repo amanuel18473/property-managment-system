@@ -5,7 +5,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   ArrowUpDown,
-  Pencil,
   Trash2,
   Eye,
   Tag,
@@ -33,7 +32,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export const getMachineryColumns = (
   handleEditMachinery: (machinery: MachineryItem) => void,
-  setDeleteMachineryId: (id: string) => void,
+  setDeleteMachineryId: (id: string) => void
 ): ColumnDef<MachineryItem>[] => [
   {
     accessorKey: "imageUrls",

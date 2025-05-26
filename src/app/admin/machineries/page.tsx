@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import {
   PlusCircle,
@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/popover";
 import { isAxiosError } from "axios";
 import { useCategoryList } from "@/hooks/machineries/useMachineryCategory";
+import { useDebounce } from "use-debounce";
 
 export default function MachineryPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -53,6 +54,8 @@ export default function MachineryPage() {
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
 
+  const [debouncedSearch] = useDebounce(searchQuery, 500);
+
   const {
     data: machineryResponse,
     isLoading: isLoadingMachinery,
@@ -63,7 +66,7 @@ export default function MachineryPage() {
   } = useMachineryList({
     page: currentPage,
     limit: itemsPerPage,
-    search: searchQuery,
+    search: debouncedSearch,
   });
 
   const { data: categoryListResponse, isLoading: isLoadingCategory } =
