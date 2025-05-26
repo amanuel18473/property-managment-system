@@ -1,17 +1,14 @@
 import ImageWithFallback from "../shared/image-with-fallback";
 
 export const ItemDetailImageOverview = ({ images }: { images: string[] }) => {
-  // Always provide a placeholder if images is empty or contains null/empty values
-  const validImages = (images && images.length > 0
-    ? images.map(img => img || "/placeholder.jpg")
-    : ["/placeholder.jpg"]);
+  if (!images || images.length === 0) return null;
 
   return (
-    <div className="pt-2 pb-1 px-10 h-[500px]">
-      {validImages.length === 1 && (
-        <div className="relative w-full h-full rounded-xl overflow-hidden shadow-lg">
+    <div className="pt-1 pb-1 px-10 h-[500px]">
+      {images.length === 1 && (
+        <div className="relative w-full h-full rounded-xl overflow-hidden">
           <ImageWithFallback
-            src={validImages[0]}
+            src={images[0]}
             alt="Main property view"
             fill
             className="object-cover"
@@ -19,12 +16,12 @@ export const ItemDetailImageOverview = ({ images }: { images: string[] }) => {
         </div>
       )}
 
-      {validImages.length === 2 && (
+      {images.length === 2 && (
         <div className="flex gap-4 w-full h-full">
-          {validImages.map((img, idx) => (
+          {images.map((img, idx) => (
             <div
               key={idx}
-              className="relative w-1/2 h-full rounded-xl overflow-hidden shadow-md"
+              className="relative w-1/2 h-full rounded-xl overflow-hidden"
             >
               <ImageWithFallback
                 src={img}
@@ -37,11 +34,11 @@ export const ItemDetailImageOverview = ({ images }: { images: string[] }) => {
         </div>
       )}
 
-      {validImages.length >= 3 && (
+      {images.length >= 3 && (
         <div className="flex w-full h-full gap-4">
-          <div className="relative w-2/3 h-full rounded-xl overflow-hidden shadow-lg">
+          <div className="relative w-2/3 h-full rounded-xl overflow-hidden">
             <ImageWithFallback
-              src={validImages[0]}
+              src={images[0]}
               alt="Main property view"
               fill
               className="object-cover"
@@ -49,10 +46,10 @@ export const ItemDetailImageOverview = ({ images }: { images: string[] }) => {
           </div>
 
           <div className="flex flex-col w-1/3 gap-4">
-            {[validImages[1], validImages[2]].map((img, idx) => (
+            {[images[1], images[2]].map((img, idx) => (
               <div
                 key={idx}
-                className="relative h-1/2 rounded-xl overflow-hidden shadow-md"
+                className="relative h-1/2 rounded-xl overflow-hidden"
               >
                 <ImageWithFallback
                   src={img}

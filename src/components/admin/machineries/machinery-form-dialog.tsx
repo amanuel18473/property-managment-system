@@ -146,6 +146,9 @@ export function MachineryFormDialog({
         category: selectedCategory?.id || "",
         subCategory: selectedSubCategory?.id || "",
       });
+
+      console.log(transformInitialData);
+
       reset({
         ...transformedInitialData,
         imageUrls: initialData.imageUrls || [""],

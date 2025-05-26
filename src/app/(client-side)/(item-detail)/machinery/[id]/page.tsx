@@ -12,6 +12,9 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 import { ItemDetailImageOverview } from "@/components/details/item-detail-image-overview";
 import { ItemDetailTabs } from "@/components/details/item-detail-tabs";
 import { Star, MapPinIcon } from "lucide-react";
+import { useEffect } from "react";
+import ImageWithFallback from "@/components/shared/image-with-fallback";
+import { ItemDetailOverview } from "@/components/details/item-detail-overview";
 
 export default function MachineryDetailPage() {
   const params = useParams();
@@ -22,7 +25,15 @@ export default function MachineryDetailPage() {
     useMachinery({ id: id as string });
 
   const { data: machineryListResponse, isLoading: machineryListLoading } =
-    useMachineryList({});
+    useMachineryList({
+      limit: 4,
+    });
+
+  useEffect(() => {
+    if (machinery) {
+      console.log("machinery detail", machinery);
+    }
+  }, [machinery]);
 
   if (machineryLoading) return <LoadingSpinner />;
   if (!machinery) return <NoDataAvailable />;
@@ -42,12 +53,12 @@ export default function MachineryDetailPage() {
           />
         </div>
       </div>
-      {/* <ItemDetailOverview
+      <ItemDetailOverview
         address={machinery.location}
         city={machinery.location}
-        price={machinery.price}
+        price={machinery.price.toString()}
         title={machinery.name}
-      /> */}
+      />
       <div className="px-10 mx-auto flex gap-6">
         <div className="w-3/4">
           <ItemDetailTabs item={machinery} />
