@@ -72,6 +72,7 @@ export default function LoginForm() {
       const { user, accessToken: token, message } = result;
 
       if (user && token) {
+        localStorage.setItem("access_token", token);
         const { role } = jwtDecode<DecodedToken>(token);
         setAccessToken(token);
 

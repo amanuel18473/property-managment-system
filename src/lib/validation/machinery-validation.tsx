@@ -8,9 +8,29 @@ import {
 
 export const machinerySchema = z
   .object({
-    name: z.string().trim().min(1, "Name is required"),
-    brand: z.string().trim().min(1, "Brand is required"),
-    model: z.string().trim().min(1, "Model is required"),
+    name: z
+      .string({
+        invalid_type_error: "Name must be a string",
+        description: "Enter the name of the machinery",
+        message: "Name must be a string",
+        required_error: "Name is required",
+      })
+      .trim()
+      .min(3, "Name is required"),
+    brand: z
+      .string({
+        invalid_type_error: "Brand must be a string",
+        description: "Enter the brand of the machinery",
+        message: "Brand must be a string",
+      })
+      .trim(),
+    model: z
+      .string({
+        invalid_type_error: "Model must be a string",
+        description: "Enter the model of the machinery",
+        message: "Model must be a string",
+      })
+      .trim(),
     price: z
       .number({
         required_error: "Price is required",
@@ -27,7 +47,11 @@ export const machinerySchema = z
       errorMap: () => ({ message: "Select a valid condition" }),
     }),
     videoUrl: z
-      .string()
+      .string({
+        invalid_type_error: "Video URL must be a string",
+        description: "Enter the video URL of the machinery",
+        message: "Video URL must be a string",
+      })
       .trim()
       .optional()
       .refine((val) => !val || /^https?:\/\/\S+$/.test(val), {
@@ -52,9 +76,32 @@ export const machinerySchema = z
     status: z.nativeEnum(Status, {
       errorMap: () => ({ message: "Select a valid status" }),
     }),
-    location: z.string().trim().min(1, "Location is required"),
-    categoryId: z.string().trim().min(1, "Category is required"),
-    subCategoryId: z.string().trim().min(1, "Sub-category is required"),
+    address: z.object({
+      country: z
+        .string({
+          invalid_type_error: "Country must be a string",
+          description: "Enter the country of the machinery",
+        })
+        .trim()
+        .optional(),
+      city: z
+        .string({
+          invalid_type_error: "City must be a string",
+          description: "Enter the city of the machinery",
+          required_error: "City is required",
+        })
+        .trim()
+        .min(1, "City is required"),
+      street: z
+        .string({
+          invalid_type_error: "Street must be a string",
+          description: "Enter the street of the machinery",
+        })
+        .trim()
+        .optional(),
+    }),
+    category: z.string().trim().min(1, "Category is required"),
+    subcategory: z.string().trim().min(1, "Sub-category is required"),
     batch: z
       .object({
         isBatched: z.boolean(),
@@ -73,17 +120,50 @@ export const machinerySchema = z
         }
       }),
     manufacturer: z.object({
-      name: z.string().trim().min(1, "Manufacturer name is required"),
-      company: z.string().trim().min(1, "Company is required"),
-      year: z
-        .string()
+      name: z
+        .string({
+          invalid_type_error: "Manufaturor must be string",
+          description: "Name of the manufacturer",
+          required_error: "Manufacturer name is required",
+        })
         .trim()
-        .regex(/^(19|20)\d{2}$/, "Enter a valid year (e.g., 2020)"),
+        .min(3, "Manufacturer name is required"),
+      company: z
+        .string({
+          invalid_type_error: "Company must be string",
+          description: "Company of the manufacturer",
+          required_error: "Company is required",
+        })
+        .trim()
+        .min(1, "Company is required"),
+      year: z
+        .string({
+          invalid_type_error: "Year must be a string",
+          description: "Year of the manufacturer",
+          required_error: "Year is required",
+        })
+        .trim()
+        .regex(/^(19|20)\d{2}$/, "Enter a valid year (e.g., 2025)"),
     }),
     specification: z.object({
-      fuelType: z.string().optional(),
-      enginePower: z.string().optional(),
-      engineType: z.string().optional(),
+      fuelType: z
+        .string({
+          invalid_type_error: "Fuel type must be a string",
+          description: "Enter the fuel type of the machinery",
+        })
+        .optional(),
+      enginePower: z
+        .string({
+          invalid_type_error: "Engine power must be a string",
+          description: "Enter the engine power of the machinery",
+        })
+        .optional(),
+      engineType: z
+        .string({
+          invalid_type_error: "Engine type must be a string",
+          description: "Enter the engine type of the machinery",
+        })
+        .optional(),
     }),
   })
   .superRefine((data, ctx) => {
@@ -103,7 +183,7 @@ export const transformInitialData = (
     name: item.name || "",
     brand: item.brand || "",
     model: item.model || "",
-    price: item.price || 0,
+    price: parseInt(item.price) || 0,
     quantity: item.quantity || 1,
     condition: item.condition || Condition.New,
     videoUrl: item.videoUrl || undefined,
@@ -113,9 +193,13 @@ export const transformInitialData = (
     description: item.description || undefined,
     availabilityType: item.availabilityType || AvailabilityType.Buy,
     status: item.status || Status.Active,
-    location: item.location || "",
-    categoryId: item.category || "",
-    subCategoryId: item.subCategory || "",
+    address: {
+      country: item.address?.country || "",
+      city: item.address?.city || "",
+      street: item.address?.street || "",
+    },
+    category: item.category.id || "",
+    subcategory: item.subcategory.id || "",
     batch: {
       isBatched: item.batch?.isBatched ?? false,
       serialNumber: item.batch?.serialNumber || undefined,

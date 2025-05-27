@@ -4,6 +4,7 @@ import { RegistrationObject } from "@/lib/validation/registration-validation";
 import { LoginObject } from "@/lib/validation/login-validation";
 import axios from "axios";
 import { User } from "@/types/user.type";
+import { cookies } from "next/headers";
 // import { setAuthCookies } from "@/lib/cookie-handler";
 // import { DecodedToken, tokenNames } from "@/middleware";
 // import { jwtDecode } from "jwt-decode";
@@ -21,6 +22,11 @@ export type AuthResponse = {
 
 export async function getMyProfile(): Promise<AuthResponse> {
   try {
+    // const response = await axiosInstance.get("auths/get-profile", {
+    //   headers: {
+    //     Authorization: `Bearer ${accessToken}`,
+    //   },
+    // });
     const response = await axiosInstance.get("auths/get-profile");
 
     const { data, status, message } = response.data || {};
@@ -75,9 +81,14 @@ export async function loginHandler(data: LoginObject): Promise<AuthResponse> {
 
     const response = await axiosInstance.post("/auths/login", data);
 
-    console.log("login response", response);
+    console.log(
+      "header value",
+      axiosInstance.defaults.headers.common["Authorization"]
+    );
 
-    console.log("login response", response.data);
+    // console.log("login response", response);
+
+    // console.log("login response", response.data);
 
     const { success, user, accessToken, message, status } = response.data || {};
 
@@ -90,6 +101,52 @@ export async function loginHandler(data: LoginObject): Promise<AuthResponse> {
         statusText: response.statusText ?? "Unauthorized",
       };
     }
+
+    // const setCookieHeader = response.headers["set-cookie"];
+
+    // if (setCookieHeader) {
+    //   const cookieStore = await cookies(); // this works in server components & actions
+
+    //   for (const cookieString of setCookieHeader) {
+    //     const [nameValue, ...directives] = cookieString.split(";"); // ex: Access_Token=xyz
+    //     const [name, value] = nameValue.split("=");
+
+    //     // Optionally extract directives like Max-Age, Path, etc.
+    //     const options: any = {
+    //       httpOnly: true,
+    //       path: "/",
+    //     };
+
+    //     for (const directive of directives) {
+    //       const [key, val] = directive.trim().split("=");
+
+    //       switch (key.toLowerCase()) {
+    //         case "path":
+    //           options.path = val || "/";
+    //           break;
+    //         case "httponly":
+    //           options.httpOnly = true;
+    //           break;
+    //         case "secure":
+    //           options.secure = true;
+    //           break;
+    //         case "samesite":
+    //           options.sameSite = val;
+    //           break;
+    //         case "max-age":
+    //           options.maxAge = parseInt(val);
+    //           break;
+    //         case "expires":
+    //           options.expires = new Date(val);
+    //           break;
+    //         default:
+    //           break;
+    //       }
+    //     }
+
+    //     cookieStore.set(name.trim(), value.trim(), options);
+    //   }
+    // }
 
     return {
       success: success,

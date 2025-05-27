@@ -23,6 +23,7 @@ export default function HeroNavbar() {
         setUser(null);
         setAccessToken(null);
         setIsAuthenticated(false);
+        localStorage.removeItem("accessToken");
 
         router.replace("/login");
       } else {

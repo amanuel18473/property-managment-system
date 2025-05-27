@@ -66,7 +66,11 @@ const defaultMachineryData: MachineryFormData = {
   description: undefined,
   availabilityType: AvailabilityType.Buy,
   status: Status.Active,
-  location: "",
+  address: {
+    country: "",
+    city: "",
+    street: "",
+  },
   categoryId: "",
   subCategoryId: "",
   batch: {
@@ -85,6 +89,82 @@ const defaultMachineryData: MachineryFormData = {
   },
 };
 
+// Add error handling utility
+const handleApiError = (error: unknown) => {
+  if (isAxiosError(error)) {
+    const statusCode = error.response?.status;
+    const errorMessage = error.response?.data?.message || error.message;
+
+    switch (statusCode) {
+      case 400:
+        // Handle validation errors
+        if (error.response?.data?.errors) {
+          const validationErrors = error.response.data.errors;
+          Object.entries(validationErrors).forEach(([field, messages]) => {
+            toast.error(
+              `${field}: ${Array.isArray(messages) ? messages[0] : messages}`
+            );
+          });
+        } else {
+          toast.error("Invalid Request", {
+            description:
+              errorMessage || "Please check your input and try again.",
+          });
+        }
+        break;
+      case 401:
+        toast.error("Unauthorized", {
+          description: "Please log in to continue.",
+        });
+        break;
+      case 403:
+        toast.error("Access Denied", {
+          description: "You don't have permission to perform this action.",
+        });
+        break;
+      case 404:
+        toast.error("Not Found", {
+          description: "The requested resource could not be found.",
+        });
+        break;
+      case 413:
+        toast.error("File Too Large", {
+          description: "The uploaded image(s) exceed the maximum size limit.",
+        });
+        break;
+      case 415:
+        toast.error("Unsupported Media Type", {
+          description: "The uploaded file type is not supported.",
+        });
+        break;
+      case 500:
+        toast.error("Server Error", {
+          description: "An unexpected error occurred. Please try again later.",
+        });
+        break;
+      default:
+        if (error.request) {
+          // Network error
+          toast.error("Network Error", {
+            description: "Please check your internet connection and try again.",
+          });
+        } else {
+          toast.error("Error", {
+            description: errorMessage || "An unexpected error occurred.",
+          });
+        }
+    }
+  } else if (error instanceof Error) {
+    toast.error("Error", {
+      description: error.message,
+    });
+  } else {
+    toast.error("Unknown Error", {
+      description: "An unexpected error occurred. Please try again.",
+    });
+  }
+};
+
 export function MachineryFormDialog({
   initialData,
   open,
@@ -92,8 +172,7 @@ export function MachineryFormDialog({
   onSuccess,
 }: MachineryFormDialogProps) {
   console.log("initial data", initialData);
-  const { data: categoryListResponse, isLoading: isLoadingCategory } =
-    useCategoryList();
+  const { data: categoryListResponse } = useCategoryList();
 
   const { mutateAsync: updateMachinery, isPending: isUpdatingMachinery } =
     useUpdateMachinery();
@@ -123,7 +202,7 @@ export function MachineryFormDialog({
     formState: { errors },
   } = useForm<MachineryFormData>({
     resolver: zodResolver(machinerySchema),
-    defaultValues: initialData || defaultMachineryData,
+    defaultValues: defaultMachineryData,
   });
 
   const isBatched = watch("batch.isBatched");
@@ -131,20 +210,8 @@ export function MachineryFormDialog({
   //******* useEffect setting initial data from props ********//
   useEffect(() => {
     if (initialData) {
-      const selectedCategory = categoriesData?.data.find(
-        (category) => category.name === initialData.category
-      );
-
-      const selectedSubCategory = selectedCategory?.subCategories?.find(
-        (sub) => sub.name === initialData.subCategory
-      );
-
-      setSelectedCategory(selectedCategory);
-
       const transformedInitialData = transformInitialData({
         ...initialData,
-        category: selectedCategory?.id || "",
-        subCategory: selectedSubCategory?.id || "",
       });
 
       console.log(transformInitialData);
@@ -167,7 +234,7 @@ export function MachineryFormDialog({
         existingUrls: [],
       });
     }
-  }, [initialData, categoriesData, reset]);
+  }, [initialData, reset]);
 
   //******* useEffect for revoking image URLs after component unmounts ********//
   // useEffect(() => {
@@ -185,18 +252,49 @@ export function MachineryFormDialog({
 
   //*******  handling image uploads ********//
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || e.target.files.length === 0) return;
+    try {
+      if (!e.target.files || e.target.files.length === 0) return;
 
-    const newFiles = Array.from(e.target.files);
-    const newPreviewUrls = newFiles.map((file) => URL.createObjectURL(file));
+      const newFiles = Array.from(e.target.files);
 
-    setImageState((prev) => ({
-      ...prev,
-      newFiles: [...prev.newFiles, ...newFiles],
-      newPreviewUrls: [...prev.newPreviewUrls, ...newPreviewUrls],
-    }));
+      // Validate file types
+      const invalidFiles = newFiles.filter(
+        (file) => !file.type.startsWith("image/")
+      );
 
-    setValue("images", newFiles, { shouldValidate: true });
+      if (invalidFiles.length > 0) {
+        toast.error("Invalid File Type", {
+          description: "Please upload only image files (PNG, JPG, GIF, etc.).",
+        });
+        return;
+      }
+
+      // Validate file sizes (5MB limit)
+      const oversizedFiles = newFiles.filter(
+        (file) => file.size > 5 * 1024 * 1024
+      );
+
+      if (oversizedFiles.length > 0) {
+        toast.error("File Too Large", {
+          description: "Each image must be less than 5MB.",
+        });
+        return;
+      }
+
+      const newPreviewUrls = newFiles.map((file) => URL.createObjectURL(file));
+
+      setImageState((prev) => ({
+        ...prev,
+        newFiles: [...prev.newFiles, ...newFiles],
+        newPreviewUrls: [...prev.newPreviewUrls, ...newPreviewUrls],
+      }));
+
+      setValue("images", newFiles, { shouldValidate: true });
+    } catch {
+      toast.error("Upload Error", {
+        description: "Failed to process the uploaded images. Please try again.",
+      });
+    }
   };
 
   //*******  handling image removals ********//
@@ -239,7 +337,7 @@ export function MachineryFormDialog({
   const onSubmit = async (data: MachineryFormData) => {
     try {
       if (initialData) {
-        const res = await updateMachinery({
+        await updateMachinery({
           id: initialData.id,
           data: {
             ...data,
@@ -247,21 +345,15 @@ export function MachineryFormDialog({
             images: imageState.newFiles,
           },
         });
-        console.log("res", res);
         toast.success("Machinery updated successfully");
       } else {
-        console.log("form data befor sent", {
-          ...data,
-          images: imageState.newFiles,
-        });
-        const res = await createMachinery({
+        await createMachinery({
           data: {
             ...data,
             images: imageState.newFiles,
           },
         });
-        toast.success(res.message || "Machinery created successfully");
-        return;
+        toast.success("Machinery created successfully");
       }
 
       onOpenChange(false);
@@ -273,25 +365,7 @@ export function MachineryFormDialog({
         existingUrls: [],
       });
     } catch (error: unknown) {
-      console.error("Error submitting form:", error);
-
-      if (isAxiosError(error)) {
-        if (error.response?.data?.message)
-          toast.error(error.response.data.message);
-        if (error.response) {
-          toast.error(
-            error.response.data?.message || "Server error. Please try again."
-          );
-        } else if (error.request) {
-          toast.error("No response from server. Please check your connection.");
-        } else {
-          toast.error(`Request setup failed: ${error.message}`);
-        }
-      } else if (error instanceof Error) {
-        toast.error(`Unexpected error: ${error.message}`);
-      } else {
-        toast.error("An unknown error occurred.");
-      }
+      handleApiError(error);
     }
   };
 
@@ -427,11 +501,25 @@ export function MachineryFormDialog({
                 </span>
               )}
             </div>
+          </div>
+          <div className="grid grid-cols-3 gap-4 justify-start">
             <FormInput
-              placeholder="Enter location"
-              label="Location"
-              {...register("location")}
-              error={errors.location?.message}
+              placeholder="Enter city"
+              label="City"
+              {...register("address.city")}
+              error={errors.address?.city?.message}
+            />
+            <FormInput
+              placeholder="Enter country (optional)"
+              label="Country"
+              {...register("address.country")}
+              error={errors.address?.country?.message}
+            />
+            <FormInput
+              placeholder="Enter street (optional)"
+              label="Street"
+              {...register("address.street")}
+              error={errors.address?.street?.message}
             />
           </div>
           <div className="grid grid-cols-2 gap-4 justify-start">
@@ -510,7 +598,7 @@ export function MachineryFormDialog({
                       (category) => category.id === value
                     )
                   );
-                  setValue("categoryId", value, {
+                  setValue("category", value, {
                     shouldValidate: true,
                   });
                 }}
@@ -527,9 +615,9 @@ export function MachineryFormDialog({
                     ))}
                 </SelectContent>
               </Select>
-              {errors.categoryId && (
+              {errors.category && (
                 <span className="text-sm text-red-500">
-                  {errors.categoryId?.message}
+                  {errors.category?.message}
                 </span>
               )}
             </div>
@@ -539,7 +627,7 @@ export function MachineryFormDialog({
               <Select
                 defaultValue={selectedCategory?.subCategories[0]?.id}
                 onValueChange={(value) =>
-                  setValue("subCategoryId", value, {
+                  setValue("subcategory", value, {
                     shouldValidate: true,
                   })
                 }
@@ -558,9 +646,9 @@ export function MachineryFormDialog({
                     )}
                 </SelectContent>
               </Select>
-              {errors.categoryId && (
+              {errors.subcategory && (
                 <span className="text-sm text-red-500">
-                  {errors.subCategoryId?.message}
+                  {errors.subcategory?.message}
                 </span>
               )}
             </div>

@@ -73,9 +73,9 @@ export default function RegistrationForm() {
         descriptionClassName: "text-sm text-green-700",
       });
 
-      // router.push(
-      //   `/activate-account?token=${encodeURIComponent(result.activationToken)}`
-      // );
+      router.push(
+        `/activate-account?token=${encodeURIComponent(result.activationToken)}`
+      );
     } catch (error) {
       console.error("Registration error:", error);
 

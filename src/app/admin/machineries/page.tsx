@@ -52,6 +52,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 
+// Add type guard for error object
+const getErrorStatusCode = (error: unknown): number | undefined => {
+  if (isAxiosError(error)) {
+    return error.response?.status;
+  }
+  return undefined;
+};
+
 export default function MachineryPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingMachinery, setEditingMachinery] =
@@ -159,10 +167,36 @@ export default function MachineryPage() {
   ).length;
 
   useEffect(() => {
-    console.log(
-      "machinery list image urls",
-      machineryResponse?.data[0].imageUrls[0]
-    );
+    if (isErrorMachinery) {
+      const errorMessage =
+        errorMachinery?.message || "Failed to load machinery data";
+      const statusCode = getErrorStatusCode(errorMachinery);
+
+      if (statusCode === 404) {
+        toast.error("Not Found", {
+          description: "The requested machinery data could not be found.",
+        });
+      } else if (statusCode === 500) {
+        toast.error("Server Error", {
+          description:
+            "There was a problem with the server. Please try again later.",
+        });
+      } else if (!navigator.onLine) {
+        toast.error("No Internet Connection", {
+          description: "Please check your internet connection and try again.",
+        });
+      } else {
+        toast.error("Error", {
+          description: errorMessage,
+        });
+      }
+    }
+  }, [isErrorMachinery, errorMachinery]);
+
+  useEffect(() => {
+    if (machineryResponse?.data?.[0]?.imageUrls) {
+      // Handle image URLs if needed
+    }
   }, [machineryResponse]);
 
   useEffect(() => {
@@ -297,6 +331,7 @@ export default function MachineryPage() {
             <MachineryError
               message={errorMachinery?.message}
               onRetry={() => refetchMachinery()}
+              statusCode={getErrorStatusCode(errorMachinery)}
             />
           ) : machineryResponse?.data?.length === 0 ? (
             <div className="text-center text-muted-foreground p-12 bg-gray-100 dark:bg-gray-800 rounded-lg">

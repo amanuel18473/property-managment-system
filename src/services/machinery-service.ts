@@ -57,7 +57,11 @@ export const getAllMachinery = async ({
     )
   );
 
-  const res = await axiosMachinery.get(url, { params });
+  const res = await axiosMachinery.get(url, {
+    params,
+  });
+
+  console.log("res", res);
   return res.data;
 };
 
@@ -77,6 +81,8 @@ export const createMachinery = async ({
 }): Promise<MachineryItem> => {
   const formData = changeToFormData(data);
 
+  console.log("form data", formData);
+
   // POST request
   const res = await axios.post(
     process.env.NEXT_PUBLIC_API_MACHINERY + "/machinery",
@@ -87,6 +93,7 @@ export const createMachinery = async ({
       },
     }
   );
+  console.log(res);
 
   return res.data;
 };
@@ -100,7 +107,9 @@ export const updateMachinery = async ({
   data: Partial<MachineryFormData>;
 }): Promise<MachineryItem> => {
   const formData = changeToFormData(data as MachineryFormData);
+
   console.log("form data", formData);
+
   const res = await axios.patch(
     process.env.NEXT_PUBLIC_API_MACHINERY + `/machinery/${id}`,
     formData,
@@ -127,19 +136,19 @@ export const deleteMachinery = async ({
 const changeToFormData = (data: MachineryFormData) => {
   const formData = new FormData();
 
-  formData.append("name", data.name ?? "");
+  formData.append("name", data.name);
   formData.append("brand", data.brand ?? "");
   formData.append("model", data.model ?? "");
   formData.append("price", data.price.toString());
-  formData.append("quantity", data.quantity?.toString() ?? "1");
-  formData.append("condition", data.condition ?? "");
+  formData.append("quantity", data.quantity.toString());
+  formData.append("condition", data.condition);
   formData.append("videoUrl", data.videoUrl ?? "");
   formData.append("description", data.description ?? "");
-  formData.append("availabilityType", data.availabilityType ?? "");
-  formData.append("status", data.status ?? "");
-  formData.append("location", data.location ?? "");
-  formData.append("category", data.categoryId ?? "");
-  formData.append("subCategory", data.subCategoryId ?? "");
+  formData.append("availabilityType", data.availabilityType);
+  formData.append("status", data.status);
+
+  formData.append("category", data.category);
+  formData.append("subcategory", data.subcategory);
 
   if (Array.isArray(data.images)) {
     data.images.forEach((image) => {
@@ -147,11 +156,15 @@ const changeToFormData = (data: MachineryFormData) => {
     });
   }
 
-  formData.append("imageUrls", JSON.stringify(data.imageUrls ?? [""]));
+  formData.append("imageUrls", JSON.stringify(data.imageUrls ?? []));
 
   formData.append("batch", JSON.stringify(data.batch));
+
   formData.append("manufacturer", JSON.stringify(data.manufacturer));
+
   formData.append("specification", JSON.stringify(data.specification));
+
+  formData.append("address", JSON.stringify(data.address));
 
   return formData;
 };

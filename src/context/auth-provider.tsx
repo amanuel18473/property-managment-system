@@ -1,5 +1,6 @@
 "use client";
 
+import { setClientAuthToken } from "@/lib/axios-instance";
 import { getMyProfile } from "@/services/auth/auth-service";
 import { User } from "@/types/user.type";
 import React, { useEffect, useState } from "react";
@@ -34,7 +35,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [accessToken, setAccessToken] = useState<string | null>(null);
 
   useEffect(() => {
+    const storedToken = localStorage.getItem("access_token");
+    console.log("storedToken", storedToken);
+    if (storedToken) {
+      setAccessToken(storedToken);
+      setClientAuthToken(storedToken);
+    }
+
     const getProfile = async () => {
+      // const res = await getMyProfile({ accessToken: storedToken });
       const res = await getMyProfile();
       console.log("getProfile", res);
       if (res.success) {
@@ -48,8 +57,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setAccessToken(null);
       }
     };
-    // getProfile();
-  });
+    getProfile();
+  }, []);
 
   return (
     <AuthContext.Provider

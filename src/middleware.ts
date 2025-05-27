@@ -35,14 +35,13 @@ export async function middleware(req: NextRequest) {
   const accessToken = req.cookies.get(tokenNames.ACCESS_TOKEN)?.value;
   const refreshToken = req.cookies.get(tokenNames.REFRESH_TOKEN)?.value;
 
+  console.log("Middleware", pathname);
+
   console.log("Refresh token in middleware", refreshToken);
 
   console.log("Access token in middleware", accessToken);
 
   try {
-    if (refreshToken) {
-      await setAuthCookies(tokenNames.REFRESH_TOKEN, refreshToken);
-    }
     if (accessToken) {
       const decoded = jwtDecode<DecodedToken>(accessToken);
 
@@ -54,9 +53,6 @@ export async function middleware(req: NextRequest) {
         response.cookies.delete(tokenNames.REFRESH_TOKEN);
         return response;
       }
-      await setAuthCookies(tokenNames.ACCESS_TOKEN, accessToken, {
-        maxAge: decoded.exp,
-      });
 
       if (pathname.startsWith("/admin") && decoded.role !== "admin") {
         return NextResponse.redirect(new URL("/unauthorized", req.url));
@@ -65,13 +61,11 @@ export async function middleware(req: NextRequest) {
       if (isAuthPage(pathname)) {
         return NextResponse.redirect(new URL("/", req.url));
       }
-
-      if (isProtected(pathname)) {
-        const loginUrl = req.nextUrl.clone();
-        loginUrl.pathname = "/login";
-        loginUrl.searchParams.set("from", pathname);
-        return NextResponse.redirect(loginUrl);
-      }
+    } else if (isProtected(pathname)) {
+      const loginUrl = req.nextUrl.clone();
+      loginUrl.pathname = "/login";
+      loginUrl.searchParams.set("from", pathname);
+      return NextResponse.redirect(loginUrl);
     }
     return NextResponse.next();
   } catch (err) {
@@ -81,6 +75,8 @@ export async function middleware(req: NextRequest) {
     // response.cookies.set(tokenNames.REFRESH_TOKEN, "", { maxAge: 0 });
     return response;
   }
+
+  // return NextResponse.next();
 }
 
 export const config = {

@@ -36,11 +36,9 @@ export default function MachineryListingPage() {
     subcategory: selectedSubCategories,
   });
 
-  // Pagination info
   const totalPages = machineryResponse?.pagination?.totalPages || 1;
   const totalItems = machineryResponse?.pagination?.total || 0;
 
-  // ----- Early Returns -----
   if (isError || error) {
     return (
       <ErrorState
@@ -72,7 +70,6 @@ export default function MachineryListingPage() {
     );
   }
 
-  // ----- Main Render -----
   return (
     <div className="container mx-auto px-4">
       <div className="flex flex-wrap gap-4">
@@ -81,7 +78,6 @@ export default function MachineryListingPage() {
         ))}
       </div>
 
-      {/* Pagination */}
       {machineryResponse?.pagination && (
         <div className="mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
           {/* Items per page selector */}
@@ -111,7 +107,6 @@ export default function MachineryListingPage() {
             </span>
           </div>
 
-          {/* Page Navigation */}
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
@@ -122,7 +117,6 @@ export default function MachineryListingPage() {
               <ChevronLeft className="h-4 w-4" />
             </Button>
 
-            {/* Static page buttons (improve with dynamic logic later) */}
             {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
               const pageNum = i + 1;
               return (

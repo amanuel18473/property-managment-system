@@ -22,24 +22,6 @@ export type Pagination = {
   hasPrevPage: boolean;
 };
 
-export enum Condition {
-  New = "New",
-  Used = "Used",
-}
-
-export enum AvailabilityType {
-  Rent = "Rent",
-  Buy = "Buy",
-  Rented = "Rented",
-  Sold = "Sold",
-}
-
-export enum Status {
-  Active = "Active",
-  Inactive = "Inactive",
-  Maintenance = "Maintenance",
-}
-
 export type MachineryItem = {
   _id: string;
   id: string;
@@ -104,3 +86,21 @@ type Batch = {
   isBatched: boolean;
   serialNumber: string;
 };
+
+export enum Condition {
+  New = "New",
+  Used = "Used",
+}
+
+export enum AvailabilityType {
+  Rent = "Rent",
+  Buy = "Buy",
+  Rented = "Rented",
+  Sold = "Sold",
+}
+
+export enum Status {
+  Active = "Active",
+  Inactive = "Inactive",
+  Maintenance = "Maintenance",
+}
