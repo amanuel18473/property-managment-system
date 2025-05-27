@@ -1,16 +1,68 @@
 "use client";
 
-export const MapTab = () => {
-  return (
-      <div className="w-full aspect-[16/6]">
-        <iframe
-          className="rounded-xl w-full h-full"
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3940.7752690011102!2d38.770632777524085!3d8.992815468034154!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x164b85e6bbbc2be7%3A0x1a52d24a784b596f!2zU2VtYXkgVG93ZXIgfCDhiLDhiJvhi60g4Ymz4YuI4Yit!5e0!3m2!1sen!2set!4v1745831824974!5m2!1sen!2set"
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-          allowFullScreen
-        ></iframe>
+interface MapTabProps {
+  mapUrl: string;
+}
+
+export const MapTab = ({ mapUrl }: MapTabProps) => {
+  // If no map URL is provided, show a placeholder or message
+  if (!mapUrl) {
+    return (
+      <div className="w-full aspect-[16/6] flex items-center justify-center bg-gray-100 rounded-xl">
+        <p className="text-gray-500">No map available</p>
       </div>
+    );
+  }
+
+  // Convert regular Google Maps URL to embed URL
+  const getEmbedUrl = (url: string) => {
+    try {
+      // If it's already an embed URL, return it
+      if (url.includes('embed')) {
+        return url;
+      }
+
+      // If it's a regular Google Maps URL, convert it to embed format
+      if (url.includes('google.com/maps')) {
+        // Extract the place ID or coordinates from the URL
+        const placeIdMatch = url.match(/place\/([^\/]+)/);
+        const coordsMatch = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+        
+        if (placeIdMatch) {
+          return `https://www.google.com/maps/embed/v1/place?key=YOUR_API_KEY&q=place_id:${placeIdMatch[1]}`;
+        } else if (coordsMatch) {
+          return `https://www.google.com/maps/embed/v1/view?key=YOUR_API_KEY&center=${coordsMatch[1]},${coordsMatch[2]}&zoom=15`;
+        }
+      }
+
+      // If it's a direct embed URL, return it
+      return url;
+    } catch (error) {
+      console.error('Error processing map URL:', error);
+      return '';
+    }
+  };
+
+  const embedUrl = getEmbedUrl(mapUrl);
+
+  if (!embedUrl) {
+    return (
+      <div className="w-full aspect-[16/6] flex items-center justify-center bg-gray-100 rounded-xl">
+        <p className="text-gray-500">Invalid map URL</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full aspect-[16/6]">
+      <iframe
+        className="rounded-xl w-full h-full"
+        src={embedUrl}
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+        allowFullScreen
+      ></iframe>
+    </div>
   );
 };
 // 

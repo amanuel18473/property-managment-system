@@ -12,7 +12,7 @@ export default function CategoryFilter({
   selectedCategory,
   onSelect,
 }: CategoryFilterProps) {
-  const { data: categories, isLoading, error } = useCategories();
+  const { data: categories = [], isLoading, error } = useCategories();
 
   return (
     <Card className="shadow-md">
@@ -32,28 +32,24 @@ export default function CategoryFilter({
         ) : (
           <div className="max-h-60 overflow-y-auto pr-1">
             <ul className="space-y-0">
-              {(categories as { type: string; _id: string; name: string }[] | undefined)
-                ?.filter((category) => category.type === "Property")
-                .map((category) => {
-                  const isSelected = selectedCategory === category._id;
-                  console.log("Category:", category);
-                  console.log("Selected Category:", selectedCategory);
-                  return (
-                    <li
-                      key={`category-${category._id}`}
-                      className={`cursor-pointer px-3 py-2 border-b 
-                        ${
-                          isSelected
-                            ? "bg-primary-yellow text-white font-medium"
-                            : "text-gray-700 hover:text-black hover:bg-gray-100"
-                        }
-                        transition-colors rounded-md`}
-                      onClick={() => onSelect(category._id)}
-                    >
-                      {category.name}
-                    </li>
-                  );
-                })}
+              {categories.map((category) => {
+                const isSelected = selectedCategory === category._id;
+                return (
+                  <li
+                    key={`category-${category._id}`}
+                    className={`cursor-pointer px-3 py-2 border-b 
+                      ${
+                        isSelected
+                          ? "bg-primary-yellow text-white font-medium"
+                          : "text-gray-700 hover:text-black hover:bg-gray-100"
+                      }
+                      transition-colors rounded-md`}
+                    onClick={() => onSelect(category._id)}
+                  >
+                    {category.name}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}

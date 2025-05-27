@@ -52,7 +52,7 @@ export const ItemDetailOverview = ({
               />
             </svg>
             <p className="text-sm text-gray-600">
-              {address}, {city}
+              {address}, {city},
             </p>
             <span className="text-sm text-gray-600">{area}</span>
           </div>

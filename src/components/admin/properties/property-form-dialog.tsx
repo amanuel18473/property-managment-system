@@ -62,7 +62,7 @@ const defaultPropertyData: PropertyFormData = {
   address: { street: "", city: "", country: "" },
   mapUrl:"",
   videoUrl: "",
-  imageUrls: [],
+  // imageUrls: [],
   images: [],
   features: [],
 };
@@ -365,37 +365,25 @@ export function PropertyFormDialog({
               control={control}
               name="category"
               render={({ field }) => {
-                // Normalize type for robust filtering (capitalize first letter)
+                // Normalize categories for consistent ID handling
                 const normalizedCategories = (categories as Array<{
                   id?: string;
                   _id?: string;
                   name: string;
-                  type?: string;
-                }>)
-                  .map((cat) => ({
-                    ...cat,
-                    type:
-                      typeof cat.type === "string"
-                        ? cat.type.charAt(0).toUpperCase() + cat.type.slice(1).toLowerCase()
-                        : cat.type,
-                  }));
-                // Filter for Property categories 
-                const propertyCategories = normalizedCategories.filter(
-                  (cat) => cat.type === "Property"
-                );
-                console.log("Property Categories:~~~~~~~~~~~~~~~~~~~~~~~~", propertyCategories);
+                }>);
+
                 return (
                   <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
                     <SelectContent>
-                      {propertyCategories.length === 0 ? (
+                      {normalizedCategories.length === 0 ? (
                         <div className="px-4 py-2 text-muted-foreground">
-                          No property categories found
+                          No categories found
                         </div>
                       ) : (
-                        propertyCategories.map((cat) => (
+                        normalizedCategories.map((cat) => (
                           <SelectItem
                             key={cat._id || cat.id || ""}
                             value={cat._id || cat.id || ""}

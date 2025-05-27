@@ -9,10 +9,14 @@ type RelatedListProps = {
 };
 
 export default function RelatedList({ property }: RelatedListProps) {
-  const categoryId = property.category?.id;
-  const { data: items = [] } = usePropertiesByCategory(categoryId);
+  const categoryId = typeof property.category === 'string' 
+    ? property.category 
+    : property.category?.id;
+
+  const { data: items = [] } = usePropertiesByCategory(categoryId||"");
   // Exclude the current property and limit to 5
-  const relatedItems = items.filter((item) => item._id !== property._id).slice(0, 5);
+  const relatedItems = items.filter((item) => item.id !== property.id).slice(0, 5);
+
   return (
     <div className="w-full px-20">
       <h2 className="text-2xl font-semibold text-gray-800 mb-6">
@@ -20,7 +24,7 @@ export default function RelatedList({ property }: RelatedListProps) {
       </h2>
       <div className="flex overflow-x-auto gap-8 pb-4 scrollbar-hide">
         {relatedItems.map((item) => (
-          <PropertyCard key={item._id} item={item} variant="list" />
+          <PropertyCard key={item.id} item={item} variant="list" />
         ))}
       </div>
     </div>
