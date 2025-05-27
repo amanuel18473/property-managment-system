@@ -91,15 +91,6 @@ export default function PropertyPage() {
     );
   }
 
-  if (!properties.length) {
-    return (
-      <main className="space-y-8 bg-gray-50 min-h-screen">
-        <Navbar />
-        <NoResults />
-      </main>
-    );
-  }
-
   return (
     <main className="space-y-8 bg-gray-50 min-h-screen">
       <Navbar />
@@ -138,44 +129,50 @@ export default function PropertyPage() {
           </aside>
 
           <div className="flex-1 space-y-8">
-            <div className={isFetching ? "opacity-50 pointer-events-none" : ""}>
-              <Grid items={properties} />
-            </div>
+            {!properties.length ? (
+              <NoResults />
+            ) : (
+              <>
+                <div className={isFetching ? "opacity-50 pointer-events-none" : ""}>
+                  <Grid items={properties} />
+                </div>
 
-            {/* Pagination */}
-            <div className="flex justify-end items-center gap-2 mt-6">
-              <Button
-                variant="outline"
-                className="px-3 py-1 h-auto"
-                disabled={!hasPrevPage}
-                onClick={() => handlePageChange(currentPage - 1)}
-              >
-                Previous
-              </Button>
-
-              {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                const pageNum = i + 1;
-                return (
+                {/* Pagination */}
+                <div className="flex justify-end items-center gap-2 mt-6">
                   <Button
-                    key={pageNum}
-                    variant={currentPage === pageNum ? "default" : "outline"}
+                    variant="outline"
                     className="px-3 py-1 h-auto"
-                    onClick={() => handlePageChange(pageNum)}
+                    disabled={!hasPrevPage}
+                    onClick={() => handlePageChange(currentPage - 1)}
                   >
-                    {pageNum}
+                    Previous
                   </Button>
-                );
-              })}
 
-              <Button
-                variant="outline"
-                className="px-3 py-1 h-auto"
-                disabled={!hasNextPage}
-                onClick={() => handlePageChange(currentPage + 1)}
-              >
-                Next
-              </Button>
-            </div>
+                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                    const pageNum = i + 1;
+                    return (
+                      <Button
+                        key={pageNum}
+                        variant={currentPage === pageNum ? "default" : "outline"}
+                        className="px-3 py-1 h-auto"
+                        onClick={() => handlePageChange(pageNum)}
+                      >
+                        {pageNum}
+                      </Button>
+                    );
+                  })}
+
+                  <Button
+                    variant="outline"
+                    className="px-3 py-1 h-auto"
+                    disabled={!hasNextPage}
+                    onClick={() => handlePageChange(currentPage + 1)}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>

@@ -81,7 +81,7 @@ export const getPropertiesByCategoryId = async (
   }
 
   const response = await axiosInstance.get(
-    `${propertyBaseUrl}/category/${categoryId}`
+    `properties/${categoryId}?sort=-createdAt`
   );
 
   if (!response.data || !response.data.data) {
@@ -92,8 +92,17 @@ export const getPropertiesByCategoryId = async (
 };
 
 export const getPropertyById = async (id: string): Promise<Property> => {
-  const res = await axiosInstance.get(`${propertyBaseUrl}/${id}`);
-  return res.data.doc;
+  try {
+    const res = await axiosInstance.get(`/property/${id}`);
+    
+    if (!res.data || !res.data.data) {
+      throw new Error("No property data found");
+    }
+
+    return res.data.data;
+  } catch (error) {
+    return handleApiError(error);
+  }
 };
 
 const handleApiError = (error: unknown): never => {

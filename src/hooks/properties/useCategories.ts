@@ -21,7 +21,7 @@ export const useCategories = () => {
     queryKey: ["categories"],
     queryFn: async () => {
       const { data } = await axiosInstance.get<CategoriesResponse>(
-        "/categories"
+        "/categories?type=Property"
       );
       console.log("Fetched categories:", data);
       const categories: Category[] = Array.isArray(data.data) ? data.data : [];

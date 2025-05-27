@@ -24,7 +24,11 @@ export interface Property {
   price: number;
   squareArea: string;
   floor: number;
-  category: string | null;
+  category: 
+  | { id: string; name: string }
+  | string 
+  | null;
+
   agentId?: string;
   description: string;
   features: string[];

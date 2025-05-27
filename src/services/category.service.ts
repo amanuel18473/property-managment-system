@@ -36,19 +36,13 @@ export const getAllCategories = async (): Promise<{ data: Category[] }> => {
   try {
     const response = await axiosInstance.get("/categories");
     // Always return the full API response for flexibility
+    console.log("~~~~~~~~~~~~~~~~~~~",response);
     return { data: response.data.data || [] };
   } catch (error) {
     console.error("Error fetching categories:", error);
     return { data: [] };
   }
 };
-
-// export const updateCategory = async (id: string, name: string) => {
-//   console.log("Updating category:", { id, name });
-//   const response = await axiosInstance.patch(`/categoris/${id}`, { name });
-//   console.log("Category updated:", response.data);
-//   return response.data;
-// };
 
 // Update updateCategory to send 'subcategories' as an array of strings for Machinery
 export const updateCategory = async (id: string, name: string, type: string, subCategories?: string[]) => {

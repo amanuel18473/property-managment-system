@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import ImageWithFallback from "./shared/image-with-fallback";
 import Link from "next/link";
 import { Property } from "../types/property.type";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import useEmblaCarousel from "embla-carousel-react";
+import clsx from "clsx";
 
 interface PropertyCardProps {
   item: Property;
@@ -15,23 +18,39 @@ export default function PropertyCard({
   item,
   variant = "grid",
 }: PropertyCardProps) {
-  // Sanitize images: only allow valid URLs or paths, fallback to placeholder
-  const images = Array.isArray(item.images) && item.images.length > 0
-    ? item.images.map(img => img || "/placeholder.jpg").filter(
-        (img) =>
-          typeof img === "string" &&
-          img.trim() !== "" &&
-          (img.startsWith("/") || img.startsWith("http"))
-      )
-    : ["/placeholder.jpg"];
-  if (images.length === 0) images.push("/placeholder.jpg");
-
-  const categoryName = item.category?.name || "Unknown";
-
   const [isBookmarked, setIsBookmarked] = useState(false);
+  const [emblaRef, emblaApi] = useEmblaCarousel({ 
+    loop: true,
+    align: 'center',
+    slidesToScroll: 1,
+    containScroll: 'trimSnaps'
+  });
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
+
+  // Ensure imageUrls is always an array
+  const images = Array.isArray(item.imageUrls) ? item.imageUrls : ["/placeholder.jpg"];
+  const hasMultipleImages = images.length > 1;
+
+  const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
+  const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setSelectedIndex(emblaApi.selectedScrollSnap());
+    setCanScrollPrev(emblaApi.canScrollPrev());
+    setCanScrollNext(emblaApi.canScrollNext());
+  }, [emblaApi]);
 
   useEffect(() => {
-    // Check bookmark status when component mounts
+    if (!emblaApi) return;
+    emblaApi.on("select", onSelect);
+    onSelect();
+  }, [emblaApi, onSelect]);
+
+  // Bookmark functionality
+  useEffect(() => {
     const bookmarks = JSON.parse(
       localStorage?.getItem("bookmarkedProperties") || "[]"
     );
@@ -45,7 +64,6 @@ export default function PropertyCard({
     );
 
     if (isBookmarked) {
-      // Remove from bookmarks
       const updatedBookmarks = bookmarks.filter(
         (id: string | number) => id !== item.id
       );
@@ -54,44 +72,114 @@ export default function PropertyCard({
         JSON.stringify(updatedBookmarks)
       );
     } else {
-      // Add to bookmarks
       bookmarks.push(item.id);
       localStorage.setItem("bookmarkedProperties", JSON.stringify(bookmarks));
     }
     setIsBookmarked(!isBookmarked);
   };
 
+  const categoryName = item.category?.name || "Unknown";
+
   return (
     <Card
       className={`${variant === "list" ? "flex-none w-[300px]" : ""
         } rounded-xl shadow-md overflow-hidden bg-white transition-shadow hover:shadow-lg p-0 cursor-pointer`}
     >
-      <div className="relative h-[300px] overflow-hidden">
-        <div className="absolute inset-0">
-          <ImageWithFallback
-            src={images[0]}
-            alt={item.name}
-            fill
-            className="object-cover"
-            fallbackSrc="/placeholder.jpg"
-          />
+      <div className="relative h-[300px] overflow-hidden group">
+        <div className="overflow-hidden" ref={emblaRef}>
+          <div className="flex">
+            {images.map((img, index) => (
+              <div key={index} className="relative flex-[0_0_100%] min-w-0">
+                <div className="relative h-[300px] w-full">
+                  <ImageWithFallback
+                    src={img}
+                    alt={`${item.name} - Image ${index + 1}`}
+                    fill
+                    className="object-cover"
+                    fallbackSrc="/placeholder.jpg"
+                    priority={index === 0}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
+
+        {/* Navigation Buttons */}
+        {hasMultipleImages && (
+          <div className="absolute inset-0 flex items-center justify-between p-2">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                scrollPrev();
+              }}
+              disabled={!canScrollPrev}
+              className={clsx(
+                "p-2 rounded-full bg-white/70 hover:bg-white text-black shadow transition-all opacity-0 group-hover:opacity-100",
+                !canScrollPrev && "opacity-50 cursor-not-allowed"
+              )}
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                scrollNext();
+              }}
+              disabled={!canScrollNext}
+              className={clsx(
+                "p-2 rounded-full bg-white/70 hover:bg-white text-black shadow transition-all opacity-0 group-hover:opacity-100",
+                !canScrollNext && "opacity-50 cursor-not-allowed"
+              )}
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {/* Dots Indicator */}
+        {hasMultipleImages && (
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
+            {images.map((_, index) => (
+              <button
+                key={index}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  emblaApi?.scrollTo(index);
+                }}
+                className={clsx(
+                  "w-2 h-2 rounded-full transition-all",
+                  selectedIndex === index 
+                    ? "bg-white scale-125" 
+                    : "bg-white/50 hover:bg-white/75"
+                )}
+                aria-label={`Go to slide ${index + 1}`}
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Status Badge */}
         <span
-          className={`absolute top-2 left-2 px-2 py-1 text-xs font-semibold rounded-md text-white ${item.status === "sell" ? "bg-[#00157F]" : "bg-orange-500"
-            }`}
+          className={`absolute top-2 left-2 px-2 py-1 text-xs font-semibold rounded-md text-white ${
+            item.status === "sell" ? "bg-[#00157F]" : "bg-orange-500"
+          }`}
         >
           {item.status.toUpperCase()}
         </span>
 
+        {/* Bookmark Button */}
         <button
           className="absolute top-2 right-2 p-2 bg-white/80 rounded-full hover:bg-white transition-colors"
           onClick={handleBookmark}
         >
           <svg
-            className={`w-4 h-4 ${isBookmarked
+            className={`w-4 h-4 ${
+              isBookmarked
                 ? "text-orange-500 fill-current"
                 : "text-gray-400 fill-current hover:text-orange-500"
-              } transition-colors`}
+            } transition-colors`}
             viewBox="0 0 24 24"
             xmlns="http://www.w3.org/2000/svg"
           >
