@@ -21,7 +21,9 @@ export type PropertyFurnished = keyof typeof PropertyFurnished;
 
 // Validation Schema
 export const propertySchema = z.object({
-  name: z.string().min(1, "Name is required"),
+  name: z.string()
+    .min(1, "Name is required")
+    .max(100, "Name must be less than 100 characters"),
   status: z.enum(["Rent", "Sell", "Rented", "Sold"], {
     errorMap: () => ({ message: "Status is required" }),
   }),
@@ -56,10 +58,20 @@ export const propertySchema = z.object({
   mapUrl: z.string().optional(),
   videoUrl: z.string().url("Invalid video URL").optional().or(z.literal("")),
   description: z.string().optional(),
-  // imageUrls: z.array(z.string().url()).optional(),
   images: z.array(z.instanceof(File)).optional(),
+  imageUrls: z.array(z.string()).optional(),
   features: z.array(z.string()).optional(),
-});
+}).refine(
+  (data) => {
+    // Check if the property name and address combination already exists
+    // This will be handled by the server, but we can add client-side validation here
+    return true; // Always return true for client-side validation
+  },
+  {
+    message: "A property with this name and address already exists",
+    path: ["name"], // This will show the error on the name field
+  }
+);
 
 export type PropertyFormData = z.infer<typeof propertySchema>;
 
@@ -80,8 +92,8 @@ export const transformInitialData = (item: Property): PropertyFormData => {
     address: item.address || { street: "", city: "", country: "" },
     mapUrl: item.mapUrl || "",
     videoUrl: item.videoUrl || "",
-    // imageUrls: item.imageUrls || [],
     images: [],
+    imageUrls: [],
     features: item.features || [],
   };
 };

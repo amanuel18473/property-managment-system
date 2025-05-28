@@ -215,8 +215,8 @@ export default function PropertyCard({
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 text-xs text-gray-700">
             <span className="flex items-center gap-1">
-              📐 {item.area}
-              {typeof item.area === "number" ? " sq.m" : ""}
+              📐 {item.squareArea} sq.m
+              {typeof item.squareArea === "number" ? " sq.m" : ""}
             </span> 
               <>
                 <span className="flex items-center gap-1">🛏 {item.rooms?.bathRooms}</span>
@@ -228,7 +228,7 @@ export default function PropertyCard({
           <div className="pt-1">
             <Link
               className="text-xs px-3 py-1 text-primary-yellow border border-primary-yellow rounded-full shadow hover:bg-primary-yellow hover:text-white transition-all"
-              href={`/property/${item._id}`}
+              href={`/property/${item.id}`}
             >
               Details
             </Link>

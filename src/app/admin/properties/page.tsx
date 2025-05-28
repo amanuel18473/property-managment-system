@@ -24,27 +24,27 @@ import {
 import { toast } from "sonner";
 import ErrorState from "@/components/shared/error-state";
 import { isAxiosError } from "axios";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
-function getApiErrorMessage(error: unknown): string {
-  if (typeof error === "string") return error;
-  if (error && typeof error === "object") {
-    if (
-      "response" in error &&
-      error.response &&
-      typeof error.response === "object" &&
-      "data" in error.response &&
-      error.response.data &&
-      typeof error.response.data === "object" &&
-      "message" in error.response.data &&
-      typeof error.response.data.message === "string"
-    ) {
-      return error.response.data.message;
+function getHumanReadableErrorMessage(error: unknown): string {
+  if (isAxiosError(error)) {
+    const serverMessage = error.response?.data?.message;
+    if (serverMessage) {
+      // Convert server messages to more human-readable format
+      const messageMap: Record<string, string> = {
+        "Property not found": "The property you're looking for doesn't exist.",
+        "Invalid property data": "The property information provided is invalid.",
+        "Unauthorized access": "You don't have permission to perform this action.",
+        "Server error": "Something went wrong on our end. Please try again later.",
+      };
+      return messageMap[serverMessage] || serverMessage;
     }
-    if ("message" in error && typeof error.message === "string") {
-      return error.message;
-    }
+    return "Unable to connect to the server. Please check your internet connection.";
   }
-  return "An unexpected error occurred.";
+  if (error instanceof Error) {
+    return error.message;
+  }
+  return "An unexpected error occurred. Please try again.";
 }
 
 export default function PropertiesPage() {
@@ -58,7 +58,7 @@ export default function PropertiesPage() {
     data: propertiesResponse,
     isLoading,
     error,
-    refetch: refechProperty,
+    refetch: refetchProperty,
   } = useProperties({
     page: currentPage,
     limit,
@@ -74,11 +74,6 @@ export default function PropertiesPage() {
   const [editingProperty, setEditingProperty] = useState<Property | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  // Pagination info
-  // const totalPages = propertiesResponse?.pagination?.totalPages || 1;
-  // const totalItems = propertiesResponse?.pagination?.total || 0;
-  // const properties = propertiesResponse?.data || [];
-
   const handleEditProperty = (property: Property) => {
     setEditingProperty(property);
     setIsDialogOpen(true);
@@ -86,40 +81,14 @@ export default function PropertiesPage() {
 
   const handleDeleteProperty = async (deletePropertyId: string) => {
     try {
-      const res = await deleteProperty(deletePropertyId);
-
-      if (res.code === 200) {
-        toast.success("Deleted Successfully", {
-          description:
-            res.message || "The machinery has been removed from your list.",
-        });
-        refechProperty();
-      } else {
-        toast.error("Unexpected Server Response", {
-          description: res.message || "Please try again later.",
-        });
-      }
-    } catch (error: unknown) {
-      console.error("Delete property error:", error);
-
-      if (isAxiosError(error)) {
-        const errorMessage =
-          error.response?.data?.message ||
-          error.message ||
-          "An unexpected error occurred while deleting the property.";
-
-        toast.error("Deletion Failed", {
-          description: errorMessage,
-        });
-      } else if (error instanceof Error) {
-        toast.error("Something Went Wrong", {
-          description: error.message,
-        });
-      } else {
-        toast.error("Unknown Error", {
-          description: "Failed to delete property. Please try again.",
-        });
-      }
+      await deleteProperty(deletePropertyId);
+      toast.success("Property deleted successfully");
+      refetchProperty();
+    } catch (error) {
+      const errorMessage = getHumanReadableErrorMessage(error);
+      toast.error("Failed to delete property", {
+        description: errorMessage,
+      });
     } finally {
       setDeletePropertyId(null);
     }
@@ -132,9 +101,25 @@ export default function PropertiesPage() {
     setCurrentPage(1);
   };
 
-  if (isLoading) return <div className="p-6">Loading properties...</div>;
-  if (error)
-    return <ErrorState message={error.message} onRetry={refechProperty} />;
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <LoadingSpinner 
+          title="Loading Properties" 
+          message="Please wait while we fetch your property listings"
+        />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <ErrorState 
+        message={getHumanReadableErrorMessage(error)} 
+        onRetry={refetchProperty} 
+      />
+    );
+  }
 
   return (
     <main className="p-6 space-y-6">
@@ -157,7 +142,7 @@ export default function PropertiesPage() {
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         initialData={editingProperty}
-        onSuccess={() => refechProperty()}
+        onSuccess={() => refetchProperty()}
       />
 
       <AlertDialog
@@ -207,109 +192,6 @@ export default function PropertiesPage() {
         statuses={[]}
         clearAllFilters={clearAllFilters}
       />
-
-      {/* Pagination */}
-      {
-        // propertiesResponse?.pagination && (
-        // <div className="mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
-        //   {/* Items per page selector */}
-        //   <div className="flex items-center gap-2">
-        //     <span className="text-sm text-gray-600">Items per page:</span>
-        //     <Select
-        //       value={limit.toString()}
-        //       onValueChange={(val) => {
-        //         setLimit(Number(val));
-        //         setCurrentPage(1);
-        //       }}
-        //       disabled={
-        //         isCreatingProperty || isUpdatingProperty || isDeletingProperty
-        //       }
-        //     >
-        //       <SelectTrigger className="w-[100px]">
-        //         <SelectValue />
-        //       </SelectTrigger>
-        //       <SelectContent>
-        //         {[10, 20, 50, 100].map((val) => (
-        //           <SelectItem key={val} value={val.toString()}>
-        //             {val}
-        //           </SelectItem>
-        //         ))}
-        //       </SelectContent>
-        //     </Select>
-        //     <span className="text-sm text-gray-600">
-        //       Showing {(currentPage - 1) * limit + 1} to{" "}
-        //       {Math.min(currentPage * limit, totalItems)} of {totalItems} items
-        //     </span>
-        //   </div>
-        //   {/* Page Navigation */}
-        //   <div className="flex items-center gap-2">
-        //     <Button
-        //       variant="outline"
-        //       size="icon"
-        //       disabled={
-        //         !propertiesResponse.pagination.hasPrevPage ||
-        //         isCreatingProperty ||
-        //         isUpdatingProperty ||
-        //         isDeletingProperty
-        //       }
-        //       onClick={() => setCurrentPage(currentPage - 1)}
-        //     >
-        //       <ChevronLeft className="h-4 w-4" />
-        //     </Button>
-        //     {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-        //       const pageNum = i + 1;
-        //       return (
-        //         <Button
-        //           key={pageNum}
-        //           variant={currentPage === pageNum ? "default" : "outline"}
-        //           size="icon"
-        //           onClick={() => setCurrentPage(pageNum)}
-        //           className="w-8 h-8"
-        //           disabled={
-        //             isCreatingProperty ||
-        //             isUpdatingProperty ||
-        //             isDeletingProperty
-        //           }
-        //         >
-        //           {pageNum}
-        //         </Button>
-        //       );
-        //     })}
-        //     {totalPages > 5 && (
-        //       <>
-        //         <span className="px-2">...</span>
-        //         <Button
-        //           variant="outline"
-        //           size="icon"
-        //           onClick={() => setCurrentPage(totalPages)}
-        //           className="w-8 h-8"
-        //           disabled={
-        //             isCreatingProperty ||
-        //             isUpdatingProperty ||
-        //             isDeletingProperty
-        //           }
-        //         >
-        //           {totalPages}
-        //         </Button>
-        //       </>
-        //     )}
-        //     <Button
-        //       variant="outline"
-        //       size="icon"
-        //       disabled={
-        //         !propertiesResponse.pagination.hasNextPage ||
-        //         isCreatingProperty ||
-        //         isUpdatingProperty ||
-        //         isDeletingProperty
-        //       }
-        //       onClick={() => setCurrentPage(currentPage + 1)}
-        //     >
-        //       <ChevronRight className="h-4 w-4" />
-        //     </Button>
-        //   </div>
-        // </div>
-        // )
-      }
     </main>
   );
 }
