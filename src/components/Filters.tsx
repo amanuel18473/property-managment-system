@@ -38,8 +38,8 @@ const features = [
 ];
 
 type FiltersProps = {
-  selectedAction: "sell" | "rent";
-  setSelectedAction: (action: "sell" | "rent") => void;
+  selectedAction: "Sell" | "Rent";
+  setSelectedAction: (action: "Sell" | "Rent") => void;
 };
 
 // type Feature = {
@@ -102,7 +102,7 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
           {["sell", "rent"].map((action) => (
             <Button
               key={action}
-              onClick={() => setSelectedAction(action as "sell" | "rent")}
+              onClick={() => setSelectedAction(action as "Sell" | "Rent")}
               className={`w-1/2 px-6 py-1 text-sm rounded-md ${
                 selectedAction === action
                   ? "bg-primary-yellow text-white hover:bg-primary-yellow"
@@ -146,7 +146,7 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
         </div> */}
 
         {/* Price Range Inputs */}
-        <div>
+        {/* <div>
           <label className="block text-sm font-medium mb-2">Price Range</label>
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -176,7 +176,7 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
         {/* Rooms - Bedrooms & Bathrooms */}
         <div className="space-y-4">
@@ -212,7 +212,7 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
         </div>
 
         {/* Furnished Type Checkboxes */}
-        {selectedAction === "rent" && ( <div>
+        {/* {selectedAction === "rent" && ( <div>
           <label className="block text-sm font-medium mb-2">Furnished Type</label>
           <div className="space-y-2 text-sm text-black">
             {["Furnished", "Semi Furnished", "Not Furnished"].map((type) => (
@@ -223,8 +223,8 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
           </label>
               </div>
             ))}
-          </div>
-        </div>)}
+          </div> */}
+        {/* </div>)} */}
         {/* <div>
           <label className="block text-sm font-medium mb-2">Features</label>
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 gap-1.5">

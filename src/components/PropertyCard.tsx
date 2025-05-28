@@ -28,6 +28,7 @@ export default function PropertyCard({
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
+  const [loadedImages, setLoadedImages] = useState<Set<number>>(new Set());
 
   // Ensure imageUrls is always an array
   const images = Array.isArray(item.imageUrls) ? item.imageUrls : ["/placeholder.jpg"];
@@ -80,6 +81,11 @@ export default function PropertyCard({
 
   const categoryName = item.category?.name || "Unknown";
 
+  // Handle image load
+  const handleImageLoad = (index: number) => {
+    setLoadedImages(prev => new Set([...prev, index]));
+  };
+
   return (
     <Card
       className={`${variant === "list" ? "flex-none w-[300px]" : ""
@@ -95,10 +101,17 @@ export default function PropertyCard({
                     src={img}
                     alt={`${item.name} - Image ${index + 1}`}
                     fill
-                    className="object-cover"
+                    className={`object-cover transition-opacity duration-300 ${
+                      loadedImages.has(index) ? 'opacity-100' : 'opacity-0'
+                    }`}
                     fallbackSrc="/placeholder.jpg"
                     priority={index === 0}
+                    loading={index === 0 ? "eager" : "lazy"}
+                    onLoad={() => handleImageLoad(index)}
                   />
+                  {!loadedImages.has(index) && (
+                    <div className="absolute inset-0 bg-gray-200 animate-pulse" />
+                  )}
                 </div>
               </div>
             ))}
@@ -163,7 +176,7 @@ export default function PropertyCard({
         {/* Status Badge */}
         <span
           className={`absolute top-2 left-2 px-2 py-1 text-xs font-semibold rounded-md text-white ${
-            item.status === "sell" ? "bg-[#00157F]" : "bg-orange-500"
+            item.status === "Sell" ? "bg-[#00157F]" : "bg-orange-500"
           }`}
         >
           {item.status.toUpperCase()}

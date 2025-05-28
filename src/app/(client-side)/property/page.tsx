@@ -11,6 +11,9 @@ import Navbar from "@/components/Navbar";
 import NoResults from "@/components/NoResults";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useProperties } from "@/hooks/properties/useProperties";
+import CategoryFilterSkeleton from "@/components/skeletons/CategoryFilterSkeleton";
+import FiltersSkeleton from "@/components/skeletons/FiltersSkeleton";
+import GridSkeleton from "@/components/skeletons/GridSkeleton";
 
 export default function PropertyPage() {
   const [limit] = useState(20);
@@ -18,6 +21,31 @@ export default function PropertyPage() {
   const [search] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedAction, setSelectedAction] = useState<"sell" | "rent">("sell");
+
+  // Add scroll restoration
+  useEffect(() => {
+    // Save scroll position before unload
+    const handleBeforeUnload = () => {
+      sessionStorage.setItem('propertyPageScroll', window.scrollY.toString());
+    };
+
+    // Restore scroll position after load
+    const handleLoad = () => {
+      const scrollPosition = sessionStorage.getItem('propertyPageScroll');
+      if (scrollPosition) {
+        window.scrollTo(0, parseInt(scrollPosition));
+        sessionStorage.removeItem('propertyPageScroll');
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('load', handleLoad);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('load', handleLoad);
+    };
+  }, []);
 
   const {
     data: propertiesResponse,
@@ -52,21 +80,37 @@ export default function PropertyPage() {
     return (
       <main className="space-y-8 bg-gray-50 min-h-screen">
         <Navbar />
-        <div className="container mx-auto p-4 space-y-4">
-          {Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="flex gap-4">
-              <Skeleton className="h-[200px] w-[300px]" />
-              <div className="space-y-2 flex-1">
-                <Skeleton className="h-4 w-[250px]" />
-                <Skeleton className="h-4 w-[200px]" />
-                <Skeleton className="h-4 w-[150px]" />
-              </div>
+        <div className="lg:pl-10">
+          {/* Mobile Sidebar */}
+          <div className="lg:hidden px-4 pt-4">
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="outline" size="icon">
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-80 space-y-6 p-4">
+                <CategoryFilterSkeleton />
+                <FiltersSkeleton />
+              </SheetContent>
+            </Sheet>
+          </div>
+
+          <div className="flex gap-8 pb-10">
+            <aside className="w-80 hidden lg:block sticky top-6 self-start h-[calc(100vh-3rem)] overflow-y-auto pr-2 space-y-6">
+              <CategoryFilterSkeleton />
+              <FiltersSkeleton />
+            </aside>
+
+            <div className="flex-1 space-y-8">
+              <GridSkeleton />
             </div>
-          ))}
+          </div>
         </div>
       </main>
     );
   }
+  
 
   if (isError) {
     return (

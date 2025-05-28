@@ -54,7 +54,7 @@ export const ItemDetailOverview = ({
             <p className="text-sm text-gray-600">
               {address}, {city},
             </p>
-            <span className="text-sm text-gray-600">{area}</span>
+            <span className="text-sm text-gray-600">{area} square.m</span>
           </div>
           <button className="ml-0 px-4 py-2 bg-primary-yellow text-white rounded hover:bg-yellow-700 transition w-40">
             Book Now
@@ -76,7 +76,7 @@ export const ItemDetailOverview = ({
             </div>
             <span className="text-sm text-gray-500">({views} views)</span>
           </div>
-          <p className="text-xl font-bold text-yellow-500">{price}</p>
+          <p className="text-xl font-bold text-yellow-500">{price} ETB</p>
 
           {/* Action Buttons Row */}
           <div className="flex items-center gap-2">
