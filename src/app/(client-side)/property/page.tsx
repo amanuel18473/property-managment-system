@@ -14,9 +14,12 @@ import { useProperties } from "@/hooks/properties/useProperties";
 import CategoryFilterSkeleton from "@/components/skeletons/CategoryFilterSkeleton";
 import FiltersSkeleton from "@/components/skeletons/FiltersSkeleton";
 import GridSkeleton from "@/components/skeletons/GridSkeleton";
+import { Card } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import ImageWithFallback from "@/components/shared/image-with-fallback";
 
 export default function PropertyPage() {
-  const [limit] = useState(20);
+  const [limit] = useState(12);
   const [currentPage, setCurrentPage] = useState(1);
   const [search] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
@@ -58,7 +61,7 @@ export default function PropertyPage() {
     limit,
     search,
     category: selectedCategory || null,
-    status: selectedAction === "sell" ? "Sell" : "Rent",
+    status: selectedCategory ? (selectedAction === "sell" ? "Sell" : "Rent") : null,
   });
 
   const totalResults = propertiesResponse?.result || 0;
@@ -74,11 +77,15 @@ export default function PropertyPage() {
   const handleCategorySelect = (categoryId: string) => {
     setSelectedCategory(categoryId);
     setCurrentPage(1); // Reset to first page when changing category
+    // Reset action to default when clearing category
+    if (!categoryId) {
+      setSelectedAction("sell");
+    }
   };
 
   if (isLoading) {
     return (
-      <main className="space-y-8 bg-gray-50 min-h-screen">
+      <main className="space-y-2 bg-gray-50 min-h-screen">
         <Navbar />
         <div className="lg:pl-10">
           {/* Mobile Sidebar */}
@@ -89,14 +96,17 @@ export default function PropertyPage() {
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-80 space-y-6 p-4">
+              <SheetContent
+                side="left"
+                className="w-80 max-h-screen overflow-y-auto space-y-6 p-4 pt-6"
+              >
                 <CategoryFilterSkeleton />
                 <FiltersSkeleton />
               </SheetContent>
             </Sheet>
           </div>
 
-          <div className="flex gap-8 pb-10">
+          <div className="flex gap-8 pb-10 ">
             <aside className="w-80 hidden lg:block sticky top-6 self-start h-[calc(100vh-3rem)] overflow-y-auto pr-2 space-y-6">
               <CategoryFilterSkeleton />
               <FiltersSkeleton />
@@ -110,7 +120,7 @@ export default function PropertyPage() {
       </main>
     );
   }
-  
+
 
   if (isError) {
     return (
@@ -136,9 +146,9 @@ export default function PropertyPage() {
   }
 
   return (
-    <main className="space-y-8 bg-gray-50 min-h-screen">
+    <main className="bg-gray-50 min-h-screen">
       <Navbar />
-      <div className="lg:pl-10">
+      <div className="lg:pl-0">
         {/* Mobile Sidebar */}
         <div className="lg:hidden px-4 pt-4">
           <Sheet>
@@ -152,6 +162,7 @@ export default function PropertyPage() {
                 selectedCategory={selectedCategory}
                 onSelect={handleCategorySelect}
               />
+              <Separator className="my-8" />
               <Filters
                 selectedAction={selectedAction}
                 setSelectedAction={setSelectedAction}
@@ -161,23 +172,39 @@ export default function PropertyPage() {
         </div>
 
         <div className="flex gap-8 pb-10">
-          <aside className="w-80 hidden lg:block sticky top-6 self-start h-[calc(100vh-3rem)] overflow-y-auto pr-2 space-y-6">
-            <CategoryFilter
-              selectedCategory={selectedCategory}
-              onSelect={handleCategorySelect}
-            />
-            <Filters
-              selectedAction={selectedAction}
-              setSelectedAction={setSelectedAction}
-            />
+          <aside className="w-80 hidden lg:block sticky top-20 max-h-[calc(100vh-5rem)] overflow-y-auto pr-2 pt-6">
+            <Card className="space-y-6 p-4">
+              <CategoryFilter
+                selectedCategory={selectedCategory}
+                onSelect={handleCategorySelect}
+              />
+              <Separator className="my-8" />
+              {selectedCategory &&  <Filters
+                selectedAction={selectedAction}
+                setSelectedAction={setSelectedAction}
+              />}
+            </Card>
           </aside>
 
-          <div className="flex-1 space-y-8">
+
+          <div className="flex-1">
             {!properties.length ? (
               <NoResults />
             ) : (
               <>
-                <div className={isFetching ? "opacity-50 pointer-events-none" : ""}>
+                <div className={`space-y-8 flex flex-col ${isFetching ? "opacity-50 pointer-events-none" : ""}`}>
+                  {!selectedCategory && (
+                    <div className="pt-6 px-6 mb-6">
+                      <ImageWithFallback
+                        src="/images/advertisement.jpg"
+                        fallbackSrc="/placeholder.svg"
+                        alt="Property Advertisement"
+                        width={1200}
+                        height={400}
+                        className="w-full h-[400px] object-cover rounded-xl"
+                      />
+                    </div>
+                  )}
                   <Grid items={properties} />
                 </div>
 

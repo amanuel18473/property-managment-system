@@ -34,6 +34,21 @@ export default function PropertyCard({
   const images = Array.isArray(item.imageUrls) ? item.imageUrls : ["/placeholder.jpg"];
   const hasMultipleImages = images.length > 1;
 
+  // Auto-scroll effect
+  useEffect(() => {
+    if (!emblaApi || !hasMultipleImages) return;
+
+    const autoplay = setInterval(() => {
+      if (emblaApi.canScrollNext()) {
+        emblaApi.scrollNext();
+      } else {
+        emblaApi.scrollTo(0);
+      }
+    }, 3000);
+
+    return () => clearInterval(autoplay);
+  }, [emblaApi, hasMultipleImages]);
+
   const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
   const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
 
@@ -85,6 +100,7 @@ export default function PropertyCard({
   const handleImageLoad = (index: number) => {
     setLoadedImages(prev => new Set([...prev, index]));
   };
+
 
   return (
     <Card
@@ -210,6 +226,7 @@ export default function PropertyCard({
 
         <div className="text-sm font-bold text-blue-800 flex items-center gap-1">
           ETB {item.price}
+          {item.status === "Rent" && <span>/Month</span>}
         </div>
          <div className="text-sm font-bold text-blue-800 flex items-center gap-1">
            {categoryName}
@@ -242,8 +259,8 @@ export default function PropertyCard({
             <Link
               className="text-xs px-3 py-1 text-primary-yellow border border-primary-yellow rounded-full shadow hover:bg-primary-yellow hover:text-white transition-all"
               href={`/property/${item.id}`}
-            >
-              Details
+              >
+             View Details
             </Link>
           </div>
         </div>

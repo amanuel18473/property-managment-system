@@ -9,7 +9,7 @@ import { getPropertyById } from "@/services/property-service";
 import NoDataAvailable from "@/components/NoDataAvailable";
 import NavbarDetails from "@/components/details/navbar-details";
 import RelatedList from "@/components/details/RelatedList";
-import { Skeleton } from "@/components/ui/skeleton";
+import { PropertyDetailSkeleton } from "@/components/skeletons/PropertyDetailSkeleton";
 import { useEffect, useState } from "react";
 import { Property } from "@/types/property.type";
 import { console } from "inspector";
@@ -22,7 +22,6 @@ export default function PropertyDetailPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    
     const fetchProperty = async () => {
       if (!id) return;
       
@@ -43,24 +42,7 @@ export default function PropertyDetailPage() {
   }, [id]);
 
   if (isLoading) {
-    return (
-      <div className="container mx-auto py-0 space-y-0 bg-gray-50">
-        <NavbarDetails />
-        <div className="space-y-4">
-          <Skeleton className="h-[400px] w-full" />
-          <div className="px-10 mx-auto flex gap-6">
-            <div className="w-3/4 space-y-4">
-              <Skeleton className="h-8 w-1/3" />
-              <Skeleton className="h-4 w-2/3" />
-              <Skeleton className="h-4 w-1/2" />
-            </div>
-            <div className="w-1/4">
-              <Skeleton className="h-[200px] w-full" />
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+    return <PropertyDetailSkeleton />;
   }
 
   if (error || !property) {
@@ -84,6 +66,7 @@ export default function PropertyDetailPage() {
       <NavbarDetails />
       <ItemDetailImageOverview images={property.imageUrls || []} />
       <ItemDetailOverview
+      status={property.status}
         address={property.address?.street || ""}
         city={property.address?.city || ""}
         area={property.squareArea}
@@ -97,7 +80,7 @@ export default function PropertyDetailPage() {
           <ItemDetailTabs item={property} />
         </div>
         <div className="w-1/4">
-          {/* <ContactAgent agent={property.agency} /> */}
+          <ContactAgent agent={property.agency} />
         </div>
       </div>
       <div className="w-full pt-4">

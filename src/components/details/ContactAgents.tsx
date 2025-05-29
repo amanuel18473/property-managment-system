@@ -4,16 +4,23 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Property } from "@/types/property.type";
 
-// Accepts agency object from property, maps to agent fields for display
-export const ContactAgent = ({ agent }: { agent: Property["agency"] | undefined }) => {
-  if (!agent) return null; // Prevent error if agent is null or undefined
-  // Map backend agency to agent fields
-  const name = agent.name || "";
-  const email = agent.contact?.email || "Not Provided";
-  const phone = agent.contact?.phone || "Not Provided";
-  // No profilePicture or role in agency type, use defaults
+// Accepts agent object from property
+export const ContactAgent = ({ agent }: { agent: any | undefined }) => {
+  // Default values when agent is null
+  const defaultAgent = {
+    name: "Trust Property",
+    email: "trust@gmail.com",
+    phone: "+251912345677",
+    profilePicture: "/images/default-avatar.png",
+    role: "Sale Officer"
+  };
+
+  // Use agent data if available, otherwise use defaults
+  const name = agent?.name || defaultAgent.name;
+  const email = agent?.contact?.email || defaultAgent.email;
+  const phone = agent?.contact?.phone || defaultAgent.phone;
   const profilePicture = "/images/default-avatar.png";
-  const role = "Sale Officer";
+  const role = defaultAgent.role;
 
   return (
     <Card className="max-w-md mt-8">

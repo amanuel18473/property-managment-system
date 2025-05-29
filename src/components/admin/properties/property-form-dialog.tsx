@@ -40,6 +40,7 @@ import {
   useCreateProperty,
   useUpdateProperty,
 } from "@/hooks/properties/useProperties";
+import { ETHIOPIAN_CITIES } from "@/lib/constants/ethiopian-cities";
 
 interface PropertyFormDialogProps {
   initialData?: Property | null;
@@ -57,9 +58,13 @@ const defaultPropertyData: PropertyFormData = {
   rooms: { bedRooms: 0, bathRooms: 0 },
   squareArea: "",
   category: "",
-  agentId: "",
+  agentId: "", 
   description: "",
-  address: { street: "", city: "", country: "" },
+  address: { 
+    street: "", 
+    city: "", 
+    country: "Ethiopia" 
+  },
   mapUrl: "",
   videoUrl: "",
   images: [],
@@ -211,7 +216,11 @@ export function PropertyFormDialog({
       const formData = {
         ...data,
         category: selectedCategory._id || selectedCategory.id,
-        features: features, // Use the normalized features array
+        features: features,
+        address: {
+          ...data.address,
+          country: "Ethiopia", // Always set to Ethiopia
+        },
       };
 
       if (initialData) {
@@ -221,7 +230,6 @@ export function PropertyFormDialog({
           imageUrls: imageState.existingUrls,
           images: imageState.newFiles,
         };
-        console.log("Updating property with data:", updateData);
         await updateProperty({
           id: initialData.id,
           data: updateData,
@@ -233,7 +241,6 @@ export function PropertyFormDialog({
           ...formData,
           images: imageState.newFiles,
         };
-        console.log("Creating property with data:", createData);
         await createProperty(createData);
         toast.success("Property created successfully");
       }
@@ -427,18 +434,54 @@ export function PropertyFormDialog({
               error={errors.address?.street?.message}
               placeholder="Enter street"
             />
-            <FormInput
-              label="City"
-              {...register("address.city")}
-              error={errors.address?.city?.message}
-              placeholder="Enter city"
-            />
-            <FormInput
-              label="Country"
-              {...register("address.country")}
-              error={errors.address?.country?.message}
-              placeholder="Enter country"
-            />
+            
+            <div className="space-y-1">
+              <Label>City</Label>
+              <Controller
+                control={control}
+                name="address.city"
+                render={({ field }) => (
+                  <Select 
+                    onValueChange={field.onChange} 
+                    value={field.value}
+                    defaultValue=""
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select city" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {ETHIOPIAN_CITIES.map((city) => (
+                        <SelectItem key={city} value={city}>
+                          {city}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              {errors.address?.city && (
+                <span className="text-sm text-red-500">
+                  {errors.address.city.message}
+                </span>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <Label>Country</Label>
+              <Controller
+                control={control}
+                name="address.country"
+                defaultValue="Ethiopia"
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    value="Ethiopia"
+                    disabled
+                    className="bg-gray-100"
+                  />
+                )}
+              />
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1 ">

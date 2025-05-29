@@ -8,6 +8,7 @@ export const ItemDetailOverview = ({
   address,
   city,
   area,
+  status,
 }: {
   title: string;
   price: string;
@@ -16,6 +17,7 @@ export const ItemDetailOverview = ({
   address: string;
   city: string;
   area?: string;
+  status?:String;
 }) => (
   <div className="px-10 mx-auto">
     <Card className="px-8 py-2 rounded-[20px] shadow flex justify-between items-between w-full bg-white">
@@ -24,8 +26,8 @@ export const ItemDetailOverview = ({
           {/* Left side content */}
           <div className="flex items-center gap-1">
             <h1 className="text-lg font-medium text-gray-800">{title}</h1>
-            <span className="bg-blue-600 text-white text-xs px-2 py-1 rounded">
-              For Sale
+            <span className="bg-primary-yellow text-white text-xs px-2 py-1 rounded">
+              For {status}
             </span>
             {/* <span className="text-sm text-gray-500">
               Last Updated: 2 days ago
@@ -63,7 +65,7 @@ export const ItemDetailOverview = ({
 
         {/* Right side content */}
         <div className="flex flex-col items-end gap-2">
-          <div className="flex items-center gap-2">
+          {/* <div className="flex items-center gap-2">
             <div className="flex items-center">
               <svg
                 className="w-4 h-4 text-yellow-400"
@@ -75,7 +77,7 @@ export const ItemDetailOverview = ({
               <span className="text-sm text-gray-600 ml-1">{rating}</span>
             </div>
             <span className="text-sm text-gray-500">({views} views)</span>
-          </div>
+          </div> */}
           <p className="text-xl font-bold text-yellow-500">{price} ETB</p>
 
           {/* Action Buttons Row */}

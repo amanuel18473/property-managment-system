@@ -94,7 +94,6 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
   ]
 
   return (
-    <Card className="shadow-md rounded-xl shadow-sm">
       <CardContent className="pt-0 space-y-5">
         {/* Buy / Rent Toggle */}
         <CardContent>
@@ -288,6 +287,5 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
           </div>
         </div> */}
       </CardContent>
-    </Card>
   );
 }

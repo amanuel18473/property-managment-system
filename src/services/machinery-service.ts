@@ -1,3 +1,4 @@
+import axiosInstance from "@/lib/axios-instance";
 import { MachineryFormData } from "@/lib/validation/machinery-validation";
 import {
   MachineryResponse,
@@ -9,14 +10,14 @@ import axios from "axios";
 
 // ** ==== fetch all machineries ==== */
 
-export const axiosMachinery = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_MACHINERY,
-  withCredentials: true,
-  headers: {
-    "Content-Type": "application/json",
-    Accept: "application/json",
-  },
-});
+// export const axiosInstance = axios.create({
+//   baseURL: process.env.NEXT_PUBLIC_API_MACHINERY,
+//   withCredentials: true,
+//   headers: {
+//     "Content-Type": "application/json",
+//     Accept: "application/json",
+//   },
+// });
 
 type MachineryFilters = Partial<Record<SearchFiltersParam, string>>;
 
@@ -57,7 +58,7 @@ export const getAllMachinery = async ({
     )
   );
 
-  const res = await axiosMachinery.get(url, {
+  const res = await axiosInstance.get(url, {
     params,
   });
 
@@ -69,7 +70,7 @@ export const getAllMachinery = async ({
 export const getMachineryById = async (
   id: string
 ): Promise<MachineryResponseById> => {
-  const res = await axiosMachinery.get(`/machinery/${id}`);
+  const res = await axiosInstance.get(`/machinery/${id}`);
   return res.data;
 };
 
@@ -128,7 +129,7 @@ export const deleteMachinery = async ({
 }: {
   id: string;
 }): Promise<void> => {
-  const res = await axiosMachinery.delete(`/machinery/${id}`);
+  const res = await axiosInstance.delete(`/machinery/${id}`);
   return res.data;
 };
 

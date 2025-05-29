@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Property } from "@/types/property.type";
+import { ETHIOPIAN_CITIES } from "@/lib/constants/ethiopian-cities";
 
 // Enums
 export const PropertyStatus = {
@@ -18,6 +19,8 @@ export const PropertyFurnished = {
 // Types from enums
 export type PropertyStatus = keyof typeof PropertyStatus;
 export type PropertyFurnished = keyof typeof PropertyFurnished;
+
+// Add this at the top of the file with other imports
 
 // Validation Schema
 export const propertySchema = z.object({
@@ -50,9 +53,11 @@ export const propertySchema = z.object({
   }),
 
   address: z.object({
-    street: z.string().min(1, "Street is required"),
+    street: z.string()
+      .min(1, "Street is required")
+      .max(100, "Street must be less than 100 characters"),
     city: z.string().min(1, "City is required"),
-    country: z.string().min(1, "Country is required"),
+    country: z.string().default("Ethiopia"),
   }),
 
   mapUrl: z.string().optional(),
@@ -89,7 +94,11 @@ export const transformInitialData = (item: Property): PropertyFormData => {
     category: typeof item.category === 'string' ? item.category : item.category?.name || "",
     agentId: item.agentId || "",
     description: item.description || "",
-    address: item.address || { street: "", city: "", country: "" },
+    address: {
+      street: item.address?.street || "",
+      city: item.address?.city || "",
+      country: "Ethiopia", // Always set to Ethiopia
+    },
     mapUrl: item.mapUrl || "",
     videoUrl: item.videoUrl || "",
     images: [],

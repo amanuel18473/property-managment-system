@@ -3,6 +3,7 @@
 import PropertyCard from "../PropertyCard";
 import { Property } from "@/types/property.type";
 import { usePropertiesByCategory } from "@/hooks/properties/useProperties";
+import RelatedListSkeleton from "../skeletons/RelatedListSkeleton";
 
 type RelatedListProps = {
   property: Property;
@@ -13,9 +14,19 @@ export default function RelatedList({ property }: RelatedListProps) {
     ? property.category 
     : property.category?.id;
 
-  const { data: items = [] } = usePropertiesByCategory(categoryId||"");
+  const { data: items = [], isLoading } = usePropertiesByCategory(categoryId||"");
+  
   // Exclude the current property and limit to 5
   const relatedItems = items.filter((item) => item.id !== property.id).slice(0, 5);
+
+  if (isLoading) {
+    return <RelatedListSkeleton />;
+  }
+
+  // Don't show the related list if there are no related items
+  if (relatedItems.length === 0) {
+    return null;
+  }
 
   return (
     <div className="w-full px-20">
