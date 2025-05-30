@@ -40,6 +40,7 @@ import {
   useCreateProperty,
   useUpdateProperty,
 } from "@/hooks/properties/useProperties";
+import { ETHIOPIAN_CITIES } from "@/lib/constants/ethiopian-cities";
 
 interface PropertyFormDialogProps {
   initialData?: Property | null;
@@ -57,12 +58,15 @@ const defaultPropertyData: PropertyFormData = {
   rooms: { bedRooms: 0, bathRooms: 0 },
   squareArea: "",
   category: "",
-  agentId: "",
+  agentId: "", 
   description: "",
-  address: { street: "", city: "", country: "" },
-  mapUrl:"",
+  address: { 
+    street: "", 
+    city: "", 
+    country: "Ethiopia" 
+  },
+  mapUrl: "",
   videoUrl: "",
-  // imageUrls: [],
   images: [],
   features: [],
 };
@@ -96,6 +100,8 @@ export function PropertyFormDialog({
     handleSubmit,
     reset,
     control,
+    setValue,
+    watch,
     formState: { errors },
   } = useForm<PropertyFormData>({
     resolver: zodResolver(propertySchema),
@@ -104,14 +110,19 @@ export function PropertyFormDialog({
       : defaultPropertyData,
   });
 
+  // Watch the category value for debugging
+  const selectedCategory = watch("category");
+  console.log("Selected category:", selectedCategory);
+
   useEffect(() => {
     if (initialData) {
       const transformedData = transformInitialData(initialData);
+      console.log("Transformed initial data:", transformedData);
       reset(transformedData);
       setImageState({
         newFiles: [],
         newPreviewUrls: [],
-        existingUrls: transformedData.imageUrls || [],
+        existingUrls: initialData.imageUrls || [],
       });
     } else {
       reset(defaultPropertyData);
@@ -124,16 +135,47 @@ export function PropertyFormDialog({
   }, [initialData, reset]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || e.target.files.length === 0) return;
+    try {
+      if (!e.target.files || e.target.files.length === 0) return;
 
-    const newFiles = Array.from(e.target.files);
-    const newPreviewUrls = newFiles.map((file) => URL.createObjectURL(file));
+      const newFiles = Array.from(e.target.files);
 
-    setImageState((prev) => ({
-      ...prev,
-      newFiles: [...prev.newFiles, ...newFiles],
-      newPreviewUrls: [...prev.newPreviewUrls, ...newPreviewUrls],
-    }));
+      // Validate file types
+      const invalidFiles = newFiles.filter(
+        (file) => !file.type.startsWith("image/")
+      );
+
+      if (invalidFiles.length > 0) {
+        toast.error("Invalid File Type", {
+          description: "Please upload only image files (PNG, JPG, GIF, etc.).",
+        });
+        return;
+      }
+
+      // Validate file sizes (5MB limit)
+      const oversizedFiles = newFiles.filter(
+        (file) => file.size > 5 * 1024 * 1024
+      );
+
+      if (oversizedFiles.length > 0) {
+        toast.error("File Too Large", {
+          description: "Each image must be less than 5MB.",
+        });
+        return;
+      }
+
+      const newPreviewUrls = newFiles.map((file) => URL.createObjectURL(file));
+
+      setImageState((prev) => ({
+        ...prev,
+        newFiles: [...prev.newFiles, ...newFiles],
+        newPreviewUrls: [...prev.newPreviewUrls, ...newPreviewUrls],
+      }));
+    } catch {
+      toast.error("Upload Error", {
+        description: "Failed to process the uploaded images. Please try again.",
+      });
+    }
   };
 
   const removeNewImage = (index: number) => {
@@ -156,29 +198,51 @@ export function PropertyFormDialog({
 
   const onSubmit = async (data: PropertyFormData) => {
     try {
+      // Find the category ID from the categories list
+      const selectedCategory = categories.find(
+        (cat) => cat.name === data.category || (typeof data.category === 'object' && data.category?.name === cat.name)
+      );
+
+      if (!selectedCategory) {
+        toast.error("Invalid Category", {
+          description: "Please select a valid category.",
+        });
+        return;
+      }
+
+      // Ensure features is a proper array
+      const features = Array.isArray(data.features) ? data.features : [];
+
+      const formData = {
+        ...data,
+        category: selectedCategory._id || selectedCategory.id,
+        features: features,
+        address: {
+          ...data.address,
+          country: "Ethiopia", // Always set to Ethiopia
+        },
+      };
+
       if (initialData) {
-        const res = await updateProperty({
-          id: initialData.id,
-          data: {
-            ...data,
-            imageUrls: imageState.existingUrls,
-            images: imageState.newFiles,
-          },
-        });
-        console.log("res", res);
-        toast.success("Property updated successfully");
-      } else {
-        console.log("form data befor sent", {
-          ...data,
-          images: imageState.newFiles,
-        });
-        const finalData = {
-          ...data,
+        // For updates, send both existing and new images
+        const updateData = {
+          ...formData,
+          imageUrls: imageState.existingUrls,
           images: imageState.newFiles,
         };
-        const res = await createProperty(finalData);
-        toast.success(res.message || "Machinery created successfully");
-        return;
+        await updateProperty({
+          id: initialData.id,
+          data: updateData,
+        });
+        toast.success("Property updated successfully");
+      } else {
+        // For new properties, only send new images
+        const createData = {
+          ...formData,
+          images: imageState.newFiles,
+        };
+        await createProperty(createData);
+        toast.success("Property created successfully");
       }
 
       onOpenChange(false);
@@ -193,21 +257,46 @@ export function PropertyFormDialog({
       console.error("Error submitting form:", error);
 
       if (isAxiosError(error)) {
-        if (error.response?.data?.message)
-          toast.error(error.response.data.message);
-        if (error.response) {
-          toast.error(
-            error.response.data?.message || "Server error. Please try again."
-          );
+        const errorMessage = error.response?.data?.message;
+        const errorDetails = error.response?.data?.details;
+        
+        if (error.response?.status === 400) {
+          toast.error("Invalid Data", {
+            description: errorDetails || errorMessage || "Please check your input and try again.",
+          });
+        } else if (error.response?.status === 500) {
+          toast.error("Server Error", {
+            description: "There was a problem processing your request. Please try again later.",
+          });
+        } else if (error.response?.status === 409) {
+          toast.error("Duplicate Property", {
+            description: "A property with this name and address already exists. Please use a different name or address.",
+          });
+        } else if (errorMessage) {
+          toast.error("Error", {
+            description: errorMessage,
+          });
+        } else if (error.response) {
+          toast.error("Server Error", {
+            description: "An unexpected error occurred. Please try again.",
+          });
         } else if (error.request) {
-          toast.error("No response from server. Please check your connection.");
+          toast.error("Connection Error", {
+            description: "Unable to connect to the server. Please check your internet connection.",
+          });
         } else {
-          toast.error(`Request setup failed: ${error.message}`);
+          toast.error("Request Error", {
+            description: `Failed to process request: ${error.message}`,
+          });
         }
       } else if (error instanceof Error) {
-        toast.error(`Unexpected error: ${error.message}`);
+        toast.error("Error", {
+          description: error.message,
+        });
       } else {
-        toast.error("An unknown error occurred.");
+        toast.error("Unknown Error", {
+          description: "An unexpected error occurred. Please try again.",
+        });
       }
     }
   };
@@ -345,21 +434,57 @@ export function PropertyFormDialog({
               error={errors.address?.street?.message}
               placeholder="Enter street"
             />
-            <FormInput
-              label="City"
-              {...register("address.city")}
-              error={errors.address?.city?.message}
-              placeholder="Enter city"
-            />
-            <FormInput
-              label="Country"
-              {...register("address.country")}
-              error={errors.address?.country?.message}
-              placeholder="Enter country"
-            />
-          </div>
+            
+            <div className="space-y-1">
+              <Label>City</Label>
+              <Controller
+                control={control}
+                name="address.city"
+                render={({ field }) => (
+                  <Select 
+                    onValueChange={field.onChange} 
+                    value={field.value}
+                    defaultValue=""
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select city" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {ETHIOPIAN_CITIES.map((city) => (
+                        <SelectItem key={city} value={city}>
+                          {city}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              {errors.address?.city && (
+                <span className="text-sm text-red-500">
+                  {errors.address.city.message}
+                </span>
+              )}
+            </div>
 
-          <div className="space-y-1">
+            <div className="space-y-1">
+              <Label>Country</Label>
+              <Controller
+                control={control}
+                name="address.country"
+                defaultValue="Ethiopia"
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    value="Ethiopia"
+                    disabled
+                    className="bg-gray-100"
+                  />
+                )}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-1 ">
             <Label>Category</Label>
             <Controller
               control={control}
@@ -372,8 +497,20 @@ export function PropertyFormDialog({
                   name: string;
                 }>);
 
+                // Get the current category name from the field value
+                const currentCategoryName = typeof field.value === 'object' && field.value !== null
+                  ? (field.value as any).name
+                  : field.value;
+
                 return (
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select 
+                    onValueChange={(value) => {
+                      console.log("Category selected:", value);
+                      // Store the category name
+                      field.onChange(value);
+                    }} 
+                    value={currentCategoryName}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
@@ -386,7 +523,7 @@ export function PropertyFormDialog({
                         normalizedCategories.map((cat) => (
                           <SelectItem
                             key={cat._id || cat.id || ""}
-                            value={cat._id || cat.id || ""}
+                            value={cat.name}
                           >
                             {cat.name}
                           </SelectItem>
@@ -403,7 +540,20 @@ export function PropertyFormDialog({
               </span>
             )}
           </div>
-
+          <FormInput
+              label="Features"
+              {...register("features", {
+                setValueAs: (value: string | string[]) => {
+                  if (!value) return [];
+                  if (Array.isArray(value)) return value;
+                  // Split by comma and trim whitespace from each feature
+                  return value.split(',').map(feature => feature.trim()).filter(Boolean);
+                }
+              })}
+              error={errors.features?.message}
+              placeholder="Enter features separated by commas (e.g., Swimming Pool, Gym, Parking)"
+            />
+</div>
           <div className="space-y-2">
             <Label>Description</Label>
             <Textarea
@@ -560,8 +710,15 @@ export function PropertyFormDialog({
             >
               Cancel
             </Button>
-            <Button type="submit">
-              {initialData ? "Update Property" : "Add Property"}
+            <Button 
+              type="submit"
+              disabled={isCreatingProperty || isUpdatingProperty}
+            >
+              {isCreatingProperty || isUpdatingProperty
+                ? "Saving..."
+                : initialData
+                ? "Update Property"
+                : "Add Property"}
             </Button>
           </div>
         </form>

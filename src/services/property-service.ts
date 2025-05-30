@@ -130,13 +130,11 @@ export const createProperty = async (
   const transformedFormedData = transformToPropertyFormData(data);
   console.log("property form data before creating", transformedFormedData);
   const res = await axiosInstance.post("/property", transformedFormedData, {
-  
     headers: {
-      "Content-Type": "multipart/form-data",
-    },
+      "Content-Type": "multipart/form-data"
+    }
   });
   return res.data;
-  
 };
 
 export const updateProperty = async ({
@@ -147,16 +145,14 @@ export const updateProperty = async ({
   data: PropertyFormData;
 }): Promise<Property> => {
   const transformedFormedData = transformToPropertyFormData(data);
-
   console.log("property form data before updating", transformedFormedData);
-
   const res = await axiosInstance.patch(
     `/property/${id}`,
     transformedFormedData,
     {
       headers: {
-        "Content-Type": "multipart/form-data",
-      },
+        "Content-Type": "multipart/form-data"
+      }
     }
   );
   return res.data;
@@ -185,7 +181,7 @@ export const deleteProperty = async (id: string) => {
 
 const transformToPropertyFormData = (data: PropertyFormData) => {
   const formData = new FormData();
-  console.log(formData)
+  console.log("Transforming property data:", data);
 
   // Add each field individually, matching backend schema
   formData.append("name", data.name);
@@ -196,26 +192,83 @@ const transformToPropertyFormData = (data: PropertyFormData) => {
   formData.append("floor", data.floor.toString());
   formData.append("rooms", JSON.stringify(data.rooms));
   formData.append("address", JSON.stringify(data.address));
-  formData.append("category", data.category);
-  formData.append("description", data.description || "");
+  
+  // Handle category - ensure it's the ID
+  if (typeof data.category === 'string') {
+    formData.append("category", data.category);
+  } else if (data.category && typeof data.category === 'object' && 'id' in data.category) {
+    formData.append("category", (data.category as { id: string }).id);
+  }
+
+  // Optional fields
+  if (data.description) {
+    formData.append("description", data.description);
+  }
   if (data.videoUrl) {
     formData.append("videoUrl", data.videoUrl);
   }
   if (data.mapUrl) {
     formData.append("mapUrl", data.mapUrl);
   }
-  formData.append("features", JSON.stringify(data.features || []));
   if (data.agentId) {
     formData.append("agentId", data.agentId);
   }
 
+  // Handle features array - ensure it's a proper array
+  let featuresArray: string[] = [];
+  if (Array.isArray(data.features)) {
+    featuresArray = data.features;
+  } else if (typeof data.features === 'string') {
+    try {
+      const parsedFeatures = JSON.parse(data.features);
+      if (Array.isArray(parsedFeatures)) {
+        featuresArray = parsedFeatures;
+      }
+    } catch {
+      // If parsing fails, use empty array
+      featuresArray = [];
+    }
+  }
+  // Send features as individual array items
+  featuresArray.forEach(feature => {
+    formData.append("features[]", feature);
+  });
+
+  // Handle images
   if (Array.isArray(data.images)) {
     data.images.forEach((image) => {
-      if (image) formData.append("images", image);
+      if (image instanceof File) {
+        formData.append("images", image);
+      }
     });
   }
 
-  formData.append("imageUrls", JSON.stringify(data.imageUrls || []));
+  // Handle existing image URLs
+  if (Array.isArray(data.imageUrls)) {
+    formData.append("imageUrls", JSON.stringify(data.imageUrls));
+  } else {
+    formData.append("imageUrls", JSON.stringify([]));
+  }
+
+  // Log the final FormData for debugging
+  console.log("Final FormData contents:");
+  for (let pair of formData.entries()) {
+    console.log(`${pair[0]}: ${pair[1]}`);
+  }
 
   return formData;
+};
+
+export const getAllCities = async (): Promise<string[]> => {
+  try {
+    const response = await axiosInstance.get(`${propertyBaseUrl}/cities/all`);
+    if (!response.data || !response.data.data) {
+      throw new Error("No cities data found");
+    }
+    // Return the cities array from the data property
+    return Array.isArray(response.data.data) ? response.data.data : [];
+  } catch (error) {
+    console.error("Error fetching cities:", error);
+    return []; // Return empty array on error
+  }
 };

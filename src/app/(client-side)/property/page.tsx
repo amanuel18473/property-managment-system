@@ -11,13 +11,61 @@ import Navbar from "@/components/Navbar";
 import NoResults from "@/components/NoResults";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useProperties } from "@/hooks/properties/useProperties";
+import CategoryFilterSkeleton from "@/components/skeletons/CategoryFilterSkeleton";
+import FiltersSkeleton from "@/components/skeletons/FiltersSkeleton";
+import GridSkeleton from "@/components/skeletons/GridSkeleton";
+import { Card } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import ImageWithFallback from "@/components/shared/image-with-fallback";
+import ImageCarousel from "@/components/ImageCarousel";
+import { getAdvertisements } from "@/services/advertisement.service";
 
 export default function PropertyPage() {
-  const [limit] = useState(20);
+  const [limit] = useState(12);
   const [currentPage, setCurrentPage] = useState(1);
   const [search] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
-  const [selectedAction, setSelectedAction] = useState<"sell" | "rent">("sell");
+  const [selectedAction, setSelectedAction] = useState<"Sell" | "Rent">("Sell");
+  const [advertisements, setAdvertisements] = useState<string[]>([]);
+
+  // Add scroll restoration
+  useEffect(() => {
+    // Save scroll position before unload
+    const handleBeforeUnload = () => {
+      sessionStorage.setItem('propertyPageScroll', window.scrollY.toString());
+    };
+
+    // Restore scroll position after load
+    const handleLoad = () => {
+      const scrollPosition = sessionStorage.getItem('propertyPageScroll');
+      if (scrollPosition) {
+        window.scrollTo(0, parseInt(scrollPosition));
+        sessionStorage.removeItem('propertyPageScroll');
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('load', handleLoad);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('load', handleLoad);
+    };
+  }, []);
+
+  useEffect(() => {
+    const fetchAds = async () => {
+      try {
+        const response = await getAdvertisements("Property");
+        if (response.success && response.data?.imageUrls) {
+          setAdvertisements(response.data.imageUrls);
+        }
+      } catch (error) {
+        console.error("Error fetching advertisements:", error);
+      }
+    };
+    fetchAds();
+  }, []);
 
   const {
     data: propertiesResponse,
@@ -30,7 +78,7 @@ export default function PropertyPage() {
     limit,
     search,
     category: selectedCategory || null,
-    status: selectedAction === "sell" ? "Sell" : "Rent",
+    status: selectedCategory ? (selectedAction === "Sell" ? "Sell" : "Rent") : null,
   });
 
   const totalResults = propertiesResponse?.result || 0;
@@ -46,27 +94,50 @@ export default function PropertyPage() {
   const handleCategorySelect = (categoryId: string) => {
     setSelectedCategory(categoryId);
     setCurrentPage(1); // Reset to first page when changing category
+    // Reset action to default when clearing category
+    if (!categoryId) {
+      setSelectedAction("Sell");
+    }
   };
 
   if (isLoading) {
     return (
-      <main className="space-y-8 bg-gray-50 min-h-screen">
+      <main className="space-y-2 bg-gray-50 min-h-screen">
         <Navbar />
-        <div className="container mx-auto p-4 space-y-4">
-          {Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="flex gap-4">
-              <Skeleton className="h-[200px] w-[300px]" />
-              <div className="space-y-2 flex-1">
-                <Skeleton className="h-4 w-[250px]" />
-                <Skeleton className="h-4 w-[200px]" />
-                <Skeleton className="h-4 w-[150px]" />
-              </div>
+        <div className="lg:pl-10">
+          {/* Mobile Sidebar */}
+          <div className="lg:hidden px-4 pt-4">
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="outline" size="icon">
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent
+                side="left"
+                className="w-80 max-h-screen overflow-y-auto space-y-6 p-4 pt-6"
+              >
+                <CategoryFilterSkeleton />
+                <FiltersSkeleton />
+              </SheetContent>
+            </Sheet>
+          </div>
+
+          <div className="flex gap-8 pb-10 ">
+            <aside className="w-80 hidden lg:block sticky top-6 self-start h-[calc(100vh-3rem)] overflow-y-auto pr-2 space-y-6">
+              <CategoryFilterSkeleton />
+              <FiltersSkeleton />
+            </aside>
+
+            <div className="flex-1 space-y-8">
+              <GridSkeleton />
             </div>
-          ))}
+          </div>
         </div>
       </main>
     );
   }
+
 
   if (isError) {
     return (
@@ -92,9 +163,9 @@ export default function PropertyPage() {
   }
 
   return (
-    <main className="space-y-8 bg-gray-50 min-h-screen">
+    <main className="bg-gray-50 min-h-screen">
       <Navbar />
-      <div className="lg:pl-10">
+      <div className="lg:pl-0">
         {/* Mobile Sidebar */}
         <div className="lg:hidden px-4 pt-4">
           <Sheet>
@@ -108,6 +179,7 @@ export default function PropertyPage() {
                 selectedCategory={selectedCategory}
                 onSelect={handleCategorySelect}
               />
+              <Separator className="my-8" />
               <Filters
                 selectedAction={selectedAction}
                 setSelectedAction={setSelectedAction}
@@ -116,24 +188,35 @@ export default function PropertyPage() {
           </Sheet>
         </div>
 
-        <div className="flex gap-8 pb-10">
-          <aside className="w-80 hidden lg:block sticky top-6 self-start h-[calc(100vh-3rem)] overflow-y-auto pr-2 space-y-6">
-            <CategoryFilter
-              selectedCategory={selectedCategory}
-              onSelect={handleCategorySelect}
-            />
-            <Filters
-              selectedAction={selectedAction}
-              setSelectedAction={setSelectedAction}
-            />
+        <div className="flex pb-10">
+          <aside className="w-100 hidden lg:block sticky top-20 max-h-[calc(100vh-5rem)] overflow-y-auto pr-2 pt-6">
+            <Card className="space-y-6 p-4">
+              <CategoryFilter
+                selectedCategory={selectedCategory}
+                onSelect={handleCategorySelect}
+              />
+            { selectedCategory &&<Separator className="my-2" />}
+              {selectedCategory &&  <Filters
+                selectedAction={selectedAction}
+                setSelectedAction={setSelectedAction}
+              />}
+            </Card>
           </aside>
 
-          <div className="flex-1 space-y-8">
+
+          <div className="flex-1">
             {!properties.length ? (
               <NoResults />
             ) : (
               <>
-                <div className={isFetching ? "opacity-50 pointer-events-none" : ""}>
+                <div className={`space-y-0 flex flex-col ${isFetching ? "opacity-50 pointer-events-none" : ""}`}>
+                  {!selectedCategory && advertisements.length > 0 && (
+                    <div className="pt-6 px-6 mb-6">
+                      <div className="h-[250px] rounded-xl overflow-hidden">
+                        <ImageCarousel images={advertisements} />
+                      </div>
+                    </div>
+                  )}
                   <Grid items={properties} />
                 </div>
 

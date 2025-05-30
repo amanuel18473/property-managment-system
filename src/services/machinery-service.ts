@@ -10,8 +10,6 @@ import axios from "axios";
 
 // ** ==== fetch all machineries ==== */
 
-
-
 type MachineryFilters = Partial<Record<SearchFiltersParam, string>>;
 
 export const getAllMachinery = async ({

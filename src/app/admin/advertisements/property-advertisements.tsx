@@ -1,55 +1,79 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
-import { X, Upload } from "lucide-react";
+import { X, Upload, Trash2 } from "lucide-react";
 import Image from "next/image";
-
-interface Advertisement {
-  id: string;
-  imageUrl: string;
-  title: string;
-  propertyId: string;
-}
+import { Advertisement, getAdvertisements, createAdvertisement, deleteAdvertisement } from "@/services/advertisement.service";
+import { toast } from "react-hot-toast";
 
 export function PropertyAdvertisements() {
   const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
   const [isUploading, setIsUploading] = useState(false);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    fetchAdvertisements();
+  }, []);
+
+  const fetchAdvertisements = async () => {
+    try {
+      const response = await getAdvertisements("Property");
+      if (response.success && response.data) {
+        setAdvertisements([response.data]);
+      }
+    } catch (error) {
+      console.error("Error fetching advertisements:", error);
+      toast.error("Failed to fetch advertisements");
+    }
+  };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    setSelectedFiles(files);
+  };
+
+  const handleSubmit = async () => {
+    if (selectedFiles.length === 0) return;
 
     setIsUploading(true);
     try {
-      // TODO: Implement actual image upload to your backend/storage
-      // This is a placeholder for the upload logic
-      const formData = new FormData();
-      formData.append("image", file);
-      
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      const newAdvertisement: Advertisement = {
-        id: Math.random().toString(36).substr(2, 9),
-        imageUrl: URL.createObjectURL(file),
-        title: file.name,
-        propertyId: "property-1", // This should come from a property selector
-      };
-
-      setAdvertisements(prev => [...prev, newAdvertisement]);
+      const currentImageUrls = advertisements[0]?.imageUrls || [];
+      await createAdvertisement(selectedFiles, "Property", currentImageUrls);
+      await fetchAdvertisements(); // Refresh the list
+      setSelectedFiles([]);
+      toast.success("Images uploaded successfully");
     } catch (error) {
-      console.error("Error uploading image:", error);
+      console.error("Error uploading images:", error);
+      toast.error("Failed to upload images");
     } finally {
       setIsUploading(false);
     }
   };
 
-  const handleDelete = (id: string) => {
-    setAdvertisements(prev => prev.filter(ad => ad.id !== id));
+  const handleDelete = async (imageUrlToDelete: string) => {
+    if (isDeleting) return;
+    
+    setIsDeleting(true);
+    try {
+      const currentImageUrls = advertisements[0]?.imageUrls || [];
+      const remainingImageUrls = currentImageUrls.filter(url => url !== imageUrlToDelete);
+      
+      await deleteAdvertisement("Property", imageUrlToDelete, remainingImageUrls);
+      await fetchAdvertisements(); // Refresh the list
+      toast.success("Image deleted successfully");
+    } catch (error) {
+      console.error("Error deleting image:", error);
+      toast.error("Failed to delete image");
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   return (
@@ -61,39 +85,42 @@ export function PropertyAdvertisements() {
             id="image-upload"
             type="file"
             accept="image/*"
+            multiple
             onChange={handleImageUpload}
             disabled={isUploading}
             className="mt-1"
           />
         </div>
-        <Button disabled={isUploading}>
+        <Button 
+          onClick={handleSubmit}
+          disabled={isUploading || selectedFiles.length === 0}
+        >
           <Upload className="w-4 h-4 mr-2" />
           {isUploading ? "Uploading..." : "Upload"}
         </Button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {advertisements.map((ad) => (
-          <Card key={ad.id} className="relative group">
+        {advertisements[0]?.imageUrls.map((imageUrl, index) => (
+          <Card key={index} className="relative group">
             <div className="aspect-video relative">
               <Image
-                src={ad.imageUrl}
-                alt={ad.title}
+                src={imageUrl}
+                alt={`Property advertisement ${index + 1}`}
                 fill
                 className="object-cover rounded-t-lg"
               />
+            </div>
+            <div className="p-2 flex justify-end">
               <Button
                 variant="destructive"
                 size="icon"
-                className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                onClick={() => handleDelete(ad.id)}
+                onClick={() => handleDelete(imageUrl)}
+                disabled={isDeleting}
+                className="h-8 w-8"
               >
-                <X className="w-4 h-4" />
+                <Trash2 className="h-4 w-4" />
               </Button>
-            </div>
-            <div className="p-4">
-              <h3 className="font-medium">{ad.title}</h3>
-              <p className="text-sm text-muted-foreground">Property ID: {ad.propertyId}</p>
             </div>
           </Card>
         ))}

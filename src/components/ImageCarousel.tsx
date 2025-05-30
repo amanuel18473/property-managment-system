@@ -10,7 +10,10 @@ const PLACEHOLDER_IMAGE = "/placeholder.jpg";
 
 export default function ImageCarousel({ images }: { images: string[] }) {
   const hasMounted = useHasMounted();
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false });
+  const [emblaRef, emblaApi] = useEmblaCarousel({ 
+    loop: true,
+    dragFree: false
+  });
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
@@ -25,6 +28,16 @@ export default function ImageCarousel({ images }: { images: string[] }) {
     if (!emblaApi) return;
     emblaApi.on("select", onSelect);
     onSelect();
+
+    // Auto-play functionality
+    const autoplay = setInterval(() => {
+      emblaApi.scrollNext();
+    }, 5000);
+
+    return () => {
+      clearInterval(autoplay);
+      emblaApi.off("select", onSelect);
+    };
   }, [emblaApi, onSelect]);
 
   if (!hasMounted) return null;

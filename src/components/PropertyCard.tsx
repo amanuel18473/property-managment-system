@@ -28,10 +28,26 @@ export default function PropertyCard({
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
+  const [loadedImages, setLoadedImages] = useState<Set<number>>(new Set());
 
   // Ensure imageUrls is always an array
   const images = Array.isArray(item.imageUrls) ? item.imageUrls : ["/placeholder.jpg"];
   const hasMultipleImages = images.length > 1;
+
+  // Auto-scroll effect
+  useEffect(() => {
+    if (!emblaApi || !hasMultipleImages) return;
+
+    const autoplay = setInterval(() => {
+      if (emblaApi.canScrollNext()) {
+        emblaApi.scrollNext();
+      } else {
+        emblaApi.scrollTo(0);
+      }
+    }, 3000);
+
+    return () => clearInterval(autoplay);
+  }, [emblaApi, hasMultipleImages]);
 
   const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
   const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
@@ -80,6 +96,12 @@ export default function PropertyCard({
 
   const categoryName = item.category?.name || "Unknown";
 
+  // Handle image load
+  const handleImageLoad = (index: number) => {
+    setLoadedImages(prev => new Set([...prev, index]));
+  };
+
+
   return (
     <Card
       className={`${variant === "list" ? "flex-none w-[300px]" : ""
@@ -95,10 +117,17 @@ export default function PropertyCard({
                     src={img}
                     alt={`${item.name} - Image ${index + 1}`}
                     fill
-                    className="object-cover"
+                    className={`object-cover transition-opacity duration-300 ${
+                      loadedImages.has(index) ? 'opacity-100' : 'opacity-0'
+                    }`}
                     fallbackSrc="/placeholder.jpg"
                     priority={index === 0}
+                    loading={index === 0 ? "eager" : "lazy"}
+                    onLoad={() => handleImageLoad(index)}
                   />
+                  {!loadedImages.has(index) && (
+                    <div className="absolute inset-0 bg-gray-200 animate-pulse" />
+                  )}
                 </div>
               </div>
             ))}
@@ -163,7 +192,7 @@ export default function PropertyCard({
         {/* Status Badge */}
         <span
           className={`absolute top-2 left-2 px-2 py-1 text-xs font-semibold rounded-md text-white ${
-            item.status === "sell" ? "bg-[#00157F]" : "bg-orange-500"
+            item.status === "Sell" ? "bg-[#00157F]" : "bg-orange-500"
           }`}
         >
           {item.status.toUpperCase()}
@@ -197,6 +226,7 @@ export default function PropertyCard({
 
         <div className="text-sm font-bold text-blue-800 flex items-center gap-1">
           ETB {item.price}
+          {item.status === "Rent" && <span>/Month</span>}
         </div>
          <div className="text-sm font-bold text-blue-800 flex items-center gap-1">
            {categoryName}
@@ -215,8 +245,8 @@ export default function PropertyCard({
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 text-xs text-gray-700">
             <span className="flex items-center gap-1">
-              📐 {item.area}
-              {typeof item.area === "number" ? " sq.m" : ""}
+              📐 {item.squareArea} sq.m
+              {typeof item.squareArea === "number" ? " sq.m" : ""}
             </span> 
               <>
                 <span className="flex items-center gap-1">🛏 {item.rooms?.bathRooms}</span>
@@ -228,9 +258,9 @@ export default function PropertyCard({
           <div className="pt-1">
             <Link
               className="text-xs px-3 py-1 text-primary-yellow border border-primary-yellow rounded-full shadow hover:bg-primary-yellow hover:text-white transition-all"
-              href={`/property/${item._id}`}
-            >
-              Details
+              href={`/property/${item.id}`}
+              >
+             View Details
             </Link>
           </div>
         </div>
