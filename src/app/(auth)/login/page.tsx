@@ -3,7 +3,7 @@
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -11,7 +11,6 @@ import {
   LoginObject,
   loginValidationSchema,
 } from "@/lib/validation/login-validation";
-import { loginHandler } from "@/services/auth/auth-service";
 import AuthInput from "@/components/shared/auth-input";
 import {
   Card,
@@ -22,26 +21,20 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { XCircle, Mail, Lock, Loader2, EyeOff, Eye } from "lucide-react";
-import { useAuthContext } from "@/context/auth-provider";
-import { jwtDecode } from "jwt-decode";
-import { DecodedToken } from "@/middleware";
+import axiosInstance from "@/lib/axios-instance";
+import axios from "axios";
+import AuthContext from "@/context/auth-provider";
 
 export default function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const {
-    isAuthenticated,
-    setIsAuthenticated,
-    setUser,
-    setAccessToken,
-    accessToken,
-    setIsAdmin,
-  } = useAuthContext();
+  const { setIsAuthenticated, setUser, setIsAdmin, setAccessToken, user } =
+    useContext(AuthContext);
 
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const callbackUrl = searchParams.get("from") || "/";
 
   const {
     register,
@@ -56,51 +49,67 @@ export default function LoginForm() {
     setIsLoading(true);
 
     try {
-      const result = await loginHandler(data);
+      const response = await axiosInstance.post("/auth/login", data, {
+        withCredentials: true,
+      });
 
-      if (!result.success) {
-        setIsAuthenticated(false);
+      console.log("login response", response);
 
+      const {
+        success,
+        user,
+        message = "Login successful.",
+        accessToken,
+      } = response.data || {};
+
+      if (!success || !user || !accessToken) {
         toast.error("Login Failed", {
           description:
-            result.message || "Incorrect email or password. Please try again.",
+            message || "Invalid credentials or malformed server response.",
         });
-
         return;
       }
 
-      const { user, accessToken: token, message } = result;
+      setIsAdmin(user.role === "admin");
+      setIsAuthenticated(true);
+      setUser(user);
+      setAccessToken(accessToken);
 
-      if (user && token) {
-        localStorage.setItem("access_token", token);
-        const { role } = jwtDecode<DecodedToken>(token);
-        setAccessToken(token);
-
-        setIsAdmin(role === "admin");
-        setIsAuthenticated(true);
-
-        toast.success(message || "Login Successful", {
-          description: `Welcome back, ${user?.fullName || "User"}!`,
-        });
-
-        // router.replace(callbackUrl);
-        return;
-      }
-
-      toast.error("Login Failed", {
-        description: "Missing user or token in response.",
+      toast.success(message, {
+        description: `Welcome back, ${user.fullName || "User"}!`,
       });
-    } catch (error: unknown) {
-      setIsAuthenticated(false);
-      setUser(null);
 
-      if (error instanceof Error) {
-        toast.error("Unexpected Error", {
-          description: error.message,
-        });
+      console.log(decodeURIComponent(callbackUrl));
+
+      router.replace("/");
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        const { response } = error;
+        const status = response?.status || 500;
+        const errorMsg =
+          response?.data?.message ||
+          response?.statusText ||
+          error.message ||
+          "Login failed.";
+
+        let title = "Login Failed";
+        let description = `(${status || 500}) ${errorMsg}`;
+
+        if (status === 400) {
+          title = "Invalid Request";
+        } else if (status === 401) {
+          title = "Unauthorized";
+          description = "Invalid email or password.";
+        } else if (status >= 500) {
+          title = "Server Error";
+          description =
+            "Something went wrong on the server. Please try again later.";
+        }
+
+        toast.error(title, { description: errorMsg || description });
       } else {
-        toast.error("Unexpected Error", {
-          description: "Something went wrong. Please try again later.",
+        toast.error("Login Failed", {
+          description: "An unexpected error occurred. Please try again.",
         });
       }
     } finally {

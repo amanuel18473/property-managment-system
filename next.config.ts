@@ -5,10 +5,7 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   images: {
-    domains: [
-      process.env.NEXT_PUBLIC_API_MACHINERY!,
-      process.env.NEXT_PUBLIC_API_BASE_URL!,
-    ],
+    domains: [process.env.NEXT_PUBLIC_API_BASE_URL!],
   },
   experimental: {
     serverActions: {

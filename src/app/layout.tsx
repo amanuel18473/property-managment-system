@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Poppins } from "next/font/google";
 import "./globals.css";
-import { Toaster } from "sonner";
-import QueryProvider from "@/components/providers/QueryProvider";
-import { MachineryFilterProvider } from "@/context/machinery-filter-provider";
-import { AuthProvider } from "@/context/auth-provider";
+import ClientLayout from "./client-layout";
+import ProtectedRoute from "@/components/guards/ProtectedRoute";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -79,15 +77,9 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${poppins.variable} bg-background text-foreground`}
       >
-        <Toaster position="top-center" richColors />
-
-        <div className="font-poppins">
-          <AuthProvider>
-            <QueryProvider>
-              <MachineryFilterProvider>{children}</MachineryFilterProvider>
-            </QueryProvider>
-          </AuthProvider>
-        </div>
+        <ClientLayout>
+          <ProtectedRoute>{children}</ProtectedRoute>
+        </ClientLayout>
       </body>
     </html>
   );

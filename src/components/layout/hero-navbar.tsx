@@ -6,11 +6,12 @@ import { toast } from "sonner";
 
 import { logoutHandler } from "@/services/auth/auth-service";
 import { useRouter } from "next/navigation";
-import { useAuthContext } from "@/context/auth-provider";
+import { useContext } from "react";
+import AuthContext from "@/context/auth-provider";
 
 export default function HeroNavbar() {
-  const { isAuthenticated, setIsAuthenticated, setUser, setAccessToken } =
-    useAuthContext();
+  const { isAuthenticated, setIsAuthenticated, setUser, logout } =
+    useContext(AuthContext);
   const router = useRouter();
 
   const handleLogout = async () => {
@@ -21,9 +22,7 @@ export default function HeroNavbar() {
         toast.success(res.message || "Logout successful");
 
         setUser(null);
-        setAccessToken(null);
         setIsAuthenticated(false);
-        localStorage.removeItem("accessToken");
 
         router.replace("/login");
       } else {
@@ -66,7 +65,7 @@ export default function HeroNavbar() {
 
           {isAuthenticated ? (
             <button
-              onClick={handleLogout}
+              onClick={() => logout()}
               className="text-white hover:text-red-400 transition-colors duration-200 text-base font-medium"
             >
               Logout

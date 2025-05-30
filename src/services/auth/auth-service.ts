@@ -1,10 +1,8 @@
-"use server";
 import axiosInstance from "@/lib/axios-instance";
 import { RegistrationObject } from "@/lib/validation/registration-validation";
 import { LoginObject } from "@/lib/validation/login-validation";
 import axios from "axios";
 import { User } from "@/types/user.type";
-import { cookies } from "next/headers";
 // import { setAuthCookies } from "@/lib/cookie-handler";
 // import { DecodedToken, tokenNames } from "@/middleware";
 // import { jwtDecode } from "jwt-decode";
@@ -22,47 +20,72 @@ export type AuthResponse = {
 
 export async function getMyProfile(): Promise<AuthResponse> {
   try {
-    // const response = await axiosInstance.get("auths/get-profile", {
-    //   headers: {
-    //     Authorization: `Bearer ${accessToken}`,
-    //   },
-    // });
-    const response = await axiosInstance.get("auths/get-profile");
+    const response = await axiosInstance.get("/auth/get-profile", {
+      withCredentials: true,
+    });
 
-    const { data, status, message } = response.data || {};
-    if (data.user) {
+    const {
+      data,
+      status = true,
+      message = "Profile fetched successfully.",
+    } = response.data || {};
+
+    const user = data?.user || data; // handle both { user: {} } and direct {}
+
+    if (user && user._id && user.email) {
       return {
-        status: status,
         success: true,
-        message: message || "Profile fetched successfully.",
+        status,
+        message,
         statusCode: response.status,
         statusText: response.statusText,
-        user: data.user,
-      };
-    } else {
-      return {
-        status: status,
-        success: false,
-        message: message || "Profile fetch failed.",
-        statusCode: response.status,
-        statusText: response.statusText,
-      };
-    }
-  } catch (error: unknown) {
-    if (axios.isAxiosError(error)) {
-      return {
-        success: false,
-        message: error.response?.data?.message || "Profile fetch failed.",
-        statusCode: error.response?.status || 500,
-        statusText: error.response?.statusText,
+        user,
       };
     }
 
     return {
       success: false,
-      message: "Profile fetch failed.",
+      status,
+      message: "User profile data missing or malformed.",
+      statusCode: response.status,
+      statusText: response.statusText,
+    };
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error)) {
+      const statusCode = error.response?.status || 500;
+      const statusText = error.response?.statusText || "Unknown Error";
+      const serverMsg = error.response?.data?.message;
+
+      let title = "Profile Fetch Failed";
+      let description = serverMsg || statusText;
+
+      if (statusCode === 401) {
+        title = "Unauthorized";
+        description = "Session expired or unauthorized access.";
+      } else if (statusCode === 403) {
+        title = "Forbidden";
+        description = "Access to profile is denied.";
+      } else if (statusCode === 404) {
+        title = "Not Found";
+        description = "Profile endpoint not found.";
+      } else if (statusCode >= 500) {
+        title = "Server Error";
+        description = "An internal error occurred. Please try again later.";
+      }
+
+      return {
+        success: false,
+        message: `${title}: ${serverMsg || description}`,
+        statusCode,
+        statusText,
+      };
+    }
+
+    return {
+      success: false,
+      message: "Unknown client-side error occurred while fetching profile.",
       statusCode: 500,
-      statusText: "Internal Server Error",
+      statusText: "Internal Client Error",
     };
   }
 }
@@ -79,17 +102,9 @@ export async function loginHandler(data: LoginObject): Promise<AuthResponse> {
       };
     }
 
-    const response = await axiosInstance.post("/auths/login", data);
-
-    console.log(
-      "header value",
-      axiosInstance.defaults.headers.common["Authorization"]
-    );
-
-    // console.log("login response", response);
-
-    // console.log("login response", response.data);
-
+    const response = await axiosInstance.post("/auth/login", data, {
+      withCredentials: true,
+    });
     const { success, user, accessToken, message, status } = response.data || {};
 
     if (!success || !user || !accessToken) {
@@ -101,52 +116,6 @@ export async function loginHandler(data: LoginObject): Promise<AuthResponse> {
         statusText: response.statusText ?? "Unauthorized",
       };
     }
-
-    // const setCookieHeader = response.headers["set-cookie"];
-
-    // if (setCookieHeader) {
-    //   const cookieStore = await cookies(); // this works in server components & actions
-
-    //   for (const cookieString of setCookieHeader) {
-    //     const [nameValue, ...directives] = cookieString.split(";"); // ex: Access_Token=xyz
-    //     const [name, value] = nameValue.split("=");
-
-    //     // Optionally extract directives like Max-Age, Path, etc.
-    //     const options: any = {
-    //       httpOnly: true,
-    //       path: "/",
-    //     };
-
-    //     for (const directive of directives) {
-    //       const [key, val] = directive.trim().split("=");
-
-    //       switch (key.toLowerCase()) {
-    //         case "path":
-    //           options.path = val || "/";
-    //           break;
-    //         case "httponly":
-    //           options.httpOnly = true;
-    //           break;
-    //         case "secure":
-    //           options.secure = true;
-    //           break;
-    //         case "samesite":
-    //           options.sameSite = val;
-    //           break;
-    //         case "max-age":
-    //           options.maxAge = parseInt(val);
-    //           break;
-    //         case "expires":
-    //           options.expires = new Date(val);
-    //           break;
-    //         default:
-    //           break;
-    //       }
-    //     }
-
-    //     cookieStore.set(name.trim(), value.trim(), options);
-    //   }
-    // }
 
     return {
       success: success,
@@ -184,7 +153,9 @@ export async function registerationHandler(
   data: RegistrationObject
 ): Promise<AuthResponse> {
   try {
-    const response = await axiosInstance.post("/auths/register", data);
+    const response = await axiosInstance.post("/auth/register", data, {
+      withCredentials: true,
+    });
 
     const { success, message, activationToken, status } = response.data;
 
@@ -234,10 +205,16 @@ export async function activateAccount(
   activationToken: string
 ): Promise<AuthResponse> {
   try {
-    const response = await axiosInstance.post("/auths/activate-user", {
-      activation_code: activationCode,
-      activation_token: activationToken,
-    });
+    const response = await axiosInstance.post(
+      "/auth/activate-user",
+      {
+        activation_code: activationCode,
+        activation_token: activationToken,
+      },
+      {
+        withCredentials: true,
+      }
+    );
 
     return {
       success: response.data.success,
@@ -270,19 +247,23 @@ export async function activateAccount(
   }
 }
 
-export async function logoutHandler() {
+export async function logoutHandler(): Promise<AuthResponse> {
   try {
-    console.log("logout handler is called");
-    const response = await axiosInstance.get("/auths/logout");
-    console.log("Logout response data:", response.data);
+    const response = await axiosInstance.post(
+      "/auth/logout",
+      {},
+      {
+        withCredentials: true,
+      }
+    );
 
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      return { ...response.data };
-    }
+    return {
+      success: response.data.success,
+      message: response.data.message || "Logged out successfully",
+      statusCode: response.status,
+      statusText: response.statusText,
+    };
   } catch (error: unknown) {
-    console.log("logoutHandler error", error);
     if (axios.isAxiosError(error)) {
       return {
         success: false,
@@ -290,15 +271,14 @@ export async function logoutHandler() {
           error.response?.data?.message ||
           error.response?.statusText ||
           error.message ||
-          "Unknown error",
+          "Logout failed",
         statusCode: error.response?.status || 500,
         statusText: error.response?.statusText,
       };
     }
-
     return {
       success: false,
-      message: "Unknown error",
+      message: "Logout failed",
       statusCode: 500,
       statusText: "Internal Server Error",
     };
@@ -320,7 +300,7 @@ export async function forgotPasswordHandler(data: {
       };
     }
 
-    const response = await axiosInstance.post("/auths/forget", data);
+    const response = await axiosInstance.post("/auth/forget", data);
     const { success, message } = response.data || {};
 
     if (!success || !message) {
@@ -374,7 +354,7 @@ export async function resetNewPasswordHandler({
   newPassword: string;
 }): Promise<AuthResponse> {
   try {
-    const res = await axiosInstance.post("/auths/reset-password", {
+    const res = await axiosInstance.post("/auth/reset-password", {
       token,
       new_password: newPassword,
     });
