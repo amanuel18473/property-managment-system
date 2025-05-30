@@ -17,13 +17,16 @@ import GridSkeleton from "@/components/skeletons/GridSkeleton";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import ImageWithFallback from "@/components/shared/image-with-fallback";
+import ImageCarousel from "@/components/ImageCarousel";
+import { getAdvertisements } from "@/services/advertisement.service";
 
 export default function PropertyPage() {
   const [limit] = useState(12);
   const [currentPage, setCurrentPage] = useState(1);
   const [search] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
-  const [selectedAction, setSelectedAction] = useState<"sell" | "rent">("sell");
+  const [selectedAction, setSelectedAction] = useState<"Sell" | "Rent">("Sell");
+  const [advertisements, setAdvertisements] = useState<string[]>([]);
 
   // Add scroll restoration
   useEffect(() => {
@@ -50,6 +53,20 @@ export default function PropertyPage() {
     };
   }, []);
 
+  useEffect(() => {
+    const fetchAds = async () => {
+      try {
+        const response = await getAdvertisements("Property");
+        if (response.success && response.data?.imageUrls) {
+          setAdvertisements(response.data.imageUrls);
+        }
+      } catch (error) {
+        console.error("Error fetching advertisements:", error);
+      }
+    };
+    fetchAds();
+  }, []);
+
   const {
     data: propertiesResponse,
     isLoading,
@@ -61,7 +78,7 @@ export default function PropertyPage() {
     limit,
     search,
     category: selectedCategory || null,
-    status: selectedCategory ? (selectedAction === "sell" ? "Sell" : "Rent") : null,
+    status: selectedCategory ? (selectedAction === "Sell" ? "Sell" : "Rent") : null,
   });
 
   const totalResults = propertiesResponse?.result || 0;
@@ -79,7 +96,7 @@ export default function PropertyPage() {
     setCurrentPage(1); // Reset to first page when changing category
     // Reset action to default when clearing category
     if (!categoryId) {
-      setSelectedAction("sell");
+      setSelectedAction("Sell");
     }
   };
 
@@ -171,14 +188,14 @@ export default function PropertyPage() {
           </Sheet>
         </div>
 
-        <div className="flex gap-8 pb-10">
-          <aside className="w-80 hidden lg:block sticky top-20 max-h-[calc(100vh-5rem)] overflow-y-auto pr-2 pt-6">
+        <div className="flex pb-10">
+          <aside className="w-100 hidden lg:block sticky top-20 max-h-[calc(100vh-5rem)] overflow-y-auto pr-2 pt-6">
             <Card className="space-y-6 p-4">
               <CategoryFilter
                 selectedCategory={selectedCategory}
                 onSelect={handleCategorySelect}
               />
-              <Separator className="my-8" />
+            { selectedCategory &&<Separator className="my-2" />}
               {selectedCategory &&  <Filters
                 selectedAction={selectedAction}
                 setSelectedAction={setSelectedAction}
@@ -192,17 +209,12 @@ export default function PropertyPage() {
               <NoResults />
             ) : (
               <>
-                <div className={`space-y-8 flex flex-col ${isFetching ? "opacity-50 pointer-events-none" : ""}`}>
-                  {!selectedCategory && (
+                <div className={`space-y-0 flex flex-col ${isFetching ? "opacity-50 pointer-events-none" : ""}`}>
+                  {!selectedCategory && advertisements.length > 0 && (
                     <div className="pt-6 px-6 mb-6">
-                      <ImageWithFallback
-                        src="/images/advertisement.jpg"
-                        fallbackSrc="/placeholder.svg"
-                        alt="Property Advertisement"
-                        width={1200}
-                        height={400}
-                        className="w-full h-[400px] object-cover rounded-xl"
-                      />
+                      <div className="h-[250px] rounded-xl overflow-hidden">
+                        <ImageCarousel images={advertisements} />
+                      </div>
                     </div>
                   )}
                   <Grid items={properties} />

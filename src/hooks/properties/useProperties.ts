@@ -6,6 +6,7 @@ import {
   updateProperty,
   deleteProperty,
   getPropertiesByCategoryId,
+  getAllCities,
 } from "@/services/property-service";
 import { Property, PropertyResponse } from "@/types/property.type";
 
@@ -118,5 +119,15 @@ export const useDeleteProperty = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["properties"] });
     },
+  });
+};
+
+//**=====get all cities====== */
+export const useCities = () => {
+  return useQuery<string[]>({
+    queryKey: ["cities"],
+    queryFn: () => getAllCities(),
+    staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
+    gcTime: 10 * 60 * 1000, // Keep data in cache for 10 minutes
   });
 };

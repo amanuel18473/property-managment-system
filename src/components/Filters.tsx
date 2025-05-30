@@ -22,6 +22,7 @@ import {
   LucidePanelTop
 } from "lucide-react";
 import { Badge } from "./ui/badge";
+import { useCities } from "@/hooks/properties/useProperties";
 
 const features = [
   { icon: LucideWifi, label: "WIFI" },
@@ -55,6 +56,9 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
   const [selectedSafetyFeatures, setSelectedSafetyFeatures] = useState<string[]>([]);
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
+  const [selectedCity, setSelectedCity] = useState<string>("");
+
+  const { data: cities, isLoading: isLoadingCities } = useCities();
 
   const toggleFeature = (featureLabel: string) => {
     setSelectedFeatures(prev => 
@@ -118,13 +122,22 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
         <div>
           <label className="block text-sm font-medium mb-1">Location</label>
           <label className="block text-sm font-light mb-1">City</label>
-          <Select>
+          <Select value={selectedCity} onValueChange={setSelectedCity}>
             <SelectTrigger className="w-full border border-orange-300 rounded-md">
               <SelectValue placeholder="Select City" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="goffa">Goffa</SelectItem>
-              <SelectItem value="bolie">Bolie</SelectItem>
+              {isLoadingCities ? (
+                <SelectItem value="loading" disabled>Loading cities...</SelectItem>
+              ) : Array.isArray(cities) && cities.length > 0 ? (
+                cities.map((city) => (
+                  <SelectItem key={city} value={city}>
+                    {city}
+                  </SelectItem>
+                ))
+              ) : (
+                <SelectItem value="no-cities" disabled>No cities available</SelectItem>
+              )}
             </SelectContent>
           </Select>
         </div>

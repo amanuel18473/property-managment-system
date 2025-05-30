@@ -258,3 +258,17 @@ const transformToPropertyFormData = (data: PropertyFormData) => {
 
   return formData;
 };
+
+export const getAllCities = async (): Promise<string[]> => {
+  try {
+    const response = await axiosInstance.get(`${propertyBaseUrl}/cities/all`);
+    if (!response.data || !response.data.data) {
+      throw new Error("No cities data found");
+    }
+    // Return the cities array from the data property
+    return Array.isArray(response.data.data) ? response.data.data : [];
+  } catch (error) {
+    console.error("Error fetching cities:", error);
+    return []; // Return empty array on error
+  }
+};
