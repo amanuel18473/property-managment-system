@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { XCircle, Mail, Lock, Loader2, EyeOff, Eye } from "lucide-react";
 import axiosInstance from "@/lib/axios-instance";
 import axios from "axios";
-import AuthContext from "@/context/auth-provider";
+import AuthContext from "@/context/authContext";
 
 export default function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);

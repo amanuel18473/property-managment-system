@@ -7,8 +7,13 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { X, Upload, Trash2 } from "lucide-react";
 import Image from "next/image";
-import { Advertisement, getAdvertisements, createAdvertisement, deleteAdvertisement } from "@/services/advertisement.service";
-import { toast } from "react-hot-toast";
+import {
+  Advertisement,
+  getAdvertisements,
+  createAdvertisement,
+  deleteAdvertisement,
+} from "@/services/advertisement.service";
+import { toast } from "sonner";
 
 export function PropertyAdvertisements() {
   const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
@@ -59,13 +64,19 @@ export function PropertyAdvertisements() {
 
   const handleDelete = async (imageUrlToDelete: string) => {
     if (isDeleting) return;
-    
+
     setIsDeleting(true);
     try {
       const currentImageUrls = advertisements[0]?.imageUrls || [];
-      const remainingImageUrls = currentImageUrls.filter(url => url !== imageUrlToDelete);
-      
-      await deleteAdvertisement("Property", imageUrlToDelete, remainingImageUrls);
+      const remainingImageUrls = currentImageUrls.filter(
+        (url) => url !== imageUrlToDelete
+      );
+
+      await deleteAdvertisement(
+        "Property",
+        imageUrlToDelete,
+        remainingImageUrls
+      );
       await fetchAdvertisements(); // Refresh the list
       toast.success("Image deleted successfully");
     } catch (error) {
@@ -91,7 +102,7 @@ export function PropertyAdvertisements() {
             className="mt-1"
           />
         </div>
-        <Button 
+        <Button
           onClick={handleSubmit}
           disabled={isUploading || selectedFiles.length === 0}
         >
@@ -127,4 +138,4 @@ export function PropertyAdvertisements() {
       </div>
     </div>
   );
-} 
+}

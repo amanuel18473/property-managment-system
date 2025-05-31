@@ -3,7 +3,7 @@
 import { Toaster } from "sonner";
 import QueryProvider from "@/components/providers/QueryProvider";
 import { MachineryFilterProvider } from "@/context/machinery-filter-provider";
-import { AuthProvider } from "@/context/auth-provider";
+import { AuthProvider } from "@/context/authContext";
 
 export default function ClientLayout({
   children,

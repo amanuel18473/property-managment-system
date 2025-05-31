@@ -1,7 +1,7 @@
 "use client";
 import { cn } from "@/lib/utils";
-import { CardContent } from "../../ui/card";
-import { Button } from "../../ui/button";
+import { CardContent } from "../../../ui/card";
+import { Button } from "../../../ui/button";
 import { useSearchParams } from "next/navigation";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import { slugify } from "@/lib/slugify";

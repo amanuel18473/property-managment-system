@@ -4,7 +4,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState, FC, useContext, useCallback } from "react";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import AuthContext from "@/context/auth-provider";
+import AuthContext from "@/context/authContext";
 
 interface RouteGuardProps {
   children: React.ReactNode;

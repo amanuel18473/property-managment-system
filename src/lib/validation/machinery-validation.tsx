@@ -179,6 +179,7 @@ export const machinerySchema = z
 export const transformInitialData = (
   item: MachineryItem
 ): MachineryFormData => {
+  console.log("editing machinery item", item);
   return {
     name: item.name || "",
     brand: item.brand || "",

@@ -71,8 +71,8 @@ const defaultMachineryData: MachineryFormData = {
     city: "",
     street: "",
   },
-  categoryId: "",
-  subCategoryId: "",
+  category: "",
+  subcategory: "",
   batch: {
     isBatched: false,
     serialNumber: undefined,
@@ -89,7 +89,6 @@ const defaultMachineryData: MachineryFormData = {
   },
 };
 
-// Add error handling utility
 const handleApiError = (error: unknown) => {
   if (isAxiosError(error)) {
     const statusCode = error.response?.status;

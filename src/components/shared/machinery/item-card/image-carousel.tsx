@@ -2,7 +2,7 @@ import React, { useState, useCallback, useEffect } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import ImageWithFallback from "../image-with-fallback";
+import ImageWithFallback from "../../image-with-fallback";
 
 const emblaOptions = {
   loop: true,
@@ -15,7 +15,7 @@ interface ImageCarouselProps {
   alt: string;
 }
 
-export function ImageCarousel({ images, alt }: ImageCarouselProps) {
+export function MachineryImageCarousel({ images, alt }: ImageCarouselProps) {
   const [emblaRef, emblaApi] = useEmblaCarousel(emblaOptions);
   const [selectedIndex, setSelectedIndex] = useState(0);
 

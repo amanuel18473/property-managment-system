@@ -5,7 +5,7 @@ import { useContext, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Clock, Bell, LogOut, Settings, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import AuthContext from "@/context/auth-provider";
+import AuthContext from "@/context/authContext";
 
 export default function ProfilePage({
   profile,

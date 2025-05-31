@@ -1,8 +1,8 @@
 import { useUpdateSearchParams } from "@/hooks/use-params";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import { useSearchParams } from "next/navigation";
-import { CardContent } from "../../ui/card";
-import { Button } from "../../ui/button";
+import { CardContent } from "../../../ui/card";
+import { Button } from "../../../ui/button";
 import { cn } from "@/lib/utils";
 
 export default function BuyRentToggle() {

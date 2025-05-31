@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { logoutHandler } from "@/services/auth/auth-service";
 import { useRouter } from "next/navigation";
 import { useContext } from "react";
-import AuthContext from "@/context/auth-provider";
+import AuthContext from "@/context/authContext";
 
 export default function HeroNavbar() {
   const { isAuthenticated, setIsAuthenticated, setUser, logout } =

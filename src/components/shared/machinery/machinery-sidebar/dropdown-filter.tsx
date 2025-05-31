@@ -1,6 +1,6 @@
 "use client";
 
-import { CardContent } from "../../ui/card";
+import { CardContent } from "../../../ui/card";
 import { useSearchParams } from "next/navigation";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import {
