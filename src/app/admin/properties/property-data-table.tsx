@@ -136,7 +136,7 @@ export function PropertyDataTable<TData, TValue>({
       </div>
 
       <div className="relative border rounded-lg">
-        <div className="overflow-auto max-h-[600px]">
+        <div className="overflow-x-auto max-h-fit">
           <Table>
             <TableHeader className="sticky top-0 bg-background z-10">
               {table.getHeaderGroups().map((headerGroup) => (

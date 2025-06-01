@@ -1,18 +1,17 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { useContext } from "react";
-import AuthContext from "@/context/authContext";
 import {
   addToCart,
   getCartItems,
   removeCartItem,
   updateCartItem,
 } from "@/services/cart-service";
+import { useAuthStore } from "@/stores/authStore";
 
 //***=== get all Cart items ===***
 
 export const useCartItems = () => {
-  const { isAuthenticated } = useContext(AuthContext);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   return useQuery({
     queryKey: ["cart"],

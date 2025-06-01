@@ -84,10 +84,10 @@ export const useUpdateMachinery = () => {
 //**======== delete a machinery ======== */
 export const useDeleteMachinery = () => {
   const queryClient = useQueryClient();
-  const res = useMutation({
+  return useMutation({
     mutationFn: deleteMachinery,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["machinery"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["machinery"] });
+    },
   });
-  console.log(`deleting machinery use delete query`, res);
-  return res;
 };

@@ -1,172 +1,114 @@
 "use client";
 
-import { useRouter, usePathname } from "next/navigation";
-import { useEffect, useState, FC, useContext, useCallback } from "react";
-import { toast } from "sonner";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useState, FC, useCallback, useEffect } from "react";
 import { Loader2 } from "lucide-react";
-import AuthContext from "@/context/authContext";
+import { useAuthStore } from "@/stores/authStore";
+import { useShallow } from "zustand/react/shallow";
+import { toast } from "sonner";
 
 interface RouteGuardProps {
   children: React.ReactNode;
-  requireAuth?: boolean;
-  requireAdmin?: boolean;
-  allowedRoles?: string[];
-  redirectTo?: string;
-  loadingComponent?: React.ReactNode;
-  unauthorizedComponent?: React.ReactNode;
-  onUnauthorized?: () => void;
-  onAuthorized?: () => void;
-  publicPaths?: string[];
-  requireGuest?: boolean;
 }
 
-const RouteGuard: FC<RouteGuardProps> = ({
-  children,
-  requireAuth = true,
-  requireAdmin = false,
-  allowedRoles = [],
-  redirectTo,
-  loadingComponent,
-  unauthorizedComponent,
-  onUnauthorized,
-  onAuthorized,
-  publicPaths = [],
-  requireGuest = false,
-}) => {
-  const { isAuthenticated, isAdmin, user, loading } = useContext(AuthContext);
+const protectedRoutes = ["/profile", "/cart", "/booking"];
+
+const adminOnlyRoutes = ["/admin"];
+
+const guestOnlyRoutes = ["/login", "/register", "/reset-password"];
+
+const RouteGuard: FC<RouteGuardProps> = ({ children }) => {
+  const { isAuthenticated, isAdmin, loading, isLoginLoading } = useAuthStore(
+    useShallow((state) => ({
+      isAuthenticated: state.isAuthenticated,
+      isAdmin: state.isAdmin,
+      loading: state.isFetchingUserData,
+      isLoginLoading: state.isLoginLoading,
+    }))
+  );
+
+  console.log("route guard called");
+
+  const [hasMounted, setHasMounted] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
+
   const router = useRouter();
   const pathname = usePathname();
-  const [authorized, setAuthorized] = useState(false);
-  const [isChecking, setIsChecking] = useState(true);
+  const searchParams = useSearchParams();
+  const fromPath = searchParams.get("from");
 
-  const isPublicPath = useCallback(() => {
-    return publicPaths.some((path) => pathname.startsWith(path));
-  }, [pathname, publicPaths]);
+  const isProtectedRoute = useCallback(
+    () => protectedRoutes.some((route) => pathname.startsWith(route)),
+    [pathname]
+  )();
 
-  const checkAuthorization = useCallback(() => {
-    setIsChecking(true);
+  const isGuestOnlyRoute = useCallback(
+    () => guestOnlyRoutes.some((route) => pathname.startsWith(route)),
+    [pathname]
+  )();
 
-    // Allow access to public paths without authentication
-    if (isPublicPath()) {
-      setAuthorized(true);
-      setIsChecking(false);
-      onAuthorized?.();
+  const isAdminOnlyRoute = useCallback(
+    () => adminOnlyRoutes.some((route) => pathname.startsWith(route)),
+    [pathname]
+  )();
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hasMounted || loading || isLoginLoading) {
       return;
     }
 
-    // Check if route requires guest access (not authenticated)
-    if (requireGuest && isAuthenticated) {
-      setAuthorized(false);
-      toast.error("Access Denied", {
-        description: "You are already logged in",
-      });
-      router.replace("/");
-      onUnauthorized?.();
-      setIsChecking(false);
-      return;
-    }
-
-    // Check authentication requirement
-    if (requireAuth && !isAuthenticated) {
-      setAuthorized(false);
-      const redirectPath =
-        redirectTo || `/login?from=${encodeURIComponent(pathname)}`;
+    if (!isAuthenticated && (isProtectedRoute || isAdminOnlyRoute)) {
+      setIsRedirecting(true);
       toast.error("Authentication Required", {
         description: "Please login to access this page",
       });
-      router.replace(redirectPath);
-      onUnauthorized?.();
-      setIsChecking(false);
-      return;
-    }
-
-    // Check admin requirement
-    if (requireAdmin && !isAdmin) {
-      setAuthorized(false);
+      router.replace(`/login?from=${encodeURIComponent(pathname)}`);
+    } else if (!isLoginLoading && isAuthenticated && isGuestOnlyRoute) {
+      setIsRedirecting(true);
       toast.error("Access Denied", {
-        description: "You don't have permission to access this page",
+        description: "You are already logged in",
+      });
+      router.replace(fromPath || "/");
+    } else if (isAuthenticated && isAdminOnlyRoute && !isAdmin) {
+      setIsRedirecting(true);
+      toast.error("Access Denied", {
+        description:
+          "You don't have the required permission to access this page",
       });
       router.replace("/");
-      onUnauthorized?.();
-      setIsChecking(false);
-      return;
+    } else {
+      setIsRedirecting(false);
     }
 
-    // Check role-based access
-    if (isAuthenticated && allowedRoles.length > 0) {
-      const userRole = user?.role || "";
-      if (!allowedRoles.includes(userRole)) {
-        setAuthorized(false);
-        toast.error("Access Denied", {
-          description:
-            "You don't have the required permission to access this page",
-        });
-        router.replace("/");
-        onUnauthorized?.();
-        setIsChecking(false);
-        return;
-      }
-    }
-
-    setAuthorized(true);
-    onAuthorized?.();
-    setIsChecking(false);
+    return () => {
+      setIsRedirecting(false);
+    };
   }, [
+    hasMounted,
+    loading,
     isAuthenticated,
     isAdmin,
-    user,
-    requireAuth,
-    requireAdmin,
-    allowedRoles,
-    router,
     pathname,
-    redirectTo,
-    isPublicPath,
-    onUnauthorized,
-    onAuthorized,
-    requireGuest,
+    isLoginLoading,
+    fromPath,
   ]);
 
-  useEffect(() => {
-    if (loading) return;
-    checkAuthorization();
-  }, [loading, checkAuthorization]);
-
-  // Handle route changes
-  useEffect(() => {
-    const handleRouteChange = () => {
-      checkAuthorization();
-    };
-
-    window.addEventListener("popstate", handleRouteChange);
-    return () => window.removeEventListener("popstate", handleRouteChange);
-  }, [checkAuthorization]);
-
-  if (loading || isChecking) {
-    if (loadingComponent) {
-      return <>{loadingComponent}</>;
-    }
-
+  if (!hasMounted || loading || isRedirecting || isLoginLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="flex flex-col items-center gap-2">
           <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
-          <p className="text-sm text-gray-500">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!authorized) {
-    if (unauthorizedComponent) {
-      return <>{unauthorizedComponent}</>;
-    }
-
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="flex flex-col items-center gap-2">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
-          <p className="text-sm text-gray-500">Redirecting...</p>
+          <p className="text-sm text-gray-500">
+            {loading
+              ? "Loading user data..."
+              : isLoginLoading
+              ? "Logging in..."
+              : "Redirecting..."}
+          </p>
         </div>
       </div>
     );

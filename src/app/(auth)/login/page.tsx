@@ -3,10 +3,7 @@
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useContext, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { toast } from "sonner";
 import {
   LoginObject,
   loginValidationSchema,
@@ -21,16 +18,17 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { XCircle, Mail, Lock, Loader2, EyeOff, Eye } from "lucide-react";
-import axiosInstance from "@/lib/axios-instance";
-import axios from "axios";
-import AuthContext from "@/context/authContext";
+
+import { useAuthStore } from "@/stores/authStore";
+import ImageWithFallback from "@/components/shared/image-with-fallback";
+import { useState } from "react";
 
 export default function LoginForm() {
-  const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const { setIsAuthenticated, setUser, setIsAdmin, setAccessToken, user } =
-    useContext(AuthContext);
+  const loginHandler = useAuthStore((state) => state.login);
+  const isLoading = useAuthStore((state) => state.isLoginLoading);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -43,79 +41,6 @@ export default function LoginForm() {
   } = useForm<LoginObject>({
     resolver: yupResolver(loginValidationSchema),
   });
-
-  const onSubmit = async (data: LoginObject) => {
-    if (isLoading) return;
-    setIsLoading(true);
-
-    try {
-      const response = await axiosInstance.post("/auth/login", data, {
-        withCredentials: true,
-      });
-
-      console.log("login response", response);
-
-      const {
-        success,
-        user,
-        message = "Login successful.",
-        accessToken,
-      } = response.data || {};
-
-      if (!success || !user || !accessToken) {
-        toast.error("Login Failed", {
-          description:
-            message || "Invalid credentials or malformed server response.",
-        });
-        return;
-      }
-
-      setIsAdmin(user.role === "admin");
-      setIsAuthenticated(true);
-      setUser(user);
-      setAccessToken(accessToken);
-
-      toast.success(message, {
-        description: `Welcome back, ${user.fullName || "User"}!`,
-      });
-
-      console.log(decodeURIComponent(callbackUrl));
-
-      router.replace("/");
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        const { response } = error;
-        const status = response?.status || 500;
-        const errorMsg =
-          response?.data?.message ||
-          response?.statusText ||
-          error.message ||
-          "Login failed.";
-
-        let title = "Login Failed";
-        let description = `(${status || 500}) ${errorMsg}`;
-
-        if (status === 400) {
-          title = "Invalid Request";
-        } else if (status === 401) {
-          title = "Unauthorized";
-          description = "Invalid email or password.";
-        } else if (status >= 500) {
-          title = "Server Error";
-          description =
-            "Something went wrong on the server. Please try again later.";
-        }
-
-        toast.error(title, { description: errorMsg || description });
-      } else {
-        toast.error("Login Failed", {
-          description: "An unexpected error occurred. Please try again.",
-        });
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gray-50">
@@ -142,7 +67,7 @@ export default function LoginForm() {
         <CardContent className="px-8">
           <div className="flex justify-center mb-8">
             <div className="relative w-[220px] h-[160px]">
-              <Image
+              <ImageWithFallback
                 src="/images/login-image.svg"
                 alt="Login Illustration"
                 fill
@@ -151,7 +76,14 @@ export default function LoginForm() {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+          <form
+            onSubmit={handleSubmit((data) =>
+              loginHandler(data.email, data.password, () =>
+                router.push(callbackUrl)
+              )
+            )}
+            className="space-y-5"
+          >
             <AuthInput
               Icon={Mail}
               placeholder="Email Address"
@@ -220,7 +152,7 @@ export default function LoginForm() {
               variant="outline"
               className="w-full flex items-center justify-center gap-2 py-5 border-gray-300 hover:bg-gray-50 transition-colors"
             >
-              <Image
+              <ImageWithFallback
                 src="/icons/google-icon.svg"
                 alt="Google icon"
                 width={18}

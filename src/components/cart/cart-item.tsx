@@ -93,12 +93,49 @@ export default function CartItem({ item }: { item: CartItem }) {
     }
   };
 
-  const handleDateChange = (range: { from: Date; to: Date | undefined }) => {
+  const handleDateChange = async (range: DateRange | undefined) => {
     setDate(range);
 
-    if (range.from && range.to) {
-      validateDateRange();
+    if (range?.from && range?.to) {
+      const hours = differenceInHours(range.to, range.from);
+
+      if (hours >= 100) {
+        try {
+          await updateCartItem({
+            itemId: item.id,
+            quantity: item.quantity,
+            startDate: range.from.toISOString(),
+            endDate: range.to.toISOString(),
+          });
+
+          toast.success("Rental dates updated", {
+            description: `Rental period: ${hours} hours`,
+          });
+        } catch (error) {
+          console.error("Failed to update dates:", error);
+          toast.error("Date update failed", {
+            description: "Could not update rental dates",
+          });
+        }
+      }
     }
+  };
+
+  const getRentalHours = () => {
+    if (!date?.from || !date?.to) return 0;
+    return differenceInHours(date.to, date.from);
+  };
+
+  const calculateRentalPrice = () => {
+    if (
+      !(item.machinery.availabilityType == "Rent") ||
+      !date?.from ||
+      !date?.to
+    ) {
+      return item.totalPrice;
+    }
+    const hours = getRentalHours();
+    return (item.unitPrice * hours * item.quantity) / 24; // Assuming daily rates
   };
 
   return (

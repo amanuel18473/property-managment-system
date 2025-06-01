@@ -1,5 +1,4 @@
-// components/cart/cart-header.jsx
-import { ChevronLeft, ShoppingBag } from "lucide-react";
+import { ChevronLeft, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
@@ -23,7 +22,7 @@ export default function CartHeader({ itemCount, onGoBack }) {
 
       <div className="flex-1 flex justify-center">
         <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2">
-          <ShoppingBag className="h-6 w-6" />
+          <ShoppingCart className="h-6 w-6" />
           <span>Your Cart</span>
           {itemCount > 0 && (
             <Badge variant="outline" className="ml-2 bg-primary/10">

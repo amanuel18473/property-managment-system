@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import CheckoutModal from "@/components/checkout-modal";
 
 import {
@@ -14,8 +14,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { useCartItems } from "@/hooks/useCart";
 import { toast } from "sonner";
-import { CartItem } from "@/types/cart.type";
-import { addDays, differenceInHours } from "date-fns";
+import { differenceInHours } from "date-fns";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import CartSkeleton from "@/components/cart/cart-skeleton";
@@ -23,7 +22,6 @@ import EmptyCart from "@/components/cart/empty-cart";
 import CartHeader from "@/components/cart/cart-header";
 import CartItemComponent from "@/components/cart/cart-item";
 import CartSummary from "@/components/cart/cart-summary";
-import { useCartStore } from "@/store/cartStore";
 
 export default function CartPage() {
   const router = useRouter();

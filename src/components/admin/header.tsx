@@ -1,3 +1,4 @@
+"use client";
 import { Bell, Moon, Sun, User, Settings, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +17,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@radix-ui/react-tooltip";
+import { useAuthStore } from "@/stores/authStore";
+import { useRouter } from "next/navigation";
 
 interface HeaderProps {
   theme: string;
@@ -23,6 +26,9 @@ interface HeaderProps {
 }
 
 export function Header({ theme, toggleTheme }: HeaderProps) {
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
+  const router = useRouter();
   return (
     <header className="h-16 border-b bg-card flex items-center justify-end px-6 w-full">
       <div className="flex items-center gap-3 min-w-0">
@@ -66,15 +72,24 @@ export function Header({ theme, toggleTheme }: HeaderProps) {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="shrink-0 rounded-full p-0">
               <Avatar className="h-9 w-9 border-2 border-primary/10">
-                <AvatarImage src="/avatar.png" alt="User" />
-                <AvatarFallback>AD</AvatarFallback>
+                <AvatarImage src="/images/agent-man.png" alt="User" />
+                <AvatarFallback>
+                  {user?.fullName
+                    ?.split(" ")
+                    .map?.((name) => name[0])
+                    ?.join("")
+                    .toUpperCase()}
+                </AvatarFallback>
               </Avatar>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuLabel>My Account</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="cursor-pointer">
+            <DropdownMenuItem
+              onClick={() => router.push("/profile")}
+              className="cursor-pointer"
+            >
               <User className="mr-2 h-4 w-4" />
               <span>Profile</span>
             </DropdownMenuItem>
@@ -83,7 +98,10 @@ export function Header({ theme, toggleTheme }: HeaderProps) {
               <span>Settings</span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="cursor-pointer text-destructive">
+            <DropdownMenuItem
+              onClick={() => logout()}
+              className="cursor-pointer text-destructive"
+            >
               <LogOut className="mr-2 h-4 w-4" />
               <span>Log out</span>
             </DropdownMenuItem>

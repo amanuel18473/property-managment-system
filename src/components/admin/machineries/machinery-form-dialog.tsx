@@ -181,6 +181,9 @@ export function MachineryFormDialog({
 
   const [categoriesData, setCategoriesData] = useState<CategoryResponse>();
   const [selectedCategory, setSelectedCategory] = useState<Category>();
+  const [selectedSubCategory, setSelectedSubCategory] = useState<
+    Category["subCategories"][0] | undefined
+  >();
 
   const [imageState, setImageState] = useState<{
     newFiles: File[];
@@ -212,8 +215,15 @@ export function MachineryFormDialog({
       const transformedInitialData = transformInitialData({
         ...initialData,
       });
-
-      console.log(transformInitialData);
+      const category = categoriesData?.data.find(
+        (category) => category.id === initialData.category.id
+      );
+      setSelectedCategory(category);
+      setSelectedSubCategory(
+        category?.subCategories.find(
+          (subCategory) => subCategory.id === initialData.subcategory.id
+        )
+      );
 
       reset({
         ...transformedInitialData,
@@ -624,12 +634,17 @@ export function MachineryFormDialog({
             <div className="space-y-1">
               <Label className="text-sm">Sub Category</Label>
               <Select
-                defaultValue={selectedCategory?.subCategories[0]?.id}
-                onValueChange={(value) =>
+                defaultValue={selectedSubCategory?.id}
+                onValueChange={(value) => {
+                  setSelectedSubCategory(
+                    selectedCategory?.subCategories.find(
+                      (subCategory) => subCategory.id === value
+                    )
+                  );
                   setValue("subcategory", value, {
                     shouldValidate: true,
-                  })
-                }
+                  });
+                }}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Select Sub categories" />

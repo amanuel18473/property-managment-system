@@ -16,19 +16,25 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
+import { useState, useEffect } from "react";
 
 export default function AdminPage() {
+  const [lastUpdated, setLastUpdated] = useState<string>("");
+
+  useEffect(() => {
+    setLastUpdated(new Date().toLocaleDateString());
+  }, []);
+
   return (
     <div className="container mx-auto p-4">
-      <h1 className="text-2xl font-bold mb-4">Admin Dashboard</h1>
-      <div className="flex-1 space-y-4 p-8 pt-6">
+      <div className="flex-1 space-y-4 p-4  pt-6 container mx-auto ">
         <div className="flex items-center justify-between space-y-2">
           <h2 className="text-3xl font-bold tracking-tight">
             Business Dashboard
           </h2>
           <div className="flex items-center space-x-2">
             <span className="text-sm text-muted-foreground">
-              Last updated: {new Date().toLocaleDateString()}
+              Last updated: {lastUpdated}
             </span>
           </div>
         </div>
