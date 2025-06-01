@@ -20,9 +20,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -36,40 +35,43 @@ interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   searchQuery: string;
-  setSearchQuery: (value: string) => void;
+  currentPage: number;
+  setCurrentPage: (value: number) => void;
+  itemsPerPage: number;
+  setItemsPerPage: (value: number) => void;
   statusFilter: string | null;
-  setStatusFilter: (value: string | null) => void;
   categoryFilter: string | null;
-  setCategoryFilter: (value: string | null) => void;
   totalItems: number;
-  categories: string[];
-  statuses: string[];
-  clearAllFilters: () => void;
 }
 
 export function PropertyDataTable<TData, TValue>({
   columns,
   data,
   searchQuery,
-  setSearchQuery,
+  currentPage,
+  setCurrentPage,
+  itemsPerPage,
+  setItemsPerPage,
   statusFilter,
-  setStatusFilter,
   categoryFilter,
-  setCategoryFilter,
   totalItems,
-  categories,
-  statuses,
-  clearAllFilters,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
+  const totalPages = Math.ceil(totalItems / itemsPerPage);
+
   const table = useReactTable({
     data,
     columns,
+    manualPagination: true,
     state: {
       sorting,
       columnFilters,
+      pagination: {
+        pageIndex: currentPage - 1,
+        pageSize: itemsPerPage,
+      },
     },
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
@@ -77,66 +79,25 @@ export function PropertyDataTable<TData, TValue>({
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
+    pageCount: totalPages,
   });
+
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 1 && newPage <= totalPages) {
+      setCurrentPage(newPage);
+    }
+  };
+
+  const handleItemsPerPageChange = (value: string) => {
+    const newPageSize = Number(value);
+    setItemsPerPage(newPageSize);
+    setCurrentPage(1);
+  };
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search properties..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-8"
-          />
-        </div>
-
-        <div className="flex gap-2">
-          <Select
-            value={categoryFilter || undefined}
-            onValueChange={setCategoryFilter}
-          >
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Filter by category" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All categories</SelectItem>
-              {categories.map((category) => (
-                <SelectItem key={category} value={category}>
-                  {category}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={statusFilter || undefined}
-            onValueChange={setStatusFilter}
-          >
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Filter by status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              {statuses.map((status) => (
-                <SelectItem key={status} value={status}>
-                  {status.replace("_", " ")}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {(searchQuery || statusFilter || categoryFilter) && (
-            <Button variant="outline" onClick={clearAllFilters} size="icon">
-              <X className="h-4 w-4" />
-            </Button>
-          )}
-        </div>
-      </div>
-
       <div className="relative border rounded-lg">
-        <div className="overflow-auto max-h-[600px]">
+        <div className="overflow-x-auto max-h-fit">
           <Table>
             <TableHeader className="sticky top-0 bg-background z-10">
               {table.getHeaderGroups().map((headerGroup) => (
@@ -162,7 +123,7 @@ export function PropertyDataTable<TData, TValue>({
             </TableHeader>
 
             <TableBody>
-              {table.getRowModel().rows?.length ? (
+              {data.length > 0 ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow key={row.id} className="hover:bg-muted/50">
                     {row.getVisibleCells().map((cell, index) => (
@@ -196,25 +157,25 @@ export function PropertyDataTable<TData, TValue>({
         </div>
       </div>
 
-      <div className="flex items-center justify-between">
-        <div className="flex-1 text-sm text-muted-foreground">
-          Showing {table.getRowModel().rows.length} of {totalItems} items
-          {(searchQuery || statusFilter || categoryFilter) && " (filtered)"}
-        </div>
+      <div className="flex-grow"></div>
 
-        <div className="flex items-center space-x-6 lg:space-x-8">
-          <div className="flex items-center space-x-2">
-            <p className="text-sm font-medium">Rows per page</p>
+      <div className="flex items-center justify-between">
+        <div className="flex flex-col w-full items-center gap-4 md:flex-row md:justify-end md:items-center md:gap-8 px-2 py-3 bg-muted/40 rounded-lg shadow-inner border">
+          <div className="flex-1 text-sm text-muted-foreground">
+            Showing {data.length} of {totalItems} items
+            {(searchQuery || statusFilter || categoryFilter) && " (filtered)"}
+          </div>
+          {/* Rows per page */}
+          <div className="flex items-center gap-2 bg-background px-3 py-1 rounded-md shadow-sm border">
+            <span className="text-xs text-muted-foreground">
+              Rows per page:
+            </span>
             <Select
-              value={`${table.getState().pagination.pageSize}`}
-              onValueChange={(value) => {
-                table.setPageSize(Number(value));
-              }}
+              value={`${itemsPerPage}`}
+              onValueChange={handleItemsPerPageChange}
             >
-              <SelectTrigger className="h-8 w-[70px]">
-                <SelectValue
-                  placeholder={table.getState().pagination.pageSize}
-                />
+              <SelectTrigger className="h-8 w-[80px] border-none focus:ring-2 focus:ring-yellow-400">
+                <SelectValue placeholder={`${itemsPerPage}`} />
               </SelectTrigger>
               <SelectContent side="top">
                 {[5, 10, 20, 30, 40, 50].map((pageSize) => (
@@ -226,49 +187,54 @@ export function PropertyDataTable<TData, TValue>({
             </Select>
           </div>
 
-          <div className="flex w-[100px] items-center justify-center text-sm font-medium">
-            Page {table.getState().pagination.pageIndex + 1} of{" "}
-            {table.getPageCount()}
-          </div>
-
-          <div className="flex items-center space-x-2">
+          {/* Pagination Controls */}
+          <div className="flex items-center gap-4 bg-background px-3 py-1 rounded-md shadow-sm border">
             <Button
-              variant="outline"
-              className="hidden h-8 w-8 p-0 lg:flex"
-              onClick={() => table.setPageIndex(0)}
-              disabled={!table.getCanPreviousPage()}
+              variant="ghost"
+              className="h-8 w-8 p-0 text-muted-foreground hover:bg-yellow-100 transition"
+              onClick={() => handlePageChange(1)}
+              disabled={currentPage <= 1}
+              aria-label="First page"
             >
-              <span className="sr-only">Go to first page</span>
               <ChevronLeft className="h-4 w-4" />
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4 -ml-2" />
             </Button>
             <Button
-              variant="outline"
-              className="h-8 w-8 p-0"
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
+              variant="ghost"
+              className="h-8 w-8 p-0 text-muted-foreground hover:bg-yellow-100 transition"
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage <= 1}
+              aria-label="Previous page"
             >
-              <span className="sr-only">Go to previous page</span>
               <ChevronLeft className="h-4 w-4" />
             </Button>
+            <div className="flex items-center gap-1 px-2">
+              <span className="text-sm font-semibold text-yellow-700">
+                {currentPage}
+              </span>
+              <span className="text-xs text-muted-foreground">/</span>
+              <span className="text-xs text-muted-foreground">
+                {totalPages || 1}
+              </span>
+            </div>
             <Button
-              variant="outline"
-              className="h-8 w-8 p-0"
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
+              variant="ghost"
+              className="h-8 w-8 p-0 text-muted-foreground hover:bg-yellow-100 transition"
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage >= totalPages}
+              aria-label="Next page"
             >
-              <span className="sr-only">Go to next page</span>
               <ChevronRight className="h-4 w-4" />
             </Button>
             <Button
-              variant="outline"
-              className="hidden h-8 w-8 p-0 lg:flex"
-              onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-              disabled={!table.getCanNextPage()}
+              variant="ghost"
+              className="h-8 w-8 p-0 text-muted-foreground hover:bg-yellow-100 transition"
+              onClick={() => handlePageChange(totalPages)}
+              disabled={currentPage >= totalPages}
+              aria-label="Last page"
             >
-              <span className="sr-only">Go to last page</span>
               <ChevronRight className="h-4 w-4" />
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-4 w-4 -mr-2" />
             </Button>
           </div>
         </div>

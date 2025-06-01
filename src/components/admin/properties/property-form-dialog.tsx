@@ -490,13 +490,6 @@ export function PropertyFormDialog({
               control={control}
               name="category"
               render={({ field }) => {
-                // Normalize categories for consistent ID handling
-                const normalizedCategories = (categories as Array<{
-                  id?: string;
-                  _id?: string;
-                  name: string;
-                }>);
-
                 // Get the current category name from the field value
                 const currentCategoryName = typeof field.value === 'object' && field.value !== null
                   ? (field.value as any).name
@@ -506,7 +499,6 @@ export function PropertyFormDialog({
                   <Select 
                     onValueChange={(value) => {
                       console.log("Category selected:", value);
-                      // Store the category name
                       field.onChange(value);
                     }} 
                     value={currentCategoryName}
@@ -515,14 +507,14 @@ export function PropertyFormDialog({
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
                     <SelectContent>
-                      {normalizedCategories.length === 0 ? (
+                      {categories.length === 0 ? (
                         <div className="px-4 py-2 text-muted-foreground">
                           No categories found
                         </div>
                       ) : (
-                        normalizedCategories.map((cat) => (
+                        categories.map((cat) => (
                           <SelectItem
-                            key={cat._id || cat.id || ""}
+                            key={cat._id}
                             value={cat.name}
                           >
                             {cat.name}

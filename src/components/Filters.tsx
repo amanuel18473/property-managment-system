@@ -41,6 +41,7 @@ const features = [
 type FiltersProps = {
   selectedAction: "Sell" | "Rent";
   setSelectedAction: (action: "Sell" | "Rent") => void;
+  onCityChange?: (city: string) => void;
 };
 
 // type Feature = {
@@ -48,7 +49,11 @@ type FiltersProps = {
 //   label: string;
 // };
 
-export default function Filters({ selectedAction, setSelectedAction }: FiltersProps) {
+export default function Filters({ 
+  selectedAction, 
+  setSelectedAction,
+  onCityChange 
+}: FiltersProps) {
   const [bedrooms, setBedrooms] = useState(1);
   const [bathrooms, setBathrooms] = useState(1);
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
@@ -59,6 +64,13 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
   const [selectedCity, setSelectedCity] = useState<string>("");
 
   const { data: cities, isLoading: isLoadingCities } = useCities();
+
+  const handleCityChange = (city: string) => {
+    setSelectedCity(city);
+    if (onCityChange) {
+      onCityChange(city);
+    }
+  };
 
   const toggleFeature = (featureLabel: string) => {
     setSelectedFeatures(prev => 
@@ -102,7 +114,7 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
         {/* Buy / Rent Toggle */}
         <CardContent>
         <div className="flex bg-gray-100 p-1 rounded-md">
-          {["sell", "rent"].map((action) => (
+          {["Sell", "Rent"].map((action) => (
             <Button
               key={action}
               onClick={() => setSelectedAction(action as "Sell" | "Rent")}
@@ -113,7 +125,7 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
               }`}
               variant="ghost"
             >
-              {action === "sell" ? "Buy" : "Rent"}
+              {action === "Sell" ? "Sell" : "Rent"}
             </Button>
           ))}
         </div>
@@ -122,7 +134,7 @@ export default function Filters({ selectedAction, setSelectedAction }: FiltersPr
         <div>
           <label className="block text-sm font-medium mb-1">Location</label>
           <label className="block text-sm font-light mb-1">City</label>
-          <Select value={selectedCity} onValueChange={setSelectedCity}>
+          <Select value={selectedCity} onValueChange={handleCityChange}>
             <SelectTrigger className="w-full border border-orange-300 rounded-md">
               <SelectValue placeholder="Select City" />
             </SelectTrigger>

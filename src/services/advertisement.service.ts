@@ -55,14 +55,36 @@ export const deleteAdvertisement = async (
     formData.append("itemType", itemType);
     formData.append("imageUrls", JSON.stringify(remainingImageUrls));
 
+    // Log the request data
+    console.log('Delete Advertisement Request:', {
+      itemType,
+      imageUrlToDelete,
+      remainingImageUrls,
+      formDataEntries: Array.from(formData.entries())
+    });
+
     const response = await axiosInstance.post("/adverts", formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
     });
+
+    // Log successful response
+    console.log('Delete Advertisement Response:', response.data);
     return response.data;
-  } catch (error) {
-    console.error("Error deleting advertisement:", error);
+  } catch (error: any) {
+    // Log detailed error information
+    console.error('Delete Advertisement Error:', {
+      message: error.message,
+      status: error.response?.status,
+      data: error.response?.data,
+      config: {
+        url: error.config?.url,
+        method: error.config?.method,
+        headers: error.config?.headers,
+        data: error.config?.data
+      }
+    });
     throw error;
   }
 }; 

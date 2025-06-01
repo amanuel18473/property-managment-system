@@ -3,8 +3,8 @@ export interface PropertyResponse {
   status: "success" | "error" | string;
   result: number;
   code: number;
-  // pagination?: Pagination;
-  doc: Property[];
+  pagination: Pagination;
+  data: Property[];
 }
 
 export interface Pagination {
@@ -19,6 +19,7 @@ export interface Pagination {
 export interface Property {
   id: string;
   name: string;
+  type: string;
   status: "Sell" | "Rent" | "Rented" | "Sold" | string;
   furnishType: "Furnished" | "Semi-furnished" | "Unfurnished" | string;
   price: number;
@@ -28,6 +29,7 @@ export interface Property {
   | { id: string; name: string }
   | string 
   | null;
+  location: string;
 
   agentId?: string;
   description: string;

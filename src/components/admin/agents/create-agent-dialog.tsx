@@ -1,129 +1,176 @@
 "use client";
 
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Plus } from "lucide-react";
+import { useCreateAgent } from "@/hooks/agents/useAgents";
+import { toast } from "sonner";
 
-export function CreateAgentDialog() {
-  const [open, setOpen] = useState(false);
+const agentSchema = z.object({
+  fullName: z.string()
+    .min(2, "Name must be at least 2 characters")
+    .max(50, "Name must be less than 50 characters")
+    .refine((val) => val.trim().length > 0, "Name is required"),
+  email: z.string()
+    .email("Invalid email address")
+    .min(1, "Email is required")
+    .refine((val) => val.trim().length > 0, "Email is required"),
+  phoneNumber: z.string()
+    .min(10, "Phone number must be at least 10 digits")
+    .max(15, "Phone number must be less than 15 digits")
+    .refine((val) => val.trim().length > 0, "Phone number is required")
+    .refine((val) => /^[0-9+\-\s()]*$/.test(val), "Phone number can only contain numbers, +, -, (, ), and spaces"),
+});
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    // TODO: Implement agent creation logic
-    setOpen(false);
+type AgentFormData = z.infer<typeof agentSchema>;
+
+interface CreateAgentDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function CreateAgentDialog({ open, onOpenChange }: CreateAgentDialogProps) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const createAgent = useCreateAgent();
+
+  const form = useForm<AgentFormData>({
+    resolver: zodResolver(agentSchema),
+    defaultValues: {
+      fullName: "",
+      email: "",
+      phoneNumber: "",
+    },
+    mode: "onChange",
+  });
+
+  const onSubmit = async (data: AgentFormData) => {
+    try {
+      setIsSubmitting(true);
+      
+      // Validate that all fields are filled
+      if (!data.fullName.trim() || !data.email.trim() || !data.phoneNumber.trim()) {
+        toast.error("Please fill in all required fields");
+        return;
+      }
+
+      await createAgent.mutateAsync({
+        fullName: data.fullName.trim(),
+        email: data.email.trim().toLowerCase(),
+        phoneNumber: data.phoneNumber.trim(),
+        role: "agent",
+      });
+      
+      form.reset();
+      onOpenChange(false);
+      toast.success("Agent created successfully");
+    } catch (error: any) {
+      toast.error(error.message || "Failed to create agent");
+      console.error("Error creating agent:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleClose = () => {
+    form.reset();
+    onOpenChange(false);
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Add Agent
-        </Button>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Create New Agent</DialogTitle>
-          <DialogDescription>
-            Add a new agent to the system. Fill in all the required information.
-          </DialogDescription>
+          <DialogTitle>Add New Agent</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit}>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="fullName" className="text-right">
-                Full Name
-              </Label>
-              <Input
-                id="fullName"
-                name="fullName"
-                className="col-span-3"
-                required
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="age" className="text-right">
-                Age
-              </Label>
-              <Input
-                id="age"
-                name="age"
-                type="number"
-                className="col-span-3"
-                required
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="site" className="text-right">
-                Site
-              </Label>
-              <Input
-                id="site"
-                name="site"
-                className="col-span-3"
-                required
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="phone" className="text-right">
-                Phone Number
-              </Label>
-              <Input
-                id="phone"
-                name="phone"
-                type="tel"
-                className="col-span-3"
-                required
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="role" className="text-right">
-                Role
-              </Label>
-              <Select name="role" required>
-                <SelectTrigger className="col-span-3">
-                  <SelectValue placeholder="Select a role" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="agent">Agent</SelectItem>
-                  <SelectItem value="senior_agent">Senior Agent</SelectItem>
-                  <SelectItem value="manager">Manager</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="email" className="text-right">
-                Email
-              </Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                className="col-span-3"
-                required
-              />
-            </div>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="fullName">
+              Full Name <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              id="fullName"
+              placeholder="Enter full name"
+              {...form.register("fullName")}
+              disabled={isSubmitting}
+              aria-required="true"
+            />
+            {form.formState.errors.fullName && (
+              <p className="text-sm text-destructive">
+                {form.formState.errors.fullName.message}
+              </p>
+            )}
           </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="email">
+              Email <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="Enter email address"
+              {...form.register("email")}
+              disabled={isSubmitting}
+              aria-required="true"
+            />
+            {form.formState.errors.email && (
+              <p className="text-sm text-destructive">
+                {form.formState.errors.email.message}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="phoneNumber">
+              Phone Number <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              id="phoneNumber"
+              placeholder="Enter phone number"
+              {...form.register("phoneNumber")}
+              disabled={isSubmitting}
+              aria-required="true"
+            />
+            {form.formState.errors.phoneNumber && (
+              <p className="text-sm text-destructive">
+                {form.formState.errors.phoneNumber.message}
+              </p>
+            )}
+          </div>
+
           <DialogFooter>
-            <Button type="submit">Create Agent</Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleClose}
+              disabled={isSubmitting}
+            >
+              Cancel
+            </Button>
+            <Button 
+              type="submit" 
+              disabled={isSubmitting || !form.formState.isValid}
+            >
+              {isSubmitting ? (
+                <div className="flex items-center gap-2">
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  Creating...
+                </div>
+              ) : (
+                "Create Agent"
+              )}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

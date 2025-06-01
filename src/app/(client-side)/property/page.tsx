@@ -6,7 +6,7 @@ import Filters from "@/components/Filters";
 import Grid from "@/components/Grid";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu } from "lucide-react";
+import { Menu, RefreshCcw } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import NoResults from "@/components/NoResults";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,6 +26,7 @@ export default function PropertyPage() {
   const [search] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedAction, setSelectedAction] = useState<"Sell" | "Rent">("Sell");
+  const [selectedCity, setSelectedCity] = useState<string>("");
   const [advertisements, setAdvertisements] = useState<string[]>([]);
 
   // Add scroll restoration
@@ -79,10 +80,11 @@ export default function PropertyPage() {
     search,
     category: selectedCategory || null,
     status: selectedCategory ? (selectedAction === "Sell" ? "Sell" : "Rent") : null,
+    city: selectedCity || null,
   });
 
   const totalResults = propertiesResponse?.result || 0;
-  const properties = propertiesResponse?.doc || [];
+  const properties = propertiesResponse?.data || [];
   const totalPages = Math.ceil(totalResults / limit);
   const hasPrevPage = currentPage > 1;
   const hasNextPage = currentPage < totalPages;
@@ -98,6 +100,15 @@ export default function PropertyPage() {
     if (!categoryId) {
       setSelectedAction("Sell");
     }
+  };
+
+  const handleCityChange = (city: string) => {
+    setSelectedCity(city);
+    setCurrentPage(1); // Reset to first page when changing city
+  };
+
+  const handleRefresh = () => {
+    window.location.reload();
   };
 
   if (isLoading) {
@@ -123,13 +134,28 @@ export default function PropertyPage() {
             </Sheet>
           </div>
 
-          <div className="flex gap-8 pb-10 ">
+          <div className="flex gap-8 pb-10">
             <aside className="w-80 hidden lg:block sticky top-6 self-start h-[calc(100vh-3rem)] overflow-y-auto pr-2 space-y-6">
               <CategoryFilterSkeleton />
               <FiltersSkeleton />
             </aside>
 
             <div className="flex-1 space-y-8">
+              <div className="flex justify-end mb-4">
+                <Button
+                  variant="outline"
+                  onClick={handleRefresh}
+                  className="h-9"
+                  disabled={isFetching}
+                >
+                  <RefreshCcw
+                    className={`mr-2 h-4 w-4 ${
+                      isFetching ? "animate-spin" : ""
+                    }`}
+                  />
+                  {isFetching ? "Refreshing..." : "Refresh"}
+                </Button>
+              </div>
               <GridSkeleton />
             </div>
           </div>
@@ -137,7 +163,6 @@ export default function PropertyPage() {
       </main>
     );
   }
-
 
   if (isError) {
     return (
@@ -148,8 +173,7 @@ export default function PropertyPage() {
             Failed to fetch properties
           </h2>
           <p className="text-gray-700 mb-4 max-w-md">
-            {error?.message ||
-              "Something went wrong. Please check your connection or try again."}
+            {error?.message || "Something went wrong. Please check your connection or try again."}
           </p>
           <Button
             onClick={() => window.location.reload()}
@@ -183,6 +207,7 @@ export default function PropertyPage() {
               <Filters
                 selectedAction={selectedAction}
                 setSelectedAction={setSelectedAction}
+                onCityChange={handleCityChange}
               />
             </SheetContent>
           </Sheet>
@@ -195,11 +220,14 @@ export default function PropertyPage() {
                 selectedCategory={selectedCategory}
                 onSelect={handleCategorySelect}
               />
-            { selectedCategory &&<Separator className="my-2" />}
-              {selectedCategory &&  <Filters
-                selectedAction={selectedAction}
-                setSelectedAction={setSelectedAction}
-              />}
+              {selectedCategory && <Separator className="my-2" />}
+              {selectedCategory && (
+                <Filters
+                  selectedAction={selectedAction}
+                  setSelectedAction={setSelectedAction}
+                  onCityChange={handleCityChange}
+                />
+              )}
             </Card>
           </aside>
 
@@ -225,7 +253,7 @@ export default function PropertyPage() {
                   <Button
                     variant="outline"
                     className="px-3 py-1 h-auto"
-                    disabled={!hasPrevPage}
+                    disabled={!hasPrevPage || isFetching}
                     onClick={() => handlePageChange(currentPage - 1)}
                   >
                     Previous
@@ -238,6 +266,7 @@ export default function PropertyPage() {
                         key={pageNum}
                         variant={currentPage === pageNum ? "default" : "outline"}
                         className="px-3 py-1 h-auto"
+                        disabled={isFetching}
                         onClick={() => handlePageChange(pageNum)}
                       >
                         {pageNum}
@@ -248,7 +277,7 @@ export default function PropertyPage() {
                   <Button
                     variant="outline"
                     className="px-3 py-1 h-auto"
-                    disabled={!hasNextPage}
+                    disabled={!hasNextPage || isFetching}
                     onClick={() => handlePageChange(currentPage + 1)}
                   >
                     Next

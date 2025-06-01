@@ -1,4 +1,3 @@
-"use server";
 import axiosInstance from "@/lib/axios-instance";
 import { Property, PropertyResponse } from "@/types/property.type";
 
@@ -47,7 +46,8 @@ export const getAllProperties = async ({
     status: res.data.success ? "success" : "error",
     result: res.data.pagination?.total || 0,
     code: res.status,
-    doc: res.data.data
+    pagination: res.data.pagination,
+    data: res.data.data
   };
 
   return transformedResponse;
@@ -70,7 +70,8 @@ export const getPropertiesBySearch = async (
   return response.data;
 };
 export const getPropertiesByCategoryId = async (
-  categoryId: string
+  categoryId: string,
+  status: string = "Sell"
 ): Promise<Property[]> => {
   if (!categoryId) {
     throw new Error("Category ID is required to fetch properties");
@@ -81,7 +82,7 @@ export const getPropertiesByCategoryId = async (
   }
 
   const response = await axiosInstance.get(
-    `properties/${categoryId}?sort=-createdAt`
+    `properties/${categoryId}?sort=-createdAt&status=${status}`
   );
 
   if (!response.data || !response.data.data) {
@@ -126,15 +127,40 @@ const handleApiError = (error: unknown): never => {
 export const createProperty = async (
   data: PropertyFormData
 ): Promise<Property> => {
-  console.log(data);
-  const transformedFormedData = transformToPropertyFormData(data);
-  console.log("property form data before creating", transformedFormedData);
-  const res = await axiosInstance.post("/property", transformedFormedData, {
-    headers: {
-      "Content-Type": "multipart/form-data"
+  try {
+    console.log("Creating property with data:", data);
+    const transformedFormedData = transformToPropertyFormData(data);
+    console.log("Transformed form data:", transformedFormedData);
+    
+    const res = await axiosInstance.post("/property", transformedFormedData, {
+      headers: {
+        "Content-Type": "multipart/form-data"
+      }
+    });
+    
+    if (!res.data) {
+      throw new Error("No response data received from server");
     }
-  });
-  return res.data;
+    
+    return res.data;
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      console.error("Server error details:", {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      });
+      
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+      
+      if (error.response?.status === 500) {
+        throw new Error("Server error occurred while creating property. Please try again later.");
+      }
+    }
+    throw error;
+  }
 };
 
 export const updateProperty = async ({

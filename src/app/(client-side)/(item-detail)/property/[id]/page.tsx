@@ -66,7 +66,8 @@ export default function PropertyDetailPage() {
       <NavbarDetails />
       <ItemDetailImageOverview images={property.imageUrls || []} />
       <ItemDetailOverview
-      status={property.status}
+        property={property}
+        status={property.status}
         address={property.address?.street || ""}
         city={property.address?.city || ""}
         area={property.squareArea}

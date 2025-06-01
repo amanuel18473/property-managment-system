@@ -13,6 +13,9 @@ import {
   Truck,
   Megaphone,
   ChevronRight,
+  Calendar,
+  CreditCard,
+  Wallet,
 } from "lucide-react";
 import {
   Tooltip,
@@ -27,6 +30,7 @@ import {
 } from "@/components/ui/collapsible";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { useGetBookings } from "@/hooks/bookings/useBookings";
 
 const routes = [
   {
@@ -90,6 +94,7 @@ const nestedRoutes = [
     children: [
       { label: "Revenue", href: "/admin/revenue" },
       { label: "Expenses", href: "/admin/expenses" },
+      { label: "Payment Methods", href: "/admin/payment-methods" },
       { label: "Reports", href: "/admin/reports" },
     ],
   },
@@ -98,6 +103,11 @@ const nestedRoutes = [
 export function AdminNav({ collapsed = false }) {
   const pathname = usePathname();
   const [openSections, setOpenSections] = useState<string[]>([]);
+  const { data: bookingsData } = useGetBookings();
+
+  const pendingBookingsCount = bookingsData?.bookings.filter(
+    (booking) => booking.status.toLowerCase() === "pending"
+  ).length || 0;
 
   const toggleSection = (label: string) => {
     setOpenSections((prev) =>
@@ -173,6 +183,63 @@ export function AdminNav({ collapsed = false }) {
               </Tooltip>
             );
           })}
+
+          {/* Bookings Route */}
+          <Tooltip delayDuration={300}>
+            <TooltipTrigger asChild>
+              <Link
+                href="/admin/bookings"
+                className={cn(
+                  "group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-all hover:bg-accent",
+                  pathname === "/admin/bookings"
+                    ? "bg-primary/10 text-primary font-semibold"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className={cn(
+                      "flex items-center justify-center rounded-xl p-1.5 transition-all w-9 h-9",
+                      pathname === "/admin/bookings"
+                        ? "bg-primary text-primary-foreground shadow-inner"
+                        : "bg-muted/80 text-muted-foreground group-hover:bg-muted"
+                    )}
+                  >
+                    <Calendar className="h-5 w-5" />
+                  </div>
+                  {!collapsed && (
+                    <span className="whitespace-nowrap transition-all">
+                      Bookings
+                    </span>
+                  )}
+                </div>
+
+                {!collapsed && pendingBookingsCount > 0 && (
+                  <Badge
+                    variant="outline"
+                    className="bg-yellow-500/10 text-yellow-700 hover:bg-yellow-500/20"
+                  >
+                    {pendingBookingsCount}
+                  </Badge>
+                )}
+              </Link>
+            </TooltipTrigger>
+            {collapsed && (
+              <TooltipContent side="right" className="text-xs font-medium">
+                <div className="flex items-center gap-2">
+                  <p>Bookings</p>
+                  {pendingBookingsCount > 0 && (
+                    <Badge
+                      variant="outline"
+                      className="h-5 bg-yellow-500/10 text-yellow-700"
+                    >
+                      {pendingBookingsCount}
+                    </Badge>
+                  )}
+                </div>
+              </TooltipContent>
+            )}
+          </Tooltip>
         </TooltipProvider>
       </nav>
 

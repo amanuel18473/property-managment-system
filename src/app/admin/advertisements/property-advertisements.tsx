@@ -9,12 +9,22 @@ import { X, Upload, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { Advertisement, getAdvertisements, createAdvertisement, deleteAdvertisement } from "@/services/advertisement.service";
 import { toast } from "react-hot-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export function PropertyAdvertisements() {
   const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [imageToDelete, setImageToDelete] = useState<string | null>(null);
 
   useEffect(() => {
     fetchAdvertisements();
@@ -57,15 +67,20 @@ export function PropertyAdvertisements() {
     }
   };
 
-  const handleDelete = async (imageUrlToDelete: string) => {
-    if (isDeleting) return;
+  const handleDeleteClick = (imageUrl: string) => {
+    setImageToDelete(imageUrl);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (!imageToDelete || isDeleting) return;
     
     setIsDeleting(true);
     try {
       const currentImageUrls = advertisements[0]?.imageUrls || [];
-      const remainingImageUrls = currentImageUrls.filter(url => url !== imageUrlToDelete);
+      const remainingImageUrls = currentImageUrls.filter(url => url !== imageToDelete);
       
-      await deleteAdvertisement("Property", imageUrlToDelete, remainingImageUrls);
+      await deleteAdvertisement("Property", imageToDelete, remainingImageUrls);
       await fetchAdvertisements(); // Refresh the list
       toast.success("Image deleted successfully");
     } catch (error) {
@@ -73,6 +88,8 @@ export function PropertyAdvertisements() {
       toast.error("Failed to delete image");
     } finally {
       setIsDeleting(false);
+      setDeleteDialogOpen(false);
+      setImageToDelete(null);
     }
   };
 
@@ -100,31 +117,61 @@ export function PropertyAdvertisements() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
         {advertisements[0]?.imageUrls.map((imageUrl, index) => (
           <Card key={index} className="relative group">
-            <div className="aspect-video relative">
+            <div className="aspect-[10/4] relative">
               <Image
                 src={imageUrl}
                 alt={`Property advertisement ${index + 1}`}
                 fill
                 className="object-cover rounded-t-lg"
               />
-            </div>
-            <div className="p-2 flex justify-end">
-              <Button
-                variant="destructive"
-                size="icon"
-                onClick={() => handleDelete(imageUrl)}
-                disabled={isDeleting}
-                className="h-8 w-8"
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
+              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-t-lg flex items-center justify-center">
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  onClick={() => handleDeleteClick(imageUrl)}
+                  disabled={isDeleting}
+                  className="h-8 w-8"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </Card>
         ))}
       </div>
+
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Advertisement</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete this advertisement image? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setDeleteDialogOpen(false);
+                setImageToDelete(null);
+              }}
+              disabled={isDeleting}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDelete}
+              disabled={isDeleting}
+            >
+              {isDeleting ? "Deleting..." : "Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 } 

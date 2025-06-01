@@ -45,15 +45,17 @@ export const useProperties = ({
   search,
   status,
   category,
+  city,
 }: {
   page: number;
   limit: number;
   search: string;
   status?: string | null;
   category?: string | null;
+  city?: string | null;
 }) => {
   return useQuery<PropertyResponse>({
-    queryKey: ["properties", page, limit, search, status, category],
+    queryKey: ["properties", page, limit, search, status, category, city],
     queryFn: () =>
       getAllProperties({
         page,
@@ -61,6 +63,7 @@ export const useProperties = ({
         search,
         status,
         category,
+        city,
       }),
     staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
     gcTime: 10 * 60 * 1000, // Keep data in cache for 10 minutes

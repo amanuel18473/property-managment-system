@@ -53,7 +53,6 @@ export const GalleryTab = ({ imageUrls = [] }: { imageUrls?: string[] }) => {
                     alt={`Gallery image ${index + 1}`}
                     fill
                     className="object-cover"
-                    fallbackSrc="/placeholder.jpg"
                     priority={index === 0}
                   />
                 </div>

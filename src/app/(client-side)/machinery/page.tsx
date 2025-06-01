@@ -38,6 +38,7 @@ export default function MachineryListingPage() {
 
   const totalPages = machineryResponse?.pagination?.totalPages || 1;
   const totalItems = machineryResponse?.pagination?.total || 0;
+  const machineryData = machineryResponse?.data || [];
 
   if (isError || error) {
     return (
@@ -48,7 +49,7 @@ export default function MachineryListingPage() {
     );
   }
 
-  if (isLoading) {
+  if (isLoading || !machineryResponse || !Array.isArray(machineryData)) {
     return (
       <div className="container mx-auto px-4">
         <div className="flex flex-wrap gap-4">
@@ -59,8 +60,6 @@ export default function MachineryListingPage() {
       </div>
     );
   }
-
-  const machineryData = machineryResponse?.data || [];
 
   if (machineryData.length === 0) {
     return (
@@ -91,14 +90,13 @@ export default function MachineryListingPage() {
               }}
             >
               <SelectTrigger className="w-[100px]">
-                <SelectValue />
+                <SelectValue placeholder="Select limit" />
               </SelectTrigger>
               <SelectContent>
-                {[10, 20, 50, 100].map((val) => (
-                  <SelectItem key={val} value={val.toString()}>
-                    {val}
-                  </SelectItem>
-                ))}
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
               </SelectContent>
             </Select>
             <span className="text-sm text-gray-600">
