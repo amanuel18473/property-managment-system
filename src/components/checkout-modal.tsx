@@ -26,13 +26,15 @@ import {
 } from "lucide-react";
 import SuccessModal from "./success-modal";
 
+interface CheckoutModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
 export default function CheckoutModal({
   open,
   onOpenChange,
-}: {
-  open: boolean;
-  onOpenChange: (val: boolean) => void;
-}) {
+}: CheckoutModalProps) {
   const [transactionId, setTransactionId] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("bank");
   const [showSuccess, setShowSuccess] = useState(false);

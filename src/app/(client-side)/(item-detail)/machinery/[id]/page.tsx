@@ -3,7 +3,7 @@
 import { useParams } from "next/navigation";
 
 import NoDataAvailable from "@/components/NoDataAvailable";
-import ItemCard from "@/components/shared/item-card";
+import ItemCard from "@/components/shared/machinery/machinery-item-card";
 import {
   useMachinery,
   useMachineryList,

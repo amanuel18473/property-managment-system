@@ -1,7 +1,7 @@
 "use client";
 import FilterBadge from "./fliters-badge";
-import { Button } from "../../ui/button";
-import { Card, CardContent } from "../../ui/card";
+import { Button } from "../../../ui/button";
+import { Card, CardContent } from "../../../ui/card";
 import { useUpdateSearchParams } from "@/hooks/use-params";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import {

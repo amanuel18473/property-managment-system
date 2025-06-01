@@ -1,6 +1,6 @@
 "use client";
 
-import { useAuthContext } from "@/context/auth-provider";
+import { useAuthContext } from "@/context/authContext";
 
 export default function BookingPage() {
   const { user } = useAuthContext();

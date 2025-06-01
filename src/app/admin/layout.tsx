@@ -6,7 +6,6 @@ import { Header } from "@/components/admin/header";
 import { MobileSidebar } from "@/components/admin/mobile-sidebar";
 import { Sidebar } from "@/components/admin/Sidebar";
 import { ScrollArea } from "@radix-ui/react-scroll-area";
-import RouteGuard from "@/components/guards/RouteGuard";
 
 export default function AdminLayout({
   children,

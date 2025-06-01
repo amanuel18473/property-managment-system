@@ -6,7 +6,6 @@ import {
   MachineryResponseById,
 } from "@/types/machinery.type";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
-import axios from "axios";
 
 // ** ==== fetch all machineries ==== */
 
@@ -53,7 +52,6 @@ export const getAllMachinery = async ({
     params,
   });
 
-  console.log("res", res);
   return res.data;
 };
 
@@ -73,19 +71,12 @@ export const createMachinery = async ({
 }): Promise<MachineryItem> => {
   const formData = changeToFormData(data);
 
-  console.log("form data", formData);
-
   // POST request
-  const res = await axios.post(
-    process.env.NEXT_PUBLIC_API_MACHINERY + "/machinery",
-    formData,
-    {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    }
-  );
-  console.log(res);
+  const res = await axiosInstance.post("/machinery", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
 
   return res.data;
 };
@@ -100,17 +91,11 @@ export const updateMachinery = async ({
 }): Promise<MachineryItem> => {
   const formData = changeToFormData(data as MachineryFormData);
 
-  console.log("form data", formData);
-
-  const res = await axios.patch(
-    process.env.NEXT_PUBLIC_API_MACHINERY + `/machinery/${id}`,
-    formData,
-    {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    }
-  );
+  const res = await axiosInstance.patch(`/machinery/${id}`, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
   return res.data;
 };
 

@@ -1,6 +1,6 @@
 import { axiosInstanceWithAuth } from "@/lib/axios-instance";
 import { useRefreshToken } from "./useRefreshToken";
-import AuthContext from "@/context/auth-provider";
+import AuthContext from "@/context/authContext";
 import { useContext, useEffect } from "react";
 
 const useAxiosWithAuth = () => {

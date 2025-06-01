@@ -7,8 +7,13 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { X, Upload, Trash2 } from "lucide-react";
 import Image from "next/image";
-import { Advertisement, getAdvertisements, createAdvertisement, deleteAdvertisement } from "@/services/advertisement.service";
-import { toast } from "react-hot-toast";
+import {
+  Advertisement,
+  getAdvertisements,
+  createAdvertisement,
+  deleteAdvertisement,
+} from "@/services/advertisement.service";
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -74,13 +79,19 @@ export function MachineryAdvertisements() {
 
   const handleDelete = async () => {
     if (!imageToDelete || isDeleting) return;
-    
+
     setIsDeleting(true);
     try {
       const currentImageUrls = advertisements[0]?.imageUrls || [];
-      const remainingImageUrls = currentImageUrls.filter(url => url !== imageToDelete);
-      
-      await deleteAdvertisement("Machinery", imageToDelete, remainingImageUrls);
+      const remainingImageUrls = currentImageUrls.filter(
+        (url) => url !== imageToDelete
+      );
+
+      await deleteAdvertisement(
+        "Machinery",
+        imageToDelete,
+        remainingImageUrls
+      );
       await fetchAdvertisements(); // Refresh the list
       toast.success("Image deleted successfully");
     } catch (error) {
@@ -108,7 +119,7 @@ export function MachineryAdvertisements() {
             className="mt-1"
           />
         </div>
-        <Button 
+        <Button
           onClick={handleSubmit}
           disabled={isUploading || selectedFiles.length === 0}
         >
@@ -174,4 +185,4 @@ export function MachineryAdvertisements() {
       </Dialog>
     </div>
   );
-} 
+}

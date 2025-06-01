@@ -2,14 +2,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  PlusCircle,
-  RefreshCcw,
-  Filter,
-  SlidersHorizontal,
-  X,
-  Search,
-} from "lucide-react";
+import { PlusCircle, RefreshCcw, Filter, Search } from "lucide-react";
 import { getMachineryColumns } from "./machinery-columns";
 import { MachineryDataTable } from "./machinery-data-table";
 import {
@@ -49,8 +42,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ColumnDef } from "@tanstack/react-table";
 
 // Add type guard for error object
 const getErrorStatusCode = (error: unknown): number | undefined => {
@@ -67,7 +59,6 @@ export default function MachineryPage() {
   const [deleteMachineryId, setDeleteMachineryId] = useState<string | null>(
     null
   );
-
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [searchQuery, setSearchQuery] = useState("");
@@ -96,7 +87,6 @@ export default function MachineryPage() {
 
   const {
     data: categoryListResponse,
-    isLoading: isCategoriesLoading,
     isError: isCategoryError,
     error: categoryError,
   } = useCategoryList();
@@ -120,11 +110,14 @@ export default function MachineryPage() {
   };
 
   const handleDeleteMachinery = async (machineryId: string) => {
+    if (!machineryId) return;
+
     try {
       await deleteMachinery({ id: machineryId });
       toast.success("Deleted Successfully", {
         description: "The machinery has been removed from your list.",
       });
+      setDeleteMachineryId(null);
       refetchMachinery();
     } catch (error: unknown) {
       console.error("Delete machinery error:", error);
@@ -147,15 +140,7 @@ export default function MachineryPage() {
           description: "Failed to delete machinery. Please try again.",
         });
       }
-    } finally {
-      setDeleteMachineryId(null);
     }
-  };
-
-  const clearAllFilters = () => {
-    setSearchQuery("");
-    setStatusFilter(null);
-    setCategoryFilter(null);
   };
 
   const columns = getMachineryColumns(handleEditMachinery, (id: string) =>
@@ -165,6 +150,10 @@ export default function MachineryPage() {
   const activeFiltersCount = [searchQuery, statusFilter, categoryFilter].filter(
     Boolean
   ).length;
+
+  // Add null check for machinery data
+  const machineryData = machineryResponse?.data || [];
+  const totalItems = machineryResponse?.pagination?.total || 0;
 
   useEffect(() => {
     if (isErrorMachinery) {
@@ -220,11 +209,21 @@ export default function MachineryPage() {
               <CardTitle className="text-2xl font-bold">Machinery</CardTitle>
               {!isLoadingMachinery && (
                 <p className="text-muted-foreground text-sm">
-                  {machineryResponse?.pagination?.total || 0} total items
+                  {totalItems} total items
                 </p>
               )}
             </div>
-            <div className="flex flex-wrap gap-3 items-center">
+            <div className="flex flex-wrap gap-3 ">
+              <div className="relative flex-1 max-w-sm">
+                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="Search machineries..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-8 pr-4 py-2 rounded-md border border-input bg-background text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                />
+              </div>
               <Popover open={showFilters} onOpenChange={setShowFilters}>
                 <PopoverTrigger asChild>
                   <Button variant="outline" className="h-9 px-3">
@@ -251,9 +250,9 @@ export default function MachineryPage() {
                     <div className="space-y-2">
                       <label className="text-sm font-medium">Category</label>
                       <Select
-                        value={categoryFilter || ""}
+                        value={categoryFilter || "all"}
                         onValueChange={(value) => {
-                          setCategoryFilter(value || null);
+                          setCategoryFilter(value === "all" ? null : value);
                           setCurrentPage(1);
                         }}
                       >
@@ -261,25 +260,21 @@ export default function MachineryPage() {
                           <SelectValue placeholder="Select category" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">All Categories</SelectItem>
-                          {isCategoriesLoading ? (
-                            <Skeleton className="h-4 w-full" />
-                          ) : (
-                            categoryListResponse?.data.map((category) => (
-                              <SelectItem key={category.id} value={category.id}>
-                                {category.name}
-                              </SelectItem>
-                            ))
-                          )}
+                          <SelectItem value="all">All Categories</SelectItem>
+                          {categoryListResponse?.data?.map((category) => (
+                            <SelectItem key={category.id} value={category.id}>
+                              {category.name}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
                       <label className="text-sm font-medium">Status</label>
                       <Select
-                        value={statusFilter || ""}
+                        value={statusFilter || "all"}
                         onValueChange={(value) => {
-                          setStatusFilter(value || null);
+                          setStatusFilter(value === "all" ? null : value);
                           setCurrentPage(1);
                         }}
                       >
@@ -287,7 +282,7 @@ export default function MachineryPage() {
                           <SelectValue placeholder="Select status" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">All Status</SelectItem>
+                          <SelectItem value="all">All Statuses</SelectItem>
                           {statuses.map((status) => (
                             <SelectItem key={status} value={status}>
                               {status}
@@ -330,117 +325,42 @@ export default function MachineryPage() {
           {isErrorMachinery ? (
             <MachineryError
               message={errorMachinery?.message}
-              onRetry={() => refetchMachinery()}
+              onRetry={refetchMachinery}
               statusCode={getErrorStatusCode(errorMachinery)}
             />
-          ) : machineryResponse?.data?.length === 0 ? (
-            <div className="text-center text-muted-foreground p-12 bg-gray-100 dark:bg-gray-800 rounded-lg">
-              <div className="mb-4">
-                <SlidersHorizontal className="h-12 w-12 mx-auto text-muted-foreground" />
+          ) : isLoadingMachinery ? (
+            <MachineryListLoading />
+          ) : machineryData.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <div className="rounded-full bg-gray-100 dark:bg-gray-800 p-3 mb-4">
+                <Search className="h-6 w-6 text-gray-500 dark:text-gray-400" />
               </div>
-              <h3 className="text-lg font-medium mb-2">No machinery found</h3>
-              <p className="text-sm max-w-md mx-auto mb-4">
-                {activeFiltersCount > 0
-                  ? "Try adjusting your filters or search query to see more results."
-                  : "Your machinery inventory is empty. Add your first item to get started."}
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                No Machinery Found
+              </h3>
+              <p className="text-gray-600 dark:text-gray-400 max-w-md mb-6">
+                {searchQuery || statusFilter || categoryFilter
+                  ? "Try adjusting your search or filter criteria"
+                  : "Start by adding your first piece of machinery"}
               </p>
-              {activeFiltersCount > 0 && (
-                <Button variant="outline" onClick={clearAllFilters}>
-                  Clear all filters
-                </Button>
-              )}
+              <Button onClick={() => setIsDialogOpen(true)}>
+                <PlusCircle className="h-4 w-4 mr-2" />
+                Add Machinery
+              </Button>
             </div>
           ) : (
-            <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row gap-4">
-                <div className="relative flex-1">
-                  <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    placeholder="Search machineries... by name, location"
-                    value={searchQuery}
-                    onChange={(e) => {
-                      setSearchQuery(e.target.value);
-                      setCurrentPage(1);
-                    }}
-                    className="pl-8"
-                    disabled={isFetchingMachinery}
-                  />
-                  {isFetchingMachinery && (
-                    <div className="absolute right-2 top-2.5">
-                      <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex gap-2">
-                  <Select
-                    value={categoryFilter || undefined}
-                    onValueChange={(value) => {
-                      setCategoryFilter(value === "all" ? null : value);
-                      setCurrentPage(1);
-                    }}
-                  >
-                    <SelectTrigger className="w-[180px]">
-                      <SelectValue placeholder="Filter by category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All categories</SelectItem>
-                      {categoryListResponse?.data.map((category) => (
-                        <SelectItem key={category.id} value={category.id}>
-                          {category.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  <Select
-                    value={statusFilter || undefined}
-                    onValueChange={(value) => {
-                      setStatusFilter(value === "all" ? null : value);
-                      setCurrentPage(1);
-                    }}
-                  >
-                    <SelectTrigger className="w-[180px]">
-                      <SelectValue placeholder="Filter by status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All statuses</SelectItem>
-                      {statuses.map((status) => (
-                        <SelectItem key={status} value={status}>
-                          {status.replace("_", " ")}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  {(searchQuery || statusFilter || categoryFilter) && (
-                    <Button
-                      variant="outline"
-                      onClick={clearAllFilters}
-                      size="icon"
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  )}
-                </div>
-              </div>
-              {isLoadingMachinery ? (
-                <MachineryListLoading />
-              ) : (
-                <MachineryDataTable
-                  columns={columns}
-                  data={machineryResponse?.data || []}
-                  currentPage={currentPage}
-                  setCurrentPage={setCurrentPage}
-                  itemsPerPage={itemsPerPage}
-                  setItemsPerPage={setItemsPerPage}
-                  searchQuery={searchQuery}
-                  statusFilter={statusFilter}
-                  categoryFilter={categoryFilter}
-                  totalItems={machineryResponse?.pagination?.total || 0}
-                />
-              )}
-            </div>
+            <MachineryDataTable<MachineryItem, unknown>
+              columns={columns as ColumnDef<MachineryItem, unknown>[]}
+              data={machineryData}
+              searchQuery={searchQuery}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              itemsPerPage={itemsPerPage}
+              setItemsPerPage={setItemsPerPage}
+              statusFilter={statusFilter}
+              categoryFilter={categoryFilter}
+              totalItems={totalItems}
+            />
           )}
         </CardContent>
       </Card>
@@ -459,7 +379,11 @@ export default function MachineryPage() {
 
       <AlertDialog
         open={!!deleteMachineryId}
-        onOpenChange={() => setDeleteMachineryId(null)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeleteMachineryId(null);
+          }
+        }}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -473,11 +397,9 @@ export default function MachineryPage() {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               disabled={isDeletingMachinery}
-              onClick={() => {
-                if (deleteMachineryId) {
-                  handleDeleteMachinery(deleteMachineryId);
-                }
-              }}
+              onClick={() =>
+                deleteMachineryId && handleDeleteMachinery(deleteMachineryId)
+              }
               className="bg-red-500 hover:bg-red-600 text-white"
             >
               {isDeletingMachinery ? "Deleting..." : "Delete Machinery"}

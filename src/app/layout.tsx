@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Poppins } from "next/font/google";
 import "./globals.css";
 import ClientLayout from "./client-layout";
-import ProtectedRoute from "@/components/guards/ProtectedRoute";
+import RouteGuard from "@/components/guards/RouteGuard";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -78,7 +78,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} ${poppins.variable} bg-background text-foreground`}
       >
         <ClientLayout>
-          <ProtectedRoute>{children}</ProtectedRoute>
+          <RouteGuard>{children}</RouteGuard>
         </ClientLayout>
       </body>
     </html>

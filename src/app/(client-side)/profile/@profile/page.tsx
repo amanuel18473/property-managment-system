@@ -1,11 +1,11 @@
+"use client";
 import { Button } from "@/components/ui/button";
-import AuthContext from "@/context/auth-provider";
+import { useAuthStore } from "@/stores/authStore";
 import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
 import { Edit2, Mail, MapPin, Phone } from "lucide-react";
-import React, { useContext } from "react";
 
 export default function ProfileSection() {
-  const { user } = useContext(AuthContext);
+  const user = useAuthStore((state) => state.user);
   return (
     <div className="flex flex-col items-center text-center gap-2">
       <div className="relative group">
@@ -16,7 +16,7 @@ export default function ProfileSection() {
             className="object-cover"
           />
           <AvatarFallback className="bg-blue-200 text-blue-700 text-3xl font-extrabold">
-            {user?.fullName}
+            HG
           </AvatarFallback>
         </Avatar>
         <div className="absolute bottom-3 right-3 w-4 h-4 bg-green-500 border-2 border-white rounded-full shadow-md"></div>

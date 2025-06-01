@@ -2,40 +2,20 @@
 
 import Link from "next/link";
 import LanguageChoice from "../shared/language-choice";
-import { toast } from "sonner";
 
-import { logoutHandler } from "@/services/auth/auth-service";
 import { useRouter } from "next/navigation";
-import { useContext } from "react";
-import AuthContext from "@/context/auth-provider";
+import { useAuthStore } from "@/stores/authStore";
+import { useShallow } from "zustand/react/shallow";
 
 export default function HeroNavbar() {
-  const { isAuthenticated, setIsAuthenticated, setUser, logout } =
-    useContext(AuthContext);
+  const { isAuthenticated, logout: handleLogout } = useAuthStore(
+    useShallow((state) => ({
+      isAuthenticated: state.isAuthenticated,
+      logout: state.logout,
+    }))
+  );
+
   const router = useRouter();
-
-  const handleLogout = async () => {
-    try {
-      const res = await logoutHandler();
-
-      if (res.success) {
-        toast.success(res.message || "Logout successful");
-
-        setUser(null);
-        setIsAuthenticated(false);
-
-        router.replace("/login");
-      } else {
-        toast.error(res.message || "Logout failed. Please try again.");
-      }
-    } catch (err: unknown) {
-      const message =
-        err && typeof err === "object" && "message" in err
-          ? (err as { message?: string }).message
-          : "An unexpected error occurred";
-      toast.error(message || "An unexpected error occurred");
-    }
-  };
 
   return (
     <nav className="w-full bg-transparent py-4 px-6">
@@ -65,7 +45,7 @@ export default function HeroNavbar() {
 
           {isAuthenticated ? (
             <button
-              onClick={() => logout()}
+              onClick={() => handleLogout(() => router.replace("/login"))}
               className="text-white hover:text-red-400 transition-colors duration-200 text-base font-medium"
             >
               Logout

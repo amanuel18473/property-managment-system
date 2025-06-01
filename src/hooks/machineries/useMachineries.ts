@@ -1,4 +1,9 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+  keepPreviousData,
+} from "@tanstack/react-query";
 import {
   getAllMachinery,
   getMachineryById,
@@ -47,6 +52,7 @@ export const useMachineryList = ({
         limit,
         search,
       }),
+    placeholderData: keepPreviousData,
   });
 };
 
@@ -78,10 +84,10 @@ export const useUpdateMachinery = () => {
 //**======== delete a machinery ======== */
 export const useDeleteMachinery = () => {
   const queryClient = useQueryClient();
-  const res = useMutation({
+  return useMutation({
     mutationFn: deleteMachinery,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["machinery"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["machinery"] });
+    },
   });
-  console.log(`deleting machinery use delete query`, res);
-  return res;
 };

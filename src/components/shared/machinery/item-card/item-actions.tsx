@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState } from "react";
 import { BookmarkIcon, ShoppingCart, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,14 +12,55 @@ import {
   TooltipTrigger,
   Tooltip,
 } from "@radix-ui/react-tooltip";
+import { useAddToCart } from "@/hooks/useCart";
+import { toast } from "sonner";
 
 interface ItemActionsProps {
-  id: string | number;
+  id: string;
   name: string;
 }
 
 export function ItemActions({ id, name }: ItemActionsProps) {
   const [isBookmarked, setIsBookmarked] = useState(false);
+  const [isAddedToCart, setIsAddedToCart] = useState(false);
+
+  const {
+    mutateAsync: addToCart,
+    isPending,
+    isSuccess,
+    isError,
+    error,
+    data,
+    reset,
+    isPaused,
+  } = useAddToCart();
+
+  const handleAdd = () => {
+    setIsAddedToCart(true);
+
+    addToCart(
+      {
+        machineryId: id,
+        quantity: 1,
+      },
+      {
+        onSuccess: () => {
+          toast.success("Item added to cart");
+        },
+        onError: (err) => {
+          console.log("addToCart error", err);
+          toast.error("Failed to add item to cart");
+        },
+      }
+    );
+  };
+
+  if (isError) {
+    toast.error("Failed to add item to cart");
+  }
+  if (error) {
+    toast.error("Failed to add item to cart");
+  }
 
   return (
     <div className="flex justify-between items-center mt-4">
@@ -35,7 +78,6 @@ export function ItemActions({ id, name }: ItemActionsProps) {
                     : "border-gray-300 hover:bg-gray-100"
                 )}
                 onClick={() => setIsBookmarked(!isBookmarked)}
-                aria-labelledby="bookmark-button"
                 aria-label={
                   isBookmarked ? "Remove from bookmarks" : "Add to bookmarks"
                 }
@@ -66,9 +108,10 @@ export function ItemActions({ id, name }: ItemActionsProps) {
             <TooltipTrigger asChild>
               <Button
                 variant="outline"
+                onClick={handleAdd}
                 size="icon"
-                aria-labelledby="add-to-cart-button"
                 aria-label="Add to cart"
+                disabled={isPending}
                 className="rounded-full border-gray-300 transition-all duration-300 hover:bg-orange-50 hover:border-orange-200"
               >
                 <ShoppingCart className="h-4 w-4 text-gray-600 group-hover:text-orange-600 transition-colors" />

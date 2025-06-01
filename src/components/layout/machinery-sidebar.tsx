@@ -1,17 +1,17 @@
 "use client";
 
-import SubCategoriesFilterCard from "../shared/machinery-sidebar/sub-category-filter";
-import CategoriesFilterCard from "../shared/machinery-sidebar/categories-filter";
+import SubCategoriesFilterCard from "../shared/machinery/machinery-sidebar/sub-category-filter";
+import CategoriesFilterCard from "../shared/machinery/machinery-sidebar/categories-filter";
 import DropdownFilter, {
   DropDownItems,
-} from "../shared/machinery-sidebar/dropdown-filter";
-import ActiveFitersCard from "../shared/machinery-sidebar/activer-filters";
-import BuyRentToggle from "../shared/machinery-sidebar/buy-rent-toggle";
+} from "../shared/machinery/machinery-sidebar/dropdown-filter";
+import ActiveFitersCard from "../shared/machinery/machinery-sidebar/activer-filters";
+import BuyRentToggle from "../shared/machinery/machinery-sidebar/buy-rent-toggle";
 
 import { useUpdateSearchParams } from "@/hooks/use-params";
 import { Card } from "../ui/card";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
-import CheckboxFilter from "../shared/machinery-sidebar/checkbox-filter";
+import CheckboxFilter from "../shared/machinery/machinery-sidebar/checkbox-filter";
 import { useCategoryList } from "@/hooks/machineries/useMachineryCategory";
 import { useSearchParams } from "next/navigation";
 import { slugify } from "@/lib/slugify";

@@ -1,39 +1,62 @@
 import { Property } from "@/types/property.type";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Tooltip } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
 import {
+  Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import { ColumnDef } from "@tanstack/react-table";
-import { 
-  ArrowUpDown, 
-  Pencil, 
-  Trash2, 
+import {
+  ArrowUpDown,
+  Pencil,
+  Trash2,
   Eye,
-  Tag,
-  Calendar,
   MapPin,
+  BedDouble,
+  Bath,
+  Home,
   DollarSign,
-  Box,
-  CheckCircle2,
-  Edit,
-  Layers,
+  Droplet,
   ChevronLeft,
   ChevronRight,
-  PlayCircle,
+  Clock,
+  CheckCircle2,
+  Edit,
 } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import Image from "next/image";
+import { Separator } from "@/components/ui/separator";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import useEmblaCarousel from "embla-carousel-react";
+import { useCallback, useEffect, useState } from "react";
+import { AvatarImage } from "@radix-ui/react-avatar";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
 import ImageWithFallback from "@/components/shared/image-with-fallback";
-import { useState } from "react";
+
+const emblaOptions = {
+  loop: true,
+  containScroll: "trimSnaps" as const,
+  dragFree: true,
+};
+
+// Format currency based on locale
+const formatCurrency = (amount: number) => {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  }).format(amount);
+};
+
+const isCategoryObject = (category: any): category is { id: string; name: string } => {
+  return typeof category === 'object' && category !== null && 'name' in category;
+};
 
 export const getPropertyColumns = (
   handleEditProperty: (property: Property) => void,
@@ -46,15 +69,6 @@ export const getPropertyColumns = (
       const property = row.original;
       const imageUrls = property?.imageUrls || [];
       const imageCount = imageUrls.length || 0;
-      const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
-      const nextImage = () => {
-        setCurrentImageIndex((prev) => (prev + 1) % imageUrls.length);
-      };
-
-      const previousImage = () => {
-        setCurrentImageIndex((prev) => (prev - 1 + imageUrls.length) % imageUrls.length);
-      };
 
       return (
         <HoverCard>
@@ -67,7 +81,7 @@ export const getPropertyColumns = (
                   className="object-cover"
                 />
                 <AvatarFallback className="rounded-md bg-blue-100 text-blue-600 font-medium">
-                  {(property?.name || "P").substring(0, 2).toUpperCase()}
+                  {(property?.name || "M").substring(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               {imageCount > 1 && (
@@ -79,53 +93,8 @@ export const getPropertyColumns = (
           </HoverCardTrigger>
           <HoverCardContent className="w-80">
             <div className="grid gap-4">
-              <div className="aspect-video overflow-hidden rounded-md relative group">
-                <ImageWithFallback
-                  src={imageUrls[currentImageIndex]}
-                  alt={property?.name || "Property"}
-                  width={320}
-                  height={180}
-                  className="w-full h-48 object-cover"
-                />
-                {imageCount > 1 && (
-                  <>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        previousImage();
-                      }}
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        nextImage();
-                      }}
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
-                      {imageUrls.map((_, index) => (
-                        <div
-                          key={index}
-                          className={cn(
-                            "w-1.5 h-1.5 rounded-full transition-colors",
-                            index === currentImageIndex
-                              ? "bg-white"
-                              : "bg-white/50"
-                          )}
-                        />
-                      ))}
-                    </div>
-                  </>
-                )}
+              <div className="aspect-video overflow-hidden rounded-md">
+                <ImageCarousel alt="Property" images={imageUrls} />
               </div>
               <div className="flex flex-col gap-2">
                 <h4 className="text-lg font-semibold">
@@ -139,26 +108,22 @@ export const getPropertyColumns = (
                     variant="outline"
                     className="text-xs bg-blue-50 text-blue-700"
                   >
-                    {property?.category?.name || "Uncategorized"}
+                    {isCategoryObject(property?.category) 
+                      ? property.category.name 
+                      : property?.category || "Uncategorized"}
                   </Badge>
+
                   <Badge
-                    variant="outline"
-                    className="text-xs bg-green-50 text-green-700"
+                    variant="secondary"
+                    className="text-xs bg-yellow-50 text-yellow-700"
                   >
-                    {property?.status || "No Status"}
+                    {property?.status || "Unknown"}
                   </Badge>
                 </div>
                 {property?.videoUrl && (
-                  <div className="mt-2 flex items-center gap-1 text-sm text-blue-600 cursor-pointer hover:text-blue-700 transition-colors">
-                    <PlayCircle className="h-4 w-4" />
-                    <a 
-                      href={property.videoUrl} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      Watch Video
-                    </a>
+                  <div className="mt-2 flex items-center gap-1 text-sm text-blue-600 cursor-pointer">
+                    <Droplet className="h-4 w-4" />
+                    Watch Video
                   </div>
                 )}
               </div>
@@ -174,50 +139,65 @@ export const getPropertyColumns = (
       <Button
         variant="ghost"
         onClick={() => column.toggleSorting()}
-        className="pl-0 hover:bg-blue-50 transition-colors"
+        className="pl-0"
       >
-        Name <ArrowUpDown className="ml-1 h-3.5 w-3.5" />
+        Property <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),
     cell: ({ row }) => {
       const property = row.original;
+      const address = property.address;
+
       return (
-        <div className="flex flex-col min-w-[160px]">
-          <span className="font-medium text-sm truncate">
-            {property?.name || "Unnamed Property"}
-          </span>
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Tag className="h-3 w-3" />
-            <span>{property?.type || "Unknown"}</span>
-          </div>
+        <div className="flex flex-col space-y-1">
+          <div className="font-medium line-clamp-1">{row.getValue("name")}</div>
+          {address && (
+            <div className="flex items-center text-xs text-muted-foreground">
+              <MapPin className="h-3 w-3 mr-1" />
+              <span className="line-clamp-1">
+                {[address.street, address.city, address.country]
+                  .filter(Boolean)
+                  .join(", ")}
+              </span>
+            </div>
+          )}
         </div>
       );
     },
   },
   {
-    accessorKey: "category",
+    accessorKey: "price",
     header: ({ column }) => (
-      <Button
-        variant="ghost"
-        onClick={() => column.toggleSorting()}
-        className="pl-0 hover:bg-blue-50 transition-colors"
-      >
-        Category <ArrowUpDown className="ml-1 h-3.5 w-3.5" />
+      <Button variant="ghost" onClick={() => column.toggleSorting()}>
+        Price <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),
     cell: ({ row }) => {
-      const property = row.original;
-      const category = property?.category;
-      const categoryName = typeof category === 'object' ? category?.name : category;
+      const amount = parseFloat(row.getValue("price"));
+      const formatted = formatCurrency(amount);
+      const status = row.original.status;
 
       return (
-        <div className="flex items-center gap-2 min-w-[120px]">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center">
+            <DollarSign className="h-4 w-4 text-muted-foreground mr-1" />
+            <span className="font-medium">{formatted}</span>
+          </div>
           <Badge
             variant="outline"
-            className="text-xs bg-purple-50 text-purple-700 border-purple-200"
+            className={cn(
+              "text-xs font-medium",
+              status.toLowerCase() === "sell" &&
+                "bg-blue-100 text-blue-800 border-blue-200",
+              status.toLowerCase() === "rent" &&
+                "bg-green-100 text-green-800 border-green-200",
+              status.toLowerCase() === "sold" &&
+                "bg-red-100 text-red-800 border-red-200",
+              status.toLowerCase() === "rented" &&
+                "bg-amber-100 text-amber-800 border-amber-200"
+            )}
           >
-            <Layers className="h-3 w-3 mr-1" />
-            {categoryName || "Uncategorized"}
+            {status.charAt(0).toUpperCase() + status.slice(1).toLowerCase()}
           </Badge>
         </div>
       );
@@ -247,66 +227,152 @@ export const getPropertyColumns = (
     },
   },
   {
-    accessorKey: "price",
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting()}>
-        Price <ArrowUpDown className="ml-1 h-3.5 w-3.5" />
-      </Button>
+    accessorKey: "furnishType",
+    header: "Furnish",
+    cell: ({ row }) => (
+      <span className="text-sm">{row.getValue("furnishType")}</span>
     ),
+  },
+  {
+    accessorKey: "rooms",
+    header: "Rooms",
     cell: ({ row }) => {
-      const price = row.original?.price || 0;
+      const property = row.original;
+      const rooms = property.rooms;
+
+      if (!rooms)
+        return <span className="text-muted-foreground text-sm">-</span>;
+
       return (
-        <div className="font-medium">
-          <span className="flex items-center gap-1 text-primary">
-            {price.toLocaleString()} ETB
-          </span>
+        <div className="flex items-center space-x-3">
+          <div className="flex items-center">
+            <BedDouble className="h-4 w-4 text-muted-foreground mr-1" />
+            <span className="text-sm">{rooms.bedRooms}</span>
+          </div>
+          <Separator orientation="vertical" className="h-4" />
+          <div className="flex items-center">
+            <Bath className="h-4 w-4 text-muted-foreground mr-1" />
+            <span className="text-sm">{rooms.bathRooms}</span>
+          </div>
         </div>
       );
     },
   },
   {
-    accessorKey: "location",
-    header: "Location",
+    accessorKey: "squareArea",
+    header: "Area",
+    cell: ({ row }) => (
+      <span className="text-sm">{row.getValue("squareArea")} m²</span>
+    ),
+  },
+  {
+    accessorKey: "createdAt",
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        onClick={() => column.toggleSorting()}
+        className="hover:bg-blue-50 dark:hover:bg-blue-900/20 font-semibold"
+      >
+        Created <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
     cell: ({ row }) => {
-      const property = row.original;
-      const city = property?.address?.city || property?.location || "Not specified";
-      
+      const createdAt = row.original?.createdAt;
+      const date = createdAt ? new Date(createdAt) : null;
+
       return (
-        <div className="flex items-center text-xs text-muted-foreground min-w-[120px]">
-          <MapPin className="mr-1 h-3.5 w-3.5" />
-          <span className="truncate max-w-[100px]">
-            {city}
-          </span>
+        <div className="flex flex-col gap-1 min-w-[140px]">
+          <div className="flex items-center gap-2 text-sm text-gray-900 dark:text-white">
+            <Clock className="h-4 w-4 text-blue-500 dark:text-blue-400" />
+            <span className="font-medium">
+              {date ? date.toLocaleDateString() : "Unknown"}
+            </span>
+          </div>
+          {date && (
+            <span className="text-xs text-gray-500 dark:text-gray-400 pl-6">
+              {date.toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </span>
+          )}
+        </div>
+      );
+    },
+  },
+  {
+    accessorKey: "updatedAt",
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        onClick={() => column.toggleSorting()}
+        className="hover:bg-blue-50 dark:hover:bg-blue-900/20 font-semibold"
+      >
+        Updated <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
+    cell: ({ row }) => {
+      const updatedAt = row.original?.updatedAt;
+      const date = updatedAt ? new Date(updatedAt) : null;
+      const now = new Date();
+      const isRecent =
+        date && now.getTime() - date.getTime() < 24 * 60 * 60 * 1000; // Within 24 hours
+
+      return (
+        <div className="flex flex-col gap-1 min-w-[140px]">
+          <div className="flex items-center gap-2 text-sm text-gray-900 dark:text-white">
+            <Clock
+              className={cn(
+                "h-4 w-4",
+                isRecent
+                  ? "text-green-500 dark:text-green-400"
+                  : "text-gray-500 dark:text-gray-400"
+              )}
+            />
+            <span className="font-medium">
+              {date ? date.toLocaleDateString() : "Unknown"}
+            </span>
+            {isRecent && (
+              <Badge
+                variant="outline"
+                className="ml-2 text-[10px] bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border-green-200 dark:border-green-700"
+              >
+                Recent
+              </Badge>
+            )}
+          </div>
+          {date && (
+            <span className="text-xs text-gray-500 dark:text-gray-400 pl-6">
+              {date.toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </span>
+          )}
         </div>
       );
     },
   },
   {
     id: "actions",
-    header: () => (
-      <div className="w-full border-l flex justify-center text-red-500">
-        Actions
-      </div>
-    ),
+    header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => {
       const property = row.original;
       return (
-        <div className="flex items-center justify-end gap-1 min-w-fit">
+        <div className="flex gap-2 justify-end">
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => console.log("toggling visibility of a property")}
-                  className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-blue-50 transition-colors"
-                  aria-label="View Details"
+                  className="text-blue-500 hover:text-blue-700"
                 >
                   <Eye className="h-4 w-4" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="left">
-                <p>View Details</p>
+                <p>View details</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
@@ -318,14 +384,13 @@ export const getPropertyColumns = (
                   variant="ghost"
                   size="icon"
                   onClick={() => handleEditProperty(property)}
-                  className="h-8 w-8 text-muted-foreground hover:text-blue-600 hover:bg-blue-50 transition-colors"
-                  aria-label="Edit"
+                  className="text-amber-500 hover:text-amber-700"
                 >
                   <Edit className="h-4 w-4" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="left">
-                <p>Edit</p>
+                <p>Edit property</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
@@ -344,7 +409,7 @@ export const getPropertyColumns = (
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="left">
-                <p>Delete</p>
+                <p>Delete property</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
@@ -353,3 +418,246 @@ export const getPropertyColumns = (
     },
   },
 ];
+
+// Example of an enhanced Property Card component for grid view
+export const PropertyCard = ({
+  property,
+  onEdit,
+  onDelete,
+  onView,
+}: {
+  property: Property;
+  onEdit: (property: Property) => void;
+  onDelete: (id: string) => void;
+  onView: (property: Property) => void;
+}) => {
+  return (
+    <div className="group relative bg-card rounded-lg overflow-hidden border shadow-sm hover:shadow-md transition-all duration-200">
+      {/* Property Image */}
+      <div className="relative aspect-[4/3] w-full overflow-hidden">
+        {property.imageUrls && property.imageUrls.length > 0 ? (
+          <Image
+            src={property.imageUrls[0]}
+            alt={property.name}
+            fill
+            className="object-cover transition-transform group-hover:scale-105"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          />
+        ) : (
+          <div className="w-full h-full bg-muted flex items-center justify-center">
+            <Home className="h-12 w-12 text-muted-foreground" />
+          </div>
+        )}
+
+        {/* Status Badge */}
+        <Badge
+          className={cn(
+            "absolute top-2 left-2",
+            property.status.toLowerCase() === "sell" && "bg-blue-500",
+            property.status.toLowerCase() === "rent" && "bg-green-500",
+            property.status.toLowerCase() === "sold" && "bg-red-500",
+            property.status.toLowerCase() === "rented" && "bg-amber-500"
+          )}
+        >
+          {property.status}
+        </Badge>
+
+        {/* Action Buttons */}
+        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="flex gap-1">
+            <Button
+              size="icon"
+              variant="secondary"
+              className="h-8 w-8"
+              onClick={() => onView(property)}
+            >
+              <Eye className="h-4 w-4" />
+            </Button>
+            <Button
+              size="icon"
+              variant="secondary"
+              className="h-8 w-8"
+              onClick={() => onEdit(property)}
+            >
+              <Pencil className="h-4 w-4" />
+            </Button>
+            <Button
+              size="icon"
+              variant="secondary"
+              className="h-8 w-8 text-red-500"
+              onClick={() => onDelete(property.id)}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Property Details */}
+      <div className="p-4">
+        <h3 className="font-semibold text-lg line-clamp-1">{property.name}</h3>
+
+        {/* Location */}
+        {property.address && (
+          <div className="flex items-center mt-1 text-sm text-muted-foreground">
+            <MapPin className="h-3 w-3 mr-1 flex-shrink-0" />
+            <span className="line-clamp-1">
+              {[
+                property.address.street,
+                property.address.city,
+                property.address.country,
+              ]
+                .filter(Boolean)
+                .join(", ")}
+            </span>
+          </div>
+        )}
+
+        {/* Price */}
+        <div className="mt-3 text-xl font-bold">
+          {formatCurrency(property.price)}
+        </div>
+
+        {/* Features */}
+        <div className="flex items-center justify-between mt-3">
+          {property.rooms && (
+            <>
+              <div className="flex items-center">
+                <BedDouble className="h-4 w-4 mr-1 text-muted-foreground" />
+                <span className="text-sm">{property.rooms.bedRooms} bed</span>
+              </div>
+              <div className="flex items-center">
+                <Bath className="h-4 w-4 mr-1 text-muted-foreground" />
+                <span className="text-sm">{property.rooms.bathRooms} bath</span>
+              </div>
+            </>
+          )}
+          <div className="flex items-center">
+            <Home className="h-4 w-4 mr-1 text-muted-foreground" />
+            <span className="text-sm">{property.squareArea}</span>
+          </div>
+        </div>
+
+        {/* Tags */}
+        <div className="mt-3 flex flex-wrap gap-1">
+          <Badge variant="outline" className="text-xs font-normal">
+            {property.furnishType}
+          </Badge>
+          {property.features &&
+            property.features.length > 0 &&
+            property.features.slice(0, 2).map((feature, index) => (
+              <Badge
+                key={index}
+                variant="outline"
+                className="text-xs font-normal"
+              >
+                {feature}
+              </Badge>
+            ))}
+          {property.features && property.features.length > 2 && (
+            <Badge variant="outline" className="text-xs font-normal">
+              +{property.features.length - 2} more
+            </Badge>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export function ImageCarousel({
+  images,
+  alt,
+}: {
+  images: string[];
+  alt: string;
+}) {
+  const [emblaRef, emblaApi] = useEmblaCarousel(emblaOptions);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setSelectedIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    emblaApi.on("select", onSelect);
+    onSelect();
+    return () => {
+      emblaApi.off("select", onSelect);
+    };
+  }, [emblaApi, onSelect]);
+
+  if (!images || images.length === 0) {
+    return (
+      <div className="w-full h-48 bg-gray-100 dark:bg-gray-800 flex items-center justify-center rounded-lg">
+        <span className="text-gray-500 dark:text-gray-400">
+          No images available
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative group rounded-lg overflow-hidden bg-gray-50 dark:bg-gray-800">
+      <div ref={emblaRef} className="overflow-hidden">
+        <div className="flex">
+          {images.map((img, idx) => (
+            <div key={idx} className="min-w-0 flex-[0_0_100%]">
+              <ImageWithFallback
+                src={img}
+                alt={alt}
+                width={384}
+                height={192}
+                className="w-full h-48 object-cover transition-transform duration-500 hover:scale-105"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {images.length > 1 && (
+        <>
+          <button
+            className="absolute left-3 top-1/2 -translate-y-1/2 z-10 bg-white/90 dark:bg-gray-900/90 hover:bg-white dark:hover:bg-gray-900 shadow-lg rounded-full p-2 transition-all duration-300 opacity-0 group-hover:opacity-100 hover:scale-110"
+            onClick={() => emblaApi?.scrollPrev()}
+          >
+            <ChevronLeft
+              size={20}
+              className="text-gray-700 dark:text-gray-300"
+            />
+          </button>
+
+          <button
+            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 bg-white/90 dark:bg-gray-900/90 hover:bg-white dark:hover:bg-gray-900 shadow-lg rounded-full p-2 transition-all duration-300 opacity-0 group-hover:opacity-100 hover:scale-110"
+            onClick={() => emblaApi?.scrollNext()}
+          >
+            <ChevronRight
+              size={20}
+              className="text-gray-700 dark:text-gray-300"
+            />
+          </button>
+
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10">
+            <div className="flex space-x-2 bg-black/50 dark:bg-white/20 rounded-full px-3 py-1.5">
+              {images.map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => emblaApi?.scrollTo(idx)}
+                  className={cn(
+                    "w-2 h-2 rounded-full transition-all duration-300",
+                    idx === selectedIndex
+                      ? "bg-white dark:bg-white scale-125"
+                      : "bg-white/60 dark:bg-white/60 hover:bg-white/80 dark:hover:bg-white/80"
+                  )}
+                  aria-label={`Go to slide ${idx + 1}`}
+                />
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

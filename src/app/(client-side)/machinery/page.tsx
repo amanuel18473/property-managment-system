@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import ItemCard from "@/components/shared/item-card";
+import ItemCard from "@/components/shared/machinery/machinery-item-card";
 import ItemCardSkeleton from "@/components/loading-skeleton/item-card-skeleto";
 import { useMachineryList } from "@/hooks/machineries/useMachineries";
 import EmptyState from "@/components/shared/empty-state";

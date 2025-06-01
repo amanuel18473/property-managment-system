@@ -104,3 +104,18 @@ export enum Status {
   Inactive = "Inactive",
   Maintenance = "Maintenance",
 }
+
+export type CartMachinery = Pick<
+  MachineryItem,
+  | "_id"
+  | "id"
+  | "name"
+  | "price"
+  | "quantity"
+  | "model"
+  | "brand"
+  | "condition"
+  | "imageUrls"
+  | "availabilityType"
+  | "address"
+>;

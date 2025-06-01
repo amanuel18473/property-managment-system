@@ -12,11 +12,18 @@ import {
   MapPin,
   DollarSign,
   Box,
-  Droplet,
+  Zap,
   CheckCircle2,
   Edit,
   ChevronLeft,
   ChevronRight,
+  Gauge,
+  Building,
+  Settings,
+  TrendingUp,
+  Clock,
+  MoreHorizontal,
+  Droplet,
 } from "lucide-react";
 
 import {
@@ -25,6 +32,14 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 import ImageWithFallback from "@/components/shared/image-with-fallback";
 import {
@@ -61,58 +76,116 @@ export const getMachineryColumns = (
       const imageCount = imageUrls.length || 0;
 
       return (
-        <HoverCard>
+        <HoverCard openDelay={300}>
           <HoverCardTrigger asChild>
             <div className="cursor-pointer relative group">
-              <Avatar className="h-14 w-14 rounded-md overflow-hidden border border-gray-200 shadow-sm transition-transform duration-300 group-hover:scale-105">
-                <AvatarImage
-                  src={imageUrls[0]}
-                  alt={machinery?.name || "Machinery"}
-                  className="object-cover"
-                />
-                <AvatarFallback className="rounded-md bg-blue-100 text-blue-600 font-medium">
-                  {(machinery?.name || "M").substring(0, 2).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              {imageCount > 1 && (
-                <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center bg-blue-600 text-white rounded-full shadow-md">
-                  {imageCount}
-                </Badge>
-              )}
+              <div className="relative">
+                <Avatar className="h-16 w-16 rounded-xl overflow-hidden border-2 border-gray-200 dark:border-gray-700 shadow-md transition-all duration-300 group-hover:scale-105 group-hover:shadow-lg">
+                  <AvatarImage
+                    src={imageUrls[0]}
+                    alt={machinery?.name || "Machinery"}
+                    className="object-cover"
+                  />
+                  <AvatarFallback className="rounded-xl bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-900 dark:to-blue-800 text-blue-700 dark:text-blue-300 font-semibold text-lg">
+                    {(machinery?.name || "M").substring(0, 2).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                {imageCount > 1 && (
+                  <Badge className="absolute -top-2 -right-2 h-6 w-6 p-0 flex items-center justify-center bg-gradient-to-r from-blue-600 to-blue-700 dark:from-blue-500 dark:to-blue-600 text-white rounded-full shadow-lg border-2 border-white dark:border-gray-900 text-xs font-bold">
+                    {imageCount}
+                  </Badge>
+                )}
+                <div className="absolute inset-0 rounded-xl bg-black/0 group-hover:bg-black/5 dark:group-hover:bg-white/5 transition-all duration-300" />
+              </div>
             </div>
           </HoverCardTrigger>
-          <HoverCardContent className="w-80">
-            <div className="grid gap-4">
-              <div className="aspect-video overflow-hidden rounded-md">
+          <HoverCardContent
+            className="w-96 p-0 border-0 shadow-2xl"
+            side="right"
+          >
+            <div className="bg-white dark:bg-gray-900 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700">
+              <div className="aspect-video overflow-hidden bg-gray-50 dark:bg-gray-800">
                 <ImageCarousel alt="Machinery" images={imageUrls} />
               </div>
-              <div className="flex flex-col gap-2">
-                <h4 className="text-lg font-semibold">
-                  {machinery?.name || "Unnamed Machinery"}
-                </h4>
-                <p className="text-sm text-muted-foreground line-clamp-2">
-                  {machinery?.description || "No description available"}
-                </p>
-                <div className="flex flex-wrap gap-1 mt-2">
-                  <Badge
-                    variant="outline"
-                    className="text-xs bg-blue-50 text-blue-700"
-                  >
+              <div className="p-6 space-y-4">
+                <div>
+                  <h4 className="text-xl font-bold text-gray-900 dark:text-white mb-1">
+                    {machinery?.name || "Unnamed Machinery"}
+                  </h4>
+                  <p className="text-sm text-gray-600 dark:text-gray-300 line-clamp-2 leading-relaxed">
+                    {machinery?.description || "No description available"}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="flex items-center gap-2 p-2 rounded-lg bg-gray-50 dark:bg-gray-800">
+                    <Building className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                        Company
+                      </p>
+                      <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                        {machinery?.manufacturer?.company || "Unknown"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 p-2 rounded-lg bg-gray-50 dark:bg-gray-800">
+                    <Calendar className="h-4 w-4 text-green-600 dark:text-green-400" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                        Year
+                      </p>
+                      <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                        {machinery?.manufacturer?.year || "N/A"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 p-2 rounded-lg bg-gray-50 dark:bg-gray-800">
+                    <MapPin className="h-4 w-4 text-red-600 dark:text-red-400" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                        Location
+                      </p>
+                      <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                        {machinery?.address?.city || "Unknown"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 p-2 rounded-lg bg-gray-50 dark:bg-gray-800">
+                    <Gauge className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                        Power
+                      </p>
+                      <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                        {machinery?.specification?.enginePower || "N/A"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <Badge className="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-700 hover:bg-blue-200 dark:hover:bg-blue-800">
                     {machinery?.category?.name || "Uncategorized"}
                   </Badge>
-                  <Badge
-                    variant="outline"
-                    className="text-xs bg-green-50 text-green-700"
-                  >
+                  <Badge className="bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 border border-green-200 dark:border-green-700 hover:bg-green-200 dark:hover:bg-green-800">
                     {machinery?.subcategory?.name || "No Subcategory"}
                   </Badge>
                   <Badge
-                    variant="secondary"
-                    className="text-xs bg-yellow-50 text-yellow-700"
+                    className={cn(
+                      "border font-medium",
+                      machinery?.condition === "New"
+                        ? "bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-700"
+                        : "bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-700"
+                    )}
                   >
                     {machinery?.condition || "Unknown"}
                   </Badge>
                 </div>
+
                 {machinery?.videoUrl && (
                   <div className="mt-2 flex items-center gap-1 text-sm text-blue-600 cursor-pointer">
                     <Droplet className="h-4 w-4" />
@@ -132,38 +205,46 @@ export const getMachineryColumns = (
       <Button
         variant="ghost"
         onClick={() => column.toggleSorting()}
-        className="pl-0 hover:bg-blue-50 transition-colors"
+        className="pl-0 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors font-semibold"
       >
-        Name <ArrowUpDown className="ml-1 h-3.5 w-3.5" />
+        Name <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),
     cell: ({ row }) => {
       const machinery = row.original;
       return (
-        <div className="flex flex-col min-w-[160px]">
-          <span className="font-medium text-sm truncate">
-            {machinery?.name || "Unnamed Machinery"}
-          </span>
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Tag className="h-3 w-3" />
-            <span>{machinery?.brand || "Unknown"}</span> •{" "}
-            <span>{machinery?.model || "Unknown"}</span>
+        <div className="flex flex-col min-w-[200px] space-y-2">
+          <div>
+            <h3 className="font-bold text-gray-900 dark:text-white text-base truncate mb-1">
+              {machinery?.name || "Unnamed Machinery"}
+            </h3>
+            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+              <Tag className="h-3.5 w-3.5" />
+              <span className="font-medium">
+                {machinery?.brand || "Unknown"}
+              </span>
+              <span className="text-gray-400 dark:text-gray-500">•</span>
+              <span>{machinery?.model || "Unknown Model"}</span>
+            </div>
           </div>
-          <div className="flex items-center gap-1 mt-1">
-            {machinery?.condition === "New" && (
+
+          <div className="flex items-center gap-2">
+            <Badge
+              className={cn(
+                "text-xs font-medium border",
+                machinery?.condition === "New"
+                  ? "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 border-green-300 dark:border-green-700"
+                  : "bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-700"
+              )}
+            >
+              {machinery?.condition || "Unknown"}
+            </Badge>
+            {machinery?.batch?.isBatched && (
               <Badge
-                variant="secondary"
-                className="text-xs bg-green-100 text-green-800"
+                variant="outline"
+                className="text-xs bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-700"
               >
-                New
-              </Badge>
-            )}
-            {machinery?.condition === "Used" && (
-              <Badge
-                variant="secondary"
-                className="text-xs bg-amber-100 text-amber-800"
-              >
-                Used
+                Batched
               </Badge>
             )}
           </div>
@@ -177,17 +258,14 @@ export const getMachineryColumns = (
     cell: ({ row }) => {
       const machinery = row.original;
       return (
-        <div className="flex flex-col gap-1 min-w-[120px]">
-          <Badge
-            variant="secondary"
-            className="px-2 py-0.5 max-w-fit bg-purple-100 text-purple-700"
-          >
+        <div className="flex flex-col gap-2 min-w-[140px]">
+          <Badge className="px-3 py-1 bg-gradient-to-r from-purple-100 to-blue-100 dark:from-purple-900 dark:to-blue-900 text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-purple-700 font-medium text-xs">
             {machinery?.category?.name || "Uncategorized"}
           </Badge>
           {machinery?.subcategory && (
             <Badge
               variant="outline"
-              className="px-2 py-0.5 text-xs max-w-fit text-gray-600"
+              className="px-2 py-1 text-xs bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600"
             >
               {machinery.subcategory.name}
             </Badge>
@@ -197,113 +275,173 @@ export const getMachineryColumns = (
     },
   },
   {
+    accessorKey: "manufacturer",
+    header: "Manufacturer",
+    cell: ({ row }) => {
+      const machinery = row.original;
+      return (
+        <div className="flex flex-col gap-2 min-w-[150px]">
+          <div className="flex items-center gap-2">
+            <Building className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            <span className="font-semibold text-gray-900 dark:text-white text-sm">
+              {machinery?.manufacturer?.company || "Unknown"}
+            </span>
+          </div>
+          {machinery?.manufacturer?.year && (
+            <div className="flex items-center gap-2">
+              <Calendar className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
+              <Badge
+                variant="outline"
+                className="text-xs bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-600"
+              >
+                {machinery.manufacturer.year}
+              </Badge>
+            </div>
+          )}
+        </div>
+      );
+    },
+  },
+  {
     accessorKey: "specification",
-    header: "Specs",
+    header: "Specifications",
     cell: ({ row }) => {
       const machinery = row.original;
       const spec = machinery?.specification || {};
       return (
-        <div className="flex flex-col text-xs min-w-[140px]">
-          <span className="text-sm font-medium">{spec.fuelType || "N/A"}</span>
-          <span className="text-muted-foreground flex items-center gap-1">
-            <Droplet className="h-3 w-3" />
-            {spec.engineType || "N/A"} - {spec.enginePower || "N/A"}
-          </span>
-          <span className="flex items-center gap-1 text-muted-foreground mt-1">
-            <Calendar className="h-3 w-3" />
-            {machinery?.manufacturer?.year || "N/A"}
-          </span>
+        <div className="flex flex-col gap-2 min-w-[160px]">
+          <div className="flex items-center gap-2">
+            <Zap className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
+            <span className="text-sm font-semibold text-gray-900 dark:text-white">
+              {spec.fuelType || "N/A"}
+            </span>
+          </div>
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
+              <Settings className="h-3 w-3" />
+              <span>{spec.engineType || "N/A"}</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
+              <Gauge className="h-3 w-3" />
+              <span className="font-medium">{spec.enginePower || "N/A"}</span>
+            </div>
+          </div>
         </div>
       );
     },
   },
   {
     accessorKey: "batch.serialNumber",
-    header: "Serial No.",
+    header: "Serial Number",
     cell: ({ row }) => {
       const serialNumber = row.original?.batch?.serialNumber;
       return (
-        <span className="text-xs font-mono bg-gray-100 px-2 py-1 rounded text-gray-700 min-w-[100px]">
-          {serialNumber || "N/A"}
-        </span>
+        <div className="min-w-[120px]">
+          <code className="text-xs font-mono bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 px-3 py-1.5 rounded-md border border-gray-200 dark:border-gray-700">
+            {serialNumber || "N/A"}
+          </code>
+        </div>
       );
     },
   },
   {
     accessorKey: "quantity",
-    header: "Stock",
+    header: "Inventory",
     cell: ({ row }) => {
       const quantity = row.original?.quantity || 0;
       return (
-        <Badge
-          variant={
-            quantity > 5
-              ? "secondary"
-              : quantity > 0
-              ? "outline"
-              : "destructive"
-          }
-          className="font-semibold min-w-[60px] justify-center"
-        >
-          <Box className="mr-1 h-3 w-3" />
-          {quantity}
-        </Badge>
+        <div className="min-w-[100px]">
+          <Badge
+            className={cn(
+              "font-bold text-white border-0 shadow-sm",
+              quantity > 10
+                ? "bg-gradient-to-r from-green-500 to-green-600"
+                : quantity > 5
+                ? "bg-gradient-to-r from-blue-500 to-blue-600"
+                : quantity > 0
+                ? "bg-gradient-to-r from-amber-500 to-amber-600"
+                : "bg-gradient-to-r from-red-500 to-red-600"
+            )}
+          >
+            <Box className="mr-1.5 h-3.5 w-3.5" />
+            {quantity} Units
+          </Badge>
+        </div>
       );
     },
   },
   {
     accessorKey: "price",
     header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting()}>
-        Price <ArrowUpDown className="ml-1 h-3.5 w-3.5" />
+      <Button
+        variant="ghost"
+        onClick={() => column.toggleSorting()}
+        className="hover:bg-green-50 dark:hover:bg-green-900/20 font-semibold"
+      >
+        Price <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),
     cell: ({ row }) => {
       const price = row.original?.price || 0;
       return (
-        <div className="font-medium text-right min-w-[100px]">
-          <span className="flex items-center justify-end gap-1 text-primary">
-            <DollarSign className="h-3.5 w-3.5" />
-            {price.toLocaleString()} ETB
-          </span>
+        <div className="font-bold text-right min-w-[120px]">
+          <div className="flex items-center justify-end gap-1 text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-3 py-2 rounded-lg border border-green-200 dark:border-green-700">
+            <DollarSign className="h-4 w-4" />
+            <span className="text-sm">{price.toLocaleString()}</span>
+            <span className="text-xs font-medium">ETB</span>
+          </div>
         </div>
       );
     },
   },
   {
     accessorKey: "status",
-    header: "Status",
+    header: "Status & Availability",
     cell: ({ row }) => {
       const availability = row.original?.availabilityType;
       const status = row.original?.status;
 
-      const getStatusColor = () => {
+      const getAvailabilityStyle = () => {
         switch (availability) {
           case "Buy":
-            return "bg-green-50 text-green-700 border-green-300";
+            return "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 border-green-300 dark:border-green-700";
           case "Rent":
-            return "bg-blue-50 text-blue-700 border-blue-300";
+            return "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 border-blue-300 dark:border-blue-700";
           case "Sold":
-            return "bg-red-50 text-red-700 border-red-300";
+            return "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 border-red-300 dark:border-red-700";
           case "Rented":
-            return "bg-amber-50 text-amber-700 border-amber-300";
+            return "bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-700";
           default:
-            return "bg-gray-50 text-gray-700";
+            return "bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border-gray-300 dark:border-gray-600";
         }
       };
+
+      const getStatusStyle = () => {
+        switch (status) {
+          case "Active":
+            return "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 border-green-300 dark:border-green-700";
+          case "Inactive":
+            return "bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border-gray-300 dark:border-gray-600";
+          case "Maintenance":
+            return "bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 border-orange-300 dark:border-orange-700";
+          default:
+            return "bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border-gray-300 dark:border-gray-600";
+        }
+      };
+
       return (
-        <div className="flex flex-col gap-1 min-w-[120px]">
+        <div className="flex flex-col gap-2 min-w-[140px]">
           <Badge
-            className={`text-xs border ${getStatusColor()} flex items-center gap-1`}
+            className={`text-xs border font-medium ${getStatusStyle()} flex items-center gap-1.5`}
           >
             <CheckCircle2 className="h-3 w-3" />
             {status || "Unknown"}
           </Badge>
           {availability && (
             <Badge
-              variant="outline"
-              className="text-xs text-blue-600 border-blue-200"
+              className={`text-[0.6rem] border font-medium ${getAvailabilityStyle()} flex items-center gap-1.5`}
             >
+              <TrendingUp className="size-2" />
               {availability}
             </Badge>
           )}
@@ -313,15 +451,123 @@ export const getMachineryColumns = (
   },
   {
     accessorKey: "location",
-    header: "Location",
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        onClick={() => column.toggleSorting()}
+        className="hover:bg-blue-50 dark:hover:bg-blue-900/20 font-semibold"
+      >
+        Location <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
     cell: ({ row }) => {
-      const location = row.original?.address?.city;
+      const address = row.original?.address;
       return (
-        <div className="flex items-center text-xs text-muted-foreground min-w-[120px]">
-          <MapPin className="mr-1 h-3.5 w-3.5" />
-          <span className="truncate max-w-[100px]">
-            {location || "Not specified"}
-          </span>
+        <div className="flex flex-col gap-1 min-w-[140px]">
+          <div className="flex items-center gap-2 text-sm text-gray-900 dark:text-white">
+            <MapPin className="h-4 w-4 text-red-500 dark:text-red-400" />
+            <span className="font-medium truncate">
+              {address?.city || "Not specified"}
+            </span>
+          </div>
+          {address?.country && (
+            <span className="text-xs text-gray-500 dark:text-gray-400 pl-6">
+              {address.country}
+            </span>
+          )}
+          {address.street && (
+            <span className="text-xs text-gray-500 dark:text-gray-400 pl-6">
+              {address.street}
+            </span>
+          )}
+        </div>
+      );
+    },
+  },
+  {
+    accessorKey: "createdAt",
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        onClick={() => column.toggleSorting()}
+        className="hover:bg-blue-50 dark:hover:bg-blue-900/20 font-semibold"
+      >
+        Created <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
+    cell: ({ row }) => {
+      const createdAt = row.original?.createdAt;
+      const date = createdAt ? new Date(createdAt) : null;
+
+      return (
+        <div className="flex flex-col gap-1 min-w-[140px]">
+          <div className="flex items-center gap-2 text-sm text-gray-900 dark:text-white">
+            <Clock className="h-4 w-4 text-blue-500 dark:text-blue-400" />
+            <span className="font-medium">
+              {date ? date.toLocaleDateString() : "Unknown"}
+            </span>
+          </div>
+          {date && (
+            <span className="text-xs text-gray-500 dark:text-gray-400 pl-6">
+              {date.toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </span>
+          )}
+        </div>
+      );
+    },
+  },
+  {
+    accessorKey: "updatedAt",
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        onClick={() => column.toggleSorting()}
+        className="hover:bg-blue-50 dark:hover:bg-blue-900/20 font-semibold"
+      >
+        Updated <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
+    cell: ({ row }) => {
+      const updatedAt = row.original?.updatedAt;
+      const date = updatedAt ? new Date(updatedAt) : null;
+      const now = new Date();
+      const isRecent =
+        date && now.getTime() - date.getTime() < 24 * 60 * 60 * 1000; // Within 24 hours
+
+      return (
+        <div className="flex flex-col gap-1 min-w-[140px]">
+          <div className="flex items-center gap-2 text-sm text-gray-900 dark:text-white">
+            <Clock
+              className={cn(
+                "h-4 w-4",
+                isRecent
+                  ? "text-green-500 dark:text-green-400"
+                  : "text-gray-500 dark:text-gray-400"
+              )}
+            />
+            <span className="font-medium">
+              {date ? date.toLocaleDateString() : "Unknown"}
+            </span>
+            {isRecent && (
+              <Badge
+                variant="outline"
+                className="ml-2 text-[10px] bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border-green-200 dark:border-green-700"
+              >
+                Recent
+              </Badge>
+            )}
+          </div>
+          {date && (
+            <span className="text-xs text-gray-500 dark:text-gray-400 pl-6">
+              {date.toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </span>
+          )}
         </div>
       );
     },
@@ -346,10 +592,10 @@ export const getMachineryColumns = (
                   onClick={() =>
                     console.log("toggling visibility of a machine")
                   }
-                  className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-blue-50 transition-colors"
+                  className="size-6 text-muted-foreground hover:text-primary hover:bg-blue-50 transition-colors"
                   aria-label="View Details"
                 >
-                  <Eye className="h-4 w-4" />
+                  <Eye className="size-3.5" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="left">
@@ -365,10 +611,10 @@ export const getMachineryColumns = (
                   variant="ghost"
                   size="icon"
                   onClick={() => handleEditMachinery(machinery)}
-                  className="h-8 w-8 text-muted-foreground hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                  className="size-6 text-muted-foreground hover:text-blue-600 hover:bg-blue-50 transition-colors"
                   aria-label="Edit"
                 >
-                  <Edit className="h-4 w-4" />
+                  <Edit className="size-3.5" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="left">
@@ -383,10 +629,10 @@ export const getMachineryColumns = (
                   variant="ghost"
                   size="icon"
                   onClick={() => setDeleteMachineryId(machinery.id)}
-                  className="h-8 w-8 text-muted-foreground hover:text-red-600 hover:bg-red-50 transition-colors"
+                  className="size-6 text-muted-foreground hover:text-red-600 hover:bg-red-50 transition-colors"
                   aria-label="Delete"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="size-3.5" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="left">
@@ -418,8 +664,18 @@ export function ImageCarousel({ images, alt }: ImageCarouselProps) {
     };
   }, [emblaApi, onSelect]);
 
+  if (!images || images.length === 0) {
+    return (
+      <div className="w-full h-48 bg-gray-100 dark:bg-gray-800 flex items-center justify-center rounded-lg">
+        <span className="text-gray-500 dark:text-gray-400">
+          No images available
+        </span>
+      </div>
+    );
+  }
+
   return (
-    <div className="relative group rounded-md overflow-hidden">
+    <div className="relative group rounded-lg overflow-hidden bg-gray-50 dark:bg-gray-800">
       <div ref={emblaRef} className="overflow-hidden">
         <div className="flex">
           {images.map((img, idx) => (
@@ -427,44 +683,56 @@ export function ImageCarousel({ images, alt }: ImageCarouselProps) {
               <ImageWithFallback
                 src={img}
                 alt={alt}
-                width={320}
-                height={180}
-                className="w-full h-48 object-contain transition-transform duration-500"
+                width={384}
+                height={192}
+                className="w-full h-48 object-cover transition-transform duration-500 hover:scale-105"
               />
             </div>
           ))}
         </div>
       </div>
 
-      <button
-        className="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-white/80 hover:bg-white shadow-lg rounded-full p-1 transition-all duration-300 opacity-0 group-hover:opacity-100"
-        onClick={() => emblaApi?.scrollPrev()}
-      >
-        <ChevronLeft size={20} className="text-gray-700" />
-      </button>
-
-      <button
-        className="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-white/80 hover:bg-white shadow-lg rounded-full p-1 transition-all duration-300 opacity-0 group-hover:opacity-100"
-        onClick={() => emblaApi?.scrollNext()}
-      >
-        <ChevronRight size={20} className="text-gray-700" />
-      </button>
-
-      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10">
-        <div className="flex space-x-2">
-          {images.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={() => emblaApi?.scrollTo(idx)}
-              className={cn(
-                "w-2.5 h-2.5 rounded-full",
-                idx === selectedIndex ? "bg-yellow-500" : "bg-gray-300"
-              )}
-              aria-label={`Go to slide ${idx + 1}`}
+      {images.length > 1 && (
+        <>
+          <button
+            className="absolute left-3 top-1/2 -translate-y-1/2 z-10 bg-white/90 dark:bg-gray-900/90 hover:bg-white dark:hover:bg-gray-900 shadow-lg rounded-full p-2 transition-all duration-300 opacity-0 group-hover:opacity-100 hover:scale-110"
+            onClick={() => emblaApi?.scrollPrev()}
+          >
+            <ChevronLeft
+              size={20}
+              className="text-gray-700 dark:text-gray-300"
             />
-          ))}
-        </div>
-      </div>
+          </button>
+
+          <button
+            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 bg-white/90 dark:bg-gray-900/90 hover:bg-white dark:hover:bg-gray-900 shadow-lg rounded-full p-2 transition-all duration-300 opacity-0 group-hover:opacity-100 hover:scale-110"
+            onClick={() => emblaApi?.scrollNext()}
+          >
+            <ChevronRight
+              size={20}
+              className="text-gray-700 dark:text-gray-300"
+            />
+          </button>
+
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10">
+            <div className="flex space-x-2 bg-black/50 dark:bg-white/20 rounded-full px-3 py-1.5">
+              {images.map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => emblaApi?.scrollTo(idx)}
+                  className={cn(
+                    "w-2 h-2 rounded-full transition-all duration-300",
+                    idx === selectedIndex
+                      ? "bg-white dark:bg-white scale-125"
+                      : "bg-white/60 dark:bg-white/60 hover:bg-white/80 dark:hover:bg-white/80"
+                  )}
+                  aria-label={`Go to slide ${idx + 1}`}
+                />
+              ))}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
