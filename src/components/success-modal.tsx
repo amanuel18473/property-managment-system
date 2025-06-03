@@ -72,9 +72,9 @@ export default function SuccessModal({
             </DialogTitle>
 
             <DialogDescription className="mt-2 text-sm text-muted-foreground">
-              Your order has been placed and is awaiting confirmation. We'll
-              send you an email and SMS notification once your payment is
-              verified.
+              Your order has been placed and is awaiting confirmation.
+              We&apos;ll send you an email and SMS notification once your
+              payment is verified.
             </DialogDescription>
           </motion.div>
 

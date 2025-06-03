@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Poppins } from "next/font/google";
 import "./globals.css";
 import ClientLayout from "./client-layout";
 import RouteGuard from "@/components/guards/RouteGuard";
+import GlobalErrorBoundary from "@/components/shared/GlobalErrorBoundary";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -77,9 +78,11 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${poppins.variable} bg-background text-foreground`}
       >
+        {/* <GlobalErrorBoundary> */}
         <ClientLayout>
           <RouteGuard>{children}</RouteGuard>
         </ClientLayout>
+        {/* </GlobalErrorBoundary> */}
       </body>
     </html>
   );

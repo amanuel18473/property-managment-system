@@ -9,14 +9,14 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import ImageWithFallback from "@/components/shared/image-with-fallback";
-import { addDays, differenceInHours } from "date-fns";
+import { differenceInHours, format } from "date-fns";
 import { useRemoveCartItem, useUpdateCartItem } from "@/hooks/useCart";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { DateRange } from "react-day-picker";
 import type { CartItem } from "@/types/cart.type";
 
-const formatCurrency = (amount) => {
+const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat("en-ET", {
     style: "decimal",
     maximumFractionDigits: 0,
@@ -24,30 +24,45 @@ const formatCurrency = (amount) => {
 };
 
 export default function CartItem({ item }: { item: CartItem }) {
-  const [date, setDate] = useState<DateRange | undefined>({
-    from: new Date(),
-    to: addDays(new Date(), 5),
+  const [date, setDate] = useState<DateRange | undefined>(() => {
+    if (item.machinery.availabilityType === "Rent") {
+      if (item.startDate && item.endDate) {
+        return {
+          from: new Date(item.startDate),
+          to: new Date(item.endDate),
+        };
+      }
+    }
+    return undefined;
   });
 
-  const {
-    mutateAsync: removeCartItem,
-    isPending: isRemoving,
-    isError: isRemoveError,
-    error: removeError,
-  } = useRemoveCartItem();
+  const { mutateAsync: removeCartItem, isPending: isRemoving } =
+    useRemoveCartItem();
 
-  const {
-    mutateAsync: updateCartItem,
-    isPending: isUpdating,
-    isError: isUpdateError,
-    error: updateError,
-  } = useUpdateCartItem();
+  const { mutateAsync: updateCartItem, isPending: isUpdating } =
+    useUpdateCartItem();
 
-  const handleRemoveItem = async (item) => {
+  useEffect(() => {
+    if (
+      item.machinery.availabilityType === "Rent" &&
+      item.startDate &&
+      item.endDate
+    ) {
+      const startDate = new Date(item.startDate);
+      const endDate = new Date(item.endDate);
+
+      setDate({
+        from: startDate,
+        to: endDate,
+      });
+    }
+  }, [item.startDate, item.endDate, item.machinery.availabilityType]);
+
+  const handleRemoveItem = async () => {
     try {
       await removeCartItem(item.id);
       toast.success("Item removed", {
-        description: item.name + "item removed from cart successfully",
+        description: `${item.machinery.name} removed from cart successfully`,
       });
     } catch (error) {
       console.error("Failed to remove cart item:", error);
@@ -57,86 +72,126 @@ export default function CartItem({ item }: { item: CartItem }) {
     }
   };
 
-  const handleQuantityChange = async (item: CartItem, newQuantity: number) => {
-    if (newQuantity < 1 || newQuantity > item.machinery.quantity) {
+  const handleQuantityChange = async (newQuantity: number) => {
+    if (newQuantity < 0) {
+      return;
+    }
+
+    if (newQuantity > item.machinery.quantity) {
       toast.error("Invalid quantity", {
-        description: `Quantity must be between 1 and ${item.machinery.quantity}`,
+        description: `Maximum available quantity is ${item.machinery.quantity}`,
       });
       return;
     }
 
-    const res = await updateCartItem({
-      itemId: item.id + 11,
-      quantity: newQuantity,
-      startDate: date?.from?.toISOString(),
-      endDate: date?.to?.toISOString(),
-    });
-    console.log("updateCartItem response", res);
+    try {
+      await updateCartItem({
+        itemId: item.id,
+        quantity: newQuantity,
+        startDate: date?.from?.toISOString(),
+        endDate: date?.to?.toISOString(),
+      });
+    } catch (error) {
+      console.error("Failed to update quantity:", error);
+      toast.error("Update failed", {
+        description: "Could not update item quantity",
+      });
+    }
   };
 
-  const validateDateRange = () => {
-    if (!date || !date.from || !date.to) {
+  const validateDateRange = (range: DateRange | undefined): boolean => {
+    if (!range || !range.from || !range.to) {
       toast.error("Please select rental dates", {
         description:
-          "Please select rental dates for all rental items. The minimum rental period is 100 hours.",
+          "Both start and end dates are required for rental items. Minimum rental period is 100 hours.",
       });
       return false;
     }
 
-    const hours = differenceInHours(date.to, date.from);
+    const hours = differenceInHours(range.to, range.from);
     if (hours < 100) {
       toast.error("Minimum rental period is 100 hours", {
-        description:
-          "Please select rental dates for all rental items. The minimum rental period is 100 hours.",
+        description: `Selected period is ${hours} hours. Please select at least 100 hours (about 4 days).`,
+      });
+      // !TODO: consider changing this value on future update  */
+      return false;
+    }
+
+    if (range.from < new Date()) {
+      toast.error("Invalid start date", {
+        description: "Start date cannot be in the past.",
       });
       return false;
     }
+
+    return true;
   };
 
-  const handleDateChange = async (range: DateRange | undefined) => {
-    setDate(range);
-
-    if (range?.from && range?.to) {
-      const hours = differenceInHours(range.to, range.from);
-
-      if (hours >= 100) {
-        try {
-          await updateCartItem({
-            itemId: item.id,
-            quantity: item.quantity,
-            startDate: range.from.toISOString(),
-            endDate: range.to.toISOString(),
-          });
-
-          toast.success("Rental dates updated", {
-            description: `Rental period: ${hours} hours`,
-          });
-        } catch (error) {
-          console.error("Failed to update dates:", error);
-          toast.error("Date update failed", {
-            description: "Could not update rental dates",
-          });
-        }
+  const handleDateChange = (
+    value:
+      | DateRange
+      | undefined
+      | ((prev: DateRange | undefined) => DateRange | undefined)
+  ) => {
+    if (typeof value === "function") {
+      setDate(value);
+    } else {
+      setDate(value);
+      if (value) {
+        handleDateUpdate(value);
       }
     }
   };
 
-  const getRentalHours = () => {
-    if (!date?.from || !date?.to) return 0;
-    return differenceInHours(date.to, date.from);
+  const handleDateUpdate = async (range: DateRange | undefined) => {
+    if (!range) return;
+
+    if (!validateDateRange(range)) {
+      return;
+    }
+
+    try {
+      await updateCartItem({
+        itemId: item.id,
+        quantity: item.quantity,
+        startDate: range.from!.toISOString(),
+        endDate: range.to!.toISOString(),
+      });
+
+      const hours = differenceInHours(range.to!, range.from!);
+      const days = Math.ceil(hours / 24);
+
+      toast.success("Rental dates updated", {
+        description: `Rental period: ${days} days (${hours} hours)`,
+      });
+    } catch (error) {
+      console.error("Failed to update dates:", error);
+      toast.error("Date update failed", {
+        description: "Could not update rental dates",
+      });
+    }
   };
 
-  const calculateRentalPrice = () => {
-    if (
-      !(item.machinery.availabilityType == "Rent") ||
-      !date?.from ||
-      !date?.to
-    ) {
-      return item.totalPrice;
-    }
-    const hours = getRentalHours();
-    return (item.unitPrice * hours * item.quantity) / 24; // Assuming daily rates
+  const getRentalHours = (): number => {
+    if (!date?.from || !date?.to) return 0;
+    return Math.max(0, differenceInHours(date.to, date.from));
   };
+
+  const getRentalDays = (): number => {
+    const hours = getRentalHours();
+    return Math.ceil(hours / 24);
+  };
+
+  const formatDateRange = (): string => {
+    if (!date?.from || !date?.to) return "Select dates";
+
+    return `${format(date.from, "MMM dd")} - ${format(
+      date.to,
+      "MMM dd, yyyy"
+    )} `;
+  };
+
+  const isRentalItem = item.machinery.availabilityType === "Rent";
 
   return (
     <motion.div
@@ -146,14 +201,14 @@ export default function CartItem({ item }: { item: CartItem }) {
       transition={{ duration: 0.3 }}
       className="p-4 border-b last:border-b-0"
     >
-      <div className="flex flex-col sm:grid sm:grid-cols-12 gap-4 sm:gap-6 items-center rounded-xl bg-card p-4 hover:bg-accent/5 transition-colors border  hover:border-primary/20">
-        <div className="w-full sm:col-span-1 flex justify-center">
+      <div className="flex flex-col sm:grid sm:grid-cols-13 gap-4 sm:gap-6 items-center rounded-xl bg-card p-4 hover:bg-accent/5 transition-colors border hover:border-primary/20">
+        <div className="w-full sm:col-span-2 flex justify-center">
           <ImageWithFallback
             width={1000}
             height={1000}
             src={item.machinery.imageUrls[0]}
             alt={item.machinery.name}
-            className="object-contain  transition-transform group-hover:scale-110"
+            className="object-contain transition-transform group-hover:scale-110"
           />
         </div>
 
@@ -171,42 +226,56 @@ export default function CartItem({ item }: { item: CartItem }) {
                 {item.machinery.condition}
               </Badge>
               <Badge
-                variant={
-                  item.machinery.availabilityType === "Rent"
-                    ? "secondary"
-                    : "outline"
-                }
+                variant={isRentalItem ? "secondary" : "outline"}
                 className="px-1.5 py-0.5 text-[10px]"
               >
                 {item.machinery.availabilityType}
               </Badge>
             </div>
-            {item.machinery.availabilityType === "Rent" && (
-              <div className="mt-2">
+
+            {isRentalItem && (
+              <div className="mt-2 space-y-2">
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="text-xs gap-1 w-full"
+                      className="text-xs gap-1 w-full justify-start"
                     >
                       <Calendar className="h-3 w-3" />
-                      Select Rental Dates
+                      {formatDateRange()}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">
-                    <DatePickerWithRange date={date} setDate={setDate} />
+                    <DatePickerWithRange
+                      date={date}
+                      setDate={handleDateChange}
+                    />
                   </PopoverContent>
                 </Popover>
 
-                {date?.from && date?.to && (
-                  <div className="text-xs mt-1">
-                    <span className="font-medium">Rental period: </span>
-                    {date.from.toLocaleDateString()} to{" "}
-                    {date.to?.toLocaleDateString()}
-                    <span className="block text-xs">
-                      ({differenceInHours(date.to, date.from)} hours)
-                    </span>
+                {date?.from && date?.to && getRentalHours() >= 100 && (
+                  <div className="text-xs bg-green-50 border border-green-200 rounded p-2">
+                    <div className="font-medium text-green-800">
+                      Rental Period: {getRentalDays()} days
+                    </div>
+                    <div className="text-green-600">
+                      {format(date.from, "PPP")} → {format(date.to, "PPP")}
+                    </div>
+                    <div className="text-green-600">
+                      Total hours: {getRentalHours()}
+                    </div>
+                  </div>
+                )}
+
+                {date?.from && date?.to && getRentalHours() < 100 && (
+                  <div className="text-xs bg-amber-50 border border-amber-200 rounded p-2">
+                    <div className="font-medium text-amber-800">
+                      Minimum 100 hours required
+                    </div>
+                    <div className="text-amber-600">
+                      Current: {getRentalHours()} hours
+                    </div>
                   </div>
                 )}
               </div>
@@ -219,7 +288,8 @@ export default function CartItem({ item }: { item: CartItem }) {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => handleQuantityChange(item, item.quantity - 1)}
+              onClick={() => handleQuantityChange(item.quantity - 1)}
+              disabled={isUpdating || item.quantity <= 1}
               className="h-8 w-8 rounded-none hover:bg-primary/10"
             >
               <Minus className="h-3 w-3" />
@@ -230,6 +300,8 @@ export default function CartItem({ item }: { item: CartItem }) {
             <Button
               variant="ghost"
               size="icon"
+              onClick={() => handleQuantityChange(item.quantity + 1)}
+              disabled={isUpdating || item.quantity >= item.machinery.quantity}
               className="h-8 w-8 rounded-none hover:bg-primary/10"
             >
               <Plus className="h-3 w-3" />
@@ -238,19 +310,30 @@ export default function CartItem({ item }: { item: CartItem }) {
         </div>
 
         <div className="sm:col-span-2 text-center font-medium text-muted-foreground hidden sm:block">
-          {formatCurrency(item.unitPrice)} Birr
+          <div>{formatCurrency(Number(item.machinery.price))} Birr</div>
+          {isRentalItem && (
+            <div className="text-xs text-muted-foreground">per 100 hour</div>
+          )}
         </div>
 
         <div className="w-full self-center justify-self-end flex flex-col sm:col-span-3 text-center font-bold text-primary">
-          {formatCurrency(item.totalPrice)} Birr
+          <div className="text-lg">
+            {formatCurrency(Number(item.totalPrice))} Birr
+          </div>
+          {isRentalItem && getRentalDays() > 0 && (
+            <div className="text-xs text-muted-foreground">
+              {getRentalDays()} days × {item.quantity} units
+            </div>
+          )}
           <Button
             variant="outline"
             size="sm"
-            onClick={() => handleRemoveItem(item)}
-            className="text-destructive justify-self-end hover:text-destructive/90 hover:bg-destructive/10 p-0 h-8 w-full sm:w-auto"
+            onClick={handleRemoveItem}
+            disabled={isRemoving}
+            className="text-destructive justify-self-end hover:text-destructive/90 hover:bg-destructive/10 p-0 h-8 w-full sm:w-auto mt-2"
           >
             <Trash2 className="h-4 w-4 mr-1.5" />
-            Remove
+            {isRemoving ? "Removing..." : "Remove"}
           </Button>
         </div>
       </div>

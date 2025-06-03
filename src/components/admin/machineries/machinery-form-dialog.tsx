@@ -61,7 +61,7 @@ const defaultMachineryData: MachineryFormData = {
   quantity: 1,
   condition: Condition.New,
   videoUrl: undefined,
-  imageUrls: [""],
+  imageUrls: [],
   images: [],
   description: undefined,
   availabilityType: AvailabilityType.Buy,
@@ -188,11 +188,18 @@ export function MachineryFormDialog({
   const [imageState, setImageState] = useState<{
     newFiles: File[];
     newPreviewUrls: string[];
-    existingUrls: string[];
+    existingImages:
+      | {
+          url?: string;
+          publicId?: string;
+          id?: string;
+          _id?: string;
+        }[]
+      | [];
   }>({
     newFiles: [],
     newPreviewUrls: [],
-    existingUrls: [],
+    existingImages: [],
   });
 
   const {
@@ -233,14 +240,14 @@ export function MachineryFormDialog({
       setImageState({
         newFiles: [],
         newPreviewUrls: [],
-        existingUrls: transformedInitialData.imageUrls || [],
+        existingImages: transformedInitialData.imageUrls || [],
       });
     } else {
       reset(defaultMachineryData);
       setImageState({
         newFiles: [],
         newPreviewUrls: [],
-        existingUrls: [],
+        existingImages: [],
       });
     }
   }, [initialData, reset]);
@@ -331,14 +338,16 @@ export function MachineryFormDialog({
   };
 
   //*******  handling image removals from existing images url ********//
-  const removeExistingImage = (targetUrl: string) => {
+  const removeExistingImage = (publicId: string) => {
     setImageState((prev) => {
-      const newUrls = prev.existingUrls.filter((url) => url !== targetUrl);
+      const newUrls = prev.existingImages.filter(
+        (image) => image.publicId !== publicId
+      );
       setValue("imageUrls", newUrls, { shouldValidate: true });
 
       return {
         ...prev,
-        existingUrls: newUrls,
+        existingImages: newUrls,
       };
     });
   };
@@ -350,7 +359,7 @@ export function MachineryFormDialog({
           id: initialData.id,
           data: {
             ...data,
-            imageUrls: imageState.existingUrls,
+            imageUrls: imageState.existingImages,
             images: imageState.newFiles,
           },
         });
@@ -360,6 +369,7 @@ export function MachineryFormDialog({
           data: {
             ...data,
             images: imageState.newFiles,
+            imageUrls: [],
           },
         });
         toast.success("Machinery created successfully");
@@ -371,7 +381,7 @@ export function MachineryFormDialog({
       setImageState({
         newFiles: [],
         newPreviewUrls: [],
-        existingUrls: [],
+        existingImages: [],
       });
     } catch (error: unknown) {
       handleApiError(error);
@@ -707,19 +717,19 @@ export function MachineryFormDialog({
                   </p>
                 )}
 
-                {imageState.existingUrls.length > 0 && (
+                {imageState.existingImages.length > 0 && (
                   <div className="space-y-3">
                     <h4 className="text-sm font-medium">Existing Images</h4>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                      {imageState.existingUrls.map((url, index) => (
+                      {imageState.existingImages.map((image, index) => (
                         <Card
-                          key={url}
+                          key={image.url}
                           className="overflow-hidden group relative"
                         >
                           <CardContent className="p-0">
                             <div className="relative aspect-square">
                               <ImageWithFallback
-                                src={url}
+                                src={image.url}
                                 alt={`Machinery image ${index + 1}`}
                                 fill
                                 className="w-full h-full object-cover"
@@ -729,7 +739,9 @@ export function MachineryFormDialog({
                                 size="icon"
                                 variant="destructive"
                                 className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                                onClick={() => removeExistingImage(url)}
+                                onClick={() =>
+                                  removeExistingImage(image.publicId)
+                                }
                               >
                                 <X className="h-4 w-4" />
                               </Button>
@@ -813,7 +825,7 @@ export function MachineryFormDialog({
                 setImageState({
                   newFiles: [],
                   newPreviewUrls: [],
-                  existingUrls: [],
+                  existingImages: [],
                 });
                 reset();
                 onOpenChange(false);

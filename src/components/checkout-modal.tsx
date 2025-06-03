@@ -25,64 +25,100 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import SuccessModal from "./success-modal";
+import { Cart } from "@/types/cart.type";
+import { useGetPaymentMethods } from "@/hooks/payment-methods/usePaymentMethods";
+import { useCreateOrder } from "@/hooks/useOrder";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { toast } from "sonner";
+import { differenceInHours } from "date-fns";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
+import { formatCurrency } from "@/lib/utils";
 
 interface CheckoutModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  cartData: Cart;
 }
 
 export default function CheckoutModal({
+  cartData,
   open,
   onOpenChange,
 }: CheckoutModalProps) {
   const [transactionId, setTransactionId] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("bank");
+  const [selectedBank, setSelectedBank] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const accountNumberRef = useRef<HTMLSpanElement>(null);
   const dialogContentRef = useRef<HTMLDivElement>(null);
 
+  const { copy: copyAccountNumber, copied: copiedAccountNumber } =
+    useCopyToClipboard();
+  const { copy: copyPhoneNumber, copied: copiedPhoneNumber } =
+    useCopyToClipboard();
+
+  const { data: paymentMethods = [] } = useGetPaymentMethods();
+  const {
+    mutateAsync: createOrder,
+    isPending: isCreatingOrder,
+    isSuccess: isOrderSuccess,
+    isError: isOrderError,
+  } = useCreateOrder();
+
+  const handleSubmit = async () => {
+    if (!transactionId.trim()) {
+      toast.error("Transaction ID is required");
+      return;
+    }
+
+    if (paymentMethod === "bank" && !selectedBank) {
+      toast.error("Please select a bank");
+      return;
+    }
+
+    try {
+      await createOrder({
+        bankId: selectedBankDetails?.id || "",
+        transactionId: transactionId,
+      });
+    } catch {
+      toast.error("Failed to create order");
+    }
+  };
+
   useEffect(() => {
-    if (open && dialogContentRef.current) {
-      dialogContentRef.current.scrollTop = 0;
+    if (isOrderSuccess) {
+      setShowSuccess(true);
+      onOpenChange(false);
     }
-  }, [open, paymentMethod]);
+  }, [isOrderSuccess, onOpenChange]);
 
-  const copyToClipboard = () => {
-    if (accountNumberRef.current) {
-      const text = accountNumberRef.current.innerText;
-      navigator.clipboard.writeText(text).then(
-        () => {
-          setCopied(true);
-          setTimeout(() => setCopied(false), 2000);
-        },
-        (err) => {
-          console.error("Could not copy text: ", err);
-        }
-      );
+  useEffect(() => {
+    if (isOrderError) {
+      toast.error("Failed to create order");
     }
-  };
+  }, [isOrderError]);
 
-  const handleSubmit = () => {
-    setIsSubmitting(true);
+  useEffect(() => {
+    if (copiedAccountNumber) {
+      toast.success("Account number copied to clipboard");
+    }
+  }, [copiedAccountNumber]);
 
-    // Simulate API call
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setShowSuccess(true); // First show success modal
-      setTimeout(() => {
-        onOpenChange(false); // Then close checkout modal after a brief delay
-      }, 100);
-    }, 1500);
-  };
+  useEffect(() => {
+    if (copiedPhoneNumber) {
+      toast.success("Phone number copied to clipboard");
+    }
+  }, [copiedPhoneNumber]);
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-ET", {
-      style: "decimal",
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
+  const selectedBankDetails = paymentMethods.find(
+    (bank) => bank.name === selectedBank
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -103,7 +139,7 @@ export default function CheckoutModal({
         <div className="p-6 pt-2 overflow-y-auto flex-1">
           <Tabs
             defaultValue="bank"
-            onValueChange={setPaymentMethod}
+            onValueChange={(value) => setPaymentMethod(value)}
             className="w-full"
           >
             <TabsList className="grid grid-cols-2 mb-4">
@@ -123,7 +159,7 @@ export default function CheckoutModal({
               </TabsTrigger>
             </TabsList>
 
-            <AnimatePresence mode="wait" key="tab-checkout">
+            <AnimatePresence mode="wait">
               <TabsContent
                 value="bank"
                 key="bank-content"
@@ -143,7 +179,7 @@ export default function CheckoutModal({
                       className="relative h-24 w-auto"
                     >
                       <Image
-                        src="/images/checkout-confirm.png"
+                        src="/checkout.svg"
                         width={120}
                         height={120}
                         alt="Checkout"
@@ -152,70 +188,112 @@ export default function CheckoutModal({
                     </motion.div>
                   </div>
 
-                  <div className="bg-accent/40 rounded-xl p-4 space-y-3 border border-primary/10">
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm font-medium">Item</span>
-                      <span className="text-sm">CAT Generator</span>
+                  <div className="space-y-4">
+                    <OrderItems cartData={cartData} />
+
+                    <div className="space-y-3">
+                      <Label
+                        htmlFor="bank"
+                        className="text-sm font-medium flex items-center gap-2"
+                      >
+                        <CreditCard className="h-4 w-4 text-primary" />
+                        Select Bank
+                      </Label>
+                      <Select
+                        value={selectedBank}
+                        onValueChange={setSelectedBank}
+                      >
+                        <SelectTrigger className="bg-muted/30 border-primary/20 hover:bg-muted/50 transition-colors">
+                          <SelectValue placeholder="Choose your preferred bank" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {paymentMethods.map((bank) => (
+                            <SelectItem
+                              key={bank._id}
+                              value={bank.name}
+                              className="hover:bg-primary/10 cursor-pointer"
+                            >
+                              {bank.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm font-medium">Quantity</span>
-                      <span className="text-sm">1</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm font-medium">Bank</span>
-                      <span className="text-sm flex items-center gap-1">
-                        <Image
-                          src="/images/payment/bank-of-abyssinia.png"
-                          width={16}
-                          height={16}
-                          alt="Bank Of Abyssinia"
-                          className="object-contain"
-                        />
-                        Bank Of Abyssinia
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm font-medium">Account No.</span>
-                      <div className="flex items-center gap-1">
-                        <span
-                          className="text-sm font-mono"
-                          ref={accountNumberRef}
-                        >
-                          567890123
-                        </span>
-                        <button
-                          onClick={copyToClipboard}
-                          className="text-primary hover:text-primary/80 transition-colors"
-                          title="Copy to clipboard"
-                        >
-                          {copied ? (
-                            <CheckCircle2 className="h-4 w-4" />
-                          ) : (
-                            <ClipboardCopy className="h-4 w-4" />
-                          )}
-                        </button>
-                      </div>
-                    </div>
+
+                    {selectedBankDetails && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="space-y-3 p-4 bg-accent/40 rounded-lg border border-primary/10"
+                      >
+                        <div className="flex items-center justify-between">
+                          <Label className="text-sm font-medium flex items-center gap-2">
+                            <ShieldCheck className="h-4 w-4 text-primary" />
+                            Account Details
+                          </Label>
+                          <span className="text-xs text-muted-foreground">
+                            Verified Account
+                          </span>
+                        </div>
+
+                        <div className="space-y-2">
+                          <div className="flex justify-between items-center text-sm">
+                            <span className="text-muted-foreground">
+                              Account Name
+                            </span>
+                            <span className="font-medium">
+                              {selectedBankDetails.createdBy.fullName}
+                            </span>
+                          </div>
+
+                          <div className="flex justify-between items-center">
+                            <span className="text-sm text-muted-foreground">
+                              Account Number
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-mono bg-background px-3 py-1 rounded-md border border-primary/20">
+                                {selectedBankDetails.accountNumber}
+                              </span>
+                              <button
+                                onClick={() =>
+                                  copyAccountNumber(
+                                    selectedBankDetails.accountNumber.toString()
+                                  )
+                                }
+                                className="bg-primary/10 hover:bg-primary/20 p-1.5 rounded-md transition-colors"
+                                title="Copy to clipboard"
+                              >
+                                {copiedAccountNumber ? (
+                                  <CheckCircle2 className="h-4 w-4 text-green-600" />
+                                ) : (
+                                  <ClipboardCopy className="h-4 w-4 text-primary" />
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
 
                     <Separator />
 
                     <div className="flex justify-between items-center">
                       <span className="text-sm font-medium">Price</span>
                       <span className="text-sm">
-                        {formatCurrency(2000000)} ETB
+                        {formatCurrency(cartData.subtotal)} ETB
                       </span>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-sm font-medium">VAT (15%)</span>
                       <span className="text-sm">
-                        {formatCurrency(300000)} ETB
+                        {formatCurrency(cartData.tax)} ETB
                       </span>
                     </div>
 
                     <div className="flex justify-between items-center font-bold pt-1">
                       <span>Total</span>
                       <span className="text-primary">
-                        {formatCurrency(2300000)} ETB
+                        {formatCurrency(cartData.total)} ETB
                       </span>
                     </div>
                   </div>
@@ -234,7 +312,6 @@ export default function CheckoutModal({
                             Transfer the exact amount to the account number
                             shown above
                           </li>
-                          <li>Include your name as the reference</li>
                           <li>
                             Enter the transaction ID from your receipt below
                           </li>
@@ -244,7 +321,7 @@ export default function CheckoutModal({
                     </div>
                   </div>
 
-                  <div className="space-y-2 mt-6">
+                  <div className="mt-6 space-y-2">
                     <div className="flex justify-between">
                       <Label
                         htmlFor="transactionId"
@@ -301,16 +378,13 @@ export default function CheckoutModal({
                         />
                       </div>
 
-                      <div className="bg-white rounded-lg p-4 text-center space-y-2 border relative overflow-hidden">
+                      <div className="relative">
                         <div className="absolute inset-0 bg-gradient-to-br from-blue-50 to-purple-50 opacity-50"></div>
-                        <p className="text-sm font-medium relative z-10">
-                          Scan QR Code to Pay
-                        </p>
+
                         <div className="flex justify-center relative z-10">
                           <div className="h-40 w-40 bg-white rounded-md flex items-center justify-center p-2 shadow-inner">
-                            {/* Replace with an actual QR code */}
                             <Image
-                              src="/images/qr-code-placeholder.png"
+                              src="/qr-code.png"
                               width={150}
                               height={150}
                               alt="QR Code"
@@ -321,66 +395,79 @@ export default function CheckoutModal({
                         <p className="text-xs text-muted-foreground relative z-10">
                           Amount:{" "}
                           <span className="font-bold text-primary">
-                            {formatCurrency(2300000)} ETB
+                            {formatCurrency(cartData.total)} ETB
                           </span>
                         </p>
-                      </div>
-
-                      <div className="mt-5 space-y-3">
-                        <div className="flex justify-between items-center">
-                          <span className="text-sm font-medium">Item</span>
-                          <span className="text-sm">CAT Generator</span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                          <span className="text-sm font-medium">Quantity</span>
-                          <span className="text-sm">1</span>
-                        </div>
-
-                        <Separator />
-
-                        <div className="flex justify-between items-center">
-                          <span className="text-sm font-medium">Price</span>
-                          <span className="text-sm">
-                            {formatCurrency(2000000)} ETB
-                          </span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                          <span className="text-sm font-medium">VAT (15%)</span>
-                          <span className="text-sm">
-                            {formatCurrency(300000)} ETB
-                          </span>
-                        </div>
-
-                        <div className="flex justify-between items-center font-bold pt-1">
-                          <span>Total</span>
-                          <span className="text-primary">
-                            {formatCurrency(2300000)} ETB
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-100 dark:border-blue-800 w-full">
-                      <div className="flex items-start gap-3">
-                        <div className="bg-blue-100 dark:bg-blue-800 p-2 rounded-full">
-                          <Info className="h-4 w-4 text-blue-600 dark:text-blue-300" />
-                        </div>
-                        <div>
-                          <h4 className="text-sm font-medium text-blue-700 dark:text-blue-300 mb-1">
-                            Payment Instructions
-                          </h4>
-                          <ol className="text-xs text-blue-600 dark:text-blue-400 space-y-1 list-decimal ml-4">
-                            <li>Open TeleBirr app and scan the QR code</li>
-                            <li>Follow the payment instructions in the app</li>
-                            <li>Copy the transaction ID after payment</li>
-                            <li>Paste the ID below and submit</li>
-                          </ol>
-                        </div>
                       </div>
                     </div>
                   </div>
 
                   <div className="space-y-2">
+                    <Label className="text-sm font-medium">Phone Number</Label>
+                    <div className="flex items-center gap-1">
+                      <span className="text-sm font-mono bg-muted px-2 py-1 rounded">
+                        {"09123456789"}
+                      </span>
+                      <button
+                        onClick={() => copyPhoneNumber("09123456789")}
+                        className="text-primary hover:text-primary/80 transition-colors"
+                        title="Copy to clipboard"
+                      >
+                        {copiedPhoneNumber ? (
+                          <CheckCircle2 className="h-4 w-4" />
+                        ) : (
+                          <ClipboardCopy className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <OrderItems cartData={cartData} />
+
+                    <Separator />
+
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-medium">Price</span>
+                      <span className="text-sm">
+                        {formatCurrency(cartData.subtotal)} ETB
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-medium">VAT (15%)</span>
+                      <span className="text-sm">
+                        {formatCurrency(cartData.tax)} ETB
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between items-center font-bold pt-1">
+                      <span>Total</span>
+                      <span className="text-primary">
+                        {formatCurrency(cartData.total)} ETB
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-100 dark:border-blue-800">
+                    <div className="flex items-start gap-3">
+                      <div className="bg-blue-100 dark:bg-blue-800 p-2 rounded-full">
+                        <Info className="h-4 w-4 text-blue-600 dark:text-blue-300" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-medium text-blue-700 dark:text-blue-300 mb-1">
+                          Payment Instructions
+                        </h4>
+                        <ol className="text-xs text-blue-600 dark:text-blue-400 space-y-1 list-decimal ml-4">
+                          <li>Open TeleBirr app and scan the QR code</li>
+                          <li>Follow the payment instructions in the app</li>
+                          <li>Copy the transaction ID after payment</li>
+                          <li>Paste the ID below and submit</li>
+                        </ol>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 space-y-2">
                     <Label
                       htmlFor="telebirr-transactionId"
                       className="text-sm font-medium"
@@ -398,8 +485,9 @@ export default function CheckoutModal({
                     <div className="flex items-start gap-2 text-xs text-muted-foreground mt-1">
                       <Info className="h-3 w-3 mt-0.5" />
                       <p>
-                        After completing payment with TeleBirr, you'll receive a
-                        transaction ID. Enter it here to verify your payment.
+                        After completing payment with TeleBirr, you&apos;ll
+                        receive a transaction ID. Enter it here to verify your
+                        payment.
                       </p>
                     </div>
                   </div>
@@ -418,21 +506,83 @@ export default function CheckoutModal({
           <Button
             className="w-full gap-2 bg-primary hover:bg-primary/90 text-white"
             onClick={handleSubmit}
+            disabled={isCreatingOrder}
           >
-            {isSubmitting ? (
+            {isCreatingOrder ? (
               <div className="animate-spin h-4 w-4 border-2 border-current border-t-transparent rounded-full" />
             ) : (
               <ArrowRight className="h-4 w-4" />
             )}
-            {isSubmitting ? "Processing..." : "Confirm Payment"}
+            {isCreatingOrder ? "Processing..." : "Confirm Payment"}
           </Button>
         </div>
       </DialogContent>
 
-      {/* Add this at the bottom of your return statement, outside the Dialog component */}
       {showSuccess && (
         <SuccessModal open={showSuccess} onOpenChange={setShowSuccess} />
       )}
     </Dialog>
   );
 }
+const OrderItems = ({ cartData }: { cartData: Cart }) => {
+  return (
+    <div className="space-y-2 pt-2">
+      <Label className="text-xs font-medium">Order Items</Label>
+      <div className="space-y-2">
+        {cartData.items.map((item) => (
+          <div key={item.id} className="bg-muted/50 rounded-md p-2 space-y-1">
+            <div className="flex justify-between items-start">
+              <div className="space-y-0.5">
+                <p className="text-xs font-medium">{item.machinery.name}</p>
+                {item.startDate && item.endDate && (
+                  <p className="text-xs text-muted-foreground">
+                    {new Date(item.startDate).toLocaleDateString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                    })}{" "}
+                    –{" "}
+                    {new Date(item.endDate).toLocaleDateString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </p>
+                )}
+              </div>
+              <div className="text-right space-y-1">
+                <p className="text-sm font-semibold text-primary">
+                  {formatCurrency(item.totalPrice)} ETB
+                </p>
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center justify-end gap-1 text-xs bg-muted/30 px-2 py-1 rounded-md">
+                    <span className="font-medium bg-primary/10 px-1 py-0.5 rounded-full">
+                      {item.quantity}
+                    </span>
+                    <span className="text-muted-foreground">×</span>
+                    <span className="font-semibold text-primary/90">
+                      {formatCurrency(item.unitPrice)} ETB
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-end gap-1 text-xs">
+                    <div className="flex items-center gap-1 bg-blue-50 dark:bg-blue-950/30 px-2 py-1 rounded border border-blue-100 dark:border-blue-800">
+                      <span className="font-medium text-blue-700 dark:text-blue-300">
+                        {differenceInHours(
+                          new Date(item.endDate!),
+                          new Date(item.startDate!)
+                        )}{" "}
+                        hrs
+                      </span>
+                      <span className="text-blue-400">•</span>
+                      <span className="font-medium text-blue-600 dark:text-blue-400">
+                        R: {item.machinery.price} ETB /100 hr
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};

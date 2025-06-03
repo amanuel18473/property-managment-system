@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
-export default function EmptyCart({ onBrowseProducts }) {
+export default function EmptyCart() {
   const router = useRouter();
 
   return (
@@ -54,11 +54,11 @@ export default function EmptyCart({ onBrowseProducts }) {
             Add items to your cart to continue shopping
           </p>
           <Button
-            onClick={onBrowseProducts}
+            onClick={() => router.push("/machinery")}
             className="gap-2 bg-primary hover:bg-primary/90 transition-transform hover:scale-[1.02] active:scale-[0.98]"
           >
             <ShoppingBag className="h-4 w-4" />
-            Browse Products
+            Browse Machineries
           </Button>
         </motion.div>
       </div>

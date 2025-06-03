@@ -60,7 +60,8 @@ export const useAuthStore = create<AuthState>((set) => ({
           isFetchingUserData: false,
         });
       } else {
-        throw new Error("Invalid user data");
+        // throw new Error("Invalid user data");
+        return;
       }
     } catch (err: unknown) {
       console.log("fetching user data failed.", err);
@@ -74,21 +75,16 @@ export const useAuthStore = create<AuthState>((set) => ({
           status === 404
         ) {
           console.warn("User not authenticated or not found");
-          set({
-            user: null,
-            isAuthenticated: false,
-            isAdmin: false,
-          });
         } else {
-          set({
-            user: null,
-            isAuthenticated: false,
-            isAdmin: false,
-          });
           console.error("Critical error fetching user data:", error);
-          throw error;
+          // throw error;
         }
       }
+      set({
+        user: null,
+        isAuthenticated: false,
+        isAdmin: false,
+      });
     } finally {
       set({
         isFetchingUserData: false,

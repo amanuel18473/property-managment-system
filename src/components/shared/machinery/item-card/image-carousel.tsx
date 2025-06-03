@@ -11,7 +11,10 @@ const emblaOptions = {
 };
 
 interface ImageCarouselProps {
-  images: string[];
+  images: {
+    url: string;
+    publicId: string;
+  }[];
   alt: string;
 }
 
@@ -40,7 +43,7 @@ export function MachineryImageCarousel({ images, alt }: ImageCarouselProps) {
           {images.map((img, idx) => (
             <div key={idx} className="w-full flex-none h-60 object-cover">
               <ImageWithFallback
-                src={img}
+                src={img.url}
                 alt={alt}
                 width={1000}
                 height={1000}

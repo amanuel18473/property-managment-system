@@ -41,7 +41,14 @@ export type MachineryItem = {
   specification?: Specification;
 
   videoUrl?: string;
-  imageUrls: string[];
+  imageUrls:
+    | {
+        url?: string;
+        publicId?: string;
+        id?: string;
+        _id?: string;
+      }[]
+    | [];
   mapUrl?: string;
 
   availabilityType: AvailabilityType;
