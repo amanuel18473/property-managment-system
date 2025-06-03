@@ -18,10 +18,6 @@ export async function addToCart({
     quantity,
   });
 
-  console.log("addToCart response", response.data);
-
-  console.log("addToCart response", response);
-
   return response.data;
 }
 
@@ -36,13 +32,17 @@ export async function updateCartItem({
   startDate?: string;
   endDate?: string;
 }) {
-  console.log("updateCartItem", { itemId, quantity, startDate, endDate });
-
   const response = await axiosInstance.put(
     `/cart/${itemId}`,
-    {
-      quantity: quantity,
-    },
+    startDate && endDate
+      ? {
+          quantity,
+          startDate,
+          endDate,
+        }
+      : {
+          quantity,
+        },
     {
       headers: {
         "Content-Type": "application/json",

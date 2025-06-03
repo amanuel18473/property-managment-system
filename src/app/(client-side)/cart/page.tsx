@@ -41,8 +41,9 @@ export default function CartPage() {
   const total = cartData?.data?.total || 0;
 
   const handleCheckout = () => {
-    cartData?.data?.items.forEach((item) => {
+    cartData?.data?.items.find((item) => {
       if (item.machinery.availabilityType === "Rent") {
+        console.log("item", item);
         if (!item.startDate || !item.endDate) {
           toast.error("Please select rental dates", {
             description:
@@ -51,7 +52,8 @@ export default function CartPage() {
           return;
         }
 
-        const hours = differenceInHours(item.startDate, item.endDate);
+        const hours = differenceInHours(item.endDate, item.startDate);
+        console.log("hours", hours);
         if (hours < 100) {
           toast.error("Minimum rental period is 100 hours", {
             description:
@@ -69,8 +71,12 @@ export default function CartPage() {
     return <CartSkeleton />;
   }
 
-  if (cartData?.data?.items.length === 0) {
-    return <EmptyCart onBrowseProducts={() => router.push("/products")} />;
+  if (
+    !isFetchingCartItems &&
+    !isLoadingCartItems &&
+    cartData?.data?.items.length === 0
+  ) {
+    return <EmptyCart />;
   }
 
   return (
@@ -159,8 +165,9 @@ export default function CartPage() {
       </div>
 
       <CheckoutModal
+        cartData={cartData!.data!}
         key="checkout-modal"
-        open={showModal}
+        open={!!cartData && showModal}
         onOpenChange={setShowModal}
       />
     </div>

@@ -3,6 +3,7 @@ import axiosInstance from "@/lib/axios-instance";
 import { toast } from "sonner";
 
 interface PaymentMethod {
+  id: string;
   _id: string;
   name: string;
   accountNumber: string | number;
@@ -48,7 +49,9 @@ export const useCreatePaymentMethod = () => {
       toast.success("Payment method created successfully");
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || "Failed to create payment method");
+      toast.error(
+        error.response?.data?.message || "Failed to create payment method"
+      );
     },
   });
 };
@@ -72,7 +75,9 @@ export const useUpdatePaymentMethod = () => {
       toast.success("Payment method updated successfully");
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || "Failed to update payment method");
+      toast.error(
+        error.response?.data?.message || "Failed to update payment method"
+      );
     },
   });
 };
@@ -90,7 +95,9 @@ export const useDeletePaymentMethod = () => {
       toast.success("Payment method deleted successfully");
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || "Failed to delete payment method");
+      toast.error(
+        error.response?.data?.message || "Failed to delete payment method"
+      );
     },
   });
-}; 
+};

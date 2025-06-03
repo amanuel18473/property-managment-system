@@ -57,7 +57,14 @@ export const machinerySchema = z
       .refine((val) => !val || /^https?:\/\/\S+$/.test(val), {
         message: "Video URL must be valid",
       }),
-    imageUrls: z.array(z.string()),
+    imageUrls: z.array(
+      z.object({
+        url: z.string().url("Invalid image URL").optional(),
+        publicId: z.string().optional(),
+        id: z.string().optional(),
+        _id: z.string().optional(),
+      })
+    ),
     images: z.array(
       z
         .instanceof(File)
@@ -188,7 +195,7 @@ export const transformInitialData = (
     condition: item.condition || Condition.New,
     videoUrl: item.videoUrl || undefined,
     imageUrls:
-      item.imageUrls && item.imageUrls.length > 0 ? item.imageUrls : [""],
+      item.imageUrls && item.imageUrls.length > 0 ? item.imageUrls : [],
     images: [],
     description: item.description || undefined,
     availabilityType: item.availabilityType || AvailabilityType.Buy,

@@ -5,6 +5,12 @@ export const handleApiError = (error: unknown) => {
   if (isAxiosError(error)) {
     const statusCode = error.response?.status;
     const errorMessage = error.response?.data?.message || error.message;
+    if (error.code === "ERR_NETWORK") {
+      toast.error("Network Error", {
+        description: "Please check your internet connection and try again.",
+      });
+      return;
+    }
 
     switch (statusCode) {
       case 400:

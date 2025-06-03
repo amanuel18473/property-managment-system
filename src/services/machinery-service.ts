@@ -69,7 +69,9 @@ export const createMachinery = async ({
 }: {
   data: MachineryFormData;
 }): Promise<MachineryItem> => {
+  console.log("data", data);
   const formData = changeToFormData(data);
+  console.log("formData", formData);
 
   // POST request
   const res = await axiosInstance.post("/machinery", formData, {
@@ -133,7 +135,13 @@ const changeToFormData = (data: MachineryFormData) => {
     });
   }
 
-  formData.append("imageUrls", JSON.stringify(data.imageUrls ?? []));
+  if (Array.isArray(data.imageUrls)) {
+    data.imageUrls.forEach((image) => {
+      if (image) formData.append("imageUrls", JSON.stringify(image));
+    });
+  }
+
+  // formData.append("imageUrls", JSON.stringify(data.imageUrls ?? []));
 
   formData.append("batch", JSON.stringify(data.batch));
 

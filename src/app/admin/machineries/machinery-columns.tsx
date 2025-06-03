@@ -22,7 +22,6 @@ import {
   Settings,
   TrendingUp,
   Clock,
-  MoreHorizontal,
   Droplet,
 } from "lucide-react";
 
@@ -32,14 +31,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
 import ImageWithFallback from "@/components/shared/image-with-fallback";
 import {
@@ -59,7 +50,10 @@ const emblaOptions = {
 };
 
 interface ImageCarouselProps {
-  images: string[];
+  images: {
+    url: string;
+    publicId: string;
+  }[];
   alt: string;
 }
 
@@ -82,7 +76,7 @@ export const getMachineryColumns = (
               <div className="relative">
                 <Avatar className="h-16 w-16 rounded-xl overflow-hidden border-2 border-gray-200 dark:border-gray-700 shadow-md transition-all duration-300 group-hover:scale-105 group-hover:shadow-lg">
                   <AvatarImage
-                    src={imageUrls[0]}
+                    src={imageUrls[0].url}
                     alt={machinery?.name || "Machinery"}
                     className="object-cover"
                   />
@@ -681,7 +675,7 @@ export function ImageCarousel({ images, alt }: ImageCarouselProps) {
           {images.map((img, idx) => (
             <div key={idx} className="min-w-0 flex-[0_0_100%]">
               <ImageWithFallback
-                src={img}
+                src={img.url}
                 alt={alt}
                 width={384}
                 height={192}
