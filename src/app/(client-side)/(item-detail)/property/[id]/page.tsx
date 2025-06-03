@@ -76,11 +76,11 @@ export default function PropertyDetailPage() {
         views={0}
         title={property.name}
       />
-      <div className="px-10 mx-auto flex gap-6">
-        <div className="w-3/4">
+      <div className="px-4 sm:px-6 md:px-10 mx-auto flex flex-col lg:flex-row gap-6">
+        <div className="w-full lg:w-3/4">
           <ItemDetailTabs item={property} />
         </div>
-        <div className="w-1/4">
+        <div className="w-full lg:w-1/4">
           <ContactAgent agent={property.agency} />
         </div>
       </div>

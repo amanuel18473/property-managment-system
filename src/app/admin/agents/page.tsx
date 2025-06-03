@@ -1,6 +1,7 @@
 "use client";
 
-import { useGetAgents, useDeleteAgent } from "@/hooks/agents/useAgents";
+import { useGetAgents, useDeleteAgent, useUpdateAgent } from "@/hooks/agents/useAgents";
+import { Agent } from "@/services/agent-service";
 import {
   Table,
   TableBody,
@@ -16,25 +17,43 @@ import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Search, RefreshCcw, X, Plus } from "lucide-react";
+import { Search, RefreshCcw, X, Plus, Edit } from "lucide-react";
 import { useDebounce } from "use-debounce";
 import { CreateAgentDialog } from "@/components/admin/agents/create-agent-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 
 export default function AgentsPage() {
   const { data, isLoading, error, refetch, isFetching } = useGetAgents();
   const [searchQuery, setSearchQuery] = useState("");
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
+  const [selectedAgent, setSelectedAgent] = useState<Agent | null>(null);
   const [debouncedSearch] = useDebounce(searchQuery, 500);
 
   const deleteAgent = useDeleteAgent();
+  const updateAgent = useUpdateAgent();
 
   const handleDelete = async () => {
     if (selectedAgentId) {
       await deleteAgent.mutateAsync(selectedAgentId);
       setShowDeleteDialog(false);
       setSelectedAgentId(null);
+    }
+  };
+
+  const handleEdit = (agent: Agent) => {
+    setSelectedAgent(agent);
+    setShowEditDialog(true);
+  };
+
+  const handleUpdate = async (data: any) => {
+    if (selectedAgent?._id) {
+      await updateAgent.mutateAsync({ id: selectedAgent._id, data });
+      setShowEditDialog(false);
+      setSelectedAgent(null);
     }
   };
 
@@ -48,7 +67,7 @@ export default function AgentsPage() {
       const matchesSearch = debouncedSearch
         ? agent.fullName.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
           agent.email.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-          agent.phoneNumber.includes(debouncedSearch)
+          (agent.phone || '').includes(debouncedSearch)
         : true;
 
       return matchesSearch;
@@ -137,7 +156,7 @@ export default function AgentsPage() {
                   <TableHead>Email</TableHead>
                   <TableHead>Phone</TableHead>
                   <TableHead>Created</TableHead>
-                  <TableHead>Actions</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -148,7 +167,7 @@ export default function AgentsPage() {
                       <TableCell><Skeleton className="h-4 w-[200px]" /></TableCell>
                       <TableCell><Skeleton className="h-4 w-[150px]" /></TableCell>
                       <TableCell><Skeleton className="h-4 w-[100px]" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-[100px]" /></TableCell>
+                      <TableCell className="text-right"><Skeleton className="h-4 w-[100px]" /></TableCell>
                     </TableRow>
                   ))
                 ) : filteredAgents.length === 0 ? (
@@ -175,21 +194,31 @@ export default function AgentsPage() {
                     <TableRow key={agent._id}>
                       <TableCell className="font-medium">{agent.fullName}</TableCell>
                       <TableCell>{agent.email}</TableCell>
-                      <TableCell>{agent.phoneNumber}</TableCell>
+                      <TableCell>{agent.phone}</TableCell>
                       <TableCell>
                         {format(new Date(agent.createdAt), "MMM d, yyyy")}
                       </TableCell>
-                      <TableCell>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedAgentId(agent._id);
-                            setShowDeleteDialog(true);
-                          }}
-                        >
-                          Delete
-                        </Button>
+                      <TableCell className="text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleEdit(agent)}
+                          >
+                            <Edit className="h-4 w-4 mr-1" />
+                            Edit
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => {
+                              setSelectedAgentId(agent._id);
+                              setShowDeleteDialog(true);
+                            }}
+                          >
+                            Delete
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))
@@ -232,6 +261,72 @@ export default function AgentsPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Agent</DialogTitle>
+            <DialogDescription>
+              Make changes to the agent's information here.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            const formData = new FormData(e.currentTarget);
+            handleUpdate({
+              fullName: formData.get('fullName'),
+              email: formData.get('email'),
+              phone: formData.get('phone'),
+            });
+          }}>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="fullName">Full Name</Label>
+                <Input
+                  id="fullName"
+                  name="fullName"
+                  defaultValue={selectedAgent?.fullName}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  defaultValue={selectedAgent?.email}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="phone">Phone</Label>
+                <Input
+                  id="phone"
+                  name="phone"
+                  defaultValue={selectedAgent?.phone}
+                  required
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setShowEditDialog(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={updateAgent.isPending}>
+                {updateAgent.isPending ? (
+                  <div className="flex items-center gap-2">
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                    Updating...
+                  </div>
+                ) : (
+                  "Update"
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 } 

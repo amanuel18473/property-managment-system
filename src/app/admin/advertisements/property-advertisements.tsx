@@ -9,6 +9,7 @@ import { X, Upload, Trash2 } from "lucide-react";
 import Image from "next/image";
 import {
   Advertisement,
+  AdvertisementImage,
   getAdvertisements,
   createAdvertisement,
   deleteAdvertisement,
@@ -59,14 +60,23 @@ export function PropertyAdvertisements() {
 
     setIsUploading(true);
     try {
-      const currentImageUrls = advertisements[0]?.imageUrls || [];
-      await createAdvertisement(selectedFiles, "Property", currentImageUrls);
-      await fetchAdvertisements(); // Refresh the list
-      setSelectedFiles([]);
-      toast.success("Images uploaded successfully");
+      const currentImageUrls = advertisements[0]?.imageUrls.map(img => img.url) || [];
+      const response = await createAdvertisement(selectedFiles, "Property", currentImageUrls);
+      
+      if (response.success) {
+        await fetchAdvertisements(); // Refresh the list
+        setSelectedFiles([]);
+        toast.success("Images uploaded successfully");
+      } else {
+        toast.error("Failed to upload images", {
+          description: response.message || "An error occurred while uploading images"
+        });
+      }
     } catch (error) {
       console.error("Error uploading images:", error);
-      toast.error("Failed to upload images");
+      toast.error("Failed to upload images", {
+        description: error instanceof Error ? error.message : "An unexpected error occurred"
+      });
     } finally {
       setIsUploading(false);
     }
@@ -82,7 +92,7 @@ export function PropertyAdvertisements() {
 
     setIsDeleting(true);
     try {
-      const currentImageUrls = advertisements[0]?.imageUrls || [];
+      const currentImageUrls = advertisements[0]?.imageUrls.map(img => img.url) || [];
       const remainingImageUrls = currentImageUrls.filter(
         (url) => url !== imageToDelete
       );
@@ -129,11 +139,11 @@ export function PropertyAdvertisements() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
-        {advertisements[0]?.imageUrls.map((imageUrl, index) => (
+        {advertisements[0]?.imageUrls.map((image, index) => (
           <Card key={index} className="relative group">
             <div className="aspect-[10/4] relative">
               <Image
-                src={imageUrl}
+                src={image.url}
                 alt={`Property advertisement ${index + 1}`}
                 fill
                 className="object-cover rounded-t-lg"
@@ -142,7 +152,7 @@ export function PropertyAdvertisements() {
                 <Button
                   variant="destructive"
                   size="icon"
-                  onClick={() => handleDeleteClick(imageUrl)}
+                  onClick={() => handleDeleteClick(image.url)}
                   disabled={isDeleting}
                   className="h-8 w-8"
                 >

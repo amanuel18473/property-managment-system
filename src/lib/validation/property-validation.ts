@@ -27,12 +27,8 @@ export const propertySchema = z.object({
   name: z.string()
     .min(1, "Name is required")
     .max(100, "Name must be less than 100 characters"),
-  status: z.enum(["Rent", "Sell", "Rented", "Sold"], {
-    errorMap: () => ({ message: "Status is required" }),
-  }),
-  furnishType: z.enum(["Furnished", "Semi-furnished", "Unfurnished"], {
-    errorMap: () => ({ message: "Furnishing status is required" }),
-  }),
+  status: z.nativeEnum(PropertyStatus),
+  furnishType: z.nativeEnum(PropertyFurnished),
   price: z
     .number({ invalid_type_error: "Price must be a number" })
     .min(0, "Price must be at least 0"),
@@ -41,7 +37,7 @@ export const propertySchema = z.object({
     .min(0, "Floor must be at least 0"),
   squareArea: z.string().min(1, "Area is required"),
   category: z.string().min(1, "Category is required"),
-  agentId: z.string().optional(),
+  agentId: z.string().min(1, "Agent is required"),
 
   rooms: z.object({
     bedRooms: z
@@ -57,7 +53,7 @@ export const propertySchema = z.object({
       .min(1, "Street is required")
       .max(100, "Street must be less than 100 characters"),
     city: z.string().min(1, "City is required"),
-    country: z.string().default("Ethiopia"),
+    country: z.string().min(1, "Country is required"),
   }),
 
   mapUrl: z.string().optional(),
@@ -83,7 +79,7 @@ export type PropertyFormData = z.infer<typeof propertySchema>;
 export const transformInitialData = (item: Property): PropertyFormData => {
   return {
     name: item.name || "",
-    status: (item.status as keyof typeof PropertyStatus) || PropertyStatus.Sell,
+    status: item.status as keyof typeof PropertyStatus || PropertyStatus.Sell,
     furnishType:
       (item.furnishType as keyof typeof PropertyFurnished) ||
       PropertyFurnished.Unfurnished,

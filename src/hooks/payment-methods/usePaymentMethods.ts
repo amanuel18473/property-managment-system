@@ -41,6 +41,7 @@ export const useCreatePaymentMethod = () => {
   return useMutation({
     mutationFn: async (data: CreatePaymentMethodData) => {
       const response = await axiosInstance.post("/payment-method", data);
+      console.log("___________________",response.data);
       return response.data;
     },
     onSuccess: () => {

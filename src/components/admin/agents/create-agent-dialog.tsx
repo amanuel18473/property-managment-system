@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -67,16 +68,48 @@ export function CreateAgentDialog({ open, onOpenChange }: CreateAgentDialogProps
       await createAgent.mutateAsync({
         fullName: data.fullName.trim(),
         email: data.email.trim().toLowerCase(),
-        phoneNumber: data.phoneNumber.trim(),
+        phone: data.phoneNumber.trim(),
         role: "agent",
+        password: "agent123" // Default password
       });
       
       form.reset();
       onOpenChange(false);
       toast.success("Agent created successfully");
     } catch (error: any) {
+      // Handle email exists error
+      if (error.message === "EMAIL_EXISTS") {
+        // Clear the email field
+        form.setValue("email", "");
+        
+        // Set error on the email field
+        form.setError("email", {
+          type: "manual",
+          message: "This email is already registered"
+        });
+        
+        // Focus the email input
+        const emailInput = document.getElementById("email");
+        if (emailInput) {
+          emailInput.focus();
+        }
+
+        // Show error toast with retry suggestion
+        toast.error("This email is already registered. Please try a different email address.", {
+          duration: 5000,
+          action: {
+            label: "Clear",
+            onClick: () => {
+              form.setValue("email", "");
+              form.clearErrors("email");
+            }
+          }
+        });
+        return;
+      }
+
+      // Handle other errors
       toast.error(error.message || "Failed to create agent");
-      console.error("Error creating agent:", error);
     } finally {
       setIsSubmitting(false);
     }
@@ -84,6 +117,7 @@ export function CreateAgentDialog({ open, onOpenChange }: CreateAgentDialogProps
 
   const handleClose = () => {
     form.reset();
+    form.clearErrors(); // Clear any existing errors when closing
     onOpenChange(false);
   };
 
@@ -92,6 +126,9 @@ export function CreateAgentDialog({ open, onOpenChange }: CreateAgentDialogProps
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Add New Agent</DialogTitle>
+          <DialogDescription>
+            Add a new agent to the system. The default password will be "agent123".
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
@@ -147,6 +184,18 @@ export function CreateAgentDialog({ open, onOpenChange }: CreateAgentDialogProps
                 {form.formState.errors.phoneNumber.message}
               </p>
             )}
+          </div>
+
+          <div className="space-y-2">
+            <Label>Default Password</Label>
+            <Input
+              value="agent123"
+              disabled
+              className="bg-muted"
+            />
+            <p className="text-sm text-muted-foreground">
+              This is the default password for the new agent account.
+            </p>
           </div>
 
           <DialogFooter>

@@ -23,32 +23,36 @@ export const ContactAgent = ({ agent }: { agent: any | undefined }) => {
   const role = defaultAgent.role;
 
   return (
-    <Card className="max-w-md mt-8">
-      <CardContent className="space-y-3 p-4">
-        <h3 className="font-semibold text-lg text-primary-yellow">
+    <Card className="w-full mt-4 sm:mt-8">
+      <CardContent className="space-y-3 p-4 sm:p-6">
+        <h3 className="font-semibold text-base sm:text-lg text-primary-yellow">
           Contact Information
         </h3>
-        <div className="flex items-center gap-4">
-          <Avatar className="h-16 w-16">
+        <div className="flex items-center gap-3 sm:gap-4">
+          <Avatar className="h-12 w-12 sm:h-16 sm:w-16">
             <AvatarImage src={profilePicture} alt={name} />
             <AvatarFallback>{name.charAt(0)}</AvatarFallback>
           </Avatar>
           <div>
             <p className="text-sm font-medium">{name}</p>
-            <p className="text-sm text-gray-600">
+            <p className="text-xs sm:text-sm text-gray-600">
               {role}
             </p>
           </div>
         </div>
-        <p className="text-sm text-gray-600">{email}</p>
-        <p className="text-sm text-gray-600">{phone}</p>
+        <div className="space-y-1">
+          <p className="text-xs sm:text-sm text-gray-600">{email}</p>
+          <p className="text-xs sm:text-sm text-gray-600">{phone}</p>
+        </div>
 
         <Textarea
           placeholder="Message"
-          className="min-h-[150px] resize-none"
+          className="min-h-[120px] sm:min-h-[150px] resize-none text-sm"
           maxLength={500}
         />
-        <Button className="w-10px bg-primary-yellow">Submit</Button>
+        <Button className="w-full sm:w-auto bg-primary-yellow hover:bg-yellow-600 transition-colors">
+          Submit
+        </Button>
       </CardContent>
     </Card>
   );

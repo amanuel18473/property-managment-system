@@ -27,14 +27,14 @@ const tabs = [
 
 export const ItemDetailTabs = ({ item }: ItemDetailTabsProps) => {
   return (
-    <Tabs defaultValue="about" className="w-full pt-6">
-      <Card className="md:p-8 bg-white shadow-lg rounded-xl">
-        <TabsList className="flex flex-wrap justify-center">
+    <Tabs defaultValue="about" className="w-full pt-4 sm:pt-6">
+      <Card className="p-4 sm:p-6 md:p-8 bg-white shadow-lg rounded-xl">
+        <TabsList className="flex flex-wrap justify-start sm:justify-center gap-2">
           {tabs.map(({ value, label }) => (
             <TabsTrigger
               key={value}
               value={value}
-              className="px-4 py-2 text-sm md:text-base rounded-lg data-[state=active]:bg-gray-200 data-[state=active]:text-black hover:bg-gray-200 transition"
+              className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm md:text-base rounded-lg data-[state=active]:bg-gray-200 data-[state=active]:text-black hover:bg-gray-200 transition"
             >
               {label}
             </TabsTrigger>
@@ -42,17 +42,17 @@ export const ItemDetailTabs = ({ item }: ItemDetailTabsProps) => {
         </TabsList>
 
         <TabsContent value="about">
-          <div className="bg-gray-50 rounded-xl p-6 shadow-md">
-            <h2 className="text-2xl md:text-3xl font-semibold mb-4 text-gray-800">
+          <div className="bg-gray-50 rounded-xl p-4 sm:p-6 shadow-md">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold mb-3 sm:mb-4 text-gray-800">
               About This Property
             </h2>
             {item.description ? (
               <div
-                className="prose prose-gray max-w-none text-base md:text-lg"
+                className="prose prose-gray max-w-none text-sm sm:text-base md:text-lg"
                 dangerouslySetInnerHTML={{
                   __html: item.description
                     .split("\n")
-                    .map((p) => `<p class="mb-4">${p}</p>`)
+                    .map((p) => `<p class="mb-3 sm:mb-4">${p}</p>`)
                     .join(""),
                 }}
               />

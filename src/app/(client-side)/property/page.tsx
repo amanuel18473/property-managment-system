@@ -27,7 +27,7 @@ export default function PropertyPage() {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedAction, setSelectedAction] = useState<"Sell" | "Rent">("Sell");
   const [selectedCity, setSelectedCity] = useState<string>("");
-  const [advertisements, setAdvertisements] = useState<string[]>([]);
+  const [advertisements, setAdvertisements] = useState<Array<{ url: string; publicId: string; _id: string; id: string }>>([]);
 
   // Add scroll restoration
   useEffect(() => {
@@ -63,6 +63,7 @@ export default function PropertyPage() {
         }
       } catch (error) {
         console.error("Error fetching advertisements:", error);
+        setAdvertisements([]);
       }
     };
     fetchAds();
@@ -241,7 +242,7 @@ export default function PropertyPage() {
                   {!selectedCategory && advertisements.length > 0 && (
                     <div className="pt-6 px-6 mb-6">
                       <div className="h-[250px] rounded-xl overflow-hidden">
-                        <ImageCarousel images={advertisements} />
+                        <ImageCarousel images={advertisements.map(img => img.url)} />
                       </div>
                     </div>
                   )}

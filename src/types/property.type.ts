@@ -30,11 +30,21 @@ export interface Property {
   | string 
   | null;
   location: string;
-
-  agentId?: string;
+  agentId: string;
+  agent?: {
+    id: string;
+    fullName: string;
+    email: string;
+    phone?: string;
+  };
   description: string;
   features: string[];
-  imageUrls: string[];
+  imageUrls: Array<{
+    url: string;
+    publicId: string;
+    _id: string;
+    id: string;
+  }>;
   createdAt: string;
   updatedAt: string;
   rooms?: {

@@ -11,6 +11,11 @@ const nextConfig = {
         protocol: 'http',
         hostname: 'trustasset-com.onrender.com',
         pathname: '/images/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'res.cloudinary.com',
+        pathname: '/**',
       }
     ],
   },

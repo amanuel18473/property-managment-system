@@ -41,6 +41,7 @@ import {
   useUpdateProperty,
 } from "@/hooks/properties/useProperties";
 import { ETHIOPIAN_CITIES } from "@/lib/constants/ethiopian-cities";
+import { useGetAgents } from "@/hooks/agents/useAgents";
 
 interface PropertyFormDialogProps {
   initialData?: Property | null;
@@ -84,6 +85,7 @@ export function PropertyFormDialog({
     useUpdateProperty();
 
   const { data: categories = [] } = useCategories();
+  const { data: agents = [] } = useGetAgents();
 
   const [imageState, setImageState] = useState<{
     newFiles: File[];
@@ -198,9 +200,34 @@ export function PropertyFormDialog({
 
   const onSubmit = async (data: PropertyFormData) => {
     try {
+      console.log("Form data before submission:", data);
+      console.log("Available agents:", agents);
+      console.log("Selected agent ID:", data.agentId);
+
+      // Validate agent ID
+      if (!data.agentId) {
+        console.log("No agent ID provided");
+        toast.error("Agent Required", {
+          description: "Please select an agent for this property.",
+        });
+        return;
+      }
+
+      // Find the selected agent
+      const selectedAgent = agents.find(agent => agent._id === data.agentId);
+      console.log("Selected agent:", selectedAgent);
+
+      if (!selectedAgent) {
+        console.log("Invalid agent ID:", data.agentId);
+        toast.error("Invalid Agent", {
+          description: "Please select a valid agent.",
+        });
+        return;
+      }
+
       // Find the category ID from the categories list
       const selectedCategory = categories.find(
-        (cat) => cat.name === data.category || (typeof data.category === 'object' && data.category?.name === cat.name)
+        (cat) => cat.name === (typeof data.category === 'string' ? data.category : data.category?.name)
       );
 
       if (!selectedCategory) {
@@ -215,7 +242,8 @@ export function PropertyFormDialog({
 
       const formData = {
         ...data,
-        category: selectedCategory._id || selectedCategory.id,
+        category: selectedCategory._id,
+        agentId: selectedAgent._id,
         features: features,
         address: {
           ...data.address,
@@ -223,13 +251,23 @@ export function PropertyFormDialog({
         },
       };
 
+      console.log("Final form data being submitted:", formData);
+      console.log("Agent ID in form data:", formData.agentId);
+
       if (initialData) {
         // For updates, send both existing and new images
         const updateData = {
           ...formData,
-          imageUrls: imageState.existingUrls,
+          imageUrls: imageState.existingUrls.map(url => {
+            if (typeof url === 'string') return url;
+            if (url && typeof url === 'object' && 'url' in url) {
+              return (url as { url: string }).url;
+            }
+            return null;
+          }).filter((url): url is string => url !== null),
           images: imageState.newFiles,
         };
+        console.log("Update data:", updateData);
         await updateProperty({
           id: initialData.id,
           data: updateData,
@@ -241,6 +279,7 @@ export function PropertyFormDialog({
           ...formData,
           images: imageState.newFiles,
         };
+        console.log("Create data:", createData);
         await createProperty(createData);
         toast.success("Property created successfully");
       }
@@ -255,6 +294,11 @@ export function PropertyFormDialog({
       });
     } catch (error: unknown) {
       console.error("Error submitting form:", error);
+      console.error("Error details:", {
+        error,
+        formData: data,
+        selectedAgent: agents.find(agent => agent._id === data.agentId),
+      });
 
       if (isAxiosError(error)) {
         const errorMessage = error.response?.data?.message;
@@ -337,7 +381,7 @@ export function PropertyFormDialog({
                     </SelectTrigger>
                     <SelectContent>
                       {Object.values(PropertyStatus).map((status) => (
-                        <SelectItem key={status} value={status}>
+                        <SelectItem key={`status-${status}`} value={status}>
                           {status.charAt(0).toUpperCase() + status.slice(1)}
                         </SelectItem>
                       ))}
@@ -364,7 +408,7 @@ export function PropertyFormDialog({
                     </SelectTrigger>
                     <SelectContent>
                       {Object.values(PropertyFurnished).map((furnished) => (
-                        <SelectItem key={furnished} value={furnished}>
+                        <SelectItem key={`furnished-${furnished}`} value={furnished}>
                           {furnished
                             .split("-")
                             .map(
@@ -451,7 +495,7 @@ export function PropertyFormDialog({
                     </SelectTrigger>
                     <SelectContent>
                       {ETHIOPIAN_CITIES.map((city) => (
-                        <SelectItem key={city} value={city}>
+                        <SelectItem key={`city-${city}`} value={city}>
                           {city}
                         </SelectItem>
                       ))}
@@ -514,7 +558,7 @@ export function PropertyFormDialog({
                       ) : (
                         categories.map((cat) => (
                           <SelectItem
-                            key={cat._id}
+                            key={`category-${cat._id}`}
                             value={cat.name}
                           >
                             {cat.name}
@@ -573,6 +617,51 @@ export function PropertyFormDialog({
               error={errors.videoUrl?.message}
               placeholder="Enter video URL"
             />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <Label>Agent</Label>
+              <Controller
+                control={control}
+                name="agentId"
+                render={({ field }) => (
+                  <Select 
+                    onValueChange={field.onChange} 
+                    value={field.value}
+                    defaultValue=""
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select agent" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {agents.length === 0 ? (
+                        <div className="px-4 py-2 text-muted-foreground">
+                          No agents found
+                        </div>
+                      ) : (
+                        agents.map((agent) => (
+                          <SelectItem
+                            key={`agent-${agent._id}`}
+                            value={agent._id}
+                          >
+                            <div className="flex flex-col">
+                              <span>{agent.fullName}</span>
+                              <span className="text-xs text-muted-foreground">{agent.email}</span>
+                            </div>
+                          </SelectItem>
+                        ))
+                      )}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              {errors.agentId && (
+                <span className="text-sm text-red-500">
+                  {errors.agentId.message}
+                </span>
+              )}
+            </div>
           </div>
 
           {/* Image Upload Section */}

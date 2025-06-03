@@ -205,7 +205,7 @@ export const deleteProperty = async (id: string) => {
 //   }
 // };
 
-const transformToPropertyFormData = (data: PropertyFormData) => {
+export const transformToPropertyFormData = (data: PropertyFormData) => {
   const formData = new FormData();
   console.log("Transforming property data:", data);
 
@@ -218,6 +218,12 @@ const transformToPropertyFormData = (data: PropertyFormData) => {
   formData.append("floor", data.floor.toString());
   formData.append("rooms", JSON.stringify(data.rooms));
   formData.append("address", JSON.stringify(data.address));
+  
+  // Ensure agent is properly set
+  if (!data.agentId) {
+    throw new Error("Agent ID is required");
+  }
+  formData.append("agent", data.agentId);
   
   // Handle category - ensure it's the ID
   if (typeof data.category === 'string') {
@@ -235,9 +241,6 @@ const transformToPropertyFormData = (data: PropertyFormData) => {
   }
   if (data.mapUrl) {
     formData.append("mapUrl", data.mapUrl);
-  }
-  if (data.agentId) {
-    formData.append("agentId", data.agentId);
   }
 
   // Handle features array - ensure it's a proper array
@@ -269,17 +272,26 @@ const transformToPropertyFormData = (data: PropertyFormData) => {
     });
   }
 
-  // Handle existing image URLs
-  if (Array.isArray(data.imageUrls)) {
-    formData.append("imageUrls", JSON.stringify(data.imageUrls));
-  } else {
-    formData.append("imageUrls", JSON.stringify([]));
+  // Handle existing image URLs - only append if there are URLs
+  if (Array.isArray(data.imageUrls) && data.imageUrls.length > 0) {
+    // Extract URLs from image objects if needed
+    const urls = data.imageUrls.map(url => {
+      if (typeof url === 'string') return url;
+      if (url && typeof url === 'object' && 'url' in url) {
+        return (url as { url: string }).url;
+      }
+      return null;
+    }).filter((url): url is string => url !== null);
+    
+    if (urls.length > 0) {
+      formData.append("imageUrls", JSON.stringify(urls));
+    }
   }
 
   // Log the final FormData for debugging
   console.log("Final FormData contents:");
   for (let pair of formData.entries()) {
-    console.log(`${pair[0]}: ${pair[1]}`);
+    console.log(pair[0], pair[1]);
   }
 
   return formData;

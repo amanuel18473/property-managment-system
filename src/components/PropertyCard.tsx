@@ -30,8 +30,10 @@ export default function PropertyCard({
   const [canScrollNext, setCanScrollNext] = useState(false);
   const [loadedImages, setLoadedImages] = useState<Set<number>>(new Set());
 
-  // Ensure imageUrls is always an array
-  const images = Array.isArray(item.imageUrls) ? item.imageUrls : ["/placeholder.jpg"];
+  // Ensure imageUrls is always an array and extract URLs
+  const images = Array.isArray(item.imageUrls) 
+    ? item.imageUrls.map(img => typeof img === 'string' ? img : img.url)
+    : ["/placeholder.jpg"];
   const hasMultipleImages = images.length > 1;
 
   // Auto-scroll effect

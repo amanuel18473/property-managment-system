@@ -1,4 +1,5 @@
 import axiosInstance from "@/lib/axios-instance";
+import axios from "axios";
 
 export type AdvertisementType = "Property" | "Machinery";
 
@@ -10,13 +11,66 @@ export interface Advertisement {
   updatedAt?: string;
 }
 
+const handleApiError = (error: unknown): never => {
+  if (axios.isAxiosError(error)) {
+    console.error("API Error Details:", {
+      message: error.message,
+      status: error.response?.status,
+      data: error.response?.data,
+      config: {
+        url: error.config?.url,
+        method: error.config?.method,
+        headers: error.config?.headers,
+        data: error.config?.data
+      }
+    });
+
+    if (error.response?.data?.message) {
+      throw new Error(error.response.data.message);
+    }
+    if (error.response) {
+      throw new Error(
+        error.response.data?.message || "Server error. Please try again."
+      );
+    }
+    if (error.request) {
+      throw new Error("No response from server. Please check your connection.");
+    }
+    throw new Error(`Request setup failed: ${error.message}`);
+  }
+  throw error;
+};
+
 export const getAdvertisements = async (itemType: AdvertisementType) => {
   try {
     const response = await axiosInstance.get(`/adverts?itemType=${itemType}`);
-    return response.data;
+    
+    // Check if response has the expected structure
+    if (!response.data || !response.data.success || !response.data.data) {
+      throw new Error("Invalid response format from server");
+    }
+
+    // Transform the response data
+    const data = response.data.data;
+    return {
+      success: true,
+      data: {
+        id: data.id || data._id,
+        itemType: data.itemType,
+        imageUrls: data.imageUrls.map((img: any) => ({
+          url: img.url,
+          publicId: img.publicId,
+          _id: img._id,
+          id: img.id
+        })),
+        createdAt: data.createdAt,
+        updatedAt: data.updatedAt
+      },
+      message: response.data.message
+    };
   } catch (error) {
     console.error("Error fetching advertisements:", error);
-    throw error;
+    return handleApiError(error);
   }
 };
 
@@ -27,21 +81,54 @@ export const createAdvertisement = async (
 ) => {
   try {
     const formData = new FormData();
-    images.forEach((image) => {
-      formData.append("images", image);
-    });
+    
+    // Handle images - ensure it's a proper array and contains File instances
+    if (Array.isArray(images)) {
+      images.forEach((image) => {
+        if (image instanceof File) {
+          formData.append("images", image);
+        }
+      });
+    }
+
     formData.append("itemType", itemType);
-    formData.append("imageUrls", JSON.stringify(existingImageUrls));
+
+    // Transform existing image URLs to objects
+    if (Array.isArray(existingImageUrls) && existingImageUrls.length > 0) {
+      const imageObjects = existingImageUrls.map(url => ({
+        url,
+        publicId: url.split('/').pop()?.split('.')[0] || '',
+        _id: '',
+        id: ''
+      }));
+      formData.append("imageUrls", JSON.stringify(imageObjects));
+    }
+
+    // Log the request data for debugging
+    console.log('Create Advertisement Request:', {
+      itemType,
+      imageCount: images.length,
+      existingImageCount: existingImageUrls.length,
+      formDataEntries: Array.from(formData.entries()).map(([key, value]) => {
+        if (value instanceof File) {
+          return [key, `File: ${value.name}`];
+        }
+        return [key, value];
+      })
+    });
 
     const response = await axiosInstance.post("/adverts", formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
     });
+
+    // Log successful response
+    console.log('Create Advertisement Response:', response.data);
     return response.data;
   } catch (error) {
     console.error("Error creating advertisement:", error);
-    throw error;
+    return handleApiError(error);
   }
 };
 
@@ -72,19 +159,8 @@ export const deleteAdvertisement = async (
     // Log successful response
     console.log('Delete Advertisement Response:', response.data);
     return response.data;
-  } catch (error: any) {
-    // Log detailed error information
-    console.error('Delete Advertisement Error:', {
-      message: error.message,
-      status: error.response?.status,
-      data: error.response?.data,
-      config: {
-        url: error.config?.url,
-        method: error.config?.method,
-        headers: error.config?.headers,
-        data: error.config?.data
-      }
-    });
-    throw error;
+  } catch (error) {
+    console.error("Error deleting advertisement:", error);
+    return handleApiError(error);
   }
 }; 

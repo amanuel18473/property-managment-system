@@ -4,28 +4,58 @@ import { User } from "@/types/user.type";
 export interface CreateAgentData {
   fullName: string;
   email: string;
-  phoneNumber: string;
+  phone: string;
   role: "agent";
+  password?: string;
 }
 
 export interface Agent extends User {
   role: "agent";
-  phoneNumber: string;
+  phone?: string;
 }
 
 export interface GetAgentsResponse {
-  status: boolean;
-  data: Agent[];
+  success: boolean;
+  users: Agent[];
 }
 
 export const createAgent = async (data: CreateAgentData): Promise<Agent> => {
   try {
-    const response = await axiosInstance.post("/auth/register", {
+    const response = await axiosInstance.post("/auth/agent/users", {
       fullName: data.fullName,
       email: data.email,
-      phoneNumber: data.phoneNumber,
-      role: "agent"
+      phone: data.phone,
+      role: "agent",
+      password: data.password || "agent123" // Default password if not provided
     });
+    return response.data;
+  } catch (error: any) {
+    // Handle 409 Conflict status code
+    if (error.response?.status === 409) {
+      throw new Error("EMAIL_EXISTS");
+    }
+
+    // Handle other error messages
+    const errorMessage = error.response?.data?.message || error.response?.data?.error || error.message;
+    throw new Error(errorMessage || "Failed to create agent");
+  }
+};
+
+export const getAgents = async (): Promise<Agent[]> => {
+  try {
+    const response = await axiosInstance.get<GetAgentsResponse>("/auth/agent/users");
+    return response.data.users;
+  } catch (error: any) {
+    if (error.response?.data?.message) {
+      throw new Error(error.response.data.message);
+    }
+    throw error;
+  }
+};
+
+export const getAgentById = async (id: string): Promise<Agent> => {
+  try {
+    const response = await axiosInstance.get<Agent>(`/auth/agent/users/${id}`);
     return response.data;
   } catch (error: any) {
     if (error.response?.data?.message) {
@@ -35,12 +65,10 @@ export const createAgent = async (data: CreateAgentData): Promise<Agent> => {
   }
 };
 
-export const getAgents = async (): Promise<Agent[]> => {
+export const updateAgent = async (id: string, data: Partial<CreateAgentData>): Promise<Agent> => {
   try {
-    const response = await axiosInstance.get<GetAgentsResponse>("/auth/get-profile", {
-      params: { role: "agent" }
-    });
-    return Array.isArray(response.data.data) ? response.data.data : [response.data.data];
+    const response = await axiosInstance.patch(`/auth/agent/users/${id}`, data);
+    return response.data;
   } catch (error: any) {
     if (error.response?.data?.message) {
       throw new Error(error.response.data.message);
@@ -51,7 +79,7 @@ export const getAgents = async (): Promise<Agent[]> => {
 
 export const deleteAgent = async (id: string): Promise<void> => {
   try {
-    await axiosInstance.delete(`/auth/${id}`);
+    await axiosInstance.delete(`/auth/agent/users/${id}`);
   } catch (error: any) {
     if (error.response?.data?.message) {
       throw new Error(error.response.data.message);
