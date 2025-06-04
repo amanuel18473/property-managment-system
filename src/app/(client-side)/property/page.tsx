@@ -257,8 +257,6 @@ export default function PropertyPage() {
                         <ImageCarousel
                           images={advertisements.map((img) => img.url)}
                         />
-                      <div className="h-[230px] rounded-xl overflow-hidden">
-                        <ImageCarousel images={advertisements.map(img => img.url)} />
                       </div>
                     </div>
                   )}

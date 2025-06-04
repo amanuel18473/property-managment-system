@@ -33,8 +33,8 @@ export default function PropertyCard({
     align: "center",
     slidesToScroll: 1,
     containScroll: "trimSnaps",
-    containScroll: 'trimSnaps',
-    dragFree: false
+    containScroll: "trimSnaps",
+    dragFree: false,
   });
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
@@ -79,38 +79,10 @@ export default function PropertyCard({
     onSelect();
   }, [emblaApi, onSelect]);
 
-  // Bookmark functionality
-  useEffect(() => {
-    const bookmarks = JSON.parse(
-      localStorage?.getItem("bookmarkedProperties") || "[]"
-    );
-    setIsBookmarked(bookmarks.includes(item.id));
-  }, [item.id]);
-
-  const handleBookmark = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const bookmarks = JSON.parse(
-      localStorage?.getItem("bookmarkedProperties") || "[]"
-    );
-
-    if (isBookmarked) {
-      const updatedBookmarks = bookmarks.filter(
-        (id: string | number) => id !== item.id
-      );
-      localStorage.setItem(
-        "bookmarkedProperties",
-        JSON.stringify(updatedBookmarks)
-      );
-    } else {
-      bookmarks.push(item.id);
-      localStorage.setItem("bookmarkedProperties", JSON.stringify(bookmarks));
-    }
-    setIsBookmarked(!isBookmarked);
-  };
-
-  const categoryName = typeof item.category === 'object' && item.category !== null 
-    ? item.category.name 
-    : "Unknown";
+  const categoryName =
+    typeof item.category === "object" && item.category !== null
+      ? item.category.name
+      : "Unknown";
 
   // Handle image load
   const handleImageLoad = (index: number) => {
@@ -123,7 +95,7 @@ export default function PropertyCard({
         variant === "list" ? "flex-none w-[300px]" : ""
       } rounded-xl shadow-md overflow-hidden bg-white transition-shadow hover:shadow-lg p-0 cursor-pointer`}
     >
-      <div 
+      <div
         className="relative h-[300px] overflow-hidden group"
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
@@ -138,7 +110,9 @@ export default function PropertyCard({
                 <div className="relative h-[300px] w-full">
                   <ImageWithFallback
                     src={img}
-                    alt={`${typeof item.name === 'string' ? item.name : 'Property'} - Image ${index + 1}`}
+                    alt={`${
+                      typeof item.name === "string" ? item.name : "Property"
+                    } - Image ${index + 1}`}
                     fill
                     className={`object-cover transition-opacity duration-300 ${
                       loadedImages.has(index) ? "opacity-100" : "opacity-0"
@@ -206,11 +180,13 @@ export default function PropertyCard({
                   "w-2 h-2 rounded-full transition-all",
                   selectedIndex === index
                     ? "bg-white scale-125"
-                    : "bg-white/50 hover:bg-white/75"
-                  selectedIndex === index 
-                    ? "bg-white scale-125" 
                     : "bg-white/50 hover:bg-white/75",
-                  isFocused ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                  selectedIndex === index
+                    ? "bg-white scale-125"
+                    : "bg-white/50 hover:bg-white/75",
+                  isFocused
+                    ? "opacity-100"
+                    : "opacity-0 group-hover:opacity-100"
                 )}
                 aria-label={`Go to slide ${index + 1}`}
               />
