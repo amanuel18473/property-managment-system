@@ -76,7 +76,7 @@ export const getPropertyColumns = (
             <div className="cursor-pointer relative group">
               <Avatar className="h-14 w-14 rounded-md overflow-hidden border border-gray-200 shadow-sm transition-transform duration-300 group-hover:scale-105">
                 <AvatarImage
-                  src={imageUrls[0]}
+                  src={imageUrls[0]?.url || ''}
                   alt={property?.name || "Property"}
                   className="object-cover"
                 />
@@ -94,7 +94,7 @@ export const getPropertyColumns = (
           <HoverCardContent className="w-80">
             <div className="grid gap-4">
               <div className="aspect-video overflow-hidden rounded-md">
-                <ImageCarousel alt="Property" images={imageUrls} />
+                <ImageCarousel alt="Property" images={imageUrls.map(img => img.url)} />
               </div>
               <div className="flex flex-col gap-2">
                 <h4 className="text-lg font-semibold">
@@ -121,7 +121,15 @@ export const getPropertyColumns = (
                   </Badge>
                 </div>
                 {property?.videoUrl && (
-                  <div className="mt-2 flex items-center gap-1 text-sm text-blue-600 cursor-pointer">
+                  <div 
+                    className="mt-2 flex items-center gap-1 text-sm text-blue-600 cursor-pointer hover:text-blue-800 transition-colors"
+                    onClick={() => {
+                      const videoUrl = property.videoUrl;
+                      if (videoUrl) {
+                        window.open(videoUrl, '_blank');
+                      }
+                    }}
+                  >
                     <Droplet className="h-4 w-4" />
                     Watch Video
                   </div>

@@ -58,4 +58,6 @@ export interface Property {
   };
   mapUrl?: string;
   videoUrl?: string;
+  isBookmarked?: boolean;
+  isBooked?: string;
 }

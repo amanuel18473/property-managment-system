@@ -5,16 +5,6 @@ import ClientLayout from "./client-layout";
 import RouteGuard from "@/components/guards/RouteGuard";
 import GlobalErrorBoundary from "@/components/shared/GlobalErrorBoundary";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 const poppins = Poppins({
   variable: "--font-poppins",
   weight: ["400", "700"],
@@ -76,7 +66,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${poppins.variable} bg-background text-foreground`}
+        className={`${poppins.variable} bg-background text-foreground`}
       >
         {/* <GlobalErrorBoundary> */}
         <ClientLayout>

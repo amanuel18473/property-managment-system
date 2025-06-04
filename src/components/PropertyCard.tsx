@@ -23,12 +23,14 @@ export default function PropertyCard({
     loop: true,
     align: 'center',
     slidesToScroll: 1,
-    containScroll: 'trimSnaps'
+    containScroll: 'trimSnaps',
+    dragFree: false
   });
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
   const [loadedImages, setLoadedImages] = useState<Set<number>>(new Set());
+  const [isFocused, setIsFocused] = useState(false);
 
   // Ensure imageUrls is always an array and extract URLs
   const images = Array.isArray(item.imageUrls) 
@@ -36,9 +38,9 @@ export default function PropertyCard({
     : ["/placeholder.jpg"];
   const hasMultipleImages = images.length > 1;
 
-  // Auto-scroll effect
+  // Auto-scroll effect only when focused
   useEffect(() => {
-    if (!emblaApi || !hasMultipleImages) return;
+    if (!emblaApi || !hasMultipleImages || !isFocused) return;
 
     const autoplay = setInterval(() => {
       if (emblaApi.canScrollNext()) {
@@ -49,7 +51,7 @@ export default function PropertyCard({
     }, 3000);
 
     return () => clearInterval(autoplay);
-  }, [emblaApi, hasMultipleImages]);
+  }, [emblaApi, hasMultipleImages, isFocused]);
 
   const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
   const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
@@ -96,7 +98,9 @@ export default function PropertyCard({
     setIsBookmarked(!isBookmarked);
   };
 
-  const categoryName = item.category?.name || "Unknown";
+  const categoryName = typeof item.category === 'object' && item.category !== null 
+    ? item.category.name 
+    : "Unknown";
 
   // Handle image load
   const handleImageLoad = (index: number) => {
@@ -109,7 +113,14 @@ export default function PropertyCard({
       className={`${variant === "list" ? "flex-none w-[300px]" : ""
         } rounded-xl shadow-md overflow-hidden bg-white transition-shadow hover:shadow-lg p-0 cursor-pointer`}
     >
-      <div className="relative h-[300px] overflow-hidden group">
+      <div 
+        className="relative h-[300px] overflow-hidden group"
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
+        onMouseEnter={() => setIsFocused(true)}
+        onMouseLeave={() => setIsFocused(false)}
+        tabIndex={0}
+      >
         <div className="overflow-hidden" ref={emblaRef}>
           <div className="flex">
             {images.map((img, index) => (
@@ -117,7 +128,7 @@ export default function PropertyCard({
                 <div className="relative h-[300px] w-full">
                   <ImageWithFallback
                     src={img}
-                    alt={`${item.name} - Image ${index + 1}`}
+                    alt={`${typeof item.name === 'string' ? item.name : 'Property'} - Image ${index + 1}`}
                     fill
                     className={`object-cover transition-opacity duration-300 ${
                       loadedImages.has(index) ? 'opacity-100' : 'opacity-0'
@@ -146,7 +157,8 @@ export default function PropertyCard({
               }}
               disabled={!canScrollPrev}
               className={clsx(
-                "p-2 rounded-full bg-white/70 hover:bg-white text-black shadow transition-all opacity-0 group-hover:opacity-100",
+                "p-2 rounded-full bg-white/70 hover:bg-white text-black shadow transition-all",
+                isFocused ? "opacity-100" : "opacity-0 group-hover:opacity-100",
                 !canScrollPrev && "opacity-50 cursor-not-allowed"
               )}
             >
@@ -160,7 +172,8 @@ export default function PropertyCard({
               }}
               disabled={!canScrollNext}
               className={clsx(
-                "p-2 rounded-full bg-white/70 hover:bg-white text-black shadow transition-all opacity-0 group-hover:opacity-100",
+                "p-2 rounded-full bg-white/70 hover:bg-white text-black shadow transition-all",
+                isFocused ? "opacity-100" : "opacity-0 group-hover:opacity-100",
                 !canScrollNext && "opacity-50 cursor-not-allowed"
               )}
             >
@@ -183,7 +196,8 @@ export default function PropertyCard({
                   "w-2 h-2 rounded-full transition-all",
                   selectedIndex === index 
                     ? "bg-white scale-125" 
-                    : "bg-white/50 hover:bg-white/75"
+                    : "bg-white/50 hover:bg-white/75",
+                  isFocused ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                 )}
                 aria-label={`Go to slide ${index + 1}`}
               />

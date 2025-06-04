@@ -71,7 +71,7 @@ export const getPropertiesBySearch = async (
 };
 export const getPropertiesByCategoryId = async (
   categoryId: string,
-  status: string = "Sell"
+  status?: string
 ): Promise<Property[]> => {
   if (!categoryId) {
     throw new Error("Category ID is required to fetch properties");
@@ -81,9 +81,12 @@ export const getPropertiesByCategoryId = async (
     throw new Error("Invalid category ID provided");
   }
 
-  const response = await axiosInstance.get(
-    `properties/${categoryId}?sort=-createdAt&status=${status}`
-  );
+  let url = `properties/${categoryId}?sort=-createdAt`;
+  if (status) {
+    url += `&status=${status}`;
+  }
+
+  const response = await axiosInstance.get(url);
 
   if (!response.data || !response.data.data) {
     throw new Error("No properties found for this category");

@@ -19,6 +19,7 @@ export const useGetAgentById = (id: string) => {
 
 export const useCreateAgent = () => {
   const queryClient = useQueryClient();
+  console.log("queryClient", queryClient);
 
   return useMutation({
     mutationFn: createAgent,

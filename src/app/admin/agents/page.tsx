@@ -67,7 +67,7 @@ export default function AgentsPage() {
       const matchesSearch = debouncedSearch
         ? agent.fullName.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
           agent.email.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-          (agent.phone || '').includes(debouncedSearch)
+          (agent.phoneNumber || '').includes(debouncedSearch)
         : true;
 
       return matchesSearch;
@@ -194,7 +194,7 @@ export default function AgentsPage() {
                     <TableRow key={agent._id}>
                       <TableCell className="font-medium">{agent.fullName}</TableCell>
                       <TableCell>{agent.email}</TableCell>
-                      <TableCell>{agent.phone}</TableCell>
+                      <TableCell>{agent.phoneNumber}</TableCell>
                       <TableCell>
                         {format(new Date(agent.createdAt), "MMM d, yyyy")}
                       </TableCell>
@@ -276,7 +276,7 @@ export default function AgentsPage() {
             handleUpdate({
               fullName: formData.get('fullName'),
               email: formData.get('email'),
-              phone: formData.get('phone'),
+              phoneNumber: formData.get('phoneNumber'),
             });
           }}>
             <div className="space-y-4 py-4">
@@ -300,11 +300,11 @@ export default function AgentsPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="phone">Phone</Label>
+                <Label htmlFor="phoneNumber">Phone Number</Label>
                 <Input
-                  id="phone"
-                  name="phone"
-                  defaultValue={selectedAgent?.phone}
+                  id="phoneNumber"
+                  name="phoneNumber"
+                  defaultValue={selectedAgent?.phoneNumber}
                   required
                 />
               </div>

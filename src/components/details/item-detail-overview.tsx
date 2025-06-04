@@ -99,9 +99,18 @@ export const ItemDetailOverview = ({
           </div>
           <button 
             onClick={handleBookingClick}
-            className="ml-0 px-4 py-2 bg-primary-yellow text-white rounded hover:bg-yellow-700 transition w-full sm:w-40 mt-2 sm:mt-0"
+            disabled={property.isBooked === "Booked"}
+            className={`ml-0 px-4 py-2 ${
+              property.isBooked === "Booked" 
+                ? "bg-gray-400 cursor-not-allowed" 
+                : "bg-primary-yellow hover:bg-yellow-700"
+            } text-white rounded transition w-full sm:w-40 mt-2 sm:mt-0`}
           >
-            {status === "Rent" ? "Book Now" : "Buy Now"}
+            {property.isBooked === "Booked" 
+              ? "Booked" 
+              : status === "Rent" 
+                ? "Book Now" 
+                : "Buy Now"}
           </button>
         </div>
 

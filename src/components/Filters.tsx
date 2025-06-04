@@ -39,8 +39,8 @@ const features = [
 ];
 
 type FiltersProps = {
-  selectedAction: "Sell" | "Rent";
-  setSelectedAction: (action: "Sell" | "Rent") => void;
+  selectedAction: "Sell" | "Rent" | "";
+  setSelectedAction: (action: "Sell" | "Rent" | "") => void;
   onCityChange?: (city: string) => void;
 };
 
@@ -114,18 +114,18 @@ export default function Filters({
         {/* Buy / Rent Toggle */}
         <CardContent>
         <div className="flex bg-gray-100 p-1 rounded-md">
-          {["Sell", "Rent"].map((action) => (
+          {["", "Sell", "Rent"].map((action) => (
             <Button
-              key={action}
-              onClick={() => setSelectedAction(action as "Sell" | "Rent")}
-              className={`w-1/2 px-6 py-1 text-sm rounded-md ${
+              key={action || "all"}
+              onClick={() => setSelectedAction(action as "Sell" | "Rent" | "")}
+              className={`w-1/3 px-6 py-1 text-sm rounded-md ${
                 selectedAction === action
                   ? "bg-primary-yellow text-white hover:bg-primary-yellow"
                   : "bg-transparent text-black"
               }`}
               variant="ghost"
             >
-              {action === "Sell" ? "Sell" : "Rent"}
+              {action === "Sell" ? "Sell" : action === "Rent" ? "Rent" : "All"}
             </Button>
           ))}
         </div>

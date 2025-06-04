@@ -18,7 +18,7 @@ export default function ImageWithFallback({
   const [imgSrc, setImgSrc] = useState<string>(() => {
     // Handle both string URLs and image objects
     if (typeof src === 'string') return src;
-    if (src && typeof src === 'object' && 'url' in src) return src.url;
+    if (src && typeof src === 'object' && 'url' in src) return src.url as string;
     return fallbackSrc;
   });
 
