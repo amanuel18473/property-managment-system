@@ -39,6 +39,7 @@ import { toast } from "sonner";
 import { differenceInHours } from "date-fns";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { formatCurrency } from "@/lib/utils";
+import { UserOrdersResponse } from "@/types/transaction.type";
 
 interface CheckoutModalProps {
   open: boolean;
@@ -56,6 +57,8 @@ export default function CheckoutModal({
   const [selectedBank, setSelectedBank] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
   const dialogContentRef = useRef<HTMLDivElement>(null);
+  const [orderResponseData, setOrderResponseData] =
+    useState<UserOrdersResponse>();
 
   const { copy: copyAccountNumber, copied: copiedAccountNumber } =
     useCopyToClipboard();
@@ -82,21 +85,25 @@ export default function CheckoutModal({
     }
 
     try {
-      await createOrder({
-        bankId: selectedBankDetails?.id || "",
-        transactionId: transactionId,
+      console.log("selectedBankDetails", selectedBankDetails?.id);
+      console.log("transactionId", transactionId);
+
+      const response = await createOrder({
+        bank: selectedBankDetails?.id || "",
+        transactionId,
       });
+      setOrderResponseData(response);
     } catch {
       toast.error("Failed to create order");
     }
   };
 
   useEffect(() => {
-    if (isOrderSuccess) {
+    if (isOrderSuccess && orderResponseData) {
       setShowSuccess(true);
       onOpenChange(false);
     }
-  }, [isOrderSuccess, onOpenChange]);
+  }, [isOrderSuccess, orderResponseData, onOpenChange]);
 
   useEffect(() => {
     if (isOrderError) {
@@ -519,7 +526,11 @@ export default function CheckoutModal({
       </DialogContent>
 
       {showSuccess && (
-        <SuccessModal open={showSuccess} onOpenChange={setShowSuccess} />
+        <SuccessModal
+          open={showSuccess}
+          onOpenChange={setShowSuccess}
+          orderResponseData={orderResponseData!}
+        />
       )}
     </Dialog>
   );

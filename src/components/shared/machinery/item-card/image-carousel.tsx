@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -21,6 +21,7 @@ interface ImageCarouselProps {
 export function MachineryImageCarousel({ images, alt }: ImageCarouselProps) {
   const [emblaRef, emblaApi] = useEmblaCarousel(emblaOptions);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const autoplayInterval = useRef<NodeJS.Timeout | null>(null);
 
   const onSelect = useCallback(() => {
     if (!emblaApi) return;
@@ -36,8 +37,26 @@ export function MachineryImageCarousel({ images, alt }: ImageCarouselProps) {
     };
   }, [emblaApi, onSelect]);
 
+  const startAutoplay = () => {
+    if (!emblaApi || autoplayInterval.current) return;
+    autoplayInterval.current = setInterval(() => {
+      emblaApi.scrollNext();
+    }, 2000);
+  };
+
+  const stopAutoplay = () => {
+    if (autoplayInterval.current) {
+      clearInterval(autoplayInterval.current);
+      autoplayInterval.current = null;
+    }
+  };
+
   return (
-    <div className="relative">
+    <div
+      className="relative group"
+      onMouseEnter={startAutoplay}
+      onMouseLeave={stopAutoplay}
+    >
       <div ref={emblaRef} className="overflow-hidden">
         <div className="flex">
           {images.map((img, idx) => (

@@ -60,7 +60,6 @@ export const useAuthStore = create<AuthState>((set) => ({
           isFetchingUserData: false,
         });
       } else {
-        // throw new Error("Invalid user data");
         return;
       }
     } catch (err: unknown) {
@@ -77,7 +76,6 @@ export const useAuthStore = create<AuthState>((set) => ({
           console.warn("User not authenticated or not found");
         } else {
           console.error("Critical error fetching user data:", error);
-          // throw error;
         }
       }
       set({
@@ -105,7 +103,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         password,
       });
 
-      const { status: httpStatus, statusText } = response;
+      const { status: httpStatus } = response;
       if (httpStatus >= 200 && httpStatus < 300) {
         const { success, user, message, accessToken } = response.data;
         if (!success || !user || !accessToken) {

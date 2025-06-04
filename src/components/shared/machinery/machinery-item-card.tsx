@@ -32,7 +32,12 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
 
         <div className="flex-grow" />
 
-        <ItemActions id={item.id} name={item.name} />
+        <ItemActions
+          id={item.id}
+          name={item.name}
+          isAddedToCart={item.isAddedToCart}
+          isBookmarked={item.isBookmarked}
+        />
       </CardContent>
     </Card>
   );

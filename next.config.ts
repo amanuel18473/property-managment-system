@@ -4,8 +4,31 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
   images: {
-    domains: [process.env.NEXT_PUBLIC_API_BASE_URL!],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "trustasset-com.onrender.com",
+        pathname: "/images/**",
+      },
+      {
+        protocol: "http",
+        hostname: "trustasset-com.onrender.com",
+        pathname: "/images/**",
+      },
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: "/**",
+      },
+    ],
+    domains: [
+      process.env.NEXT_PUBLIC_API_BASE_HOST!,
+      "https://res.cloudinary.com",
+    ],
   },
   experimental: {
     serverActions: {

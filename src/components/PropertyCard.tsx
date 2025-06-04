@@ -8,6 +8,10 @@ import { Property } from "../types/property.type";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import clsx from "clsx";
+import { toast } from "sonner";
+import { handleApiError } from "@/lib/handleApiError";
+import { useAddToBookmark, useRemoveFromBookmark } from "@/hooks/useBookmark";
+import { useBookmarkToggle } from "@/hooks/useBookmarkToggle";
 
 interface PropertyCardProps {
   item: Property;
@@ -18,12 +22,17 @@ export default function PropertyCard({
   item,
   variant = "grid",
 }: PropertyCardProps) {
-  const [isBookmarked, setIsBookmarked] = useState(false);
-  const [emblaRef, emblaApi] = useEmblaCarousel({ 
+  const { toggleBookmark, isBookmarkedState } = useBookmarkToggle({
+    type: "Property",
+    id: item.id,
+    initialBookmarked: item.isBookmarked,
+  });
+
+  const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: true,
-    align: 'center',
+    align: "center",
     slidesToScroll: 1,
-    containScroll: 'trimSnaps'
+    containScroll: "trimSnaps",
   });
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
@@ -31,8 +40,8 @@ export default function PropertyCard({
   const [loadedImages, setLoadedImages] = useState<Set<number>>(new Set());
 
   // Ensure imageUrls is always an array and extract URLs
-  const images = Array.isArray(item.imageUrls) 
-    ? item.imageUrls.map(img => typeof img === 'string' ? img : img.url)
+  const images = Array.isArray(item.imageUrls)
+    ? item.imageUrls.map((img) => (typeof img === "string" ? img : img.url))
     : ["/placeholder.jpg"];
   const hasMultipleImages = images.length > 1;
 
@@ -67,47 +76,18 @@ export default function PropertyCard({
     onSelect();
   }, [emblaApi, onSelect]);
 
-  // Bookmark functionality
-  useEffect(() => {
-    const bookmarks = JSON.parse(
-      localStorage?.getItem("bookmarkedProperties") || "[]"
-    );
-    setIsBookmarked(bookmarks.includes(item.id));
-  }, [item.id]);
-
-  const handleBookmark = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const bookmarks = JSON.parse(
-      localStorage?.getItem("bookmarkedProperties") || "[]"
-    );
-
-    if (isBookmarked) {
-      const updatedBookmarks = bookmarks.filter(
-        (id: string | number) => id !== item.id
-      );
-      localStorage.setItem(
-        "bookmarkedProperties",
-        JSON.stringify(updatedBookmarks)
-      );
-    } else {
-      bookmarks.push(item.id);
-      localStorage.setItem("bookmarkedProperties", JSON.stringify(bookmarks));
-    }
-    setIsBookmarked(!isBookmarked);
-  };
-
   const categoryName = item.category?.name || "Unknown";
 
   // Handle image load
   const handleImageLoad = (index: number) => {
-    setLoadedImages(prev => new Set([...prev, index]));
+    setLoadedImages((prev) => new Set([...prev, index]));
   };
-
 
   return (
     <Card
-      className={`${variant === "list" ? "flex-none w-[300px]" : ""
-        } rounded-xl shadow-md overflow-hidden bg-white transition-shadow hover:shadow-lg p-0 cursor-pointer`}
+      className={`${
+        variant === "list" ? "flex-none w-[300px]" : ""
+      } rounded-xl shadow-md overflow-hidden bg-white transition-shadow hover:shadow-lg p-0 cursor-pointer`}
     >
       <div className="relative h-[300px] overflow-hidden group">
         <div className="overflow-hidden" ref={emblaRef}>
@@ -120,7 +100,7 @@ export default function PropertyCard({
                     alt={`${item.name} - Image ${index + 1}`}
                     fill
                     className={`object-cover transition-opacity duration-300 ${
-                      loadedImages.has(index) ? 'opacity-100' : 'opacity-0'
+                      loadedImages.has(index) ? "opacity-100" : "opacity-0"
                     }`}
                     fallbackSrc="/placeholder.jpg"
                     priority={index === 0}
@@ -181,8 +161,8 @@ export default function PropertyCard({
                 }}
                 className={clsx(
                   "w-2 h-2 rounded-full transition-all",
-                  selectedIndex === index 
-                    ? "bg-white scale-125" 
+                  selectedIndex === index
+                    ? "bg-white scale-125"
                     : "bg-white/50 hover:bg-white/75"
                 )}
                 aria-label={`Go to slide ${index + 1}`}
@@ -203,11 +183,11 @@ export default function PropertyCard({
         {/* Bookmark Button */}
         <button
           className="absolute top-2 right-2 p-2 bg-white/80 rounded-full hover:bg-white transition-colors"
-          onClick={handleBookmark}
+          onClick={toggleBookmark}
         >
           <svg
             className={`w-4 h-4 ${
-              isBookmarked
+              isBookmarkedState
                 ? "text-orange-500 fill-current"
                 : "text-gray-400 fill-current hover:text-orange-500"
             } transition-colors`}
@@ -230,8 +210,8 @@ export default function PropertyCard({
           ETB {item.price}
           {item.status === "Rent" && <span>/Month</span>}
         </div>
-         <div className="text-sm font-bold text-blue-800 flex items-center gap-1">
-           {categoryName}
+        <div className="text-sm font-bold text-blue-800 flex items-center gap-1">
+          {categoryName}
         </div>
 
         {/* <div className="flex items-center gap-2 text-xs text-gray-600">
@@ -249,24 +229,26 @@ export default function PropertyCard({
             <span className="flex items-center gap-1">
               📐 {item.squareArea} sq.m
               {typeof item.squareArea === "number" ? " sq.m" : ""}
-            </span> 
-              <>
-                <span className="flex items-center gap-1">🛏 {item.rooms?.bathRooms}</span>
-                <span className="flex items-center gap-1">🛁 {item.rooms?.bedRooms}</span>
-              </>
-            
+            </span>
+            <>
+              <span className="flex items-center gap-1">
+                🛏 {item.rooms?.bathRooms}
+              </span>
+              <span className="flex items-center gap-1">
+                🛁 {item.rooms?.bedRooms}
+              </span>
+            </>
           </div>
 
           <div className="pt-1">
             <Link
               className="text-xs px-3 py-1 text-primary-yellow border border-primary-yellow rounded-full shadow hover:bg-primary-yellow hover:text-white transition-all"
               href={`/property/${item.id}`}
-              >
-             View Details
+            >
+              View Details
             </Link>
           </div>
         </div>
-
       </CardContent>
     </Card>
   );

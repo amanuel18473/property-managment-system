@@ -1,23 +1,27 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import useEmblaCarousel from "embla-carousel-react";
 import { useEffect, useState, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import clsx from "clsx";
-import { useHasMounted } from "@/hooks/useHasMounted";
-import { Card, CardContent } from "@/components/ui/card";
 import ImageWithFallback from "@/components/shared/image-with-fallback";
+import { CardContent } from "@/components/ui/card";
 
-export const GalleryTab = ({ imageUrls = [] }: { imageUrls?: string[] }) => {
-  const hasMounted = useHasMounted();
-  const validImages = (imageUrls && imageUrls.length > 0 ? imageUrls : ["/placeholder.jpg"]).map(img => img || "/placeholder.jpg");
-  const [emblaRef, emblaApi] = useEmblaCarousel({ 
+export const GalleryTab = ({
+  imageUrls = [],
+}: {
+  imageUrls?: {
+    url: string;
+    publicId: string;
+  }[];
+}) => {
+  const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: true,
-    align: 'center',
+    align: "center",
     slidesToScroll: 1,
-    containScroll: 'trimSnaps'
+    containScroll: "trimSnaps",
   });
+
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
@@ -38,18 +42,16 @@ export const GalleryTab = ({ imageUrls = [] }: { imageUrls?: string[] }) => {
     onSelect();
   }, [emblaApi, onSelect]);
 
-  if (!hasMounted) return null; // avoid hydration error
-
   return (
     <CardContent className="w-full">
       <div className="relative">
         <div className="overflow-hidden rounded-xl" ref={emblaRef}>
           <div className="flex">
-            {validImages.map((img, index) => (
+            {imageUrls.map((img, index) => (
               <div key={index} className="relative flex-[0_0_100%] min-w-0">
                 <div className="relative h-[400px] w-full">
                   <ImageWithFallback
-                    src={img}
+                    src={img.url}
                     alt={`Gallery image ${index + 1}`}
                     fill
                     className="object-cover"
@@ -88,14 +90,14 @@ export const GalleryTab = ({ imageUrls = [] }: { imageUrls?: string[] }) => {
 
         {/* Dots Indicator */}
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
-          {validImages.map((_, index) => (
+          {imageUrls.map((_, index) => (
             <button
               key={index}
               onClick={() => emblaApi?.scrollTo(index)}
               className={clsx(
                 "w-2.5 h-2.5 rounded-full transition-all",
-                selectedIndex === index 
-                  ? "bg-white scale-125" 
+                selectedIndex === index
+                  ? "bg-white scale-125"
                   : "bg-white/50 hover:bg-white/70"
               )}
               aria-label={`Go to slide ${index + 1}`}

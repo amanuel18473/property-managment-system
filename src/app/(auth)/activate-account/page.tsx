@@ -20,6 +20,7 @@ import {
 export default function ActivationPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
+
   const searchParams = useSearchParams();
   const activationToken = searchParams.get("token");
 

@@ -729,7 +729,7 @@ export function MachineryFormDialog({
                           <CardContent className="p-0">
                             <div className="relative aspect-square">
                               <ImageWithFallback
-                                src={image.url}
+                                src={image.url!}
                                 alt={`Machinery image ${index + 1}`}
                                 fill
                                 className="w-full h-full object-cover"
@@ -740,7 +740,7 @@ export function MachineryFormDialog({
                                 variant="destructive"
                                 className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
                                 onClick={() =>
-                                  removeExistingImage(image.publicId)
+                                  removeExistingImage(image.publicId!)
                                 }
                               >
                                 <X className="h-4 w-4" />

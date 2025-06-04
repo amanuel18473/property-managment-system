@@ -27,30 +27,32 @@ export default function PropertyPage() {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedAction, setSelectedAction] = useState<"Sell" | "Rent">("Sell");
   const [selectedCity, setSelectedCity] = useState<string>("");
-  const [advertisements, setAdvertisements] = useState<Array<{ url: string; publicId: string; _id: string; id: string }>>([]);
+  const [advertisements, setAdvertisements] = useState<
+    Array<{ url: string; publicId: string; _id: string; id: string }>
+  >([]);
 
   // Add scroll restoration
   useEffect(() => {
     // Save scroll position before unload
     const handleBeforeUnload = () => {
-      sessionStorage.setItem('propertyPageScroll', window.scrollY.toString());
+      sessionStorage.setItem("propertyPageScroll", window.scrollY.toString());
     };
 
     // Restore scroll position after load
     const handleLoad = () => {
-      const scrollPosition = sessionStorage.getItem('propertyPageScroll');
+      const scrollPosition = sessionStorage.getItem("propertyPageScroll");
       if (scrollPosition) {
         window.scrollTo(0, parseInt(scrollPosition));
-        sessionStorage.removeItem('propertyPageScroll');
+        sessionStorage.removeItem("propertyPageScroll");
       }
     };
 
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    window.addEventListener('load', handleLoad);
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    window.addEventListener("load", handleLoad);
 
     return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-      window.removeEventListener('load', handleLoad);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      window.removeEventListener("load", handleLoad);
     };
   }, []);
 
@@ -80,7 +82,11 @@ export default function PropertyPage() {
     limit,
     search,
     category: selectedCategory || null,
-    status: selectedCategory ? (selectedAction === "Sell" ? "Sell" : "Rent") : null,
+    status: selectedCategory
+      ? selectedAction === "Sell"
+        ? "Sell"
+        : "Rent"
+      : null,
     city: selectedCity || null,
   });
 
@@ -174,7 +180,8 @@ export default function PropertyPage() {
             Failed to fetch properties
           </h2>
           <p className="text-gray-700 mb-4 max-w-md">
-            {error?.message || "Something went wrong. Please check your connection or try again."}
+            {error?.message ||
+              "Something went wrong. Please check your connection or try again."}
           </p>
           <Button
             onClick={() => window.location.reload()}
@@ -232,17 +239,22 @@ export default function PropertyPage() {
             </Card>
           </aside>
 
-
           <div className="flex-1">
             {!properties.length ? (
               <NoResults />
             ) : (
               <>
-                <div className={`space-y-0 flex flex-col ${isFetching ? "opacity-50 pointer-events-none" : ""}`}>
+                <div
+                  className={`space-y-0 flex flex-col ${
+                    isFetching ? "opacity-50 pointer-events-none" : ""
+                  }`}
+                >
                   {!selectedCategory && advertisements.length > 0 && (
                     <div className="pt-6 px-6 mb-6">
                       <div className="h-[250px] rounded-xl overflow-hidden">
-                        <ImageCarousel images={advertisements.map(img => img.url)} />
+                        <ImageCarousel
+                          images={advertisements.map((img) => img.url)}
+                        />
                       </div>
                     </div>
                   )}
@@ -265,7 +277,9 @@ export default function PropertyPage() {
                     return (
                       <Button
                         key={pageNum}
-                        variant={currentPage === pageNum ? "default" : "outline"}
+                        variant={
+                          currentPage === pageNum ? "default" : "outline"
+                        }
                         className="px-3 py-1 h-auto"
                         disabled={isFetching}
                         onClick={() => handlePageChange(pageNum)}

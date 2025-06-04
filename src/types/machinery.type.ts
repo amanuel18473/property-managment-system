@@ -43,8 +43,8 @@ export type MachineryItem = {
   videoUrl?: string;
   imageUrls:
     | {
-        url?: string;
-        publicId?: string;
+        url: string;
+        publicId: string;
         id?: string;
         _id?: string;
       }[]
@@ -54,7 +54,16 @@ export type MachineryItem = {
   availabilityType: AvailabilityType;
   status: Status;
 
-  agent?: string;
+  agent?: {
+    fullName: string;
+    id: string;
+    phoneNumber: string;
+    email: string;
+    avatar: {
+      url: string;
+      publicId: string;
+    };
+  };
   category: {
     id: string;
     name: string;
@@ -65,6 +74,11 @@ export type MachineryItem = {
     name: string;
     _id: string;
   };
+
+  isBookmarked: boolean;
+  isAddedToCart: boolean;
+
+  features: string[];
 
   address: Address;
   createdAt: string;

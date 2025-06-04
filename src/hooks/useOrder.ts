@@ -1,4 +1,5 @@
 import axiosInstance from "@/lib/axios-instance";
+import { UserOrdersResponse } from "@/types/transaction.type";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const useOrdersList = () => {
@@ -24,8 +25,12 @@ export const useOrderById = (orderId: string) => {
 export const useCreateOrder = () => {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: async (data: { bankId: string; transactionId: string }) => {
+  const res = useMutation({
+    mutationFn: async (data: {
+      bank: string;
+      transactionId: string;
+    }): Promise<UserOrdersResponse> => {
+      console.log("order data", data);
       const response = await axiosInstance.post("/order", data);
       return response.data;
     },
@@ -33,6 +38,8 @@ export const useCreateOrder = () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
     },
   });
+  console.log("order response", res);
+  return res;
 };
 
 export const useUpdateOrder = () => {

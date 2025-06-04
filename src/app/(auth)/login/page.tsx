@@ -28,7 +28,6 @@ export default function LoginForm() {
 
   const loginHandler = useAuthStore((state) => state.login);
   const isLoading = useAuthStore((state) => state.isLoginLoading);
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const router = useRouter();
   const searchParams = useSearchParams();

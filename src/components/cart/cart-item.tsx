@@ -36,11 +36,32 @@ export default function CartItem({ item }: { item: CartItem }) {
     return undefined;
   });
 
+  const [quantity, setQuantity] = useState(item.quantity);
+  const [debouncedQuantity, setDebouncedQuantity] = useState(item.quantity);
+
   const { mutateAsync: removeCartItem, isPending: isRemoving } =
     useRemoveCartItem();
 
   const { mutateAsync: updateCartItem, isPending: isUpdating } =
     useUpdateCartItem();
+
+  useEffect(() => {
+    setQuantity(item.quantity);
+    setDebouncedQuantity(item.quantity);
+  }, [item.quantity]);
+
+  // Debounce logic for quantity
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      if (debouncedQuantity !== item.quantity) {
+        handleQuantityUpdate(debouncedQuantity);
+      }
+    }, 500); // 500ms debounce
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [debouncedQuantity]);
 
   useEffect(() => {
     if (
@@ -72,14 +93,10 @@ export default function CartItem({ item }: { item: CartItem }) {
     }
   };
 
-  const handleQuantityChange = async (newQuantity: number) => {
-    if (newQuantity < 0) {
-      return;
-    }
-
-    if (newQuantity > item.machinery.quantity) {
+  const handleQuantityUpdate = async (newQuantity: number) => {
+    if (newQuantity < 1 || newQuantity > item.machinery.quantity) {
       toast.error("Invalid quantity", {
-        description: `Maximum available quantity is ${item.machinery.quantity}`,
+        description: `Quantity must be between 1 and ${item.machinery.quantity}`,
       });
       return;
     }
@@ -98,6 +115,41 @@ export default function CartItem({ item }: { item: CartItem }) {
       });
     }
   };
+
+  const handleQuantityChange = (delta: number) => {
+    const newQty = quantity + delta;
+    if (newQty >= 1 && newQty <= item.machinery.quantity) {
+      setQuantity(newQty);
+      setDebouncedQuantity(newQty);
+    }
+  };
+
+  // const handleQuantityChange = async (newQuantity: number) => {
+  //   if (newQuantity < 0) {
+  //     return;
+  //   }
+
+  //   if (newQuantity > item.machinery.quantity) {
+  //     toast.error("Invalid quantity", {
+  //       description: `Maximum available quantity is ${item.machinery.quantity}`,
+  //     });
+  //     return;
+  //   }
+
+  //   try {
+  //     await updateCartItem({
+  //       itemId: item.id,
+  //       quantity: newQuantity,
+  //       startDate: date?.from?.toISOString(),
+  //       endDate: date?.to?.toISOString(),
+  //     });
+  //   } catch (error) {
+  //     console.error("Failed to update quantity:", error);
+  //     toast.error("Update failed", {
+  //       description: "Could not update item quantity",
+  //     });
+  //   }
+  // };
 
   const validateDateRange = (range: DateRange | undefined): boolean => {
     if (!range || !range.from || !range.to) {
@@ -206,7 +258,7 @@ export default function CartItem({ item }: { item: CartItem }) {
           <ImageWithFallback
             width={1000}
             height={1000}
-            src={item.machinery.imageUrls[0]}
+            src={item.machinery.imageUrls[0].url}
             alt={item.machinery.name}
             className="object-contain transition-transform group-hover:scale-110"
           />
@@ -257,13 +309,8 @@ export default function CartItem({ item }: { item: CartItem }) {
                 {date?.from && date?.to && getRentalHours() >= 100 && (
                   <div className="text-xs bg-green-50 border border-green-200 rounded p-2">
                     <div className="font-medium text-green-800">
-                      Rental Period: {getRentalDays()} days
-                    </div>
-                    <div className="text-green-600">
-                      {format(date.from, "PPP")} → {format(date.to, "PPP")}
-                    </div>
-                    <div className="text-green-600">
-                      Total hours: {getRentalHours()}
+                      Rental Period: {getRentalDays()} days → {getRentalHours()}{" "}
+                      hrs
                     </div>
                   </div>
                 )}
@@ -288,20 +335,18 @@ export default function CartItem({ item }: { item: CartItem }) {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => handleQuantityChange(item.quantity - 1)}
-              disabled={isUpdating || item.quantity <= 1}
+              onClick={() => handleQuantityChange(-1)}
+              disabled={isUpdating || quantity <= 1}
               className="h-8 w-8 rounded-none hover:bg-primary/10"
             >
               <Minus className="h-3 w-3" />
             </Button>
-            <span className="font-medium text-center w-12">
-              {item.quantity}
-            </span>
+            <span className="font-medium text-center w-12">{quantity}</span>
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => handleQuantityChange(item.quantity + 1)}
-              disabled={isUpdating || item.quantity >= item.machinery.quantity}
+              onClick={() => handleQuantityChange(1)}
+              disabled={isUpdating || quantity >= item.machinery.quantity}
               className="h-8 w-8 rounded-none hover:bg-primary/10"
             >
               <Plus className="h-3 w-3" />

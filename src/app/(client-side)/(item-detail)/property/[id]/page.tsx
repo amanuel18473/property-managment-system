@@ -6,13 +6,11 @@ import { ItemDetailImageOverview } from "@/components/details/item-detail-image-
 import { ItemDetailTabs } from "@/components/details/item-detail-tabs";
 import { ContactAgent } from "@/components/details/ContactAgents";
 import { getPropertyById } from "@/services/property-service";
-import NoDataAvailable from "@/components/NoDataAvailable";
 import NavbarDetails from "@/components/details/navbar-details";
 import RelatedList from "@/components/details/RelatedList";
 import { PropertyDetailSkeleton } from "@/components/skeletons/PropertyDetailSkeleton";
 import { useEffect, useState } from "react";
 import { Property } from "@/types/property.type";
-import { console } from "inspector";
 
 export default function PropertyDetailPage() {
   const params = useParams();
@@ -24,14 +22,18 @@ export default function PropertyDetailPage() {
   useEffect(() => {
     const fetchProperty = async () => {
       if (!id) return;
-      
+
       try {
         setIsLoading(true);
         const data = await getPropertyById(id);
         setProperty(data);
         setError(null);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to fetch property details");
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Failed to fetch property details"
+        );
         setProperty(null);
       } finally {
         setIsLoading(false);
@@ -90,4 +92,3 @@ export default function PropertyDetailPage() {
     </div>
   );
 }
-

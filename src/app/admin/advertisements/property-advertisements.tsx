@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
-import { X, Upload, Trash2 } from "lucide-react";
+import { Upload, Trash2 } from "lucide-react";
 import Image from "next/image";
 import {
   Advertisement,
@@ -60,22 +60,31 @@ export function PropertyAdvertisements() {
 
     setIsUploading(true);
     try {
-      const currentImageUrls = advertisements[0]?.imageUrls.map(img => img.url) || [];
-      const response = await createAdvertisement(selectedFiles, "Property", currentImageUrls);
-      
+      const currentImageUrls =
+        advertisements[0]?.imageUrls.map((img) => img.url) || [];
+      const response = await createAdvertisement(
+        selectedFiles,
+        "Property",
+        currentImageUrls
+      );
+
       if (response.success) {
         await fetchAdvertisements(); // Refresh the list
         setSelectedFiles([]);
         toast.success("Images uploaded successfully");
       } else {
         toast.error("Failed to upload images", {
-          description: response.message || "An error occurred while uploading images"
+          description:
+            response.message || "An error occurred while uploading images",
         });
       }
     } catch (error) {
       console.error("Error uploading images:", error);
       toast.error("Failed to upload images", {
-        description: error instanceof Error ? error.message : "An unexpected error occurred"
+        description:
+          error instanceof Error
+            ? error.message
+            : "An unexpected error occurred",
       });
     } finally {
       setIsUploading(false);
@@ -92,16 +101,13 @@ export function PropertyAdvertisements() {
 
     setIsDeleting(true);
     try {
-      const currentImageUrls = advertisements[0]?.imageUrls.map(img => img.url) || [];
+      const currentImageUrls =
+        advertisements[0]?.imageUrls.map((img) => img.url) || [];
       const remainingImageUrls = currentImageUrls.filter(
         (url) => url !== imageToDelete
       );
 
-      await deleteAdvertisement(
-        "Property",
-        imageToDelete,
-        remainingImageUrls
-      );
+      await deleteAdvertisement("Property", imageToDelete, remainingImageUrls);
       await fetchAdvertisements(); // Refresh the list
       toast.success("Image deleted successfully");
     } catch (error) {
@@ -169,7 +175,8 @@ export function PropertyAdvertisements() {
           <DialogHeader>
             <DialogTitle>Delete Advertisement</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete this advertisement image? This action cannot be undone.
+              Are you sure you want to delete this advertisement image? This
+              action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

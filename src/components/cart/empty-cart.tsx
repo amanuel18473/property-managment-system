@@ -32,6 +32,11 @@ export default function EmptyCart() {
               <span>Your Cart</span>
             </h1>
           </div>
+          <div className="relative">
+            <div className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center">
+              <span className="text-xs text-white font-medium">0</span>
+            </div>
+          </div>
 
           <div className="w-20 sm:w-24" />
         </motion.div>

@@ -24,7 +24,9 @@ const calculateTotalPrice = (
   endDate?: string
 ) => {
   const hours = calculateHours(startDate, endDate);
-  if (hours === undefined) unitPrice * quantity;
+  if (hours === undefined) {
+    return unitPrice * quantity;
+  }
   return (unitPrice * quantity * hours!) / 100;
 };
 
@@ -55,7 +57,6 @@ export const useAddToCart = () => {
       await queryClient.cancelQueries({ queryKey: ["cart"] });
       const previousCart = queryClient.getQueryData<CartResponse>(["cart"]);
 
-      // We'll let the server handle the actual update
       return { previousCart };
     },
     onError: (_err, _newItem, context) => {
@@ -88,6 +89,7 @@ export const useUpdateCartItem = () => {
                 quantity: updatedItem.quantity,
                 startDate: updatedItem.startDate,
                 endDate: updatedItem.endDate,
+
                 totalPrice: calculateTotalPrice(
                   parseFloat(item.machinery.price),
                   updatedItem.quantity,

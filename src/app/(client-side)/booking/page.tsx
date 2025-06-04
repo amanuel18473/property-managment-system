@@ -1,9 +1,9 @@
 "use client";
 
-import { useAuthContext } from "@/context/authContext";
+import { useAuthStore } from "@/stores/authStore";
 
 export default function BookingPage() {
-  const { user } = useAuthContext();
+  const user = useAuthStore((state) => state.user);
 
   return (
     <div className="container mx-auto py-8">

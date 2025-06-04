@@ -98,7 +98,7 @@ export function MachineryDataTable<TData, TValue>({
     <div className="space-y-4">
       <div className="relative border rounded-lg">
         <div className="overflow-x-auto max-h-fit min-h-1/2">
-          <Table>
+          <Table className="min-h-1/2">
             <TableHeader className="sticky top-0 bg-background z-10">
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>

@@ -6,6 +6,9 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useAuthStore } from "@/stores/authStore";
 import { ShareButton } from "@/components/shared/share-button";
+import { useBookmarkToggle } from "@/hooks/useBookmarkToggle";
+import { cn } from "@/lib/utils";
+import { Bookmark, BookmarkCheck } from "lucide-react";
 
 export const ItemDetailOverview = ({
   property,
@@ -29,15 +32,22 @@ export const ItemDetailOverview = ({
   status?: string;
 }) => {
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
-  const user = useAuthStore(state => state.user);
+  const user = useAuthStore((state) => state.user);
   const router = useRouter();
+
+  const { toggleBookmark, isBookmarkedState } = useBookmarkToggle({
+    type: "Property",
+    id: property.id,
+    initialBookmarked: property.isBookmarked,
+  });
 
   const handleBookingClick = () => {
     if (!user) {
       toast.error("Authentication Required", {
         description: `Please login to book ${title}`,
       });
-      const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/';
+      const currentPath =
+        typeof window !== "undefined" ? window.location.pathname : "/";
       router.push(`/login?from=${encodeURIComponent(currentPath)}`);
       return;
     }
@@ -46,17 +56,17 @@ export const ItemDetailOverview = ({
 
   // Generate share URL with metadata
   const getShareUrl = () => {
-    if (typeof window === 'undefined') return '';
+    if (typeof window === "undefined") return "";
     const url = new URL(window.location.href);
     // Remove existing query parameters
-    url.search = '';
+    url.search = "";
     // Add clean metadata
     const params = new URLSearchParams();
-    params.append('title', title.trim());
-    params.append('price', price.replace(/[^0-9]/g, ''));
-    params.append('status', status?.toLowerCase() || '');
-    params.append('address', `${address}, ${city}`.trim());
-    if (area) params.append('area', area.replace(/[^0-9]/g, ''));
+    params.append("title", title.trim());
+    params.append("price", price.replace(/[^0-9]/g, ""));
+    params.append("status", status?.toLowerCase() || "");
+    params.append("address", `${address}, ${city}`.trim());
+    if (area) params.append("area", area.replace(/[^0-9]/g, ""));
     url.search = params.toString();
     return url.toString();
   };
@@ -67,7 +77,9 @@ export const ItemDetailOverview = ({
         <div className="flex flex-col gap-1 w-full sm:w-auto">
           {/* Left side content */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-1">
-            <h1 className="text-base sm:text-lg font-medium text-gray-800">{title}</h1>
+            <h1 className="text-base sm:text-lg font-medium text-gray-800">
+              {title}
+            </h1>
             <span className="bg-primary-yellow text-white text-xs px-2 py-1 rounded mt-1 sm:mt-0">
               For {status}
             </span>
@@ -97,7 +109,7 @@ export const ItemDetailOverview = ({
             </p>
             <span className="text-sm text-gray-600">{area} square.m</span>
           </div>
-          <button 
+          <button
             onClick={handleBookingClick}
             className="ml-0 px-4 py-2 bg-primary-yellow text-white rounded hover:bg-yellow-700 transition w-full sm:w-40 mt-2 sm:mt-0"
           >
@@ -107,33 +119,40 @@ export const ItemDetailOverview = ({
 
         {/* Right side content */}
         <div className="flex flex-col items-start sm:items-end gap-2 w-full sm:w-auto mt-4 sm:mt-0">
-          <p className="text-lg sm:text-xl font-bold text-yellow-500">{price} ETB</p>
+          <p className="text-lg sm:text-xl font-bold text-yellow-500">
+            {price} ETB
+          </p>
 
           {/* Action Buttons Row */}
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            <ShareButton 
+            <ShareButton
               url={getShareUrl()}
               title={title}
               description={`Check out this ${status?.toLowerCase()} property: ${title} - ${price} ETB`}
-              image={property.imageUrls?.[0] || ""}
+              image={property.imageUrls?.[0].url || ""}
             />
 
-            <Card className="px-3 py-2 rounded-[12px] shadow bg-primary-yellow">
-              <div className="flex items-center gap-1 cursor-pointer">
-                <svg
-                  className="w-5 h-5 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
-                  />
-                </svg>
-                <span className="text-sm text-white">Save</span>
+            <Card
+              className={`px-3 py-2 rounded-[12px] shadow cursor-pointer ${
+                isBookmarkedState ? "bg-red-500" : "bg-primary-yellow"
+              }`}
+              onClick={toggleBookmark}
+            >
+              <div className="flex items-center gap-1">
+                {isBookmarkedState ? (
+                  <>
+                    <BookmarkCheck
+                      size={16}
+                      className="text-white fill-current"
+                    />
+                    <span className="text-sm text-white">Saved</span>
+                  </>
+                ) : (
+                  <>
+                    <Bookmark size={16} className="text-white" />
+                    <span className="text-sm text-white">Save</span>
+                  </>
+                )}
               </div>
             </Card>
           </div>

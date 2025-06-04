@@ -1,6 +1,11 @@
 "use client";
 
-import { useGetBookings, useGetBookingById, useApproveBooking, useCancelBooking } from "@/hooks/bookings/useBookings";
+import {
+  useGetBookings,
+  useGetBookingById,
+  useApproveBooking,
+  useCancelBooking,
+} from "@/hooks/bookings/useBookings";
 import {
   Table,
   TableBody,
@@ -22,7 +27,16 @@ import {
 import { useState, useMemo } from "react";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Search, Filter, RefreshCcw, X } from "lucide-react";
@@ -60,7 +74,9 @@ const capitalizeFirstLetter = (str: string) => {
 
 export default function BookingsPage() {
   const { data, isLoading, error, refetch, isFetching } = useGetBookings();
-  const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
+  const [selectedBookingId, setSelectedBookingId] = useState<string | null>(
+    null
+  );
   const { data: selectedBooking } = useGetBookingById(selectedBookingId || "");
   const approveBooking = useApproveBooking();
   const cancelBooking = useCancelBooking();
@@ -69,11 +85,16 @@ export default function BookingsPage() {
   // Filter states
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
-  const [propertyStatusFilter, setPropertyStatusFilter] = useState<string | null>(null);
+  const [propertyStatusFilter, setPropertyStatusFilter] = useState<
+    string | null
+  >(null);
   const [showFilters, setShowFilters] = useState(false);
   const [debouncedSearch] = useDebounce(searchQuery, 500);
 
-  const statuses = useMemo(() => ["pending", "approved", "confirmed", "cancelled"], []);
+  const statuses = useMemo(
+    () => ["pending", "approved", "confirmed", "cancelled"],
+    []
+  );
   const propertyStatuses = useMemo(() => ["Rent", "Sell"], []);
 
   const handleApprove = async () => {
@@ -97,16 +118,24 @@ export default function BookingsPage() {
     setPropertyStatusFilter(null);
   };
 
-  const activeFiltersCount = [searchQuery, statusFilter, propertyStatusFilter].filter(Boolean).length;
+  const activeFiltersCount = [
+    searchQuery,
+    statusFilter,
+    propertyStatusFilter,
+  ].filter(Boolean).length;
 
   const filteredBookings = useMemo(() => {
     if (!data?.bookings) return [];
-    
+
     return data.bookings
       .filter((booking) => {
         const matchesSearch = debouncedSearch
-          ? booking.property.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-            booking.user.email.toLowerCase().includes(debouncedSearch.toLowerCase())
+          ? booking.property.name
+              .toLowerCase()
+              .includes(debouncedSearch.toLowerCase()) ||
+            booking.user.email
+              .toLowerCase()
+              .includes(debouncedSearch.toLowerCase())
           : true;
 
         const matchesStatus = statusFilter
@@ -119,11 +148,16 @@ export default function BookingsPage() {
 
         return matchesSearch && matchesStatus && matchesPropertyStatus;
       })
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
   }, [data?.bookings, debouncedSearch, statusFilter, propertyStatusFilter]);
 
   const pendingBookingsCount = useMemo(() => {
-    return filteredBookings.filter(booking => booking.status.toLowerCase() === "pending").length;
+    return filteredBookings.filter(
+      (booking) => booking.status.toLowerCase() === "pending"
+    ).length;
   }, [filteredBookings]);
 
   if (error) {
@@ -142,7 +176,8 @@ export default function BookingsPage() {
             <CardTitle className="text-2xl font-bold">Bookings</CardTitle>
             {!isLoading && (
               <p className="text-muted-foreground text-sm">
-                {filteredBookings.length} total bookings • {pendingBookingsCount} pending
+                {filteredBookings.length} total bookings •{" "}
+                {pendingBookingsCount} pending
               </p>
             )}
           </div>
@@ -174,7 +209,9 @@ export default function BookingsPage() {
                     <label className="text-sm font-medium">Status</label>
                     <Select
                       value={statusFilter || "all"}
-                      onValueChange={(value) => setStatusFilter(value === "all" ? null : value)}
+                      onValueChange={(value) =>
+                        setStatusFilter(value === "all" ? null : value)
+                      }
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select status" />
@@ -193,7 +230,9 @@ export default function BookingsPage() {
                     <label className="text-sm font-medium">Property Type</label>
                     <Select
                       value={propertyStatusFilter || "all"}
-                      onValueChange={(value) => setPropertyStatusFilter(value === "all" ? null : value)}
+                      onValueChange={(value) =>
+                        setPropertyStatusFilter(value === "all" ? null : value)
+                      }
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select type" />
@@ -249,7 +288,9 @@ export default function BookingsPage() {
             <div className="flex gap-2">
               <Select
                 value={statusFilter || "all"}
-                onValueChange={(value) => setStatusFilter(value === "all" ? null : value)}
+                onValueChange={(value) =>
+                  setStatusFilter(value === "all" ? null : value)
+                }
               >
                 <SelectTrigger className="w-[180px]">
                   <SelectValue placeholder="Filter by status" />
@@ -266,7 +307,9 @@ export default function BookingsPage() {
 
               <Select
                 value={propertyStatusFilter || "all"}
-                onValueChange={(value) => setPropertyStatusFilter(value === "all" ? null : value)}
+                onValueChange={(value) =>
+                  setPropertyStatusFilter(value === "all" ? null : value)
+                }
               >
                 <SelectTrigger className="w-[180px]">
                   <SelectValue placeholder="Filter by type" />
@@ -282,11 +325,7 @@ export default function BookingsPage() {
               </Select>
 
               {(searchQuery || statusFilter || propertyStatusFilter) && (
-                <Button
-                  variant="outline"
-                  onClick={clearAllFilters}
-                  size="icon"
-                >
+                <Button variant="outline" onClick={clearAllFilters} size="icon">
                   <X className="h-4 w-4" />
                 </Button>
               )}
@@ -310,13 +349,27 @@ export default function BookingsPage() {
                 {isLoading ? (
                   Array.from({ length: 5 }).map((_, i) => (
                     <TableRow key={i}>
-                      <TableCell><Skeleton className="h-4 w-[200px]" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-[150px]" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-[100px]" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-[100px]" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-[100px]" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-[150px]" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-[100px]" /></TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-[200px]" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-[150px]" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-[100px]" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-[100px]" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-[100px]" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-[150px]" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-[100px]" />
+                      </TableCell>
                     </TableRow>
                   ))
                 ) : filteredBookings.length === 0 ? (
@@ -340,14 +393,16 @@ export default function BookingsPage() {
                   </TableRow>
                 ) : (
                   filteredBookings.map((booking) => (
-                    <TableRow 
+                    <TableRow
                       key={booking._id}
                       className="cursor-pointer hover:bg-muted/50"
                       onClick={() => setSelectedBookingId(booking._id)}
                     >
                       <TableCell>
                         <div>
-                          <div className="font-medium">{booking.property.name}</div>
+                          <div className="font-medium">
+                            {booking.property.name}
+                          </div>
                           <div className="text-sm text-muted-foreground">
                             {booking.property.category.name}
                           </div>
@@ -379,10 +434,15 @@ export default function BookingsPage() {
                         {booking.startDate && booking.endDate ? (
                           <div className="text-sm">
                             <div>
-                              From: {format(new Date(booking.startDate), "MMM d, yyyy")}
+                              From:{" "}
+                              {format(
+                                new Date(booking.startDate),
+                                "MMM d, yyyy"
+                              )}
                             </div>
                             <div>
-                              To: {format(new Date(booking.endDate), "MMM d, yyyy")}
+                              To:{" "}
+                              {format(new Date(booking.endDate), "MMM d, yyyy")}
                             </div>
                           </div>
                         ) : (
@@ -401,30 +461,44 @@ export default function BookingsPage() {
         </div>
       </CardContent>
 
-      <Dialog open={!!selectedBookingId} onOpenChange={() => setSelectedBookingId(null)}>
+      <Dialog
+        open={!!selectedBookingId}
+        onOpenChange={() => setSelectedBookingId(null)}
+      >
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="text-xl font-semibold">Booking Details</DialogTitle>
+            <DialogTitle className="text-xl font-semibold">
+              Booking Details
+            </DialogTitle>
           </DialogHeader>
-          
+
           {selectedBooking?.booking && (
             <div className="space-y-6">
               <div className="grid grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <div>
-                    <h3 className="text-sm font-medium text-muted-foreground mb-2">Property Information</h3>
+                    <h3 className="text-sm font-medium text-muted-foreground mb-2">
+                      Property Information
+                    </h3>
                     <div className="space-y-2 bg-muted/50 p-4 rounded-lg">
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Name:</span>
-                        <span className="font-medium">{selectedBooking.booking.property.name}</span>
+                        <span className="font-medium">
+                          {selectedBooking.booking.property.name}
+                        </span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Category:</span>
-                        <span className="font-medium">{selectedBooking.booking.property.category.name}</span>
+                        <span className="font-medium">
+                          {selectedBooking.booking.property.category.name}
+                        </span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Price:</span>
-                        <span className="font-medium">${selectedBooking.booking.property.price.toLocaleString()}</span>
+                        <span className="font-medium">
+                          $
+                          {selectedBooking.booking.property.price.toLocaleString()}
+                        </span>
                       </div>
                       <div className="flex justify-between items-center">
                         <span className="text-muted-foreground">Status:</span>
@@ -436,15 +510,21 @@ export default function BookingsPage() {
                   </div>
 
                   <div>
-                    <h3 className="text-sm font-medium text-muted-foreground mb-2">User Information</h3>
+                    <h3 className="text-sm font-medium text-muted-foreground mb-2">
+                      User Information
+                    </h3>
                     <div className="space-y-2 bg-muted/50 p-4 rounded-lg">
                       <div className="flex flex-col gap-1">
                         <span className="text-muted-foreground">Email:</span>
-                        <span className="font-medium break-all">{selectedBooking.booking.user.email}</span>
+                        <span className="font-medium break-all">
+                          {selectedBooking.booking.user.email}
+                        </span>
                       </div>
                       <div className="flex flex-col gap-1">
                         <span className="text-muted-foreground">User ID:</span>
-                        <span className="font-medium break-all">{selectedBooking.booking.user._id}</span>
+                        <span className="font-medium break-all">
+                          {selectedBooking.booking.user._id}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -452,7 +532,9 @@ export default function BookingsPage() {
 
                 <div className="space-y-4">
                   <div>
-                    <h3 className="text-sm font-medium text-muted-foreground mb-2">Booking Information</h3>
+                    <h3 className="text-sm font-medium text-muted-foreground mb-2">
+                      Booking Information
+                    </h3>
                     <div className="space-y-2 bg-muted/50 p-4 rounded-lg">
                       <div className="flex justify-between items-center">
                         <span className="text-muted-foreground">Type:</span>
@@ -461,17 +543,29 @@ export default function BookingsPage() {
                         </Badge>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-muted-foreground">Category Type:</span>
-                        <span className="font-medium">{selectedBooking.booking.categoryType}</span>
+                        <span className="text-muted-foreground">
+                          Category Type:
+                        </span>
+                        <span className="font-medium">
+                          {selectedBooking.booking.categoryType}
+                        </span>
                       </div>
                       <div className="flex justify-between items-center">
                         <span className="text-muted-foreground">Status:</span>
-                        <Badge className={getStatusColor(selectedBooking.booking.status)}>
-                          {capitalizeFirstLetter(selectedBooking.booking.status)}
+                        <Badge
+                          className={getStatusColor(
+                            selectedBooking.booking.status
+                          )}
+                        >
+                          {capitalizeFirstLetter(
+                            selectedBooking.booking.status
+                          )}
                         </Badge>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">Payment Status:</span>
+                        <span className="text-muted-foreground">
+                          Payment Status:
+                        </span>
                         <Badge
                           variant={
                             selectedBooking.booking.paymentStatus === "paid"
@@ -479,19 +573,26 @@ export default function BookingsPage() {
                               : "secondary"
                           }
                         >
-                          {capitalizeFirstLetter(selectedBooking.booking.paymentStatus)}
+                          {capitalizeFirstLetter(
+                            selectedBooking.booking.paymentStatus
+                          )}
                         </Badge>
                       </div>
                     </div>
                   </div>
 
                   <div>
-                    <h3 className="text-sm font-medium text-muted-foreground mb-2">Dates</h3>
+                    <h3 className="text-sm font-medium text-muted-foreground mb-2">
+                      Dates
+                    </h3>
                     <div className="space-y-2 bg-muted/50 p-4 rounded-lg">
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Created:</span>
                         <span className="font-medium">
-                          {format(new Date(selectedBooking.booking.createdAt), "PPpp")}
+                          {format(
+                            new Date(selectedBooking.booking.createdAt),
+                            "PPpp"
+                          )}
                         </span>
                       </div>
                       {/* <div className="flex justify-between">
@@ -500,22 +601,33 @@ export default function BookingsPage() {
                           {format(new Date(selectedBooking.booking.updatedAt), "PPpp")}
                         </span>
                       </div> */}
-                      {selectedBooking.booking.startDate && selectedBooking.booking.endDate && (
-                        <>
-                          <div className="flex justify-between">
-                            <span className="text-muted-foreground">Start Date:</span>
-                            <span className="font-medium">
-                              {format(new Date(selectedBooking.booking.startDate), "PPpp")}
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-muted-foreground">End Date:</span>
-                            <span className="font-medium">
-                              {format(new Date(selectedBooking.booking.endDate), "PPpp")}
-                            </span>
-                          </div>
-                        </>
-                      )}
+                      {selectedBooking.booking.startDate &&
+                        selectedBooking.booking.endDate && (
+                          <>
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">
+                                Start Date:
+                              </span>
+                              <span className="font-medium">
+                                {format(
+                                  new Date(selectedBooking.booking.startDate),
+                                  "PPpp"
+                                )}
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">
+                                End Date:
+                              </span>
+                              <span className="font-medium">
+                                {format(
+                                  new Date(selectedBooking.booking.endDate),
+                                  "PPpp"
+                                )}
+                              </span>
+                            </div>
+                          </>
+                        )}
                     </div>
                   </div>
                 </div>
@@ -567,7 +679,8 @@ export default function BookingsPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Cancel Booking</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to cancel this booking? This action cannot be undone and will notify the user.
+              Are you sure you want to cancel this booking? This action cannot
+              be undone and will notify the user.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -583,4 +696,4 @@ export default function BookingsPage() {
       </AlertDialog>
     </Card>
   );
-} 
+}

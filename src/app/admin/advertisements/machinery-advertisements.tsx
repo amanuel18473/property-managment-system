@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
-import { X, Upload, Trash2 } from "lucide-react";
+import { Upload, Trash2 } from "lucide-react";
 import Image from "next/image";
 import {
   Advertisement,
@@ -87,11 +87,7 @@ export function MachineryAdvertisements() {
         (url) => url !== imageToDelete
       );
 
-      await deleteAdvertisement(
-        "Machinery",
-        imageToDelete,
-        remainingImageUrls
-      );
+      await deleteAdvertisement("Machinery", imageToDelete, remainingImageUrls);
       await fetchAdvertisements(); // Refresh the list
       toast.success("Image deleted successfully");
     } catch (error) {
@@ -159,7 +155,8 @@ export function MachineryAdvertisements() {
           <DialogHeader>
             <DialogTitle>Delete Advertisement</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete this advertisement image? This action cannot be undone.
+              Are you sure you want to delete this advertisement image? This
+              action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

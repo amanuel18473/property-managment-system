@@ -1,5 +1,4 @@
 "use client";
-
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -29,10 +28,7 @@ export default function CartPage() {
 
   const {
     data: cartData,
-    isError: isFetchingError,
     isLoading: isLoadingCartItems,
-    error: fetchCartItemsError,
-    refetch: refetchCartItems,
     isFetching: isFetchingCartItems,
   } = useCartItems();
 
@@ -41,30 +37,32 @@ export default function CartPage() {
   const total = cartData?.data?.total || 0;
 
   const handleCheckout = () => {
-    cartData?.data?.items.find((item) => {
+    const valid = cartData?.data?.items.some((item) => {
       if (item.machinery.availabilityType === "Rent") {
-        console.log("item", item);
         if (!item.startDate || !item.endDate) {
-          toast.error("Please select rental dates", {
+          toast.warning("Please select a valid rental dates", {
             description:
               "Please select rental dates for all rental items. The minimum rental period is 100 hours.",
           });
-          return;
+          return true;
         }
 
         const hours = differenceInHours(item.endDate, item.startDate);
-        console.log("hours", hours);
         if (hours < 100) {
-          toast.error("Minimum rental period is 100 hours", {
+          toast.warning("Minimum rental period is 100 hours", {
             description:
               "Please select rental dates for all rental items. The minimum rental period is 100 hours.",
           });
-          return;
+          return true;
         }
       }
+
+      return false;
     });
 
-    setShowModal(true);
+    if (!valid) {
+      setShowModal(true);
+    }
   };
 
   if (isLoadingCartItems) {
