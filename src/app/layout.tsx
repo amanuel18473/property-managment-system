@@ -64,7 +64,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${poppins.variable} bg-background text-foreground`}>
+      <body className={` ${poppins.variable} bg-background text-foreground`}>
         {/* <GlobalErrorBoundary> */}
         <ClientLayout>
           <RouteGuard>{children}</RouteGuard>

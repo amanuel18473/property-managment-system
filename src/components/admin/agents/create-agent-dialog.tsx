@@ -21,16 +21,13 @@ import { toast } from "sonner";
 const agentSchema = z.object({
   fullName: z.string()
     .min(2, "Name must be at least 2 characters")
-    .max(50, "Name must be less than 50 characters")
-    .refine((val) => val.trim().length > 0, "Name is required"),
+    .max(50, "Name must be less than 50 characters"),
   email: z.string()
     .email("Invalid email address")
-    .min(1, "Email is required")
-    .refine((val) => val.trim().length > 0, "Email is required"),
+    .min(1, "Email is required"),
   phoneNumber: z.string()
     .min(10, "Phone number must be at least 10 digits")
     .max(15, "Phone number must be less than 15 digits")
-    .refine((val) => val.trim().length > 0, "Phone number is required")
     .refine((val) => /^[0-9+\-\s()]*$/.test(val), "Phone number can only contain numbers, +, -, (, ), and spaces"),
 });
 
@@ -58,27 +55,35 @@ export function CreateAgentDialog({ open, onOpenChange }: CreateAgentDialogProps
   const onSubmit = async (data: AgentFormData) => {
     try {
       setIsSubmitting(true);
+      console.log('Starting agent creation with data:', data);
       
       // Validate that all fields are filled
       if (!data.fullName.trim() || !data.email.trim() || !data.phoneNumber.trim()) {
+        console.log('Validation failed: Empty fields detected');
         toast.error("Please fill in all required fields");
         return;
       }
 
-      await createAgent.mutateAsync({
+      const agentData = {
         fullName: data.fullName.trim(),
         email: data.email.trim().toLowerCase(),
-        phone: data.phoneNumber.trim(),
-        role: "agent",
+        phoneNumber: data.phoneNumber.trim(),
+        role: "agent" as const,
         password: "agent123" // Default password
-      });
+      };
+      
+      console.log('Submitting agent data:', agentData);
+      const response = await createAgent.mutateAsync(agentData);
+      console.log('Agent created successfully:', response);
       
       form.reset();
       onOpenChange(false);
       toast.success("Agent created successfully");
     } catch (error: any) {
+      console.error('Error creating agent:', error);
       // Handle email exists error
       if (error.message === "EMAIL_EXISTS") {
+        console.log('Email already exists error detected');
         // Clear the email field
         form.setValue("email", "");
         
@@ -109,9 +114,11 @@ export function CreateAgentDialog({ open, onOpenChange }: CreateAgentDialogProps
       }
 
       // Handle other errors
+      console.error('Unexpected error:', error.message);
       toast.error(error.message || "Failed to create agent");
     } finally {
       setIsSubmitting(false);
+      console.log('Agent creation process completed');
     }
   };
 

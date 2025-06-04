@@ -271,9 +271,8 @@ export default function PropertiesPage() {
                 disabled={isFetchingProperties}
               >
                 <RefreshCcw
-                  className={`mr-2 h-4 w-4 ${
-                    isFetchingProperties ? "animate-spin" : ""
-                  }`}
+                  className={`mr-2 h-4 w-4 ${isFetchingProperties ? "animate-spin" : ""
+                    }`}
                 />
                 {isFetchingProperties ? "Refreshing..." : "Refresh"}
               </Button>
@@ -345,28 +344,28 @@ export default function PropertiesPage() {
 
                 <div className="flex gap-2">
                   <Select
-                                      value={categoryFilter || "all"}
-                                      onValueChange={(value) => {
-                                        setCategoryFilter(value === "all" ? null : value);
-                                        setCurrentPage(1);
-                                      }}
-                                    >
-                                      <SelectTrigger className="w-[180px]">
-                                        <SelectValue placeholder="Filter by category" />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        <SelectItem value="all">All categories</SelectItem>
-                                        {categories?.map((category) => (
-                                          <SelectItem key={category._id} value={category._id}>
-                                            {category.name}
-                                          </SelectItem>
-                                        ))}
-                                      </SelectContent>
-                                    </Select>
-                  
-                                    <Select
-                                      value={statusFilter || undefined}
-                  
+                    value={categoryFilter || "all"}
+                    onValueChange={(value) => {
+                      setCategoryFilter(value === "all" ? null : value);
+                      setCurrentPage(1);
+                    }}
+                  >
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="Filter by category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All categories</SelectItem>
+                      {categories?.map((category) => (
+                        <SelectItem key={category._id} value={category._id}>
+                          {category.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <Select
+                    value={statusFilter || undefined}
+
                     onValueChange={(value) => {
                       setStatusFilter(value === "all" ? null : value);
                       setCurrentPage(1);

@@ -42,11 +42,15 @@ export const propertySchema = z.object({
   rooms: z.object({
     bedRooms: z
       .number({ invalid_type_error: "Bedrooms must be a number" })
-      .min(0, "Bedrooms must be at least 0"),
+      .min(0, "Bedrooms must be at least 0")
+      .nullable()
+      .optional(),
     bathRooms: z
       .number({ invalid_type_error: "Bathrooms must be a number" })
-      .min(0, "Bathrooms must be at least 0"),
-  }),
+      .min(0, "Bathrooms must be at least 0")
+      .nullable()
+      .optional(),
+  }).optional(),
 
   address: z.object({
     street: z.string()

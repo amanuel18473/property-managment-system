@@ -25,7 +25,9 @@ export default function PropertyPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [search] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
-  const [selectedAction, setSelectedAction] = useState<"Sell" | "Rent">("Sell");
+  const [selectedAction, setSelectedAction] = useState<"Sell" | "Rent" | "">(
+    ""
+  );
   const [selectedCity, setSelectedCity] = useState<string>("");
   const [advertisements, setAdvertisements] = useState<
     Array<{ url: string; publicId: string; _id: string; id: string }>
@@ -87,6 +89,7 @@ export default function PropertyPage() {
         ? "Sell"
         : "Rent"
       : null,
+    status: selectedAction || null,
     city: selectedCity || null,
   });
 
@@ -103,9 +106,9 @@ export default function PropertyPage() {
   const handleCategorySelect = (categoryId: string) => {
     setSelectedCategory(categoryId);
     setCurrentPage(1); // Reset to first page when changing category
-    // Reset action to default when clearing category
+    // When clearing category, also clear the status filter
     if (!categoryId) {
-      setSelectedAction("Sell");
+      setSelectedAction(""); // Clear the status filter
     }
   };
 
@@ -228,14 +231,13 @@ export default function PropertyPage() {
                 selectedCategory={selectedCategory}
                 onSelect={handleCategorySelect}
               />
-              {selectedCategory && <Separator className="my-2" />}
-              {selectedCategory && (
-                <Filters
-                  selectedAction={selectedAction}
-                  setSelectedAction={setSelectedAction}
-                  onCityChange={handleCityChange}
-                />
-              )}
+              <Separator className="my-2" />
+
+              <Filters
+                selectedAction={selectedAction}
+                setSelectedAction={setSelectedAction}
+                onCityChange={handleCityChange}
+              />
             </Card>
           </aside>
 
@@ -255,6 +257,8 @@ export default function PropertyPage() {
                         <ImageCarousel
                           images={advertisements.map((img) => img.url)}
                         />
+                      <div className="h-[230px] rounded-xl overflow-hidden">
+                        <ImageCarousel images={advertisements.map(img => img.url)} />
                       </div>
                     </div>
                   )}

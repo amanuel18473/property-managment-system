@@ -2,6 +2,7 @@ export type User = {
   _id: string;
   fullName: string;
   email: string;
+  phoneNumber: string;
   provider: string;
   role: string;
   createdAt: string;

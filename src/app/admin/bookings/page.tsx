@@ -401,22 +401,22 @@ export default function BookingsPage() {
                       <TableCell>
                         <div>
                           <div className="font-medium">
-                            {booking.property.name}
+                            {booking.property?.name || "No property name"}
                           </div>
                           <div className="text-sm text-muted-foreground">
-                            {booking.property.category.name}
+                            {booking.property?.category?.name || "No category"}
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell>{booking.user.email}</TableCell>
+                      <TableCell>{booking.user?.email || "No email"}</TableCell>
                       <TableCell>
                         <Badge variant="outline">
-                          {booking.propertyStatus}
+                          {booking.propertyStatus || "No status"}
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <Badge className={getStatusColor(booking.status)}>
-                          {capitalizeFirstLetter(booking.status)}
+                        <Badge className={getStatusColor(booking.status || "")}>
+                          {capitalizeFirstLetter(booking.status || "")}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -427,7 +427,7 @@ export default function BookingsPage() {
                               : "secondary"
                           }
                         >
-                          {capitalizeFirstLetter(booking.paymentStatus)}
+                          {capitalizeFirstLetter(booking.paymentStatus || "")}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -450,7 +450,9 @@ export default function BookingsPage() {
                         )}
                       </TableCell>
                       <TableCell>
-                        {format(new Date(booking.createdAt), "MMM d, yyyy")}
+                        {booking.createdAt
+                          ? format(new Date(booking.createdAt), "MMM d, yyyy")
+                          : "N/A"}
                       </TableCell>
                     </TableRow>
                   ))
@@ -465,7 +467,7 @@ export default function BookingsPage() {
         open={!!selectedBookingId}
         onOpenChange={() => setSelectedBookingId(null)}
       >
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-4xl w-[90vw]">
           <DialogHeader>
             <DialogTitle className="text-xl font-semibold">
               Booking Details
@@ -515,15 +517,25 @@ export default function BookingsPage() {
                     </h3>
                     <div className="space-y-2 bg-muted/50 p-4 rounded-lg">
                       <div className="flex flex-col gap-1">
-                        <span className="text-muted-foreground">Email:</span>
+                        <span className="text-muted-foreground">
+                          Full Name:
+                        </span>
                         <span className="font-medium break-all">
-                          {selectedBooking.booking.user.email}
+                          {selectedBooking.booking.user?.fullName || "N/A"}
                         </span>
                       </div>
                       <div className="flex flex-col gap-1">
-                        <span className="text-muted-foreground">User ID:</span>
+                        <span className="text-muted-foreground">Email:</span>
                         <span className="font-medium break-all">
-                          {selectedBooking.booking.user._id}
+                          {selectedBooking.booking.user?.email || "N/A"}
+                        </span>
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <span className="text-muted-foreground">
+                          Phone Number:
+                        </span>
+                        <span className="font-medium break-all">
+                          {selectedBooking.booking.user?.phoneNumber || "N/A"}
                         </span>
                       </div>
                     </div>

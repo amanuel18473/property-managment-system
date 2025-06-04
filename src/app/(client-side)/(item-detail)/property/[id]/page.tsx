@@ -83,7 +83,7 @@ export default function PropertyDetailPage() {
           <ItemDetailTabs item={property} />
         </div>
         <div className="w-full lg:w-1/4">
-          <ContactAgent agent={property.agency} />
+          <ContactAgent agent={property.agent as unknown as User} />
         </div>
       </div>
       <div className="w-full pt-4">

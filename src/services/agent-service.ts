@@ -4,14 +4,14 @@ import { User } from "@/types/user.type";
 export interface CreateAgentData {
   fullName: string;
   email: string;
-  phone: string;
+  phoneNumber: string;
   role: "agent";
   password?: string;
 }
 
-export interface Agent extends User {
+export interface Agent extends Omit<User, 'phoneNumber'> {
   role: "agent";
-  phone?: string;
+  phoneNumber?: string;
 }
 
 export interface GetAgentsResponse {
@@ -24,9 +24,9 @@ export const createAgent = async (data: CreateAgentData): Promise<Agent> => {
     const response = await axiosInstance.post("/auth/agent/users", {
       fullName: data.fullName,
       email: data.email,
-      phone: data.phone,
+      phoneNumber: data.phoneNumber,
       role: "agent",
-      password: data.password || "agent123" // Default password if not provided
+      password: data.password || "agent123"
     });
     return response.data;
   } catch (error: any) {

@@ -56,7 +56,7 @@ const defaultPropertyData: PropertyFormData = {
   furnishType: PropertyFurnished.Unfurnished,
   price: 0,
   floor: 0,
-  rooms: { bedRooms: 0, bathRooms: 0 },
+  rooms: { bedRooms: null, bathRooms: null },
   squareArea: "",
   category: "",
   agentId: "", 
@@ -114,8 +114,6 @@ export function PropertyFormDialog({
 
   // Watch the category value for debugging
   const selectedCategory = watch("category");
-  console.log("Selected category:", selectedCategory);
-
   useEffect(() => {
     if (initialData) {
       const transformedData = transformInitialData(initialData);
@@ -124,7 +122,7 @@ export function PropertyFormDialog({
       setImageState({
         newFiles: [],
         newPreviewUrls: [],
-        existingUrls: initialData.imageUrls || [],
+        existingUrls: initialData.imageUrls?.map(img => img.url) || [],
       });
     } else {
       reset(defaultPropertyData);
@@ -227,7 +225,7 @@ export function PropertyFormDialog({
 
       // Find the category ID from the categories list
       const selectedCategory = categories.find(
-        (cat) => cat.name === (typeof data.category === 'string' ? data.category : data.category?.name)
+        (cat) => cat.name === (typeof data.category === 'string' ? data.category : (data.category as { name: string })?.name)
       );
 
       if (!selectedCategory) {
@@ -456,16 +454,22 @@ export function PropertyFormDialog({
 
           <div className="grid grid-cols-2 gap-4">
             <FormInput
-              label="Bedrooms"
+              label="Bedrooms (Optional)"
               type="number"
-              {...register("rooms.bedRooms", { valueAsNumber: true })}
+              {...register("rooms.bedRooms", { 
+                valueAsNumber: true,
+                setValueAs: (v) => v === "" ? null : Number(v)
+              })}
               error={errors.rooms?.bedRooms?.message}
               placeholder="Enter number of bedrooms"
             />
             <FormInput
-              label="Bathrooms"
+              label="Bathrooms (Optional)"
               type="number"
-              {...register("rooms.bathRooms", { valueAsNumber: true })}
+              {...register("rooms.bathRooms", { 
+                valueAsNumber: true,
+                setValueAs: (v) => v === "" ? null : Number(v)
+              })}
               error={errors.rooms?.bathRooms?.message}
               placeholder="Enter number of bathrooms"
             />
@@ -625,36 +629,52 @@ export function PropertyFormDialog({
               <Controller
                 control={control}
                 name="agentId"
-                render={({ field }) => (
-                  <Select 
-                    onValueChange={field.onChange} 
-                    value={field.value}
-                    defaultValue=""
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select agent" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {agents.length === 0 ? (
-                        <div className="px-4 py-2 text-muted-foreground">
-                          No agents found
-                        </div>
-                      ) : (
-                        agents.map((agent) => (
-                          <SelectItem
-                            key={`agent-${agent._id}`}
-                            value={agent._id}
-                          >
+                render={({ field }) => {
+                  // Get the current agent from initialData if it exists
+                  const currentAgent = initialData?.agent;
+                  const selectedAgent = agents.find(agent => agent._id === field.value);
+
+                  return (
+                    <Select 
+                      onValueChange={(value) => {
+                        console.log("Agent selected:", value);
+                        field.onChange(value);
+                      }} 
+                      value={field.value}
+                      defaultValue={currentAgent?.id || ""}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder={currentAgent ? currentAgent.fullName : "Select agent"}>
+                          {selectedAgent && (
                             <div className="flex flex-col">
-                              <span>{agent.fullName}</span>
-                              <span className="text-xs text-muted-foreground">{agent.email}</span>
+                              <span className="font-medium">{selectedAgent.fullName}</span>
+                              <span className="text-xs text-muted-foreground">{selectedAgent.email}</span>
                             </div>
-                          </SelectItem>
-                        ))
-                      )}
-                    </SelectContent>
-                  </Select>
-                )}
+                          )}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {agents.length === 0 ? (
+                          <div className="px-4 py-2 text-muted-foreground">
+                            No agents found
+                          </div>
+                        ) : (
+                          agents.map((agent) => (
+                            <SelectItem
+                              key={`agent-${agent._id}`}
+                              value={agent._id}
+                            >
+                              <div className="flex flex-col">
+                                <span className="font-medium">{agent.fullName}</span>
+                                <span className="text-xs text-muted-foreground">{agent.email}</span>
+                              </div>
+                            </SelectItem>
+                          ))
+                        )}
+                      </SelectContent>
+                    </Select>
+                  );
+                }}
               />
               {errors.agentId && (
                 <span className="text-sm text-red-500">
