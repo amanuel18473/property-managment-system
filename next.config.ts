@@ -11,12 +11,12 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "trustasset-com.onrender.com",
+        hostname: process.env.NEXT_PUBLIC_API_BASE_HOST!,
         pathname: "/images/**",
       },
       {
         protocol: "http",
-        hostname: "trustasset-com.onrender.com",
+        hostname: process.env.NEXT_PUBLIC_API_BASE_HOST!,
         pathname: "/images/**",
       },
       {
@@ -24,10 +24,6 @@ const nextConfig: NextConfig = {
         hostname: "res.cloudinary.com",
         pathname: "/**",
       },
-    ],
-    domains: [
-      process.env.NEXT_PUBLIC_API_BASE_HOST!,
-      "https://res.cloudinary.com",
     ],
   },
   experimental: {

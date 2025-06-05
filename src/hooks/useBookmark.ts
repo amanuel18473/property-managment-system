@@ -1,10 +1,11 @@
 import axiosInstance from "@/lib/axios-instance";
+import { BookmarkResponse } from "@/types/bookmark.type";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const useAllBookmarks = () => {
   return useQuery({
     queryKey: ["bookmarks"],
-    queryFn: async () => {
+    queryFn: async () : Promise<BookmarkResponse> => {
       const response = await axiosInstance("/bookmarks");
       return response.data;
     },
@@ -82,3 +83,43 @@ export const useRemoveFromBookmark = () => {
 
   return res;
 };
+
+// // New hook for bulk operations
+// export const useBulkRemoveBookmarks = () => {
+//   const queryClient = useQueryClient();
+
+//   return useMutation({
+//     mutationFn: async (ids: string[]) => {
+//       const response = await axiosInstance.delete("/bookmarks/bulk", {
+//         data: { ids },
+//       });
+//       return response.data;
+//     },
+//     onMutate: async (ids) => {
+//       await queryClient.cancelQueries({ queryKey: ["bookmarks"] });
+
+//       const previousData = queryClient.getQueryData<BookmarksResponse>([
+//         "bookmarks",
+//       ]);
+
+//       if (previousData) {
+//         queryClient.setQueryData<BookmarksResponse>(["bookmarks"], {
+//           ...previousData,
+//           data: previousData.data.filter(
+//             (bookmark) => !ids.includes(bookmark.id)
+//           ),
+//         });
+//       }
+
+//       return { previousData };
+//     },
+//     onError: (err, ids, context) => {
+//       if (context?.previousData) {
+//         queryClient.setQueryData(["bookmarks"], context.previousData);
+//       }
+//     },
+//     onSettled: () => {
+//       queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
+//     },
+//   });
+// };

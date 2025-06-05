@@ -1,13 +1,24 @@
 import axiosInstance from "@/lib/axios-instance";
+import { UserOrdersSummaryResponse } from "@/types/order.type";
 import { UserOrdersResponse } from "@/types/transaction.type";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-export const useOrdersList = () => {
+export const useAllOrdersList = () => {
   return useQuery({
     queryKey: ["orders"],
     queryFn: async () => {
       const response = await axiosInstance.get("/orders");
-      return response.data.data;
+      return response.data;
+    },
+  });
+};
+
+export const useUserOrdersSummary = () => {
+  return useQuery({
+    queryKey: ["orders"],
+    queryFn: async (): Promise<UserOrdersSummaryResponse> => {
+      const response = await axiosInstance.get("/user-orders-summary");
+      return response.data;
     },
   });
 };
@@ -17,7 +28,7 @@ export const useOrderById = (orderId: string) => {
     queryKey: ["orders", orderId],
     queryFn: async () => {
       const response = await axiosInstance.get(`/order/${orderId}`);
-      return response.data.data;
+      return response.data;
     },
   });
 };

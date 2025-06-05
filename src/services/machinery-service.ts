@@ -69,7 +69,8 @@ export const createMachinery = async ({
 }: {
   data: MachineryFormData;
 }): Promise<MachineryItem> => {
-  console.log("data", data);
+  console.log("machinery data", data);
+
   const formData = changeToFormData(data);
   console.log("formData", formData);
 
@@ -135,11 +136,13 @@ const changeToFormData = (data: MachineryFormData) => {
     });
   }
 
-  if (Array.isArray(data.imageUrls)) {
-    data.imageUrls.forEach((image) => {
-      if (image) formData.append("imageUrls", JSON.stringify(image));
-    });
-  }
+  // if (Array.isArray(data.imageUrls)) {
+  //   data.imageUrls.forEach((image) => {
+  //     if (image) formData.append("imageUrls", JSON.stringify(image));
+  //   });
+  // }
+
+  formData.append("imageUrls", JSON.stringify(data.imageUrls));
 
   // formData.append("imageUrls", JSON.stringify(data.imageUrls ?? []));
 

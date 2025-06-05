@@ -27,8 +27,6 @@ const RouteGuard: FC<RouteGuardProps> = ({ children }) => {
     }))
   );
 
-  console.log("route guard called");
-
   const [hasMounted, setHasMounted] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
 
@@ -57,7 +55,7 @@ const RouteGuard: FC<RouteGuardProps> = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    if (!hasMounted || loading || isLoginLoading) {
+    if (!hasMounted || loading) {
       return;
     }
 
@@ -87,27 +85,15 @@ const RouteGuard: FC<RouteGuardProps> = ({ children }) => {
     return () => {
       setIsRedirecting(false);
     };
-  }, [
-    hasMounted,
-    loading,
-    isAuthenticated,
-    isAdmin,
-    pathname,
-    isLoginLoading,
-    fromPath,
-  ]);
+  }, [hasMounted, loading, isAuthenticated, isAdmin, pathname, fromPath]);
 
-  if (!hasMounted || loading || isRedirecting || isLoginLoading) {
+  if (!hasMounted || loading || isRedirecting) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="flex flex-col items-center gap-2">
           <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
           <p className="text-sm text-gray-500">
-            {loading
-              ? "Loading user data..."
-              : isLoginLoading
-              ? "Logging in..."
-              : "Redirecting..."}
+            {loading ? "Loading..." : "Redirecting..."}
           </p>
         </div>
       </div>

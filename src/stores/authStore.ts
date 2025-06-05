@@ -92,11 +92,12 @@ export const useAuthStore = create<AuthState>((set) => ({
   login: async (email: string, password: string, callback: () => void) => {
     console.log("login called");
     console.log(callback);
-    callback();
+    // callback();
 
     set({
       isLoginLoading: true,
     });
+
     try {
       const response = await axiosInstance.post("/auth/login", {
         email,

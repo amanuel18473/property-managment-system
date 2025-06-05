@@ -31,7 +31,7 @@ export default function MachineryHeader() {
         <div className="flex items-center gap-4">
           {[
             { icon: ShoppingCart, label: "Cart", href: "/cart" },
-            { icon: Bookmark, label: "Saved", href: "/saved" },
+            { icon: Bookmark, label: "Saved", href: "/bookmarks" },
             { icon: User2, label: "Profile", href: "/profile" },
           ].map(({ icon: Icon, label, href }, i) => (
             <Link
