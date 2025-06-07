@@ -1,4 +1,4 @@
-import RouteGuard from "@/components/guards/route-guard";
+import RouteGuard from "@/components/guards/RouteGuard";
 import React from "react";
 
 export default function AuthPageLayout({
@@ -6,9 +6,5 @@ export default function AuthPageLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <RouteGuard requireAuth={false} requireAdmin={false} requirePublic={true}>
-      {children}
-    </RouteGuard>
-  );
+  return <RouteGuard>{children}</RouteGuard>;
 }

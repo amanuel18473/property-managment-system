@@ -18,7 +18,9 @@ export default function ProfilePage({
   notification: React.ReactNode;
   settings: React.ReactNode;
 }) {
-  const [activeTab, setActiveTab] = useState<string>("history");
+  const [activeTab, setActiveTab] = useState<
+    "history" | "notifications" | "settings"
+  >("settings");
   const handleLogout = useAuthStore((state) => state.logout);
 
   return (

@@ -42,18 +42,21 @@ export default function MachineryListingPage() {
 
   if (isError || error) {
     return (
-      <ErrorState
-        message={error?.message || "Failed to load machinery data"}
-        onRetry={refetch}
-      />
+      <div className="w-full px-2 sm:px-4 lg:px-6">
+        <ErrorState
+          message={error?.message || "Failed to load machinery data"}
+          onRetry={refetch}
+        />
+      </div>
     );
   }
 
   if (isLoading || !machineryResponse || !Array.isArray(machineryData)) {
     return (
-      <div className="container mx-auto px-4">
-        <div className="flex flex-wrap gap-4">
-          {Array.from({ length: 4 }).map((_, index) => (
+      <div className="w-full">
+        {/* Loading skeleton grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
+          {Array.from({ length: limit }).map((_, index) => (
             <ItemCardSkeleton key={index} />
           ))}
         </div>
@@ -63,95 +66,159 @@ export default function MachineryListingPage() {
 
   if (machineryData.length === 0) {
     return (
-      <div className="container mx-auto px-4 text-center py-12">
+      <div className="w-full flex flex-col items-center justify-center py-12 sm:py-16 lg:py-20 px-4">
         <EmptyState />
       </div>
     );
   }
 
+  // Calculate visible page numbers for pagination
+  const getVisiblePages = () => {
+    const maxVisible = 5;
+    let start = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+    let end = Math.min(totalPages, start + maxVisible - 1);
+
+    if (end - start + 1 < maxVisible) {
+      start = Math.max(1, end - maxVisible + 1);
+    }
+
+    return Array.from({ length: end - start + 1 }, (_, i) => start + i);
+  };
+
+  const visiblePages = getVisiblePages();
+
   return (
-    <div className="container mx-auto px-4">
-      <div className="flex flex-wrap gap-4">
+    <div className="w-full space-y-6 sm:space-y-8">
+      {/* Results header - Mobile */}
+      <div className="block sm:hidden">
+        <p className="text-sm text-gray-600 px-2">{totalItems} results found</p>
+      </div>
+
+      {/* Machinery Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
         {machineryData.map((item) => (
           <ItemCard key={item.id} item={item} />
         ))}
       </div>
 
-      {machineryResponse?.pagination && (
-        <div className="mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
-          {/* Items per page selector */}
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-600">Items per page:</span>
-            <Select
-              value={limit.toString()}
-              onValueChange={(val) => {
-                setLimit(Number(val));
-                setCurrentPage(1);
-              }}
-            >
-              <SelectTrigger className="w-[100px]">
-                <SelectValue placeholder="Select limit" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="10">10</SelectItem>
-                <SelectItem value="20">20</SelectItem>
-                <SelectItem value="50">50</SelectItem>
-                <SelectItem value="100">100</SelectItem>
-              </SelectContent>
-            </Select>
-            <span className="text-sm text-gray-600">
-              Showing {(currentPage - 1) * limit + 1} to{" "}
-              {Math.min(currentPage * limit, totalItems)} of {totalItems} items
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              disabled={!machineryResponse.pagination.hasPrevPage}
-              onClick={() => setCurrentPage(currentPage - 1)}
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-
-            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-              const pageNum = i + 1;
-              return (
-                <Button
-                  key={pageNum}
-                  variant={currentPage === pageNum ? "default" : "outline"}
-                  size="icon"
-                  onClick={() => setCurrentPage(pageNum)}
-                  className="w-8 h-8"
+      {/* Pagination */}
+      {machineryResponse?.pagination && totalPages > 1 && (
+        <div className="space-y-4 sm:space-y-0">
+          {/* Mobile-first pagination info */}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            {/* Items per page and info */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 w-full sm:w-auto">
+              <div className="flex items-center gap-2 text-sm">
+                <span className="text-gray-600 whitespace-nowrap">Show:</span>
+                <Select
+                  value={limit.toString()}
+                  onValueChange={(val) => {
+                    setLimit(Number(val));
+                    setCurrentPage(1);
+                  }}
                 >
-                  {pageNum}
-                </Button>
-              );
-            })}
+                  <SelectTrigger className="w-20 h-8 text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="10">10</SelectItem>
+                    <SelectItem value="20">20</SelectItem>
+                    <SelectItem value="50">50</SelectItem>
+                    <SelectItem value="100">100</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-            {totalPages > 5 && (
-              <>
-                <span className="px-2">...</span>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => setCurrentPage(totalPages)}
-                  className="w-8 h-8"
-                >
-                  {totalPages}
-                </Button>
-              </>
-            )}
+              {/* Results info */}
+              <div className="text-xs sm:text-sm text-gray-600">
+                <span className="hidden sm:inline">Showing </span>
+                <span className="font-medium">
+                  {(currentPage - 1) * limit + 1}-
+                  {Math.min(currentPage * limit, totalItems)}
+                </span>
+                <span className="hidden sm:inline"> of </span>
+                <span className="sm:hidden">/</span>
+                <span className="font-medium">{totalItems}</span>
+                <span className="hidden sm:inline"> items</span>
+              </div>
+            </div>
 
-            <Button
-              variant="outline"
-              size="icon"
-              disabled={!machineryResponse.pagination.hasNextPage}
-              onClick={() => setCurrentPage(currentPage + 1)}
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
+            {/* Page navigation */}
+            <div className="flex items-center justify-center sm:justify-end gap-1 sm:gap-2 w-full sm:w-auto">
+              {/* Previous button */}
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={!machineryResponse.pagination.hasPrevPage}
+                onClick={() => setCurrentPage(currentPage - 1)}
+                className="h-8 w-8 p-0"
+                aria-label="Previous page"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+
+              {/* Page numbers - responsive display */}
+              <div className="flex items-center gap-1">
+                {/* Show first page if not in visible range */}
+                {visiblePages[0] > 1 && (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentPage(1)}
+                      className="h-8 w-8 p-0 text-xs"
+                    >
+                      1
+                    </Button>
+                    {visiblePages[0] > 2 && (
+                      <span className="px-1 text-gray-400 text-sm">...</span>
+                    )}
+                  </>
+                )}
+
+                {/* Visible page numbers */}
+                {visiblePages.map((pageNum) => (
+                  <Button
+                    key={pageNum}
+                    variant={currentPage === pageNum ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setCurrentPage(pageNum)}
+                    className="h-8 w-8 p-0 text-xs"
+                  >
+                    {pageNum}
+                  </Button>
+                ))}
+
+                {/* Show last page if not in visible range */}
+                {visiblePages[visiblePages.length - 1] < totalPages && (
+                  <>
+                    {visiblePages[visiblePages.length - 1] < totalPages - 1 && (
+                      <span className="px-1 text-gray-400 text-sm">...</span>
+                    )}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentPage(totalPages)}
+                      className="h-8 w-8 p-0 text-xs"
+                    >
+                      {totalPages}
+                    </Button>
+                  </>
+                )}
+              </div>
+
+              {/* Next button */}
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={!machineryResponse.pagination.hasNextPage}
+                onClick={() => setCurrentPage(currentPage + 1)}
+                className="h-8 w-8 p-0"
+                aria-label="Next page"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </div>
       )}

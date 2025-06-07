@@ -1,17 +1,42 @@
 import React from "react";
 import { Input } from "../ui/input";
 import {
+  Bell,
   Bookmark,
   ChevronDown,
   Search,
   ShoppingCart,
   User2,
 } from "lucide-react";
+import LanguageChoice from "../shared/language-choice";
 import Link from "next/link";
 
 export default function MachineryHeader() {
+  const actionItems = [
+    {
+      icon: Bell,
+      label: "Notifications",
+      count: 2,
+      color: "text-amber-600",
+      href: "/profile/notifications",
+    },
+    {
+      icon: Bookmark,
+      label: "Bookmarks",
+      count: 0,
+      color: "text-blue-600",
+      href: "/bookmarks",
+    },
+    {
+      icon: ShoppingCart,
+      label: "Cart",
+      count: 3,
+      color: "text-emerald-600",
+      href: "/profile/cart",
+    },
+  ];
   return (
-    <header className="fixed h-20 top-0 left-0 right-0 z-40 bg-white border-b shadow-sm">
+    <header className="fixed h-20 top-0 left-0 right-0 z-80 bg-white border-b shadow-sm">
       <div className="mx-auto flex items-center justify-between px-6 py-4 gap-4">
         {/* Logo */}
         <h2 className="text-2xl font-bold text-gray-800 tracking-tight w-64">
@@ -29,37 +54,33 @@ export default function MachineryHeader() {
 
         {/* Actions */}
         <div className="flex items-center gap-4">
-          {[
-            { icon: ShoppingCart, label: "Cart", href: "/cart" },
-            { icon: Bookmark, label: "Saved", href: "/bookmarks" },
-            { icon: User2, label: "Profile", href: "/profile" },
-          ].map(({ icon: Icon, label, href }, i) => (
-            <Link
-              key={i}
-              href={href}
-              aria-label={label}
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
-            >
-              <Icon className="h-5 w-5 text-gray-700" />
-            </Link>
-          ))}
+          <div className="hidden lg:flex items-center gap-2">
+            {actionItems.map(({ icon: Icon, label, count, color, href }, i) => (
+              <Link
+                key={i}
+                href={href}
+                className="relative p-3 rounded-xl hover:bg-gray-100 transition-all duration-200 group hover:scale-105"
+                aria-label={label}
+              >
+                <Icon
+                  className={`h-5 w-5 ${color} group-hover:scale-110 transition-transform duration-200`}
+                />
+                {count > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-gradient-to-r from-red-500 to-pink-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
+                    {count}
+                  </span>
+                )}
+              </Link>
+            ))}
 
-          {/* Language Selector */}
-          <div className="relative group">
-            <button className="flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors">
-              <span className="font-medium text-gray-700 text-sm">EN</span>
-              <ChevronDown className="h-4 w-4 text-gray-500 transition-transform group-hover:rotate-180" />
-            </button>
-
-            <div className="absolute right-0 top-full mt-2 w-32 bg-white border rounded-lg shadow-lg opacity-0 group-hover:opacity-100 group-hover:translate-y-0 translate-y-1 pointer-events-none group-hover:pointer-events-auto transition-all">
-              <ul className="py-2">
-                <li className="px-4 py-2.5 hover:bg-gray-50 cursor-pointer text-sm font-medium text-gray-700">
-                  EN
-                </li>
-                <li className="px-4 py-2.5 hover:bg-gray-50 cursor-pointer text-sm font-medium text-gray-700">
-                  አማ
-                </li>
-              </ul>
+            {/* Language/Profile Dropdown */}
+            <div className="relative ml-2">
+              <button className="flex items-center gap-2 p-3 rounded-xl hover:bg-gray-100 transition-all duration-200 group">
+                <div className="h-8 w-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
+                  <User2 className="h-4 w-4 text-white" />
+                </div>
+                <ChevronDown className="h-4 w-4 text-gray-500 group-hover:text-gray-700 transition-colors" />
+              </button>
             </div>
           </div>
         </div>

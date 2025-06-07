@@ -42,7 +42,7 @@ export function ItemActions({
 
   const handleAddToCart = async () => {
     if (isAddedToCartState) {
-      toast.info("Item already in cart");
+      toast.info("Already in cart!");
       return;
     }
 
@@ -62,7 +62,7 @@ export function ItemActions({
       <div className="flex space-x-3">
         {/* Bookmark Button */}
         <TooltipProvider>
-          <Tooltip delayDuration={200}>
+          <Tooltip key={"add-to-bookmark"} delayDuration={200}>
             <TooltipTrigger asChild>
               <Button
                 variant="outline"
@@ -84,7 +84,7 @@ export function ItemActions({
                   className={cn(
                     "h-4 w-4 transition-all",
                     isBookmarkedState
-                      ? "text-blue-600 fill-blue-600"
+                      ? "text-primary-yellow fill-primary-yellow"
                       : "text-gray-600"
                   )}
                 />
@@ -101,13 +101,12 @@ export function ItemActions({
 
         {/* Add to Cart Button */}
         <TooltipProvider>
-          <Tooltip delayDuration={200}>
+          <Tooltip key={"add-to-cart"} delayDuration={200}>
             <TooltipTrigger asChild>
               <Button
                 variant="outline"
                 size="icon"
-                onClick={handleAddToCart}
-                disabled={isAddedToCartState}
+                onClick={() => handleAddToCart()}
                 aria-label={
                   isAddedToCartState ? "Added to cart" : "Add to cart"
                 }
@@ -122,7 +121,7 @@ export function ItemActions({
                   className={cn(
                     "h-4 w-4 transition-colors duration-300",
                     isAddedToCartState
-                      ? "text-red-800 "
+                      ? "text-primary-yellow fill-primary-yellow"
                       : "text-slate-600 group-hover:text-indigo-500"
                   )}
                 />
@@ -132,7 +131,7 @@ export function ItemActions({
               className="bg-gray-900 text-white px-3 py-1.5 rounded-md text-sm font-medium shadow-lg"
               sideOffset={5}
             >
-              {isAddedToCartState ? "Item added to cart!" : "Add to cart"}
+              {isAddedToCartState ? "Already in cart!" : "Add to cart"}
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>

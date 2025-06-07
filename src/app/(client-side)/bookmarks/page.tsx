@@ -1,32 +1,24 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { use, useEffect, useState } from "react";
 import { useAllBookmarks } from "@/hooks/useBookmark";
-import ItemCardSkeleton from "@/components/loading-skeleton/item-card-skeleto";
 import { useQuery } from "@tanstack/react-query";
 import axiosInstance from "@/lib/axios-instance";
 import PropertyCard from "@/components/PropertyCard";
 import {
   Bookmark as BookmarkIcon,
-  Heart,
   Package,
   Building,
-  Search,
-  Grid,
-  List,
-  Star,
-  ArrowRight,
+  Calendar,
   Sparkles,
 } from "lucide-react";
-import { Bookmark } from "@/types/bookmark.type";
 import ItemCard from "@/components/shared/machinery/machinery-item-card";
+import { Bookmark } from "@/types/bookmark.type";
+
+type TabType = "all" | "machinery" | "property";
 
 export default function BookmarksPage() {
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedFilter, setSelectedFilter] = useState<
-    "all" | "machinery" | "property"
-  >("all");
+  const [activeTab, setActiveTab] = useState<TabType>("all");
 
   const {
     data: bookmarkResponse,
@@ -39,7 +31,6 @@ export default function BookmarksPage() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          {/* Enhanced Loading Header */}
           <div className="flex items-center gap-4 mb-12">
             <div className="relative">
               <div className="w-12 h-12 bg-gradient-to-r from-blue-200 to-purple-200 rounded-2xl animate-pulse"></div>
@@ -51,7 +42,6 @@ export default function BookmarksPage() {
             </div>
           </div>
 
-          {/* Enhanced Loading Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
             {[...Array(8)].map((_, i) => (
               <div key={i} className="group">
@@ -94,38 +84,53 @@ export default function BookmarksPage() {
 
   if (!bookmarkResponse?.data) return <></>;
 
-  // Filter and search logic
+  // Filter bookmarks based on active tab
   const filteredBookmarks = bookmarkResponse.data.filter((bookmark) => {
-    const matchesFilter =
-      selectedFilter === "all" ||
-      (selectedFilter === "machinery" && bookmark.itemType === "Machinery") ||
-      (selectedFilter === "property" && bookmark.itemType === "Property");
-
-    const matchesSearch =
-      !searchTerm ||
-      bookmark.item?.name?.toLowerCase().includes(searchTerm.toLowerCase());
-
-    return matchesFilter && matchesSearch;
+    return (
+      activeTab === "all" ||
+      (activeTab === "machinery" && bookmark.itemType === "Machinery") ||
+      (activeTab === "property" && bookmark.itemType === "Property")
+    );
   });
 
-  // Separate bookmarks by type
-  const machineryBookmarks = filteredBookmarks.filter(
-    (bookmark) => bookmark.itemType === "Machinery"
-  );
-
-  const propertyBookmarks = filteredBookmarks.filter(
-    (bookmark) => bookmark.itemType === "Property"
-  );
-
   const totalBookmarks = bookmarkResponse.data.length;
-  const filteredTotal = filteredBookmarks.length;
+  const machineryCount = bookmarkResponse.data.filter(
+    (b) => b.itemType === "Machinery"
+  ).length;
+  const propertyCount = bookmarkResponse.data.filter(
+    (b) => b.itemType === "Property"
+  ).length;
+
+  const tabs = [
+    {
+      id: "all" as TabType,
+      label: "All Items",
+      count: totalBookmarks,
+      icon: BookmarkIcon,
+      color: "blue",
+    },
+    {
+      id: "machinery" as TabType,
+      label: "Machinery",
+      count: machineryCount,
+      icon: Package,
+      color: "green",
+    },
+    {
+      id: "property" as TabType,
+      label: "Properties",
+      count: propertyCount,
+      icon: Building,
+      color: "orange",
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Enhanced Header */}
-        <div className="mb-12">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        {/* Header with tabs in top right */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-4">
               <div className="relative">
                 <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-3 rounded-2xl shadow-lg">
@@ -145,187 +150,79 @@ export default function BookmarksPage() {
               </div>
             </div>
 
-            {/* Search and Filter Controls */}
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search bookmarks..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-3 bg-white/80 backdrop-blur-sm border border-white/20 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 shadow-lg"
-                />
-              </div>
+            {/* Tab Navigation - Top Right */}
+            <div className="flex gap-2">
+              {tabs.map((tab) => {
+                const isActive = activeTab === tab.id;
 
-              <div className="flex gap-2">
-                <select
-                  value={selectedFilter}
-                  onChange={(e) =>
-                    setSelectedFilter(
-                      e.target.value as "all" | "machinery" | "property"
-                    )
-                  }
-                  className="px-4 py-3 bg-white/80 backdrop-blur-sm border border-white/20 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-300 shadow-lg"
-                >
-                  <option value="all">All Items</option>
-                  <option value="machinery">Machinery</option>
-                  <option value="property">Properties</option>
-                </select>
-
-                <div className="flex bg-white/80 backdrop-blur-sm rounded-2xl p-1 shadow-lg">
+                return (
                   <button
-                    onClick={() => setViewMode("grid")}
-                    className={`p-2 rounded-xl transition-all duration-300 ${
-                      viewMode === "grid"
-                        ? "bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-lg"
-                        : "text-gray-600 hover:text-blue-600"
-                    }`}
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`
+                      flex items-center gap-3 px-6 py-3 rounded-2xl font-semibold transition-all duration-300 
+                      transform hover:scale-105 backdrop-blur-sm border border-white/20
+                      ${
+                        isActive
+                          ? "bg-primary-yellow text-white shadow-lg shadow-primary-yellow/25"
+                          : "bg-white/80 text-gray-700 hover:bg-primary-yellow hover:text-white"
+                      }
+                    `}
                   >
-                    <Grid className="h-5 w-5" />
+                    <tab.icon
+                      className={`h-5 w-5 ${
+                        isActive ? "text-white" : " text-gray-600"
+                      }`}
+                    />
+                    <span>{tab.label}</span>
+                    <span
+                      className={`
+                        px-2.5 py-1 rounded-full text-sm font-bold min-w-6 text-center
+                        ${
+                          isActive
+                            ? "bg-white/20 text-white"
+                            : "bg-gray-100 text-gray-600"
+                        }
+                      `}
+                    >
+                      {tab.count}
+                    </span>
                   </button>
-                  <button
-                    onClick={() => setViewMode("list")}
-                    className={`p-2 rounded-xl transition-all duration-300 ${
-                      viewMode === "list"
-                        ? "bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-lg"
-                        : "text-gray-600 hover:text-blue-600"
-                    }`}
-                  >
-                    <List className="h-5 w-5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Enhanced Stats Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-8">
-            <div className="bg-white/80 backdrop-blur-sm rounded-3xl border border-white/20 p-6 shadow-xl shadow-blue-100/50 group hover:shadow-2xl hover:shadow-blue-200/50 transition-all duration-500 hover:-translate-y-1">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600 mb-1">
-                    Total Saved
-                  </p>
-                  <p className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                    {totalBookmarks}
-                  </p>
-                </div>
-                <div className="bg-gradient-to-r from-blue-100 to-purple-100 p-3 rounded-2xl group-hover:scale-110 transition-transform duration-300">
-                  <Heart className="h-6 w-6 text-blue-600" />
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white/80 backdrop-blur-sm rounded-3xl border border-white/20 p-6 shadow-xl shadow-green-100/50 group hover:shadow-2xl hover:shadow-green-200/50 transition-all duration-500 hover:-translate-y-1">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600 mb-1">
-                    Machinery
-                  </p>
-                  <p className="text-3xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
-                    {
-                      bookmarkResponse.data.filter(
-                        (b) => b.itemType === "Machinery"
-                      ).length
-                    }
-                  </p>
-                </div>
-                <div className="bg-gradient-to-r from-green-100 to-emerald-100 p-3 rounded-2xl group-hover:scale-110 transition-transform duration-300">
-                  <Package className="h-6 w-6 text-green-600" />
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white/80 backdrop-blur-sm rounded-3xl border border-white/20 p-6 shadow-xl shadow-orange-100/50 group hover:shadow-2xl hover:shadow-orange-200/50 transition-all duration-500 hover:-translate-y-1">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600 mb-1">
-                    Properties
-                  </p>
-                  <p className="text-3xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-                    {
-                      bookmarkResponse.data.filter(
-                        (b) => b.itemType === "Property"
-                      ).length
-                    }
-                  </p>
-                </div>
-                <div className="bg-gradient-to-r from-orange-100 to-red-100 p-3 rounded-2xl group-hover:scale-110 transition-transform duration-300">
-                  <Building className="h-6 w-6 text-orange-600" />
-                </div>
-              </div>
+                );
+              })}
             </div>
           </div>
         </div>
 
-        {/* Results Info */}
-        {(searchTerm || selectedFilter !== "all") && (
-          <div className="mb-6 p-4 bg-white/60 backdrop-blur-sm rounded-2xl border border-white/20">
-            <p className="text-gray-700">
-              Showing{" "}
-              <span className="font-semibold text-blue-600">
-                {filteredTotal}
-              </span>{" "}
-              of <span className="font-semibold">{totalBookmarks}</span>{" "}
-              bookmarks
-              {searchTerm && (
-                <span>
-                  {" "}
-                  matching "
-                  <span className="font-semibold text-purple-600">
-                    {searchTerm}
-                  </span>
-                  "
-                </span>
-              )}
-            </p>
-          </div>
-        )}
-
-        {filteredTotal === 0 ? (
-          searchTerm || selectedFilter !== "all" ? (
-            <NoResultsState />
-          ) : (
-            <EmptyBookmarksState />
-          )
+        {/* Content */}
+        {filteredBookmarks.length === 0 ? (
+          <EmptyBookmarksState />
         ) : (
-          <div className="space-y-16">
-            {/* Machinery Bookmarks Section */}
-            {machineryBookmarks.length > 0 && (
-              <EnhancedBookmarkSection
-                title="Machinery"
-                icon={Package}
-                count={machineryBookmarks.length}
-                bookmarks={machineryBookmarks}
-                viewMode={viewMode}
-                color="green"
-                renderItem={(bookmark) => (
-                  <BookmarkedMachinery
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            {filteredBookmarks.map((bookmark, index) => {
+              if (!bookmark.item) {
+                return (
+                  <UnavailableBookmarkCard
                     key={bookmark._id}
-                    id={bookmark.item?.id}
+                    bookmark={bookmark}
                   />
-                )}
-              />
-            )}
+                );
+              }
 
-            {/* Property Bookmarks Section */}
-            {propertyBookmarks.length > 0 && (
-              <EnhancedBookmarkSection
-                title="Properties"
-                icon={Building}
-                count={propertyBookmarks.length}
-                bookmarks={propertyBookmarks}
-                viewMode={viewMode}
-                color="orange"
-                renderItem={(bookmark) => (
-                  <BookmarkedProperty
-                    key={bookmark._id}
-                    id={bookmark.item?.id}
-                  />
-                )}
-              />
-            )}
+              return (
+                <div
+                  key={bookmark._id}
+                  className="animate-fade-in-up group"
+                  style={{ animationDelay: `${index * 100}ms` }}
+                >
+                  {bookmark.itemType === "Machinery" ? (
+                    <BookmarkedMachinery id={bookmark.item?.id} />
+                  ) : (
+                    <BookmarkedProperty id={bookmark.item?.id} />
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
@@ -333,105 +230,24 @@ export default function BookmarksPage() {
   );
 }
 
-interface EnhancedBookmarkSectionProps {
-  title: string;
-  icon: React.ComponentType<{ className?: string }>;
-  count: number;
-  bookmarks: Bookmark[];
-  viewMode: "grid" | "list";
-  color: "green" | "orange";
-  renderItem: (bookmark: Bookmark) => React.ReactNode;
-}
-
-function EnhancedBookmarkSection({
-  title,
-  icon: Icon,
-  count,
-  bookmarks,
-  viewMode,
-  color,
-  renderItem,
-}: EnhancedBookmarkSectionProps) {
-  const colorClasses = {
-    green: {
-      bg: "from-green-500 to-emerald-500",
-      text: "text-green-600",
-      badge: "bg-green-100 text-green-800",
-      iconBg: "bg-gradient-to-r from-green-100 to-emerald-100",
-    },
-    orange: {
-      bg: "from-orange-500 to-red-500",
-      text: "text-orange-600",
-      badge: "bg-orange-100 text-orange-800",
-      iconBg: "bg-gradient-to-r from-orange-100 to-red-100",
-    },
-  };
-
+function UnavailableBookmarkCard({ bookmark }: { bookmark: Bookmark }) {
+  console.log("bookmark", bookmark);
   return (
-    <section className="space-y-8">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <div
-            className={`${colorClasses[color].iconBg} p-3 rounded-2xl shadow-lg`}
-          >
-            <Icon className={`h-6 w-6 ${colorClasses[color].text}`} />
-          </div>
-          <div>
-            <h2 className="text-3xl font-bold text-gray-900">{title}</h2>
-            <p className="text-gray-600 mt-1">{count} items saved</p>
-          </div>
-        </div>
-        <div
-          className={`${colorClasses[color].badge} px-4 py-2 rounded-2xl font-semibold shadow-lg`}
-        >
-          {count}
-        </div>
+    <div className="bg-white/80 backdrop-blur-sm rounded-3xl border border-red-100 p-8 text-center shadow-xl shadow-red-100/50 group hover:shadow-2xl hover:shadow-red-200/50 transition-all duration-500">
+      <div className="w-16 h-16 bg-gradient-to-r from-red-100 to-rose-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <span className="text-2xl">⚠️</span>
       </div>
-
-      <div
-        className={`
-        ${
-          viewMode === "grid"
-            ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
-            : "space-y-4"
-        }
-      `}
-      >
-        {bookmarks.map((bookmark, index) => {
-          if (!bookmark.item) {
-            return (
-              <div
-                key={bookmark._id}
-                className="bg-white/80 backdrop-blur-sm rounded-3xl border border-red-100 p-8 text-center shadow-xl shadow-red-100/50 group hover:shadow-2xl hover:shadow-red-200/50 transition-all duration-500"
-                style={{ animationDelay: `${index * 100}ms` }}
-              >
-                <div className="w-16 h-16 bg-gradient-to-r from-red-100 to-rose-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl">⚠️</span>
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  Item Unavailable
-                </h3>
-                <p className="text-gray-600 text-sm">
-                  This item is no longer available
-                </p>
-                <button className="mt-4 text-red-600 hover:text-red-700 font-medium text-sm transition-colors duration-300">
-                  Remove from bookmarks
-                </button>
-              </div>
-            );
-          }
-          return (
-            <div
-              key={bookmark._id}
-              className="animate-fade-in-up group"
-              style={{ animationDelay: `${index * 100}ms` }}
-            >
-              {renderItem(bookmark)}
-            </div>
-          );
-        })}
-      </div>
-    </section>
+      <h3 className="text-lg font-semibold text-gray-900 mb-2">
+        Item Unavailable
+      </h3>
+      <p className="text-gray-600 text-sm mb-4">
+        This {bookmark.item?.name.toLowerCase()} is no longer available
+      </p>
+      <button className="text-red-600 hover:text-red-700 font-medium text-sm transition-colors duration-300 flex items-center gap-2 mx-auto">
+        <Calendar className="h-4 w-4" />
+        Saved {new Date(bookmark.createdAt).toLocaleDateString()}
+      </button>
+    </div>
   );
 }
 
@@ -443,9 +259,6 @@ function EmptyBookmarksState() {
         <div className="absolute inset-4 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
           <BookmarkIcon className="h-12 w-12 text-white" />
         </div>
-        <div className="absolute -top-2 -right-2 bg-gradient-to-r from-pink-400 to-rose-400 w-8 h-8 rounded-full flex items-center justify-center animate-bounce">
-          <Star className="h-4 w-4 text-white" />
-        </div>
       </div>
 
       <h3 className="text-3xl font-bold text-gray-900 mb-4">
@@ -455,39 +268,6 @@ function EmptyBookmarksState() {
         Start exploring and save your favorite machinery and properties to see
         them here.
       </p>
-
-      <div className="flex flex-col sm:flex-row gap-4 justify-center">
-        <button className="group bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-2xl hover:from-blue-700 hover:to-purple-700 transition-all duration-300 transform hover:scale-105 shadow-xl flex items-center gap-3">
-          <Package className="h-5 w-5 group-hover:rotate-12 transition-transform duration-300" />
-          Browse Machinery
-          <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform duration-300" />
-        </button>
-        <button className="group bg-white/80 backdrop-blur-sm text-gray-800 px-8 py-4 rounded-2xl hover:bg-white border border-white/20 transition-all duration-300 transform hover:scale-105 shadow-xl flex items-center gap-3">
-          <Building className="h-5 w-5 group-hover:rotate-12 transition-transform duration-300" />
-          Browse Properties
-          <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform duration-300" />
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function NoResultsState() {
-  return (
-    <div className="text-center py-16">
-      <div className="w-24 h-24 bg-gradient-to-r from-gray-100 to-gray-200 rounded-3xl flex items-center justify-center mx-auto mb-6">
-        <Search className="h-12 w-12 text-gray-400" />
-      </div>
-      <h3 className="text-2xl font-semibold text-gray-900 mb-4">
-        No results found
-      </h3>
-      <p className="text-gray-600 mb-8 max-w-md mx-auto">
-        Try adjusting your search terms or filters to find what you're looking
-        for.
-      </p>
-      <button className="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-6 py-3 rounded-2xl hover:from-blue-600 hover:to-purple-600 transition-all duration-300 transform hover:scale-105 shadow-lg">
-        Clear Filters
-      </button>
     </div>
   );
 }
@@ -519,24 +299,15 @@ export function BookmarkedProperty({ id }: { id: string | undefined }) {
     );
   }
 
-  if (isError) {
+  if (isError || !propertyResponse?.data) {
     return (
       <div className="bg-white/80 backdrop-blur-sm rounded-3xl border border-red-100 p-8 text-center shadow-xl shadow-red-100/50">
         <div className="w-16 h-16 bg-gradient-to-r from-red-100 to-rose-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
           <span className="text-2xl">⚠️</span>
         </div>
-        <p className="text-red-600 font-medium">Failed to load property</p>
-      </div>
-    );
-  }
-
-  if (!propertyResponse?.data) {
-    return (
-      <div className="bg-white/80 backdrop-blur-sm rounded-3xl border border-gray-100 p-8 text-center shadow-xl shadow-gray-100/50">
-        <div className="w-16 h-16 bg-gradient-to-r from-gray-100 to-gray-200 rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <span className="text-2xl">📭</span>
-        </div>
-        <p className="text-gray-600 font-medium">Property not found</p>
+        <p className="text-red-600 font-medium">
+          {isError ? "Failed to load property" : "Property not found"}
+        </p>
       </div>
     );
   }
@@ -563,6 +334,12 @@ export function BookmarkedMachinery({ id }: { id: string | undefined }) {
     enabled: !!id,
   });
 
+  useEffect(() => {
+    if (machineryResponse) {
+      console.log("machinery response", machineryResponse);
+    }
+  }, [machineryResponse]);
+
   if (isLoading) {
     return (
       <div className="bg-white/80 backdrop-blur-sm rounded-3xl border border-white/20 shadow-xl shadow-green-100/50 p-6 animate-pulse">
@@ -575,24 +352,15 @@ export function BookmarkedMachinery({ id }: { id: string | undefined }) {
     );
   }
 
-  if (isError) {
+  if (isError || !machineryResponse?.data) {
     return (
       <div className="bg-white/80 backdrop-blur-sm rounded-3xl border border-red-100 p-8 text-center shadow-xl shadow-red-100/50">
         <div className="w-16 h-16 bg-gradient-to-r from-red-100 to-rose-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
           <span className="text-2xl">⚠️</span>
         </div>
-        <p className="text-red-600 font-medium">Failed to load machinery</p>
-      </div>
-    );
-  }
-
-  if (!machineryResponse?.data) {
-    return (
-      <div className="bg-white/80 backdrop-blur-sm rounded-3xl border border-gray-100 p-8 text-center shadow-xl shadow-gray-100/50">
-        <div className="w-16 h-16 bg-gradient-to-r from-gray-100 to-gray-200 rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <span className="text-2xl">📭</span>
-        </div>
-        <p className="text-gray-600 font-medium">Machinery not found</p>
+        <p className="text-red-600 font-medium">
+          {isError ? "Failed to load machinery" : "Machinery not found"}
+        </p>
       </div>
     );
   }

@@ -23,13 +23,17 @@ export const useUserOrdersSummary = () => {
   });
 };
 
-export const useOrderById = (orderId: string) => {
+export const useOrderById = (orderId: string, enabled = true) => {
   return useQuery({
     queryKey: ["orders", orderId],
     queryFn: async () => {
-      const response = await axiosInstance.get(`/order/${orderId}`);
+      const response = await axiosInstance.get(
+        "/order-items-detail/" + orderId
+      );
+
       return response.data;
     },
+    enabled: enabled,
   });
 };
 

@@ -40,6 +40,7 @@ import { differenceInHours } from "date-fns";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { formatCurrency } from "@/lib/utils";
 import { UserOrdersResponse } from "@/types/transaction.type";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface CheckoutModalProps {
   open: boolean;
@@ -59,6 +60,8 @@ export default function CheckoutModal({
   const dialogContentRef = useRef<HTMLDivElement>(null);
   const [orderResponseData, setOrderResponseData] =
     useState<UserOrdersResponse>();
+
+  const queryClient = useQueryClient();
 
   const { copy: copyAccountNumber, copied: copiedAccountNumber } =
     useCopyToClipboard();
@@ -93,6 +96,7 @@ export default function CheckoutModal({
         transactionId,
       });
       setOrderResponseData(response);
+      queryClient.invalidateQueries({ queryKey: ["cart"] });
     } catch {
       toast.error("Failed to create order");
     }

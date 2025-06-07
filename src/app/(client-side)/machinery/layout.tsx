@@ -1,5 +1,4 @@
 import MachineryHeader from "@/components/layout/machinery-header";
-
 import React from "react";
 
 export default function MachineryLayout({
@@ -12,9 +11,11 @@ export default function MachineryLayout({
   return (
     <div className="flex flex-col min-h-screen">
       <MachineryHeader />
-      <div className="flex pt-20 flex-1">
+      <div className="flex pt-16 sm:pt-20 flex-1">
         {sidebar}
-        <main className="flex-1 px-4 py-8">{children}</main>
+        <main className="flex-1 px-2 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8 w-full min-w-0">
+          {children}
+        </main>
       </div>
     </div>
   );

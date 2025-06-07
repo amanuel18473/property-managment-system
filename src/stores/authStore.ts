@@ -4,7 +4,8 @@ import { create } from "zustand";
 import { User } from "@/types/user.type";
 import axiosInstance from "@/lib/axios-instance";
 import { toast } from "sonner";
-import axios, { AxiosError, isAxiosError } from "axios";
+import { handleApiError } from "@/lib/handleApiError";
+
 type AuthState = {
   user: User | null;
   accessToken: string;
@@ -26,6 +27,9 @@ type AuthState = {
     password: string,
     callback: () => void
   ) => Promise<void>;
+  updateProfile: (data: any) => Promise<void>;
+  updatePassword: (data: any) => Promise<void>;
+  updateProfileAvatar: (image: File) => Promise<void>;
   logout: (callback?: () => void) => Promise<void>;
 };
 
@@ -63,21 +67,8 @@ export const useAuthStore = create<AuthState>((set) => ({
         return;
       }
     } catch (err: unknown) {
+      // handleApiError(err);
       console.log("fetching user data failed.", err);
-      if (isAxiosError(err)) {
-        const error = err as AxiosError;
-        const status = error?.response?.status;
-        if (
-          status === 400 ||
-          status === 401 ||
-          status === 403 ||
-          status === 404
-        ) {
-          console.warn("User not authenticated or not found");
-        } else {
-          console.error("Critical error fetching user data:", error);
-        }
-      }
       set({
         user: null,
         isAuthenticated: false,
@@ -128,39 +119,85 @@ export const useAuthStore = create<AuthState>((set) => ({
         });
       }
     } catch (error: unknown) {
-      if (axios.isAxiosError(error)) {
-        const { response } = error;
-        const status = response?.status || 500;
-        const errorMsg =
-          response?.data?.message ||
-          response?.statusText ||
-          error.message ||
-          "Login failed.";
-
-        let title = "Login Failed";
-        let description = `(${status || 500}) ${errorMsg}`;
-
-        if (status === 400) {
-          title = "Invalid Request";
-        } else if (status === 401) {
-          title = "Unauthorized";
-          description = "Invalid email or password.";
-        } else if (status >= 500) {
-          title = "Server Error";
-          description =
-            "Something went wrong on the server. Please try again later.";
-        }
-
-        toast.error(title, { description: errorMsg || description });
-      } else {
-        toast.error("Login Failed", {
-          description: "An unexpected error occurred. Please try again.",
-        });
-      }
+      handleApiError(error);
     } finally {
       set({
         isLoginLoading: false,
       });
+    }
+  },
+  updateProfile: async (data: any) => {
+    try {
+      const response = await axiosInstance.put("auth/update-profile", data, {
+        withCredentials: true,
+      });
+      console.log("profile updated", response);
+      const { success, message } = response.data;
+      if (success) {
+        toast.success("Success", {
+          description: message || "Profile updated successfully",
+        });
+        set({
+          user: response.data.user,
+        });
+      } else {
+        toast.error("Update Failed", {
+          description: message || "Failed to update profile",
+        });
+      }
+    } catch (error: unknown) {
+      console.log("error", error);
+      handleApiError(error);
+    }
+  },
+  updatePassword: async (data: any) => {
+    try {
+      const response = await axiosInstance.put("/auth/update-password", data, {
+        withCredentials: true,
+      });
+      const { success, message } = response.data;
+      if (success) {
+        toast.success("Success", {
+          description: message || "Password updated successfully",
+        });
+        set({
+          user: response.data.user,
+        });
+      } else {
+        toast.error("Update Failed", {
+          description: message || "Failed to update password",
+        });
+      }
+    } catch (error: unknown) {
+      handleApiError(error);
+    }
+  },
+  updateProfileAvatar: async (image: File) => {
+    try {
+      const formData = new FormData();
+      formData.append("image", JSON.stringify(image));
+      const response = await axiosInstance.put("/auth/uplode-image", formData, {
+        withCredentials: true,
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      const { success, message } = response.data;
+      if (success) {
+        toast.success("Success", {
+          description: message || "Profile updated successfully",
+        });
+        set({
+          user: response.data.user,
+        });
+      } else {
+        toast.error("Update Failed", {
+          description: message || "Failed to update profile",
+        });
+      }
+    } catch (error: unknown) {
+      handleApiError(error);
     }
   },
 
@@ -194,26 +231,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         });
       }
     } catch (error: unknown) {
-      if (axios.isAxiosError(error)) {
-        const errorMessage =
-          error.response?.data?.message ||
-          error.response?.statusText ||
-          error.message ||
-          "Logout failed";
-
-        const statusCode = error.response?.status;
-        const statusText = error.response?.statusText;
-
-        toast.error("Logout Failed", {
-          description: `${statusCode ? `(${statusCode}) ` : ""}${errorMessage}${
-            statusText ? ` - ${statusText}` : ""
-          }`,
-        });
-      } else {
-        toast.error("Logout Failed", {
-          description: "An unknown error occurred during logout.",
-        });
-      }
+      handleApiError(error);
     }
   },
 }));

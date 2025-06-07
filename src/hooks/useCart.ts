@@ -139,6 +139,7 @@ export const useRemoveCartItem = () => {
 
       queryClient.setQueryData<CartResponse>(["cart"], (old) => {
         if (!old?.data) return old;
+        
         const filtered = old.data.items.filter((item) => item.id !== itemId);
         return {
           ...old,
