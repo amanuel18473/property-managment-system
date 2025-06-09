@@ -1,42 +1,43 @@
 export interface PropertyResponse {
+  success: boolean;
   message: string;
-  status: "success" | "error" | string;
-  result: number;
-  code: number;
-  pagination: Pagination;
   data: Property[];
+  pagination: Pagination;
 }
 
 export interface Pagination {
-  total: number;
   page: number;
   limit: number;
+  total: number;
   totalPages: number;
   hasNextPage: boolean;
   hasPrevPage: boolean;
 }
 
 export interface Property {
+  _id: string;
   id: string;
   name: string;
-  type: string;
-  status: "Sell" | "Rent" | "Rented" | "Sold" | string;
-  furnishType: "Furnished" | "Semi-furnished" | "Unfurnished" | string;
+  propertyStatus: "Rent" | "Sell" | "Rented" | "Sold";
+  furnishType: "Furnished" | "Semi-furnished" | "Unfurnished";
   price: number;
-  squareArea: string;
   floor: number;
-  category: 
-  | { id: string; name: string }
-  | string 
-  | null;
-  location: string;
-  agentId: string;
-  agent?: {
+  rooms: {
+    bedRooms: number | null;
+    bathRooms: number | null;
+  };
+  squareArea: string;
+  category: {
+    _id: string;
+    name: string;
     id: string;
+  };
+  agent: {
+    _id: string;
     fullName: string;
     email: string;
-    phone?: string;
   };
+  agentId?: string;
   description: string;
   features: string[];
   imageUrls: Array<{
@@ -45,19 +46,23 @@ export interface Property {
     _id: string;
     id: string;
   }>;
-  createdAt: string;
-  updatedAt: string;
-  rooms?: {
-    bedRooms: number;
-    bathRooms: number;
-  };
-  address?: {
+  address: {
     street: string;
     city: string;
     country: string;
   };
   mapUrl?: string;
   videoUrl?: string;
-  isBookmarked?: boolean;
-  isBooked?: string;
+  createdAt: string;
+  updatedAt: string;
+  bookingStatus: {
+    status: string;
+    startDate: string;
+    endDate: string;
+    bookerStatus: {
+      startDate: string;
+      endDate: string;
+    };
+  };
+  isBookmarked: boolean;
 }

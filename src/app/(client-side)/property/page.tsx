@@ -84,20 +84,15 @@ export default function PropertyPage() {
     limit,
     search,
     category: selectedCategory || null,
-    status: selectedCategory
-      ? selectedAction === "Sell"
-        ? "Sell"
-        : "Rent"
-      : null,
-    status: selectedAction || null,
+    propertyStatus: selectedAction || null,
     city: selectedCity || null,
   });
 
-  const totalResults = propertiesResponse?.result || 0;
+  const totalResults = propertiesResponse?.pagination?.total || 0;
   const properties = propertiesResponse?.data || [];
-  const totalPages = Math.ceil(totalResults / limit);
-  const hasPrevPage = currentPage > 1;
-  const hasNextPage = currentPage < totalPages;
+  const totalPages = propertiesResponse?.pagination?.totalPages || 1;
+  const hasPrevPage = propertiesResponse?.pagination?.hasPrevPage || false;
+  const hasNextPage = propertiesResponse?.pagination?.hasNextPage || false;
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);

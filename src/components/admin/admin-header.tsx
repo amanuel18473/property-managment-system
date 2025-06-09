@@ -1,7 +1,6 @@
 "use client";
-import { Bell, Moon, Sun, User, Settings, LogOut } from "lucide-react";
+import { Moon, Sun, User, Settings, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -19,6 +18,7 @@ import {
 } from "@radix-ui/react-tooltip";
 import { useAuthStore } from "@/stores/authStore";
 import { useRouter } from "next/navigation";
+import { NotificationsDropdown } from "./notifications-dropdown";
 
 interface HeaderProps {
   theme: string;
@@ -57,16 +57,7 @@ export function Header({ theme, toggleTheme }: HeaderProps) {
           </Tooltip>
         </TooltipProvider>
 
-        <Button
-          variant="outline"
-          size="icon"
-          className="shrink-0 rounded-full relative"
-        >
-          <Bell className="h-5 w-5" />
-          <Badge className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center">
-            3
-          </Badge>
-        </Button>
+        <NotificationsDropdown />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

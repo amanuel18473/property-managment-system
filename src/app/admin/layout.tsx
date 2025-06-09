@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useTheme } from "@/hooks/useToggleTheme";
-import { Header } from "@/components/admin/header";
+import { Header } from "@/components/admin/admin-header";
 import { MobileSidebar } from "@/components/admin/mobile-sidebar";
 import { Sidebar } from "@/components/admin/Sidebar";
 import { ScrollArea } from "@radix-ui/react-scroll-area";

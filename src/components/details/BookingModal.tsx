@@ -24,8 +24,8 @@ export const BookingModal = ({ isOpen, onClose, property }: BookingModalProps) =
     const bookingData = {
       property: property.id,
       categoryType: "house", // You might want to make this dynamic based on property type
-      propertyStatus: property.status as "Rent" | "Sell",
-      ...(property.status === "Rent" && {
+      propertyStatus: property.propertyStatus as "Rent" | "Sell",
+      ...((property.propertyStatus === "Rent" || property.propertyStatus === "Rented") && {
         startDate: startDate ? format(startDate, "yyyy-MM-dd") : undefined,
         endDate: endDate ? format(endDate, "yyyy-MM-dd") : undefined,
       }),
@@ -38,6 +38,15 @@ export const BookingModal = ({ isOpen, onClose, property }: BookingModalProps) =
     });
   };
 
+  // Get the minimum date for booking
+  const getMinDate = () => {
+    if (property.bookingStatus?.bookerStatus?.endDate) {
+      const currentBookingEnd = new Date(property.bookingStatus.bookerStatus.endDate);
+      return currentBookingEnd > new Date() ? currentBookingEnd : new Date();
+    }
+    return new Date();
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[425px]">
@@ -45,7 +54,7 @@ export const BookingModal = ({ isOpen, onClose, property }: BookingModalProps) =
           <DialogTitle>Book Property</DialogTitle>
         </DialogHeader>
         <div className="grid gap-4 py-4">
-          {property.status === "Rent" ? (
+          {(property.propertyStatus === "Rent" || property.propertyStatus === "Rented") ? (
             <>
               <div className="space-y-2">
                 <h4 className="font-medium">Start Date</h4>
@@ -55,7 +64,7 @@ export const BookingModal = ({ isOpen, onClose, property }: BookingModalProps) =
                   selectsStart
                   startDate={startDate}
                   endDate={endDate}
-                  minDate={new Date()}
+                  minDate={getMinDate()}
                   className="w-full p-2 border rounded-md"
                   dateFormat="yyyy-MM-dd"
                   placeholderText="Select start date"
@@ -69,12 +78,17 @@ export const BookingModal = ({ isOpen, onClose, property }: BookingModalProps) =
                   selectsEnd
                   startDate={startDate}
                   endDate={endDate}
-                  minDate={startDate || new Date()}
+                  minDate={startDate || getMinDate()}
                   className="w-full p-2 border rounded-md"
                   dateFormat="yyyy-MM-dd"
                   placeholderText="Select end date"
                 />
               </div>
+              {property.bookingStatus?.bookerStatus?.endDate && (
+                <p className="text-sm text-gray-600">
+                  Current booking ends on {new Date(property.bookingStatus.bookerStatus.endDate).toLocaleDateString()}
+                </p>
+              )}
             </>
           ) : (
             <p className="text-center text-gray-600">
@@ -88,7 +102,7 @@ export const BookingModal = ({ isOpen, onClose, property }: BookingModalProps) =
           </Button>
           <Button 
             onClick={handleBooking} 
-            disabled={isPending || (property.status === "Rent" && (!startDate || !endDate))}
+            disabled={isPending || ((property.propertyStatus === "Rent" || property.propertyStatus === "Rented") && (!startDate || !endDate))}
           >
             {isPending ? "Processing..." : "Confirm"}
           </Button>

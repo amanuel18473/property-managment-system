@@ -5,9 +5,12 @@ import { Badge } from "@/components/ui/badge";
 import { Clock, Bell, LogOut, Settings, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
-import { useState } from "react";
+import { useNotificationStore } from "@/stores/notificationStore";
+import { useState, useEffect } from "react";
 import ProtectedRoute from "@/components/guards/ProtectedRoute";
 import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { notificationService } from "@/services/notificationService";
 
 export default function ProfilePage({
   profile,
@@ -25,6 +28,14 @@ export default function ProfilePage({
   >("settings");
   const handleLogout = useAuthStore((state) => state.logout);
   const router = useRouter();
+
+  const { data: notifications = [] } = useQuery({
+    queryKey: ["notifications"],
+    queryFn: () => notificationService.getUserNotifications(),
+    refetchInterval: 30000, // Refetch every 30 seconds
+  });
+
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   return (
     <ProtectedRoute>

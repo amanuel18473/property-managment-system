@@ -18,101 +18,121 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { notificationService } from "@/services/notificationService";
+import { formatDistanceToNow } from "date-fns";
 
 const iconMap = {
-  approved: <CheckCircle className="text-emerald-600 w-5 h-5" />,
+  booking: <CheckCircle className="text-emerald-600 w-5 h-5" />,
   pending: <Clock className="text-amber-500 w-5 h-5" />,
-  declined: <XCircle className="text-rose-500 w-5 h-5" />,
+  rejected: <XCircle className="text-rose-500 w-5 h-5" />,
 };
 
-export type NotificationStatus = "approved" | "pending" | "declined";
+export type NotificationType = "booking" | "pending" | "rejected";
 
 export interface NotificationItem {
-  id: string;
+  _id: string;
+  user: string;
+  recipientType: string;
+  type: string;
+  title: string;
   message: string;
-  status: NotificationStatus;
-  timeAgo: string;
-  isNew: boolean;
-  orderNumber?: string;
-  details?: string; // New expandable content
+  isRead: boolean;
+  createdAt: string;
 }
 
-export const demoNotifications: NotificationItem[] = [
-  {
-    id: "1",
-    message: "Your payment has been approved.",
-    status: "approved",
-    timeAgo: "3 min ago",
-    isNew: true,
-    orderNumber: "TRI123456",
-    details:
-      "Payment confirmed for 2 excavators. Delivery scheduled in 2 days.",
-  },
-  {
-    id: "2",
-    message: "Payment pending. Please wait.",
-    status: "pending",
-    timeAgo: "15 min ago",
-    isNew: true,
-    orderNumber: "TRI789012",
-    details: "Awaiting bank confirmation. Expected resolution in 24 hours.",
-  },
-  {
-    id: "3",
-    message: "Payment approved successfully.",
-    status: "approved",
-    timeAgo: "8 hrs ago",
-    isNew: false,
-    orderNumber: "TRI345678",
-    details: "Order #TRI345678 for bulldozer has been processed.",
-  },
-];
-
 export default function NotificationPage() {
-  const [notifications, setNotifications] = useState(demoNotifications);
-  const [filter, setFilter] = useState<NotificationStatus | "all">("all");
+  const [filter, setFilter] = useState<NotificationType | "all">("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+
+  const { data: notifications = [], isLoading, error } = useQuery({
+    queryKey: ["notifications"],
+    queryFn: () => notificationService.getUserNotifications(),
+  });
+
+  const markAsReadMutation = useMutation({
+    mutationFn: (notificationId: string) => notificationService.markAsRead(notificationId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    },
+  });
+
+  const markAllAsReadMutation = useMutation({
+    mutationFn: () => notificationService.markAllAsRead(),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    },
+  });
 
   const toggleExpand = (id: string) => {
+    const notification = notifications.find(n => n._id === id);
+    if (notification && !notification.isRead) {
+      markAsReadMutation.mutate(id);
+    }
     setExpandedId(expandedId === id ? null : id);
+  };
+
+  const handleMarkAsRead = (notificationId: string, e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent card expansion
+    markAsReadMutation.mutate(notificationId);
+  };
+
+  const handleMarkAllAsRead = () => {
+    markAllAsReadMutation.mutate();
   };
 
   const filteredNotifications = notifications.filter(
     (n) =>
-      (filter === "all" || n.status === filter) &&
+      (filter === "all" || n.type === filter) &&
       (n.message.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        n.orderNumber?.toLowerCase().includes(searchTerm.toLowerCase()))
+        n.title.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
-  const markAllAsRead = () => {
-    setNotifications(notifications.map((n) => ({ ...n, isNew: false })));
-  };
+  if (isLoading) {
+    return (
+      <Card className="w-full px-3 pt-0 h-screen md:w-3/4 flex flex-col bg-white rounded-xl shadow-lg border border-gray-100">
+        <div className="flex items-center justify-center h-full">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        </div>
+      </Card>
+    );
+  }
+
+  if (error) {
+    return (
+      <Card className="w-full px-3 pt-0 h-screen md:w-3/4 flex flex-col bg-white rounded-xl shadow-lg border border-gray-100">
+        <div className="flex items-center justify-center h-full text-red-600">
+          Error loading notifications
+        </div>
+      </Card>
+    );
+  }
 
   return (
-    <Card className="w-full px-3 pt-0  h-screen overflow-y-scroll md:w-3/4 flex flex-col bg-white rounded-xl shadow-lg  border border-gray-100">
+    <Card className="w-full px-3 pt-0 h-screen overflow-y-scroll md:w-3/4 flex flex-col bg-white rounded-xl shadow-lg border border-gray-100">
       {/* Header */}
       <div className="p-4 mt-3 border-b bg-white sticky top-0 z-10">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
             <Bell className="h-5 w-5 text-blue-600" />
             <span>Notifications</span>
-            <Badge
-              variant="secondary"
-              className="ml-2 bg-blue-100 text-blue-700"
-            >
+            <Badge variant="secondary" className="ml-2 bg-blue-100 text-blue-700">
               {filteredNotifications.length}
             </Badge>
           </h2>
           <Button
             variant="ghost"
             size="sm"
-            onClick={markAllAsRead}
-            disabled={notifications.every((n) => !n.isNew)}
+            onClick={handleMarkAllAsRead}
+            disabled={notifications.every((n) => n.isRead) || markAllAsReadMutation.isPending}
             className="text-blue-600 hover:bg-blue-50"
           >
             <CheckCheck className="h-4 w-4 mr-1" />
-            <span className="text-xs">Mark All Read</span>
+            <span className="text-xs">
+              {markAllAsReadMutation.isPending ? "Marking..." : "Mark All Read"}
+            </span>
           </Button>
         </div>
 
@@ -123,7 +143,7 @@ export default function NotificationPage() {
             <Input
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search messages or order numbers..."
+              placeholder="Search notifications..."
               className="pl-10 pr-10 py-2 text-sm bg-gray-50 border-gray-200 focus:bg-white"
             />
             {searchTerm && (
@@ -148,14 +168,14 @@ export default function NotificationPage() {
               All
             </Button>
             <Button
-              variant={filter === "approved" ? "default" : "outline"}
+              variant={filter === "booking" ? "default" : "outline"}
               size="sm"
-              onClick={() => setFilter("approved")}
+              onClick={() => setFilter("booking")}
               className={`text-xs px-2 py-1 ${
-                filter === "approved" ? "bg-green-500 text-white" : ""
+                filter === "booking" ? "bg-green-500 text-white" : ""
               }`}
             >
-              Approved
+              Bookings
             </Button>
             <Button
               variant={filter === "pending" ? "default" : "outline"}
@@ -168,14 +188,14 @@ export default function NotificationPage() {
               Pending
             </Button>
             <Button
-              variant={filter === "declined" ? "default" : "outline"}
+              variant={filter === "rejected" ? "default" : "outline"}
               size="sm"
-              onClick={() => setFilter("declined")}
+              onClick={() => setFilter("rejected")}
               className={`text-xs px-2 py-1 ${
-                filter === "declined" ? "bg-red-500 text-white" : ""
+                filter === "rejected" ? "bg-red-500 text-white" : ""
               }`}
             >
-              Declined
+              Rejected
             </Button>
           </div>
         </div>
@@ -187,10 +207,12 @@ export default function NotificationPage() {
           <div className="space-y-3">
             {filteredNotifications.map((notification) => (
               <NotificationCard
-                key={notification.id}
+                key={notification._id}
                 notification={notification}
-                expanded={expandedId === notification.id}
-                onToggle={() => toggleExpand(notification.id)}
+                expanded={expandedId === notification._id}
+                onToggle={() => toggleExpand(notification._id)}
+                onMarkAsRead={(e) => handleMarkAsRead(notification._id, e)}
+                isMarkingAsRead={markAsReadMutation.isPending && markAsReadMutation.variables === notification._id}
               />
             ))}
           </div>
@@ -199,9 +221,7 @@ export default function NotificationPage() {
             <Mail className="h-12 w-12 mb-4 opacity-20" />
             <p className="text-lg font-medium">No notifications found</p>
             <p className="text-sm">
-              {searchTerm
-                ? "Try a different search term"
-                : "You're all caught up!"}
+              {searchTerm ? "Try a different search term" : "You're all caught up!"}
             </p>
           </div>
         )}
@@ -214,53 +234,55 @@ function NotificationCard({
   notification,
   expanded,
   onToggle,
+  onMarkAsRead,
+  isMarkingAsRead,
 }: {
   notification: NotificationItem;
   expanded: boolean;
   onToggle: () => void;
+  onMarkAsRead: (e: React.MouseEvent) => void;
+  isMarkingAsRead: boolean;
 }) {
-  const { message, status, timeAgo, orderNumber, details } = notification;
+  const { title, message, type, createdAt, isRead } = notification;
 
   const statusColors = {
-    approved: "bg-green-100 text-green-800",
+    booking: "bg-green-100 text-green-800",
     pending: "bg-yellow-100 text-yellow-800",
-    declined: "bg-red-100 text-red-800",
+    rejected: "bg-red-100 text-red-800",
   };
 
   return (
     <Card
       className={`p-3 rounded-lg border transition-all duration-300 ease-in-out hover:shadow-md cursor-pointer ${
-        notification.isNew ? "border-l-4 border-l-blue-500" : "border-gray-200"
+        !isRead ? "border-l-4 border-l-blue-500" : "border-gray-200"
       }`}
       onClick={onToggle}
     >
       <div className="flex items-start gap-3">
         <div
           className={`p-2 rounded-full ${
-            status === "approved"
+            type === "booking"
               ? "bg-emerald-50"
-              : status === "pending"
+              : type === "pending"
               ? "bg-amber-50"
               : "bg-rose-50"
           }`}
         >
-          {iconMap[status]}
+          {iconMap[type as keyof typeof iconMap]}
         </div>
 
         <div className="flex-1">
           {/* Header */}
           <div className="flex justify-between items-start mb-1">
             <div className="font-medium text-gray-900 flex items-center gap-2">
-              {orderNumber && (
-                <span className="text-xs font-semibold bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
-                  #{orderNumber}
-                </span>
-              )}
-              {notification.isNew && (
+              {title}
+              {!isRead && (
                 <span className="w-2 h-2 rounded-full bg-blue-500"></span>
               )}
             </div>
-            <span className="text-xs text-gray-500">{timeAgo}</span>
+            <span className="text-xs text-gray-500">
+              {formatDistanceToNow(new Date(createdAt), { addSuffix: true })}
+            </span>
           </div>
 
           {/* Message */}
@@ -268,8 +290,8 @@ function NotificationCard({
 
           {/* Status Badge */}
           <div className="mt-2 flex items-center justify-between">
-            <Badge className={`text-xs ${statusColors[status]}`}>
-              {status.charAt(0).toUpperCase() + status.slice(1)}
+            <Badge className={`text-xs ${statusColors[type as keyof typeof statusColors]}`}>
+              {type.charAt(0).toUpperCase() + type.slice(1)}
             </Badge>
             <button
               className="text-xs text-blue-600 flex items-center gap-1"
@@ -300,7 +322,30 @@ function NotificationCard({
                 transition={{ duration: 0.2 }}
                 className="mt-2 text-sm text-gray-600 pt-2 border-t border-gray-100"
               >
-                {details || "No additional details available."}
+                <div className="flex justify-between items-center">
+                  <span>Created: {new Date(createdAt).toLocaleString()}</span>
+                  {!isRead && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={onMarkAsRead}
+                      disabled={isMarkingAsRead}
+                      className="text-xs text-blue-600 hover:bg-blue-50"
+                    >
+                      {isMarkingAsRead ? (
+                        <>
+                          <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-600 mr-1"></div>
+                          Marking...
+                        </>
+                      ) : (
+                        <>
+                          <CheckCheck className="h-3 w-3 mr-1" />
+                          Mark as read
+                        </>
+                      )}
+                    </Button>
+                  )}
+                </div>
               </motion.div>
             )}
           </AnimatePresence>

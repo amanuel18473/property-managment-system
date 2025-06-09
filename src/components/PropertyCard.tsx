@@ -33,7 +33,6 @@ export default function PropertyCard({
     align: "center",
     slidesToScroll: 1,
     containScroll: "trimSnaps",
-    containScroll: "trimSnaps",
     dragFree: false,
   });
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -181,9 +180,6 @@ export default function PropertyCard({
                   selectedIndex === index
                     ? "bg-white scale-125"
                     : "bg-white/50 hover:bg-white/75",
-                  selectedIndex === index
-                    ? "bg-white scale-125"
-                    : "bg-white/50 hover:bg-white/75",
                   isFocused
                     ? "opacity-100"
                     : "opacity-0 group-hover:opacity-100"
@@ -197,11 +193,22 @@ export default function PropertyCard({
         {/* Status Badge */}
         <span
           className={`absolute top-2 left-2 px-2 py-1 text-xs font-semibold rounded-md text-white ${
-            item.status === "Sell" ? "bg-[#00157F]" : "bg-orange-500"
+            item.propertyStatus === "Sell" ? "bg-[#00157F]" : "bg-orange-500"
           }`}
         >
-          {item.status.toUpperCase()}
+          {item.propertyStatus.toUpperCase()}
         </span>
+
+        {/* Booking Status Badge */}
+        {item.bookingStatus?.bookerStatus?.status && (
+          <span
+            className={`absolute top-2 left-24 px-2 py-1 text-xs font-semibold rounded-md text-white ${
+              item.bookingStatus.bookerStatus.status === "Available" ? "bg-green-500" : "bg-red-500"
+            }`}
+          >
+            {item.bookingStatus.bookerStatus.status.toUpperCase()}
+          </span>
+        )}
 
         {/* Bookmark Button */}
         <button
@@ -231,7 +238,7 @@ export default function PropertyCard({
 
         <div className="text-sm font-bold text-blue-800 flex items-center gap-1">
           ETB {item.price}
-          {item.status === "Rent" && <span>/Month</span>}
+          {item.propertyStatus === "Rent" && <span>/Month</span>}
         </div>
         <div className="text-sm font-bold text-blue-800 flex items-center gap-1">
           {categoryName}
@@ -250,8 +257,7 @@ export default function PropertyCard({
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 text-xs text-gray-700">
             <span className="flex items-center gap-1">
-              📐 {item.squareArea} sq.m
-              {typeof item.squareArea === "number" ? " sq.m" : ""}
+              📐 {item.squareArea} <strong>m²</strong>
             </span>
             <>
               <span className="flex items-center gap-1">
