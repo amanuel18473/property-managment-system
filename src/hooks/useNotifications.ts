@@ -3,7 +3,15 @@ import { useNotificationStore } from '@/stores/notificationStore';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/stores/authStore';
 
-export const useNotifications = (pollingInterval = 30000) => {
+interface UseNotificationsOptions {
+  isAdmin?: boolean;
+  pollingInterval?: number;
+}
+
+export const useNotifications = ({ 
+  isAdmin = false, 
+  pollingInterval = 30000 
+}: UseNotificationsOptions = {}) => {
   const router = useRouter();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const {
@@ -43,13 +51,13 @@ export const useNotifications = (pollingInterval = 30000) => {
       return;
     }
     try {
-      await fetchNotifications();
+      await fetchNotifications(isAdmin);
     } catch (error) {
       if (error instanceof Error && error.message.includes('Please login')) {
         router.push('/login');
       }
     }
-  }, [fetchNotifications, router, isAuthenticated]);
+  }, [fetchNotifications, router, isAuthenticated, isAdmin]);
 
   useEffect(() => {
     if (!isAuthenticated) {

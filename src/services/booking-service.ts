@@ -8,6 +8,7 @@ export interface BookingPayload {
 
 export interface Booking {
   _id: string;
+  id: string;
   property: {
     _id: string;
     name: string;
@@ -17,7 +18,12 @@ export interface Booking {
       _id: string;
       name: string;
     };
-  };
+    agent?: {
+      _id: string;
+      fullName: string;
+      email: string;
+    };
+  } | null;
   user: {
     _id: string;
     email: string;
@@ -30,6 +36,8 @@ export interface Booking {
   paymentStatus: string;
   startDate?: string;
   endDate?: string;
+  totalDays?: number;
+  totalPrice?: number;
   createdAt: string;
   updatedAt: string;
 }

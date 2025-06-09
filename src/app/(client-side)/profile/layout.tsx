@@ -10,7 +10,7 @@ import { useState, useEffect } from "react";
 import ProtectedRoute from "@/components/guards/ProtectedRoute";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { notificationService } from "@/services/notificationService";
+import { notificationService } from "@/services/notification-service";
 
 export default function ProfilePage({
   profile,
