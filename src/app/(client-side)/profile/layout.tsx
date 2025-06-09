@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import ProtectedRoute from "@/components/guards/ProtectedRoute";
+import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import { notificationService } from "@/services/notificationService";
 
 export default function ProfilePage({

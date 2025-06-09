@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { notificationService, Notification } from '@/services/notificationService';
+import { notificationService, Notification } from '@/services/notification-service';
 
 interface NotificationStore {
   notifications: Notification[];
@@ -9,7 +9,7 @@ interface NotificationStore {
   setNotifications: (notifications: Notification[]) => void;
   markAsRead: (notificationId: string) => Promise<void>;
   markAllAsRead: () => Promise<void>;
-  fetchNotifications: () => Promise<void>;
+  fetchNotifications: (isAdmin?: boolean) => Promise<void>;
   getUnreadCount: () => number;
 }
 
@@ -83,10 +83,12 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
       throw error;
     }
   },
-  fetchNotifications: async () => {
+  fetchNotifications: async (isAdmin = false) => {
     try {
       set({ isLoading: true, error: null });
-      const notifications = await notificationService.getUserNotifications();
+      const notifications = isAdmin 
+        ? await notificationService.getAdminNotifications()
+        : await notificationService.getUserNotifications();
       const unreadCount = notifications.filter(n => !n.isRead).length;
       set({ 
         notifications,
@@ -95,21 +97,10 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
         error: null
       });
     } catch (error) {
-      console.error('Error fetching notifications:', error);
-      // Handle authentication error specifically
-      if (error instanceof Error && error.message.includes('Please login')) {
-        set({ 
-          isLoading: false, 
-          error: 'Authentication required',
-          notifications: [],
-          unreadCount: 0
-        });
-      } else {
-        set({ 
-          isLoading: false, 
-          error: error instanceof Error ? error.message : 'Failed to fetch notifications'
-        });
-      }
+      set({ 
+        isLoading: false, 
+        error: error instanceof Error ? error.message : 'Failed to fetch notifications'
+      });
     }
   },
   getUnreadCount: () => {

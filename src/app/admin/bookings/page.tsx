@@ -130,7 +130,7 @@ function BookingPageContent() {
     return data.bookings
       .filter((booking) => {
         const matchesSearch = debouncedSearch
-          ? booking.property.name
+          ? (booking.property?.name || "")
               .toLowerCase()
               .includes(debouncedSearch.toLowerCase()) ||
             booking.user.email
@@ -338,7 +338,6 @@ function BookingPageContent() {
                 <TableRow>
                   <TableHead>Property</TableHead>
                   <TableHead>User</TableHead>
-                  <TableHead>Type</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Payment</TableHead>
                   <TableHead>Dates</TableHead>
@@ -362,9 +361,6 @@ function BookingPageContent() {
                         <Skeleton className="h-4 w-[100px]" />
                       </TableCell>
                       <TableCell>
-                        <Skeleton className="h-4 w-[100px]" />
-                      </TableCell>
-                      <TableCell>
                         <Skeleton className="h-4 w-[150px]" />
                       </TableCell>
                       <TableCell>
@@ -374,7 +370,7 @@ function BookingPageContent() {
                   ))
                 ) : filteredBookings.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center py-8">
+                    <TableCell colSpan={6} className="text-center py-8">
                       <div className="text-muted-foreground">
                         {activeFiltersCount > 0
                           ? "No bookings match your filters"
@@ -410,11 +406,6 @@ function BookingPageContent() {
                       </TableCell>
                       <TableCell>{booking.user?.email || "No email"}</TableCell>
                       <TableCell>
-                        <Badge variant="outline">
-                          {booking.propertyStatus || "No status"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
                         <Badge className={getStatusColor(booking.status || "")}>
                           {capitalizeFirstLetter(booking.status || "")}
                         </Badge>
@@ -444,6 +435,11 @@ function BookingPageContent() {
                               To:{" "}
                               {format(new Date(booking.endDate), "MMM d, yyyy")}
                             </div>
+                            {booking.totalDays && (
+                              <div className="text-xs text-muted-foreground">
+                                {booking.totalDays} days
+                              </div>
+                            )}
                           </div>
                         ) : (
                           <span className="text-muted-foreground">N/A</span>
@@ -486,26 +482,31 @@ function BookingPageContent() {
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Name:</span>
                         <span className="font-medium">
-                          {selectedBooking.booking.property.name}
+                          {selectedBooking.booking.property?.name || "No property name"}
                         </span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Category:</span>
                         <span className="font-medium">
-                          {selectedBooking.booking.property.category.name}
+                          {selectedBooking.booking.property?.category?.name || "No category"}
                         </span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Price:</span>
                         <span className="font-medium">
-                          $
-                          {selectedBooking.booking.property.price.toLocaleString()}
+                          ${selectedBooking.booking.property?.price?.toLocaleString() || "N/A"}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Agent:</span>
+                        <span className="font-medium">
+                          {selectedBooking.booking.property?.agent?.fullName || "N/A"}
                         </span>
                       </div>
                       <div className="flex justify-between items-center">
                         <span className="text-muted-foreground">Status:</span>
                         <Badge variant="outline">
-                          {selectedBooking.booking.property.status}
+                          {selectedBooking.booking.property?.status || "N/A"}
                         </Badge>
                       </div>
                     </div>
@@ -607,12 +608,6 @@ function BookingPageContent() {
                           )}
                         </span>
                       </div>
-                      {/* <div className="flex justify-between">
-                        <span className="text-muted-foreground">Updated:</span>
-                        <span className="font-medium">
-                          {format(new Date(selectedBooking.booking.updatedAt), "PPpp")}
-                        </span>
-                      </div> */}
                       {selectedBooking.booking.startDate &&
                         selectedBooking.booking.endDate && (
                           <>
@@ -638,6 +633,26 @@ function BookingPageContent() {
                                 )}
                               </span>
                             </div>
+                            {selectedBooking.booking.totalDays && (
+                              <div className="flex justify-between">
+                                <span className="text-muted-foreground">
+                                  Total Days:
+                                </span>
+                                <span className="font-medium">
+                                  {selectedBooking.booking.totalDays} days
+                                </span>
+                              </div>
+                            )}
+                            {selectedBooking.booking.totalPrice && (
+                              <div className="flex justify-between">
+                                <span className="text-muted-foreground">
+                                  Total Price:
+                                </span>
+                                <span className="font-medium">
+                                  ${selectedBooking.booking.totalPrice.toLocaleString()}
+                                </span>
+                              </div>
+                            )}
                           </>
                         )}
                     </div>

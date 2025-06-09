@@ -1,4 +1,4 @@
-import { Bell, Loader2 } from "lucide-react";
+import { Bell, Loader2, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useNotifications } from "@/hooks/useNotifications";
 import { formatDistanceToNow } from "date-fns";
+import { useState, useCallback } from "react";
 
 export function NotificationsDropdown() {
   const {
@@ -20,7 +21,30 @@ export function NotificationsDropdown() {
     error,
     markAsRead,
     markAllAsRead
-  } = useNotifications();
+  } = useNotifications({ isAdmin: true });
+
+  const [expandedNotifications, setExpandedNotifications] = useState<Set<string>>(new Set());
+
+  const handleExpand = useCallback(async (notificationId: string) => {
+    setExpandedNotifications(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(notificationId)) {
+        newSet.delete(notificationId);
+      } else {
+        newSet.add(notificationId);
+      }
+      return newSet;
+    });
+
+    // Only mark as read if it's not already expanded
+    if (!expandedNotifications.has(notificationId)) {
+      try {
+        await markAsRead(notificationId);
+      } catch (error) {
+        console.error('Error marking notification as read:', error);
+      }
+    }
+  }, [expandedNotifications, markAsRead]);
 
   return (
     <DropdownMenu>
@@ -70,13 +94,32 @@ export function NotificationsDropdown() {
             <DropdownMenuItem
               key={notification._id}
               className={`p-4 cursor-pointer ${!notification.isRead ? 'bg-muted/50' : ''}`}
-              onClick={() => markAsRead(notification._id)}
+              onClick={() => handleExpand(notification._id)}
             >
-              <div className="flex flex-col gap-1">
-                <div className="font-medium">{notification.title}</div>
-                <div className="text-sm text-muted-foreground">
-                  {notification.message}
+              <div className="flex flex-col gap-1 w-full">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="font-medium flex-1">{notification.title}</div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6 shrink-0"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleExpand(notification._id);
+                    }}
+                  >
+                    {expandedNotifications.has(notification._id) ? (
+                      <ChevronUp className="h-4 w-4" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4" />
+                    )}
+                  </Button>
                 </div>
+                {expandedNotifications.has(notification._id) && (
+                  <div className="text-sm text-muted-foreground mt-1">
+                    {notification.message}
+                  </div>
+                )}
                 <div className="text-xs text-muted-foreground">
                   {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
                 </div>
