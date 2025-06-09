@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+// import { Poppins } from "next/font/google";
 import "./globals.css";
 import ClientLayout from "./client-layout";
 
-const poppins = Poppins({
-  variable: "--font-poppins",
-  weight: ["400", "700"],
-  subsets: ["latin"],
-});
+// const poppins = Poppins({
+//   variable: "--font-poppins",
+//   weight: ["400", "700"],
+//   subsets: ["latin"],
+//   display: "swap",
+// });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://trust-property-management.vercel.app"),
@@ -63,7 +64,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={` ${poppins.variable} bg-background text-foreground`}>
+      <body className={`bg-background text-foreground`}>
         <ClientLayout>{children}</ClientLayout>
       </body>
     </html>
