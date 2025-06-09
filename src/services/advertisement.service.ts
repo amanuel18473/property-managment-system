@@ -3,10 +3,17 @@ import axios from "axios";
 
 export type AdvertisementType = "Property" | "Machinery";
 
+export interface AdvertisementImage {
+  url: string;
+  publicId: string;
+  _id?: string;
+  id?: string;
+}
+
 export interface Advertisement {
   id: string;
   itemType: AdvertisementType;
-  imageUrls: string[];
+  imageUrls: AdvertisementImage[];
   createdAt?: string;
   updatedAt?: string;
 }
@@ -93,15 +100,16 @@ export const createAdvertisement = async (
 
     formData.append("itemType", itemType);
 
-    // Transform existing image URLs to objects
+    // Transform existing image URLs to objects without _id field
     if (Array.isArray(existingImageUrls) && existingImageUrls.length > 0) {
       const imageObjects = existingImageUrls.map(url => ({
         url,
-        publicId: url.split('/').pop()?.split('.')[0] || '',
-        _id: '',
-        id: ''
+        publicId: url.split('/').pop()?.split('.')[0] || ''
       }));
       formData.append("imageUrls", JSON.stringify(imageObjects));
+    } else {
+      // If no existing images, send an empty array
+      formData.append("imageUrls", JSON.stringify([]));
     }
 
     // Log the request data for debugging
@@ -140,7 +148,13 @@ export const deleteAdvertisement = async (
   try {
     const formData = new FormData();
     formData.append("itemType", itemType);
-    formData.append("imageUrls", JSON.stringify(remainingImageUrls));
+    
+    // Transform remaining image URLs to objects with url and publicId
+    const imageObjects = remainingImageUrls.map(url => ({
+      url,
+      publicId: url.split('/').pop()?.split('.')[0] || ''
+    }));
+    formData.append("imageUrls", JSON.stringify(imageObjects));
 
     // Log the request data
     console.log('Delete Advertisement Request:', {

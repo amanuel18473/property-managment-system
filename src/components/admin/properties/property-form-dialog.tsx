@@ -52,7 +52,7 @@ interface PropertyFormDialogProps {
 
 const defaultPropertyData: PropertyFormData = {
   name: "",
-  status: PropertyStatus.Sell,
+  propertyStatus: PropertyStatus.Sell,
   furnishType: PropertyFurnished.Unfurnished,
   price: 0,
   floor: 0,
@@ -90,11 +90,16 @@ export function PropertyFormDialog({
   const [imageState, setImageState] = useState<{
     newFiles: File[];
     newPreviewUrls: string[];
-    existingUrls: string[];
+    existingImages: {
+      url?: string;
+      publicId?: string;
+      id?: string;
+      _id?: string;
+    }[];
   }>({
     newFiles: [],
     newPreviewUrls: [],
-    existingUrls: [],
+    existingImages: [],
   });
 
   const {
@@ -117,28 +122,46 @@ export function PropertyFormDialog({
   useEffect(() => {
     if (initialData) {
       const transformedData = transformInitialData(initialData);
-      console.log("Transformed initial data:", transformedData);
+      console.log("Initial Data:", initialData);
+      console.log("Transformed Data:", transformedData);
+      console.log("Initial Image URLs:", initialData.imageUrls);
+      
+      // Ensure agentId is set from initialData
+      transformedData.agentId = initialData.agent._id;
       reset(transformedData);
+      
+      // Map the complete image objects
+      const existingImages = initialData.imageUrls?.map(img => ({
+        url: img.url,
+        publicId: img.publicId,
+        _id: img._id,
+        id: img.id
+      })) || [];
+      
+      console.log("Mapped Existing Images:", existingImages);
+      
       setImageState({
         newFiles: [],
         newPreviewUrls: [],
-        existingUrls: initialData.imageUrls?.map(img => img.url) || [],
+        existingImages: existingImages,
       });
     } else {
       reset(defaultPropertyData);
       setImageState({
         newFiles: [],
         newPreviewUrls: [],
-        existingUrls: [],
+        existingImages: [],
       });
     }
   }, [initialData, reset]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     try {
+      console.log("=== Handling Image Upload ===");
       if (!e.target.files || e.target.files.length === 0) return;
 
       const newFiles = Array.from(e.target.files);
+      console.log("New files to upload:", newFiles);
 
       // Validate file types
       const invalidFiles = newFiles.filter(
@@ -165,13 +188,19 @@ export function PropertyFormDialog({
       }
 
       const newPreviewUrls = newFiles.map((file) => URL.createObjectURL(file));
+      console.log("Generated preview URLs:", newPreviewUrls);
 
-      setImageState((prev) => ({
-        ...prev,
-        newFiles: [...prev.newFiles, ...newFiles],
-        newPreviewUrls: [...prev.newPreviewUrls, ...newPreviewUrls],
-      }));
-    } catch {
+      setImageState((prev) => {
+        const newState = {
+          ...prev,
+          newFiles: [...prev.newFiles, ...newFiles],
+          newPreviewUrls: [...prev.newPreviewUrls, ...newPreviewUrls],
+        };
+        console.log("Updated image state:", newState);
+        return newState;
+      });
+    } catch (error) {
+      console.error("Error in handleImageUpload:", error);
       toast.error("Upload Error", {
         description: "Failed to process the uploaded images. Please try again.",
       });
@@ -189,26 +218,53 @@ export function PropertyFormDialog({
     });
   };
 
-  const removeExistingImage = (index: number) => {
-    setImageState((prev) => ({
-      ...prev,
-      existingUrls: prev.existingUrls.filter((_, i) => i !== index),
-    }));
+  const removeExistingImage = (publicId: string) => {
+    console.log("=== Removing Existing Image ===");
+    console.log("Public ID to remove:", publicId);
+    console.log("Current existing images:", imageState.existingImages);
+    
+    setImageState((prev) => {
+      const newUrls = prev.existingImages.filter(
+        (image) => image.publicId !== publicId
+      );
+      console.log("Filtered existing images:", newUrls);
+      
+      setValue("imageUrls", newUrls, { shouldValidate: true });
+
+      return {
+        ...prev,
+        existingImages: newUrls,
+      };
+    });
   };
 
   const onSubmit = async (data: PropertyFormData) => {
     try {
+      console.log("=== Form Submission Debug ===");
+      console.log("Form Data:", data);
+      console.log("Image State:", imageState);
+      console.log("Existing Images:", imageState.existingImages);
+      console.log("New Files:", imageState.newFiles);
+
+      console.log("=== Form Submission Debug ===");
       console.log("Form data before submission:", data);
       console.log("Available agents:", agents);
       console.log("Selected agent ID:", data.agentId);
 
-      // Validate agent ID
-      if (!data.agentId) {
-        console.log("No agent ID provided");
-        toast.error("Agent Required", {
-          description: "Please select an agent for this property.",
-        });
-        return;
+      // For updates, ensure we have the agent ID
+      if (initialData) {
+        // If no agent is selected, use the existing agent
+        if (!data.agentId) {
+          data.agentId = initialData.agent._id;
+        }
+      } else {
+        // For new properties, validate agent selection
+        if (!data.agentId) {
+          toast.error("Agent Required", {
+            description: "Please select an agent for this property.",
+          });
+          return;
+        }
       }
 
       // Find the selected agent
@@ -225,7 +281,7 @@ export function PropertyFormDialog({
 
       // Find the category ID from the categories list
       const selectedCategory = categories.find(
-        (cat) => cat.name === (typeof data.category === 'string' ? data.category : (data.category as { name: string })?.name)
+        (cat) => cat._id === data.category || cat.name === data.category
       );
 
       if (!selectedCategory) {
@@ -241,44 +297,53 @@ export function PropertyFormDialog({
       const formData = {
         ...data,
         category: selectedCategory._id,
-        agentId: selectedAgent._id,
+        agentId: data.agentId,
         features: features,
         address: {
           ...data.address,
-          country: "Ethiopia", // Always set to Ethiopia
+          country: "Ethiopia",
         },
       };
 
       console.log("Final form data being submitted:", formData);
-      console.log("Agent ID in form data:", formData.agentId);
 
       if (initialData) {
-        // For updates, send both existing and new images
+        // For updates, handle both existing and new images
         const updateData = {
           ...formData,
-          imageUrls: imageState.existingUrls.map(url => {
-            if (typeof url === 'string') return url;
-            if (url && typeof url === 'object' && 'url' in url) {
-              return (url as { url: string }).url;
-            }
-            return null;
-          }).filter((url): url is string => url !== null),
+          imageUrls: imageState.existingImages.map(img => ({
+            url: img.url!,
+            publicId: img.publicId!,
+            _id: img._id!,
+            id: img.id!
+          })),
           images: imageState.newFiles,
         };
-        console.log("Update data:", updateData);
+        
+        console.log("=== Update Data ===");
+        console.log("Update Data Object:", updateData);
+        console.log("Existing Images in Update:", updateData.imageUrls);
+        console.log("New Images in Update:", updateData.images);
+        
         await updateProperty({
           id: initialData.id,
           data: updateData,
         });
+        console.log("Update successful");
         toast.success("Property updated successfully");
       } else {
         // For new properties, only send new images
         const createData = {
           ...formData,
           images: imageState.newFiles,
+          imageUrls: [],
         };
-        console.log("Create data:", createData);
+        console.log("=== Create Data ===");
+        console.log("Create Data Object:", createData);
+        console.log("New Images in Create:", createData.images);
+        
         await createProperty(createData);
+        console.log("Create successful");
         toast.success("Property created successfully");
       }
 
@@ -288,16 +353,15 @@ export function PropertyFormDialog({
       setImageState({
         newFiles: [],
         newPreviewUrls: [],
-        existingUrls: [],
+        existingImages: [],
       });
     } catch (error: unknown) {
-      console.error("Error submitting form:", error);
-      console.error("Error details:", {
-        error,
-        formData: data,
-        selectedAgent: agents.find(agent => agent._id === data.agentId),
-      });
-
+      console.error("=== Error in Form Submission ===");
+      console.error("Error:", error);
+      console.error("Form Data:", data);
+      console.error("Image State:", imageState);
+      console.error("Selected Agent:", agents.find(agent => agent._id === data.agentId));
+      
       if (isAxiosError(error)) {
         const errorMessage = error.response?.data?.message;
         const errorDetails = error.response?.data?.details;
@@ -371,7 +435,7 @@ export function PropertyFormDialog({
               <Label>Status</Label>
               <Controller
                 control={control}
-                name="status"
+                name="propertyStatus"
                 render={({ field }) => (
                   <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger>
@@ -387,9 +451,9 @@ export function PropertyFormDialog({
                   </Select>
                 )}
               />
-              {errors.status && (
+              {errors.propertyStatus && (
                 <span className="text-sm text-red-500">
-                  {errors.status.message}
+                  {errors.propertyStatus.message}
                 </span>
               )}
             </div>
@@ -641,7 +705,7 @@ export function PropertyFormDialog({
                         field.onChange(value);
                       }} 
                       value={field.value}
-                      defaultValue={currentAgent?.id || ""}
+                      defaultValue={currentAgent?._id || ""}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder={currentAgent ? currentAgent.fullName : "Select agent"}>
@@ -715,19 +779,19 @@ export function PropertyFormDialog({
                 </p>
               )}
 
-              {imageState.existingUrls.length > 0 && (
+              {imageState.existingImages.length > 0 && (
                 <div className="space-y-3">
                   <h4 className="text-sm font-medium">Existing Images</h4>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {imageState.existingUrls.map((url, index) => (
+                    {imageState.existingImages.map((image, index) => (
                       <Card
-                        key={`existing-${index}`}
+                        key={image.url}
                         className="overflow-hidden group relative"
                       >
                         <CardContent className="p-0">
                           <div className="relative aspect-square">
                             <ImageWithFallback
-                              src={url}
+                              src={image.url!}
                               alt={`Property image ${index + 1}`}
                               fill
                               className="w-full h-full object-cover"
@@ -737,7 +801,7 @@ export function PropertyFormDialog({
                               size="icon"
                               variant="destructive"
                               className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                              onClick={() => removeExistingImage(index)}
+                              onClick={() => removeExistingImage(image.publicId!)}
                             >
                               <X className="h-4 w-4" />
                             </Button>
@@ -803,7 +867,7 @@ export function PropertyFormDialog({
                 setImageState({
                   newFiles: [],
                   newPreviewUrls: [],
-                  existingUrls: [],
+                  existingImages: [],
                 });
                 reset();
                 onOpenChange(false);

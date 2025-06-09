@@ -67,9 +67,7 @@ export default function Filters({
 
   const handleCityChange = (city: string) => {
     setSelectedCity(city);
-    if (onCityChange) {
-      onCityChange(city);
-    }
+    onCityChange?.(city);
   };
 
   const toggleFeature = (featureLabel: string) => {

@@ -117,7 +117,7 @@ export const getPropertyColumns = (
                     variant="secondary"
                     className="text-xs bg-yellow-50 text-yellow-700"
                   >
-                    {property?.status || "Unknown"}
+                    {property?.propertyStatus || "Unknown"}
                   </Badge>
                 </div>
                 {property?.videoUrl && (
@@ -183,7 +183,7 @@ export const getPropertyColumns = (
     cell: ({ row }) => {
       const amount = parseFloat(row.getValue("price"));
       const formatted = formatCurrency(amount);
-      const status = row.original.status;
+      const propertyStatus = row.original.propertyStatus;
 
       return (
         <div className="flex flex-col gap-1">
@@ -195,40 +195,34 @@ export const getPropertyColumns = (
             variant="outline"
             className={cn(
               "text-xs font-medium",
-              status.toLowerCase() === "sell" &&
+              propertyStatus === "Sell" &&
                 "bg-blue-100 text-blue-800 border-blue-200",
-              status.toLowerCase() === "rent" &&
-                "bg-green-100 text-green-800 border-green-200",
-              status.toLowerCase() === "sold" &&
-                "bg-red-100 text-red-800 border-red-200",
-              status.toLowerCase() === "rented" &&
-                "bg-amber-100 text-amber-800 border-amber-200"
+              propertyStatus === "Rent" &&
+                "bg-green-100 text-green-800 border-green-200"
             )}
           >
-            {status.charAt(0).toUpperCase() + status.slice(1).toLowerCase()}
+            {propertyStatus}
           </Badge>
         </div>
       );
     },
   },
   {
-    accessorKey: "status",
+    accessorKey: "propertyStatus",
     header: "Status",
     cell: ({ row }) => {
-      const status = row.original?.status;
+      const property = row.original;
       return (
         <div className="flex flex-col gap-1 min-w-[120px]">
           <Badge
             className={cn(
               "text-xs border flex items-center gap-1",
-              status === "sell" && "bg-green-50 text-green-700 border-green-300",
-              status === "rent" && "bg-blue-50 text-blue-700 border-blue-300",
-              status === "sold" && "bg-red-50 text-red-700 border-red-300",
-              status === "rented" && "bg-amber-50 text-amber-700 border-amber-300"
+              property.propertyStatus === "Sell" && "bg-green-50 text-green-700 border-green-300",
+              property.propertyStatus === "Rent" && "bg-blue-50 text-blue-700 border-blue-300"
             )}
           >
             <CheckCircle2 className="h-3 w-3" />
-            {status?.replace("_", " ") || "Unknown"}
+            {property.propertyStatus?.replace("_", " ") || "Unknown"}
           </Badge>
         </div>
       );
@@ -445,7 +439,7 @@ export const PropertyCard = ({
       <div className="relative aspect-[4/3] w-full overflow-hidden">
         {property.imageUrls && property.imageUrls.length > 0 ? (
           <Image
-            src={property.imageUrls[0]}
+            src={property.imageUrls[0].url}
             alt={property.name}
             fill
             className="object-cover transition-transform group-hover:scale-105"
@@ -461,13 +455,11 @@ export const PropertyCard = ({
         <Badge
           className={cn(
             "absolute top-2 left-2",
-            property.status.toLowerCase() === "sell" && "bg-blue-500",
-            property.status.toLowerCase() === "rent" && "bg-green-500",
-            property.status.toLowerCase() === "sold" && "bg-red-500",
-            property.status.toLowerCase() === "rented" && "bg-amber-500"
+            property.propertyStatus === "Sell" && "bg-blue-500",
+            property.propertyStatus === "Rent" && "bg-green-500"
           )}
         >
-          {property.status}
+          {property.propertyStatus}
         </Badge>
 
         {/* Action Buttons */}

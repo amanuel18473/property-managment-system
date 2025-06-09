@@ -12,7 +12,7 @@ import { Property, PropertyResponse } from "@/types/property.type";
 
 export type CreatePropertyPayload = {
   name: string;
-  status: "Sell" | "Rent" | "Rented" | "Sold";
+  propertyStatus: "Sell" | "Rent";
   furnishType:  "Furnished" |"Semi-furnished" | "Unfurnished";
   price: number;
   floor: number;
@@ -21,7 +21,7 @@ export type CreatePropertyPayload = {
     bathRooms: number;
   };
   squareArea: string;
-  category: string; // IDD
+  category: string; // ID
   agentId: string; // ID
   description: string;
   address: {
@@ -33,7 +33,6 @@ export type CreatePropertyPayload = {
   features: string[];
   mapUrl: string;
   videoUrl: string;
-  
 };
 
 export type UpdatePropertyPayload = Partial<CreatePropertyPayload>;
@@ -43,27 +42,27 @@ export const useProperties = ({
   page,
   limit,
   search,
-  status,
+  propertyStatus,
   category,
   city,
 }: {
   page: number;
   limit: number;
   search: string;
-  status?: string | null;
+  propertyStatus?: string | null;
   category?: string | null;
   city?: string | null;
 }) => {
   return useQuery<PropertyResponse>({
-    queryKey: ["properties", page, limit, search, status, category, city],
+    queryKey: ["properties", page, limit, search, propertyStatus, category, city],
     queryFn: () =>
       getAllProperties({
         page,
         limit,
         search,
-        status,
+        status: propertyStatus,
         category,
-        // city,
+        city,
       }),
     staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
     gcTime: 10 * 60 * 1000, // Keep data in cache for 10 minutes

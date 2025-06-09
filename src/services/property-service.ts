@@ -12,25 +12,43 @@ export const getAllProperties = async ({
   page,
   status,
   category,
+  city,
 }: {
   search?: string;
   limit?: number;
   page?: number;
   status?: string | null;
   category?: string | null;
+  city?: string | null;
 }): Promise<PropertyResponse> => {
+  console.log("=== Getting All Properties ===");
+  console.log("Request Parameters:", {
+    search,
+    limit,
+    page,
+    status,
+    category,
+    city
+  });
+
   const params = new URLSearchParams();
   
   if (search) params.append('search', search);
   if (limit) params.append('limit', limit.toString());
   if (page) params.append('page', page.toString());
-  if (status) params.append('status', status);
+  if (status) params.append('propertyStatus', status);
   if (category) params.append('category', category);
+  if (city) params.append('city', city);
 
   const queryString = params.toString();
   const url = queryString ? `${propertyBaseUrl}?${queryString}` : propertyBaseUrl;
+  
+  console.log("Request URL:", url);
 
   const res = await axiosInstance.get(url);
+  
+  console.log("Response Status:", res.status);
+  console.log("Response Data:", res.data);
   
   if (res.status !== 200) {
     throw new Error("Failed to fetch properties");
@@ -40,35 +58,9 @@ export const getAllProperties = async ({
     throw new Error("No properties found");
   }
 
-  // Transform the response to match PropertyResponse type
-  const transformedResponse: PropertyResponse = {
-    message: res.data.message,
-    status: res.data.success ? "success" : "error",
-    result: res.data.pagination?.total || 0,
-    code: res.status,
-    pagination: res.data.pagination,
-    data: res.data.data
-  };
-
-  return transformedResponse;
+  return res.data;
 };
 
-
-export const getPropertiesBySearch = async (
-  search: string,
-  limit: number = 10,
-  page: number = 1
-): Promise<PropertyResponse> => {
-  console.log("Fetching properties with search:", search);
-  if (!search) {
-    throw new Error("Search term is required to fetch properties");
-  }
-  console.log("Making API request to fetch properties with search:", search);
-  const response = await axiosInstance.get(
-    `${propertyBaseUrl}/search?search=${encodeURIComponent(search)}&limit=${limit}&page=${page}`
-  );
-  return response.data;
-};
 export const getPropertiesByCategoryId = async (
   categoryId: string,
   status?: string
@@ -173,40 +165,59 @@ export const updateProperty = async ({
   id: string;
   data: PropertyFormData;
 }): Promise<Property> => {
-  const transformedFormedData = transformToPropertyFormData(data);
-  console.log("property form data before updating", transformedFormedData);
-  const res = await axiosInstance.patch(
-    `/property/${id}`,
-    transformedFormedData,
-    {
-      headers: {
-        "Content-Type": "multipart/form-data"
+  try {
+    console.log("=== Update Property Debug ===");
+    console.log("Input data:", data);
+    
+    const transformedFormedData = transformToPropertyFormData(data);
+    console.log("Transformed FormData contents:");
+    for (let pair of transformedFormedData.entries()) {
+      if (pair[1] instanceof File) {
+        console.log(pair[0], `File: ${pair[1].name}`);
+      } else {
+        console.log(pair[0], pair[1]);
       }
     }
-  );
-  return res.data;
+
+    const res = await axiosInstance.patch(
+      `/property/${id}`,
+      transformedFormedData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data"
+        }
+      }
+    );
+
+    if (!res.data) {
+      throw new Error("No response data received from server");
+    }
+
+    return res.data;
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      console.error("Server error details:", {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      });
+      
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+      
+      if (error.response?.status === 500) {
+        throw new Error("Server error occurred while updating property. Please try again later.");
+      }
+    }
+    throw error;
+  }
 };
 
 export const deleteProperty = async (id: string) => {
   const res = await axiosInstance.delete( `/property/${id}`,);
   return res.data;
 };
-// export const createBookmark = async (name: string, type: string) => {
-//   console.log("Creating booking:", { itemType, item });
-//   const response = await axiosInstance.post("/bookmark", { itemType, item });
-//   console.log("booking created:", response.data);
-//   return response.data;
-// };
-// export const getAllCategories = async (): Promise<Category[]> => {
-//   try {
-//     const response = await axiosInstance.get("/categoris");
-//     console.log("Fetched categories:", response.data);
-//     return response.data.doc || []; // Return an empty array if `doc` is undefined
-//   } catch (error) {
-//     console.error("Error fetching categories:", error);
-//     return []; // Return an empty array in case of an error
-//   }
-// };
 
 export const transformToPropertyFormData = (data: PropertyFormData) => {
   const formData = new FormData();
@@ -214,7 +225,7 @@ export const transformToPropertyFormData = (data: PropertyFormData) => {
 
   // Add each field individually, matching backend schema
   formData.append("name", data.name);
-  formData.append("status", data.status);
+  formData.append("propertyStatus", data.propertyStatus);
   formData.append("furnishType", data.furnishType);
   formData.append("price", data.price.toString());
   formData.append("squareArea", data.squareArea);
@@ -229,11 +240,10 @@ export const transformToPropertyFormData = (data: PropertyFormData) => {
   formData.append("agent", data.agentId);
   
   // Handle category - ensure it's the ID
-  if (typeof data.category === 'string') {
-    formData.append("category", data.category);
-  } else if (data.category && typeof data.category === 'object' && 'id' in data.category) {
-    formData.append("category", (data.category as { id: string }).id);
+  if (!data.category) {
+    throw new Error("Category ID is required");
   }
+  formData.append("category", data.category);
 
   // Optional fields
   if (data.description) {
@@ -266,7 +276,7 @@ export const transformToPropertyFormData = (data: PropertyFormData) => {
     formData.append("features[]", feature);
   });
 
-  // Handle images
+  // Handle new images
   if (Array.isArray(data.images)) {
     data.images.forEach((image) => {
       if (image instanceof File) {
@@ -275,26 +285,20 @@ export const transformToPropertyFormData = (data: PropertyFormData) => {
     });
   }
 
-  // Handle existing image URLs - only append if there are URLs
+  // Handle existing image URLs - pass the full image objects
   if (Array.isArray(data.imageUrls) && data.imageUrls.length > 0) {
-    // Extract URLs from image objects if needed
-    const urls = data.imageUrls.map(url => {
-      if (typeof url === 'string') return url;
-      if (url && typeof url === 'object' && 'url' in url) {
-        return (url as { url: string }).url;
-      }
-      return null;
-    }).filter((url): url is string => url !== null);
-    
-    if (urls.length > 0) {
-      formData.append("imageUrls", JSON.stringify(urls));
-    }
+    // Pass the complete image objects as JSON string
+    formData.append("imageUrls", JSON.stringify(data.imageUrls));
   }
 
   // Log the final FormData for debugging
   console.log("Final FormData contents:");
   for (let pair of formData.entries()) {
-    console.log(pair[0], pair[1]);
+    if (pair[1] instanceof File) {
+      console.log(pair[0], `File: ${pair[1].name}`);
+    } else {
+      console.log(pair[0], pair[1]);
+    }
   }
 
   return formData;

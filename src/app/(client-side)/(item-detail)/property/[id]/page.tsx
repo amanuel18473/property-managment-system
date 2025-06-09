@@ -11,6 +11,7 @@ import RelatedList from "@/components/details/RelatedList";
 import { PropertyDetailSkeleton } from "@/components/skeletons/PropertyDetailSkeleton";
 import { useEffect, useState } from "react";
 import { Property } from "@/types/property.type";
+import { User } from "@/types/user.type";
 
 export default function PropertyDetailPage() {
   const params = useParams();
@@ -69,7 +70,7 @@ export default function PropertyDetailPage() {
       <ItemDetailImageOverview images={property.imageUrls || []} />
       <ItemDetailOverview
         property={property}
-        status={property.status}
+        status={property.propertyStatus}
         address={property.address?.street || ""}
         city={property.address?.city || ""}
         area={property.squareArea}

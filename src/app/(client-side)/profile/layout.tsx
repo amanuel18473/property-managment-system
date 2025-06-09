@@ -5,7 +5,10 @@ import { Badge } from "@/components/ui/badge";
 import { Clock, Bell, LogOut, Settings, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
-import { useState } from "react";
+import { useNotificationStore } from "@/stores/notificationStore";
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { notificationService } from "@/services/notificationService";
 
 export default function ProfilePage({
   profile,
@@ -20,6 +23,14 @@ export default function ProfilePage({
 }) {
   const [activeTab, setActiveTab] = useState<string>("history");
   const handleLogout = useAuthStore((state) => state.logout);
+
+  const { data: notifications = [] } = useQuery({
+    queryKey: ["notifications"],
+    queryFn: () => notificationService.getUserNotifications(),
+    refetchInterval: 30000, // Refetch every 30 seconds
+  });
+
+  const unreadCount = notifications.filter(n => !n.isRead).length;
 
   return (
     <div className="flex flex-col md:flex-row gap-6 bg-gradient-to-br from-blue-50 to-gray-50 min-h-screen">
@@ -80,9 +91,18 @@ export default function ProfilePage({
                 />
                 Notifications
               </span>
-              <Badge className="ml-auto bg-red-500 text-white px-2 py-0.5 rounded-full text-xs shadow">
-                3
-              </Badge>
+              {unreadCount > 0 && (
+                <Badge 
+                  className={cn(
+                    "ml-auto px-2 py-0.5 rounded-full text-xs shadow transition-all duration-200",
+                    activeTab === "notifications" 
+                      ? "bg-white text-blue-500" 
+                      : "bg-red-500 text-white"
+                  )}
+                >
+                  {unreadCount} {unreadCount === 1 ? 'unread' : 'unread'}
+                </Badge>
+              )}
             </Button>
 
             <Button

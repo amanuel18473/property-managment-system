@@ -2,8 +2,6 @@ import axiosInstance from "@/lib/axios-instance";
 
 export interface BookingPayload {
   property: string;
-  categoryType: string;
-  propertyStatus: "Rent" | "Sell";
   startDate?: string;
   endDate?: string;
 }

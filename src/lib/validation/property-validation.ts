@@ -17,7 +17,7 @@ export const PropertyFurnished = {
 } as const;
 
 // Types from enums
-export type PropertyStatus = keyof typeof PropertyStatus;
+export type PropertyStatus = typeof PropertyStatus[keyof typeof PropertyStatus];
 export type PropertyFurnished = keyof typeof PropertyFurnished;
 
 // Add this at the top of the file with other imports
@@ -27,7 +27,7 @@ export const propertySchema = z.object({
   name: z.string()
     .min(1, "Name is required")
     .max(100, "Name must be less than 100 characters"),
-  status: z.nativeEnum(PropertyStatus),
+  propertyStatus: z.enum(["Rent", "Sell", "Rented", "Sold"]),
   furnishType: z.nativeEnum(PropertyFurnished),
   price: z
     .number({ invalid_type_error: "Price must be a number" })
@@ -64,7 +64,12 @@ export const propertySchema = z.object({
   videoUrl: z.string().url("Invalid video URL").optional().or(z.literal("")),
   description: z.string().optional(),
   images: z.array(z.instanceof(File)).optional(),
-  imageUrls: z.array(z.string()).optional(),
+  imageUrls: z.array(z.object({
+    url: z.string(),
+    publicId: z.string(),
+    _id: z.string(),
+    id: z.string()
+  })).optional(),
   features: z.array(z.string()).optional(),
 }).refine(
   (data) => {
@@ -83,7 +88,7 @@ export type PropertyFormData = z.infer<typeof propertySchema>;
 export const transformInitialData = (item: Property): PropertyFormData => {
   return {
     name: item.name || "",
-    status: item.status as keyof typeof PropertyStatus || PropertyStatus.Sell,
+    propertyStatus: item.propertyStatus as keyof typeof PropertyStatus || PropertyStatus.Sell,
     furnishType:
       (item.furnishType as keyof typeof PropertyFurnished) ||
       PropertyFurnished.Unfurnished,

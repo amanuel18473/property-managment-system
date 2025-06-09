@@ -25,10 +25,7 @@ const nextConfig: NextConfig = {
         pathname: "/**",
       },
     ],
-    domains: [
-      process.env.NEXT_PUBLIC_API_BASE_HOST!,
-      "https://res.cloudinary.com",
-    ],
+   
   },
   experimental: {
     serverActions: {
