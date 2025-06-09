@@ -20,7 +20,7 @@ export default function ClientLayout({
     if (!isAuthenticated || !user) {
       getProfile();
     }
-  }, [isAuthenticated, user]);
+  }, []);
   return (
     <>
       <Toaster position="top-center" richColors />

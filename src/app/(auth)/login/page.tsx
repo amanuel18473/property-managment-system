@@ -25,9 +25,9 @@ import { useState } from "react";
 
 export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
-  const [signing, setSigning] = useState(false);
 
   const loginHandler = useAuthStore((state) => state.login);
+  const isLoginLoading = useAuthStore((state) => state.isLoginLoading);
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -124,7 +124,7 @@ export default function LoginForm() {
               type="submit"
               className="w-full  py-6 font-medium rounded-md transition-all duration-300 transform hover:scale-[1.02]"
             >
-              {signing ? (
+              {isLoginLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Logging in...

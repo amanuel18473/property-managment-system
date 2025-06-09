@@ -8,7 +8,6 @@ import {
   ShoppingCart,
   User2,
 } from "lucide-react";
-import LanguageChoice from "../shared/language-choice";
 import Link from "next/link";
 
 export default function MachineryHeader() {
@@ -18,7 +17,7 @@ export default function MachineryHeader() {
       label: "Notifications",
       count: 2,
       color: "text-amber-600",
-      href: "/profile/notifications",
+      href: "/profile/@notification",
     },
     {
       icon: Bookmark,

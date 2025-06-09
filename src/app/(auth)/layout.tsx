@@ -1,10 +1,14 @@
-import RouteGuard from "@/components/guards/RouteGuard";
+import GuestOnlyRoute from "@/components/guards/GuestOnlyRoute";
 import React from "react";
 
-export default function AuthPageLayout({
+export default function AuthLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <RouteGuard>{children}</RouteGuard>;
+  return (
+    <>
+      <GuestOnlyRoute>{children}</GuestOnlyRoute>;
+    </>
+  );
 }

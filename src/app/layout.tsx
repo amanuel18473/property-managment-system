@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import ClientLayout from "./client-layout";
-import RouteGuard from "@/components/guards/RouteGuard";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -65,11 +64,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={` ${poppins.variable} bg-background text-foreground`}>
-        {/* <GlobalErrorBoundary> */}
-        <ClientLayout>
-          <RouteGuard>{children}</RouteGuard>
-        </ClientLayout>
-        {/* </GlobalErrorBoundary> */}
+        <ClientLayout>{children}</ClientLayout>
       </body>
     </html>
   );

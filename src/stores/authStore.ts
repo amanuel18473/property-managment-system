@@ -20,6 +20,8 @@ type AuthState = {
   setIsAdmin: (value: boolean) => void;
   setIsFetchingUserData: (value: boolean) => void;
   setIsLoginLoading: (value: boolean) => void;
+  isLoggingOut: boolean;
+  setIsLoggingOut: (value: boolean) => void;
 
   fetchUserData: () => Promise<void>;
   login: (
@@ -40,6 +42,8 @@ export const useAuthStore = create<AuthState>((set) => ({
   isAdmin: false,
   isFetchingUserData: true,
   isLoginLoading: false,
+  isLoggingOut: false,
+  setIsLoggingOut: (value) => set({ isLoggingOut: value }),
   setUser: (user) => set({ user }),
   setAccessToken: (token) => set({ accessToken: token }),
   setIsAuthenticated: (value) => set({ isAuthenticated: value }),
@@ -61,10 +65,9 @@ export const useAuthStore = create<AuthState>((set) => ({
           user: data,
           isAuthenticated: true,
           isAdmin: data.role === "admin",
-          isFetchingUserData: false,
         });
       } else {
-        return;
+        set({ user: null, isAuthenticated: false, isAdmin: false });
       }
     } catch (err: unknown) {
       // handleApiError(err);
@@ -81,10 +84,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
   login: async (email: string, password: string, callback: () => void) => {
-    console.log("login called");
-    console.log(callback);
-    // callback();
-
+    callback();
     set({
       isLoginLoading: true,
     });
@@ -105,18 +105,17 @@ export const useAuthStore = create<AuthState>((set) => ({
           });
           return;
         }
-        callback();
 
         toast.success("Success", {
-          description: message || "Logged in successfully",
+          description: message || "Successfully logged in.",
         });
-
         set({
           user,
           accessToken,
           isAuthenticated: true,
           isAdmin: user.role === "admin",
         });
+        callback();
       }
     } catch (error: unknown) {
       handleApiError(error);
@@ -202,36 +201,62 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: async (callback?: () => void) => {
-    try {
-      const response = await axiosInstance.get("/auth/logout", {
-        withCredentials: true,
-      });
+    const confirmLogout = async () => {
+      set({ isLoggingOut: true });
 
-      const { message } = response.data;
-      const { status: httpStatus, statusText } = response;
-      if (httpStatus >= 200 && httpStatus < 300) {
-        set({
-          user: null,
-          accessToken: "",
-          isAuthenticated: false,
-          isAdmin: false,
+      try {
+        const response = await axiosInstance.get("/auth/logout", {
+          withCredentials: true,
         });
-        if (callback) {
-          callback();
+
+        const { message } = response.data;
+        const { status: httpStatus, statusText } = response;
+
+        if (httpStatus >= 200 && httpStatus < 300) {
+          set({
+            user: null,
+            accessToken: "",
+            isAuthenticated: false,
+            isAdmin: false,
+          });
+          if (callback) callback();
+
+          toast.success("Logged out", {
+            description: message || "You have been logged out successfully.",
+          });
+        } else {
+          toast.error("Logout Failed", {
+            description:
+              message ||
+              statusText ||
+              "Unexpected error occurred. Logout unsuccessful.",
+          });
         }
-        toast.success("Success", {
-          description: message || "Logged out successfully",
-        });
-      } else {
-        toast.error("Logout Failed", {
-          description:
-            message ||
-            statusText ||
-            "Unexpected error occurred. Logout unsuccessful.",
-        });
+      } catch (error: unknown) {
+        handleApiError(error);
+      } finally {
+        set({ isLoggingOut: false });
       }
-    } catch (error: unknown) {
-      handleApiError(error);
-    }
+    };
+
+    toast.warning("Confirm Logout", {
+      description: "Are you sure you want to log out?",
+      action: {
+        label: "Yes, Log out",
+        onClick: () => {
+          confirmLogout();
+        },
+      },
+      cancel: {
+        label: "Cancel",
+        onClick: () => {
+          toast("Logout cancelled", {
+            description: "You remain signed in.",
+            duration: 2500,
+          });
+        },
+      },
+      duration: 7000,
+    });
   },
 }));
