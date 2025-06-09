@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, RefreshCcw, Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -40,7 +39,7 @@ import {
   useDeletePaymentMethod,
 } from "@/hooks/payment-methods/usePaymentMethods";
 
-export default function PaymentMethodsPage() {
+export function PaymentMethodsPageContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<any>(null);
@@ -50,8 +49,7 @@ export default function PaymentMethodsPage() {
   const {
     data: paymentMethods = [],
     isLoading,
-    isError,
-    error,
+
     isFetching,
     refetch,
   } = useGetPaymentMethods();
@@ -107,7 +105,9 @@ export default function PaymentMethodsPage() {
       <CardHeader>
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
-            <CardTitle className="text-2xl font-bold">Payment Methods</CardTitle>
+            <CardTitle className="text-2xl font-bold">
+              Payment Methods
+            </CardTitle>
             {!isLoading && (
               <p className="text-muted-foreground text-sm">
                 {paymentMethods.length} total payment methods
@@ -162,11 +162,7 @@ export default function PaymentMethodsPage() {
 
             <div className="flex gap-2">
               {searchQuery && (
-                <Button
-                  variant="outline"
-                  onClick={clearAllFilters}
-                  size="icon"
-                >
+                <Button variant="outline" onClick={clearAllFilters} size="icon">
                   <X className="h-4 w-4" />
                 </Button>
               )}
@@ -188,11 +184,21 @@ export default function PaymentMethodsPage() {
                 {isLoading ? (
                   Array.from({ length: 5 }).map((_, i) => (
                     <TableRow key={i}>
-                      <TableCell><Skeleton className="h-4 w-[200px]" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-[150px]" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-[150px]" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-[100px]" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-[100px]" /></TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-[200px]" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-[150px]" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-[150px]" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-[100px]" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-[100px]" />
+                      </TableCell>
                     </TableRow>
                   ))
                 ) : filteredPaymentMethods.length === 0 ? (
@@ -217,7 +223,9 @@ export default function PaymentMethodsPage() {
                 ) : (
                   filteredPaymentMethods.map((method) => (
                     <TableRow key={method._id}>
-                      <TableCell className="font-medium">{method.name}</TableCell>
+                      <TableCell className="font-medium">
+                        {method.name}
+                      </TableCell>
                       <TableCell>{method.accountNumber}</TableCell>
                       <TableCell>{method.createdBy.fullName}</TableCell>
                       <TableCell>
@@ -260,7 +268,9 @@ export default function PaymentMethodsPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {selectedPaymentMethod ? "Edit Payment Method" : "Add Payment Method"}
+              {selectedPaymentMethod
+                ? "Edit Payment Method"
+                : "Add Payment Method"}
             </DialogTitle>
           </DialogHeader>
           <PaymentMethodForm
@@ -269,7 +279,8 @@ export default function PaymentMethodsPage() {
               selectedPaymentMethod
                 ? {
                     name: selectedPaymentMethod.name,
-                    accountNumber: selectedPaymentMethod.accountNumber.toString(),
+                    accountNumber:
+                      selectedPaymentMethod.accountNumber.toString(),
                   }
                 : undefined
             }
@@ -286,7 +297,8 @@ export default function PaymentMethodsPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Payment Method</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete this payment method? This action cannot be undone.
+              Are you sure you want to delete this payment method? This action
+              cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -303,4 +315,8 @@ export default function PaymentMethodsPage() {
       </AlertDialog>
     </Card>
   );
-} 
+}
+
+export default function PaymentMethodsPage(children: React.ReactNode) {
+  return <Suspense fallback={null}>{children}</Suspense>;
+}

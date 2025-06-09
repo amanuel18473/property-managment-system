@@ -1,7 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import CheckoutModal from "@/components/checkout-modal";
 
 import {
@@ -22,7 +22,7 @@ import CartHeader from "@/components/cart/cart-header";
 import CartItemComponent from "@/components/cart/cart-item";
 import CartSummary from "@/components/cart/cart-summary";
 
-export default function CartPage() {
+export function CartPage() {
   const router = useRouter();
   const [showModal, setShowModal] = useState(false);
 
@@ -169,5 +169,13 @@ export default function CartPage() {
         onOpenChange={setShowModal}
       />
     </div>
+  );
+}
+
+export default function CartPageWithSuspense() {
+  return (
+    <Suspense fallback={null}>
+      <CartPage />
+    </Suspense>
   );
 }

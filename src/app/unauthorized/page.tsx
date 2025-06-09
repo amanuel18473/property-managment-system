@@ -2,10 +2,10 @@
 
 import { ShieldOff, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useRouter } from "next/navigation";
 
-export default function UnauthorizedPage() {
+export function UnauthorizedPage() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const router = useRouter();
 
@@ -79,3 +79,13 @@ export default function UnauthorizedPage() {
     </div>
   );
 }
+
+export function UnauthorizedPageWithSuspense() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <UnauthorizedPage />
+    </Suspense>
+  );
+}
+
+export default UnauthorizedPageWithSuspense;

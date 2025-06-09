@@ -1,11 +1,10 @@
-// app/not-found.tsx or app/404.tsx
-
 "use client";
 
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 
-export default function NotFound() {
+function NotFoundContent() {
   return (
     <div className=" min-h-screen flex flex-col items-center justify-center px-6 text-center relative overflow-hidden">
       <h1 className="text-6xl sm:text-8xl font-extrabold bg-clip-text">
@@ -23,7 +22,7 @@ export default function NotFound() {
       </div>
 
       <p className="mt-6 text-lg sm:text-xl text-slate-700 max-w-md">
-        It seems we can’t find the page you’re looking for.
+        It seems we can&apos;t find the page you&apos;re looking for.
       </p>
 
       <Link
@@ -37,5 +36,13 @@ export default function NotFound() {
         © {new Date().getFullYear()} – Trust Bessiness Group
       </footer>
     </div>
+  );
+}
+
+export default function NotFound() {
+  return (
+    <Suspense fallback={null}>
+      <NotFoundContent />
+    </Suspense>
   );
 }

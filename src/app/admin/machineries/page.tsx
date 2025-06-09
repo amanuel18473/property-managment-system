@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, RefreshCcw, Filter, Search } from "lucide-react";
 import { getMachineryColumns } from "./machinery-columns";
@@ -42,7 +42,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ColumnDef } from "@tanstack/react-table";
+
+interface Category {
+  _id: string;
+  name: string;
+}
 
 // Add type guard for error object
 const getErrorStatusCode = (error: unknown): number | undefined => {
@@ -53,6 +57,14 @@ const getErrorStatusCode = (error: unknown): number | undefined => {
 };
 
 export default function MachineryPage() {
+  return (
+    <Suspense fallback={<MachineryListLoading />}>
+      <MachineryPageContent />
+    </Suspense>
+  );
+}
+
+function MachineryPageContent() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingMachinery, setEditingMachinery] =
     useState<MachineryItem | null>(null);
@@ -261,11 +273,16 @@ export default function MachineryPage() {
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="all">All Categories</SelectItem>
-                          {categoryListResponse?.data?.map((category) => (
-                            <SelectItem key={category.id} value={category.id}>
-                              {category.name}
-                            </SelectItem>
-                          ))}
+                          {categoryListResponse?.data?.map(
+                            (category: Category) => (
+                              <SelectItem
+                                key={category._id}
+                                value={category._id}
+                              >
+                                {category.name}
+                              </SelectItem>
+                            )
+                          )}
                         </SelectContent>
                       </Select>
                     </div>
@@ -282,7 +299,7 @@ export default function MachineryPage() {
                           <SelectValue placeholder="Select status" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="all">All Statuses</SelectItem>
+                          <SelectItem value="all">All Status</SelectItem>
                           {statuses.map((status) => (
                             <SelectItem key={status} value={status}>
                               {status}
@@ -349,14 +366,14 @@ export default function MachineryPage() {
               </Button>
             </div>
           ) : (
-            <MachineryDataTable<MachineryItem, unknown>
-              columns={columns as ColumnDef<MachineryItem, unknown>[]}
+            <MachineryDataTable
+              columns={columns}
               data={machineryData}
-              searchQuery={searchQuery}
               currentPage={currentPage}
               setCurrentPage={setCurrentPage}
               itemsPerPage={itemsPerPage}
               setItemsPerPage={setItemsPerPage}
+              searchQuery={searchQuery}
               statusFilter={statusFilter}
               categoryFilter={categoryFilter}
               totalItems={totalItems}
@@ -379,11 +396,7 @@ export default function MachineryPage() {
 
       <AlertDialog
         open={!!deleteMachineryId}
-        onOpenChange={(open) => {
-          if (!open) {
-            setDeleteMachineryId(null);
-          }
-        }}
+        onOpenChange={() => setDeleteMachineryId(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -397,9 +410,11 @@ export default function MachineryPage() {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               disabled={isDeletingMachinery}
-              onClick={() =>
-                deleteMachineryId && handleDeleteMachinery(deleteMachineryId)
-              }
+              onClick={() => {
+                if (deleteMachineryId) {
+                  handleDeleteMachinery(deleteMachineryId);
+                }
+              }}
               className="bg-red-500 hover:bg-red-600 text-white"
             >
               {isDeletingMachinery ? "Deleting..." : "Delete Machinery"}

@@ -16,9 +16,9 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 
-export default function AdminPage() {
+export function AdminPage() {
   const [lastUpdated, setLastUpdated] = useState<string>("");
 
   useEffect(() => {
@@ -246,5 +246,13 @@ export default function AdminPage() {
         </Tabs>
       </div>
     </div>
+  );
+}
+
+export default function ProfilePageWithSuspense() {
+  return (
+    <Suspense fallback={null}>
+      <AdminPage />
+    </Suspense>
   );
 }

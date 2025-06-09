@@ -1,15 +1,16 @@
 "use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { Clock, Bell, LogOut, Settings, ChevronRight } from "lucide-react";
+
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Clock, Bell, LogOut, Settings, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import { useNotificationStore } from "@/stores/notificationStore";
-import { useState, useEffect } from "react";
 import ProtectedRoute from "@/components/guards/ProtectedRoute";
-import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
 import { notificationService } from "@/services/notificationService";
 
 export default function ProfilePage({

@@ -8,7 +8,7 @@ import { toast } from "sonner";
 
 interface Props {
   children: React.ReactNode;
-  requireAdmin: boolean;
+  requireAdmin?: boolean;
 }
 
 const ProtectedRoute = ({ children, requireAdmin = false }: Props) => {

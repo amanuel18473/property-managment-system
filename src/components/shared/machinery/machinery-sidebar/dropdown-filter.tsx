@@ -1,6 +1,6 @@
 "use client";
 
-import { CardContent } from "../../../ui/card";
+import { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import {
@@ -11,15 +11,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useMachineryFilterContext } from "@/context/machinery-filter-provider";
-import { useEffect } from "react";
 import { slugify } from "@/lib/slugify";
+import { CardContent } from "@/components/ui/card";
 
 export type DropDownItems = {
   id: string;
   label: string;
 };
 
-export default function DropdownFilter({
+export function DropdownFilterContent({
   title,
   items,
   searchParam,
@@ -84,3 +84,25 @@ export default function DropdownFilter({
     </CardContent>
   );
 }
+
+const DropdownFilter = ({
+  title,
+  searchParam,
+  items,
+}: {
+  title: string;
+  searchParam: SearchFiltersParam;
+  items: DropDownItems[];
+}) => {
+  return (
+    <Suspense fallback={null}>
+      <DropdownFilterContent
+        title={title}
+        searchParam={searchParam}
+        items={items}
+      />
+    </Suspense>
+  );
+};
+
+export default DropdownFilter;

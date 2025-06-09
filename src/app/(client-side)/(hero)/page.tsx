@@ -1,11 +1,18 @@
 import HeroCarousel from "@/components/hero-carousel";
+import { Suspense } from "react";
 
-export default function HomePage() {
+export function HomePage() {
   return (
     <main className="bg-yellow-50 dark:bg-gray-900">
-      {/* <GridPage /> */}
       <HeroCarousel />
-     
     </main>
+  );
+}
+
+export default function HomePageWithSuspense() {
+  return (
+    <Suspense fallback={null}>
+      <HomePage />
+    </Suspense>
   );
 }

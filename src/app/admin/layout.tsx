@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useTheme } from "@/hooks/useToggleTheme";
 import { Header } from "@/components/admin/admin-header";
 import { MobileSidebar } from "@/components/admin/mobile-sidebar";
@@ -8,15 +8,10 @@ import { Sidebar } from "@/components/admin/Sidebar";
 import { ScrollArea } from "@radix-ui/react-scroll-area";
 import ProtectedRoute from "@/components/guards/ProtectedRoute";
 
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const { theme, toggleTheme } = useTheme();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
-  // Handle responsive design
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 1024) {
@@ -32,29 +27,43 @@ export default function AdminLayout({
   const toggleSidebar = () => setSidebarCollapsed(!sidebarCollapsed);
 
   return (
-    <ProtectedRoute requireAdmin>
-      <div className="grid grid-cols-[auto_1fr] grid-rows-[auto_1fr] h-screen w-screen overflow-hidden">
-        {/* Sidebar - spans both rows */}
-        <div className="row-span-2">
-          <Sidebar
-            sidebarCollapsed={sidebarCollapsed}
-            toggleSidebar={toggleSidebar}
-          />
-          <MobileSidebar />
-        </div>
+    <Suspense fallback={null}>
+      <ProtectedRoute requireAdmin>
+        <div className="grid grid-cols-[auto_1fr] grid-rows-[auto_1fr] h-screen w-screen overflow-hidden">
+          {/* Sidebar - spans both rows */}
+          <div className="row-span-2">
+            <Sidebar
+              sidebarCollapsed={sidebarCollapsed}
+              toggleSidebar={toggleSidebar}
+            />
+            <MobileSidebar />
+          </div>
 
-        {/* Header - top row */}
-        <div className="col-start-2 overflow-hidden">
-          <Header theme={theme} toggleTheme={toggleTheme} />
-        </div>
+          {/* Header - top row */}
+          <div className="col-start-2 overflow-hidden">
+            <Header theme={theme} toggleTheme={toggleTheme} />
+          </div>
 
-        {/* Main Content - bottom row */}
-        <div className="col-start-2 row-start-2 overflow-hidden">
-          <ScrollArea className="h-[calc(100vh-4rem)] w-full overflow-y-scroll">
-            {children}
-          </ScrollArea>
+          {/* Main Content - bottom row */}
+          <div className="col-start-2 row-start-2 overflow-hidden">
+            <ScrollArea className="h-[calc(100vh-4rem)] w-full overflow-y-scroll">
+              {children}
+            </ScrollArea>
+          </div>
         </div>
-      </div>
-    </ProtectedRoute>
+      </ProtectedRoute>
+    </Suspense>
+  );
+}
+
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <AdminLayoutContent>{children}</AdminLayoutContent>
+    </Suspense>
   );
 }

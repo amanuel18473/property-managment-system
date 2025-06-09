@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 
@@ -17,7 +17,7 @@ import {
   activationValidationSchema,
 } from "@/lib/validation/activation-validation";
 
-export default function ActivationPage() {
+export function ActivationPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
 
@@ -91,3 +91,13 @@ export default function ActivationPage() {
     </div>
   );
 }
+
+export function ActivationPageWithSuspense() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <ActivationPage />
+    </Suspense>
+  );
+}
+
+export default ActivationPageWithSuspense;

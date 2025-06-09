@@ -4,8 +4,9 @@ import { useSearchParams } from "next/navigation";
 import { CardContent } from "../../../ui/card";
 import { Button } from "../../../ui/button";
 import { cn } from "@/lib/utils";
+import { Suspense } from "react";
 
-export default function BuyRentToggle() {
+export function BuyRentToggleContent() {
   const { updateUrlParam } = useUpdateSearchParams();
   const searchParams = useSearchParams();
   const typeParam = searchParams.get(SearchFiltersParam.TYPE) || "buy";
@@ -28,5 +29,13 @@ export default function BuyRentToggle() {
         ))}
       </div>
     </CardContent>
+  );
+}
+
+export default function BuyRentToggle() {
+  return (
+    <Suspense fallback={null}>
+      <BuyRentToggleContent />
+    </Suspense>
   );
 }

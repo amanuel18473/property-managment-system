@@ -1,6 +1,10 @@
 "use client";
 
-import { useGetAgents, useDeleteAgent, useUpdateAgent } from "@/hooks/agents/useAgents";
+import {
+  useGetAgents,
+  useDeleteAgent,
+  useUpdateAgent,
+} from "@/hooks/agents/useAgents";
 import { Agent } from "@/services/agent-service";
 import {
   Table,
@@ -12,18 +16,34 @@ import {
 } from "@/components/ui/table";
 import { format } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useState, useMemo } from "react";
+import { useState, useMemo, Suspense } from "react";
 import { Button } from "@/components/ui/button";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Search, RefreshCcw, X, Plus, Edit } from "lucide-react";
 import { useDebounce } from "use-debounce";
 import { CreateAgentDialog } from "@/components/admin/agents/create-agent-dialog";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 
-export default function AgentsPage() {
+export function AgentsPageContent() {
   const { data, isLoading, error, refetch, isFetching } = useGetAgents();
   const [searchQuery, setSearchQuery] = useState("");
   const [showAddDialog, setShowAddDialog] = useState(false);
@@ -59,19 +79,26 @@ export default function AgentsPage() {
 
   const filteredAgents = useMemo(() => {
     if (!data) return [];
-    
+
     // Ensure data is an array
     const agents = Array.isArray(data) ? data : [data];
-    
-    return agents.filter((agent) => {
-      const matchesSearch = debouncedSearch
-        ? agent.fullName.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-          agent.email.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-          (agent.phoneNumber || '').includes(debouncedSearch)
-        : true;
 
-      return matchesSearch;
-    }).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return agents
+      .filter((agent) => {
+        const matchesSearch = debouncedSearch
+          ? agent.fullName
+              .toLowerCase()
+              .includes(debouncedSearch.toLowerCase()) ||
+            agent.email.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+            (agent.phoneNumber || "").includes(debouncedSearch)
+          : true;
+
+        return matchesSearch;
+      })
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
   }, [data, debouncedSearch]);
 
   if (error) {
@@ -95,10 +122,7 @@ export default function AgentsPage() {
             )}
           </div>
           <div className="flex flex-wrap gap-3 items-center">
-            <Button
-              onClick={() => setShowAddDialog(true)}
-              className="h-9"
-            >
+            <Button onClick={() => setShowAddDialog(true)} className="h-9">
               <Plus className="h-4 w-4 mr-2" />
               Add Agent
             </Button>
@@ -163,11 +187,21 @@ export default function AgentsPage() {
                 {isLoading ? (
                   Array.from({ length: 5 }).map((_, i) => (
                     <TableRow key={i}>
-                      <TableCell><Skeleton className="h-4 w-[200px]" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-[200px]" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-[150px]" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-[100px]" /></TableCell>
-                      <TableCell className="text-right"><Skeleton className="h-4 w-[100px]" /></TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-[200px]" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-[200px]" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-[150px]" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-[100px]" />
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Skeleton className="h-4 w-[100px]" />
+                      </TableCell>
                     </TableRow>
                   ))
                 ) : filteredAgents.length === 0 ? (
@@ -192,7 +226,9 @@ export default function AgentsPage() {
                 ) : (
                   filteredAgents.map((agent) => (
                     <TableRow key={agent._id}>
-                      <TableCell className="font-medium">{agent.fullName}</TableCell>
+                      <TableCell className="font-medium">
+                        {agent.fullName}
+                      </TableCell>
                       <TableCell>{agent.email}</TableCell>
                       <TableCell>{agent.phoneNumber}</TableCell>
                       <TableCell>
@@ -229,17 +265,15 @@ export default function AgentsPage() {
         </div>
       </CardContent>
 
-      <CreateAgentDialog
-        open={showAddDialog}
-        onOpenChange={setShowAddDialog}
-      />
+      <CreateAgentDialog open={showAddDialog} onOpenChange={setShowAddDialog} />
 
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Agent</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete this agent? This action cannot be undone.
+              Are you sure you want to delete this agent? This action cannot be
+              undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -270,15 +304,17 @@ export default function AgentsPage() {
               Make changes to the agent's information here.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={(e) => {
-            e.preventDefault();
-            const formData = new FormData(e.currentTarget);
-            handleUpdate({
-              fullName: formData.get('fullName'),
-              email: formData.get('email'),
-              phoneNumber: formData.get('phoneNumber'),
-            });
-          }}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const formData = new FormData(e.currentTarget);
+              handleUpdate({
+                fullName: formData.get("fullName"),
+                email: formData.get("email"),
+                phoneNumber: formData.get("phoneNumber"),
+              });
+            }}
+          >
             <div className="space-y-4 py-4">
               <div className="space-y-2">
                 <Label htmlFor="fullName">Full Name</Label>
@@ -310,7 +346,11 @@ export default function AgentsPage() {
               </div>
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setShowEditDialog(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowEditDialog(false)}
+              >
                 Cancel
               </Button>
               <Button type="submit" disabled={updateAgent.isPending}>
@@ -329,4 +369,14 @@ export default function AgentsPage() {
       </Dialog>
     </Card>
   );
-} 
+}
+
+import React from "react";
+
+export default function AgentsPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <AgentsPageContent />
+    </Suspense>
+  );
+}

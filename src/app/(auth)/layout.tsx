@@ -1,14 +1,24 @@
 import GuestOnlyRoute from "@/components/guards/GuestOnlyRoute";
-import React from "react";
+import React, { Suspense } from "react";
 
-export default function AuthLayout({
+export function AuthLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <GuestOnlyRoute>{children}</GuestOnlyRoute>;
+    </>
+  );
+}
+
+export default function AuthLayoutWithSuspense({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
     <>
-      <GuestOnlyRoute>{children}</GuestOnlyRoute>;
+      <Suspense fallback={null}>
+        <AuthLayout>{children}</AuthLayout>
+      </Suspense>
     </>
   );
 }

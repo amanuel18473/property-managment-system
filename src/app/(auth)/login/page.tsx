@@ -21,9 +21,9 @@ import { XCircle, Mail, Lock, Loader2, EyeOff, Eye } from "lucide-react";
 
 import { useAuthStore } from "@/stores/authStore";
 import ImageWithFallback from "@/components/shared/image-with-fallback";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
-export default function LoginForm() {
+function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   const loginHandler = useAuthStore((state) => state.login);
@@ -183,5 +183,13 @@ export default function LoginForm() {
         </CardFooter>
       </Card>
     </div>
+  );
+}
+
+export default function LoginPageWithSuspense() {
+  return (
+    <Suspense fallback={null}>
+      <LoginPage />
+    </Suspense>
   );
 }

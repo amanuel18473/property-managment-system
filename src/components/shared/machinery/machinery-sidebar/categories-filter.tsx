@@ -7,9 +7,9 @@ import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import { Category } from "@/types/category.type";
 import { slugify } from "@/lib/slugify";
 import { useMachineryFilterContext } from "@/context/machinery-filter-provider";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 
-export default function CategoriesFilterCard({
+export function CategoriesFilterCardContent({
   categories,
 }: {
   categories: Category[];
@@ -56,5 +56,17 @@ export default function CategoriesFilterCard({
         </ul>
       </CardContent>
     </Card>
+  );
+}
+
+export default function CategoriesFilterCard({
+  categories,
+}: {
+  categories: Category[];
+}) {
+  return (
+    <Suspense fallback={null}>
+      <CategoriesFilterCardContent categories={categories} />
+    </Suspense>
   );
 }
