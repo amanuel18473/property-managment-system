@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, RefreshCcw, Search, X } from "lucide-react";
@@ -39,7 +39,7 @@ import {
   useDeletePaymentMethod,
 } from "@/hooks/payment-methods/usePaymentMethods";
 
-export function PaymentMethodsPageContent() {
+export default function PaymentMethodsPageContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<any>(null);
@@ -315,8 +315,4 @@ export function PaymentMethodsPageContent() {
       </AlertDialog>
     </Card>
   );
-}
-
-export default function PaymentMethodsPage(children: React.ReactNode) {
-  return <Suspense fallback={null}>{children}</Suspense>;
 }

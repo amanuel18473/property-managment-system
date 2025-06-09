@@ -6,14 +6,13 @@ import { CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
-import { Suspense } from "react";
 
 export type CheckboxItem = {
   id: string;
   label: string;
 };
 
-export function CheckboxFilterContent({
+export default function CheckboxFilter({
   title,
   searchParam,
   items,
@@ -56,25 +55,5 @@ export function CheckboxFilterContent({
         ))}
       </div>
     </CardContent>
-  );
-}
-
-export default function CheckboxFilter({
-  title,
-  searchParam,
-  items,
-}: {
-  title: string;
-  searchParam: SearchFiltersParam;
-  items: CheckboxItem[];
-}) {
-  return (
-    <Suspense fallback={null}>
-      <CheckboxFilterContent
-        title={title}
-        searchParam={searchParam}
-        items={items}
-      />
-    </Suspense>
   );
 }

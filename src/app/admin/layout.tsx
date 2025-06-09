@@ -8,7 +8,11 @@ import { Sidebar } from "@/components/admin/Sidebar";
 import { ScrollArea } from "@radix-ui/react-scroll-area";
 import ProtectedRoute from "@/components/guards/ProtectedRoute";
 
-function AdminLayoutContent({ children }: { children: React.ReactNode }) {
+export default function AdminLayoutContent({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { theme, toggleTheme } = useTheme();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
@@ -52,18 +56,6 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </ProtectedRoute>
-    </Suspense>
-  );
-}
-
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <Suspense fallback={null}>
-      <AdminLayoutContent>{children}</AdminLayoutContent>
     </Suspense>
   );
 }

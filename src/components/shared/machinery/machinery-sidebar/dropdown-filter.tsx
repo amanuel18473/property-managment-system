@@ -19,7 +19,7 @@ export type DropDownItems = {
   label: string;
 };
 
-export function DropdownFilterContent({
+function DropdownFilter({
   title,
   items,
   searchParam,
@@ -84,25 +84,5 @@ export function DropdownFilterContent({
     </CardContent>
   );
 }
-
-const DropdownFilter = ({
-  title,
-  searchParam,
-  items,
-}: {
-  title: string;
-  searchParam: SearchFiltersParam;
-  items: DropDownItems[];
-}) => {
-  return (
-    <Suspense fallback={null}>
-      <DropdownFilterContent
-        title={title}
-        searchParam={searchParam}
-        items={items}
-      />
-    </Suspense>
-  );
-};
 
 export default DropdownFilter;

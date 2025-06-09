@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -21,9 +22,8 @@ import { XCircle, Mail, Lock, Loader2, EyeOff, Eye } from "lucide-react";
 
 import { useAuthStore } from "@/stores/authStore";
 import ImageWithFallback from "@/components/shared/image-with-fallback";
-import { Suspense, useState } from "react";
 
-function LoginPage() {
+export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   const loginHandler = useAuthStore((state) => state.login);
@@ -183,13 +183,5 @@ function LoginPage() {
         </CardFooter>
       </Card>
     </div>
-  );
-}
-
-export default function LoginPageWithSuspense() {
-  return (
-    <Suspense fallback={null}>
-      <LoginPage />
-    </Suspense>
   );
 }

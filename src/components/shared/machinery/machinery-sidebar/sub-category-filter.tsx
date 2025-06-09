@@ -6,10 +6,10 @@ import { useSearchParams } from "next/navigation";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import { slugify } from "@/lib/slugify";
 import { SubCategory } from "@/types/category.type";
-import { Suspense, useEffect } from "react";
+import { useEffect } from "react";
 import { useMachineryFilterContext } from "@/context/machinery-filter-provider";
 
-export function SubCategoriesFilterCardContent({
+export default function SubCategoriesFilterCard({
   subCategories,
 }: {
   subCategories: SubCategory[];
@@ -56,17 +56,5 @@ export function SubCategoriesFilterCardContent({
         ))}
       </div>
     </CardContent>
-  );
-}
-
-export default function SubCategoriesFilterCard({
-  subCategories,
-}: {
-  subCategories: SubCategory[];
-}) {
-  return (
-    <Suspense>
-      <SubCategoriesFilterCardContent subCategories={subCategories} />
-    </Suspense>
   );
 }

@@ -6,9 +6,5 @@ export default function CartLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <Suspense fallback={null}>
-      <ProtectedRoute>{children}</ProtectedRoute>;
-    </Suspense>
-  );
+  return <ProtectedRoute>{children}</ProtectedRoute>;
 }

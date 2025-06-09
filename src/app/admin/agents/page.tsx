@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/table";
 import { format } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useState, useMemo, Suspense } from "react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -368,15 +368,5 @@ export function AgentsPageContent() {
         </DialogContent>
       </Dialog>
     </Card>
-  );
-}
-
-import React from "react";
-
-export default function AgentsPage() {
-  return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <AgentsPageContent />
-    </Suspense>
   );
 }

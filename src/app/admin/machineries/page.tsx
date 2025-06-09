@@ -56,15 +56,7 @@ const getErrorStatusCode = (error: unknown): number | undefined => {
   return undefined;
 };
 
-export default function MachineryPage() {
-  return (
-    <Suspense fallback={<MachineryListLoading />}>
-      <MachineryPageContent />
-    </Suspense>
-  );
-}
-
-function MachineryPageContent() {
+export default function MachineryPageContent() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingMachinery, setEditingMachinery] =
     useState<MachineryItem | null>(null);

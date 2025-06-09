@@ -9,7 +9,7 @@ import { slugify } from "@/lib/slugify";
 import { useMachineryFilterContext } from "@/context/machinery-filter-provider";
 import { Suspense, useEffect } from "react";
 
-export function CategoriesFilterCardContent({
+export default function CategoriesFilterCard({
   categories,
 }: {
   categories: Category[];
@@ -56,17 +56,5 @@ export function CategoriesFilterCardContent({
         </ul>
       </CardContent>
     </Card>
-  );
-}
-
-export default function CategoriesFilterCard({
-  categories,
-}: {
-  categories: Category[];
-}) {
-  return (
-    <Suspense fallback={null}>
-      <CategoriesFilterCardContent categories={categories} />
-    </Suspense>
   );
 }

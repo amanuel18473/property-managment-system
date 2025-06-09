@@ -6,7 +6,7 @@ import { Button } from "../../../ui/button";
 import { cn } from "@/lib/utils";
 import { Suspense } from "react";
 
-export function BuyRentToggleContent() {
+export default function BuyRentToggle() {
   const { updateUrlParam } = useUpdateSearchParams();
   const searchParams = useSearchParams();
   const typeParam = searchParams.get(SearchFiltersParam.TYPE) || "buy";
@@ -29,13 +29,5 @@ export function BuyRentToggleContent() {
         ))}
       </div>
     </CardContent>
-  );
-}
-
-export default function BuyRentToggle() {
-  return (
-    <Suspense fallback={null}>
-      <BuyRentToggleContent />
-    </Suspense>
   );
 }

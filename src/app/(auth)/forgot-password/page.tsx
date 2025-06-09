@@ -17,7 +17,6 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { forgotPasswordHandler } from "@/services/auth/auth-service";
 import { toast } from "sonner";
-import { Suspense } from "react";
 
 type resetPasswordObject = {
   email: string;
@@ -32,7 +31,7 @@ const resetPasswordValidationSchema: yup.ObjectSchema<resetPasswordObject> = yup
       .required("Email is required"),
   });
 
-export function ForgotPasswordPage() {
+export default function ForgotPasswordPage() {
   const {
     register,
     handleSubmit,
@@ -154,13 +153,5 @@ export function ForgotPasswordPage() {
         </CardFooter>
       </Card>
     </div>
-  );
-}
-
-export default function ForgotPasswordPageWithSuspense() {
-  return (
-    <Suspense fallback={null}>
-      <ForgotPasswordPage />
-    </Suspense>
   );
 }

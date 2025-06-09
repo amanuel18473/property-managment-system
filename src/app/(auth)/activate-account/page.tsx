@@ -17,7 +17,7 @@ import {
   activationValidationSchema,
 } from "@/lib/validation/activation-validation";
 
-export function ActivationPage() {
+export default function ActivationPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
 
@@ -91,13 +91,3 @@ export function ActivationPage() {
     </div>
   );
 }
-
-export function ActivationPageWithSuspense() {
-  return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <ActivationPage />
-    </Suspense>
-  );
-}
-
-export default ActivationPageWithSuspense;
