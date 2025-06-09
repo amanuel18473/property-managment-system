@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { useAuthStore } from "@/stores/authStore";
 import { ShareButton } from "@/components/shared/share-button";
 import { useBookmarkToggle } from "@/hooks/useBookmarkToggle";
-import { cn } from "@/lib/utils";
 import { Bookmark, BookmarkCheck } from "lucide-react";
 
 export const ItemDetailOverview = ({
@@ -42,8 +41,9 @@ export const ItemDetailOverview = ({
   });
 
   // Check if the current user has booked this property
-  const isUserBooked = property.bookingStatus?.status === "confirmed" && 
-    property.bookingStatus?.bookerStatus?.startDate && 
+  const isUserBooked =
+    property.bookingStatus?.status === "confirmed" &&
+    property.bookingStatus?.bookerStatus?.startDate &&
     property.bookingStatus?.bookerStatus?.endDate;
 
   const handleBookingClick = () => {
@@ -86,11 +86,16 @@ export const ItemDetailOverview = ({
               {title}
             </h1>
             <span className="bg-primary-yellow text-white text-xs px-2 py-1 rounded mt-1 sm:mt-0">
-             {status}
+              {status}
             </span>
             {property.bookingStatus?.status === "confirmed" && (
               <span className="text-xs text-gray-600 mt-1 sm:mt-0">
-                {isUserBooked ? "You Booked" : "Booked"}: {new Date(property.bookingStatus.startDate).toLocaleDateString()} - {new Date(property.bookingStatus.endDate).toLocaleDateString()}
+                {isUserBooked ? "You Booked" : "Booked"}:{" "}
+                {new Date(
+                  property.bookingStatus.startDate
+                ).toLocaleDateString()}{" "}
+                -{" "}
+                {new Date(property.bookingStatus.endDate).toLocaleDateString()}
               </span>
             )}
           </div>
@@ -117,17 +122,22 @@ export const ItemDetailOverview = ({
             <p className="text-sm text-gray-600">
               {address}, {city},
             </p>
-            <span className="text-sm text-gray-600">{area} <strong>m²</strong></span>
+            <span className="text-sm text-gray-600">
+              {area} <strong>m²</strong>
+            </span>
           </div>
           <button
             onClick={handleBookingClick}
             className="ml-0 px-4 py-2 bg-primary-yellow hover:bg-yellow-700 text-white rounded transition w-full sm:w-40 mt-2 sm:mt-0"
           >
-            {property.bookingStatus?.status === "confirmed" && new Date(property.bookingStatus.endDate) > new Date()
-              ? isUserBooked ? "Booked" : "Booked"
-              : (status === "Rent" || status === "Rented")
-                ? "Book Now" 
-                : "Buy Now"}
+            {property.bookingStatus?.status === "confirmed" &&
+            new Date(property.bookingStatus.endDate) > new Date()
+              ? isUserBooked
+                ? "Booked"
+                : "Booked"
+              : status === "Rent" || status === "Rented"
+              ? "Book Now"
+              : "Buy Now"}
           </button>
         </div>
 
