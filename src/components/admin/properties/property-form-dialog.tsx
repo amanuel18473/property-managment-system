@@ -42,6 +42,14 @@ import {
 } from "@/hooks/properties/useProperties";
 import { ETHIOPIAN_CITIES } from "@/lib/constants/ethiopian-cities";
 import { useGetAgents } from "@/hooks/agents/useAgents";
+import { AppError, getErrorMessage } from "@/lib/error-handling";
+
+interface ImageObject {
+  url: string;
+  publicId: string;
+  _id: string;
+  id: string;
+}
 
 interface PropertyFormDialogProps {
   initialData?: Property | null;
@@ -90,12 +98,7 @@ export function PropertyFormDialog({
   const [imageState, setImageState] = useState<{
     newFiles: File[];
     newPreviewUrls: string[];
-    existingImages: {
-      url?: string;
-      publicId?: string;
-      id?: string;
-      _id?: string;
-    }[];
+    existingImages: ImageObject[];
   }>({
     newFiles: [],
     newPreviewUrls: [],
@@ -143,7 +146,7 @@ export function PropertyFormDialog({
       setImageState({
         newFiles: [],
         newPreviewUrls: [],
-        existingImages: existingImages,
+        existingImages,
       });
     } else {
       reset(defaultPropertyData);
@@ -253,12 +256,10 @@ export function PropertyFormDialog({
 
       // For updates, ensure we have the agent ID
       if (initialData) {
-        // If no agent is selected, use the existing agent
         if (!data.agentId) {
           data.agentId = initialData.agent._id;
         }
       } else {
-        // For new properties, validate agent selection
         if (!data.agentId) {
           toast.error("Agent Required", {
             description: "Please select an agent for this property.",
@@ -272,11 +273,7 @@ export function PropertyFormDialog({
       console.log("Selected agent:", selectedAgent);
 
       if (!selectedAgent) {
-        console.log("Invalid agent ID:", data.agentId);
-        toast.error("Invalid Agent", {
-          description: "Please select a valid agent.",
-        });
-        return;
+        throw new AppError("Please select a valid agent", 400, "BAD_REQUEST");
       }
 
       // Find the category ID from the categories list
@@ -285,24 +282,38 @@ export function PropertyFormDialog({
       );
 
       if (!selectedCategory) {
-        toast.error("Invalid Category", {
-          description: "Please select a valid category.",
-        });
-        return;
+        throw new AppError("Please select a valid category", 400, "BAD_REQUEST");
       }
 
-      // Ensure features is a proper array
-      const features = Array.isArray(data.features) ? data.features : [];
-
-      const formData = {
-        ...data,
+      // Create base form data without optional fields
+      const baseFormData = {
+        name: data.name,
+        propertyStatus: data.propertyStatus,
+        furnishType: data.furnishType,
+        price: data.price,
+        floor: data.floor,
+        squareArea: data.squareArea,
         category: selectedCategory._id,
         agentId: data.agentId,
-        features: features,
         address: {
           ...data.address,
           country: "Ethiopia",
         },
+        description: data.description || "",
+        mapUrl: data.mapUrl || "",
+        videoUrl: data.videoUrl || "",
+      };
+
+      // Only add optional fields if they have values
+      const formData = {
+        ...baseFormData,
+        ...(data.rooms?.bedRooms || data.rooms?.bathRooms ? {
+          rooms: {
+            ...(data.rooms.bedRooms ? { bedRooms: data.rooms.bedRooms } : {}),
+            ...(data.rooms.bathRooms ? { bathRooms: data.rooms.bathRooms } : {})
+          }
+        } : {}),
+        ...(data.features && data.features.length > 0 ? { features: data.features } : {})
       };
 
       console.log("Final form data being submitted:", formData);
@@ -311,12 +322,7 @@ export function PropertyFormDialog({
         // For updates, handle both existing and new images
         const updateData = {
           ...formData,
-          imageUrls: imageState.existingImages.map(img => ({
-            url: img.url!,
-            publicId: img.publicId!,
-            _id: img._id!,
-            id: img.id!
-          })),
+          imageUrls: imageState.existingImages,
           images: imageState.newFiles,
         };
         
@@ -355,55 +361,11 @@ export function PropertyFormDialog({
         newPreviewUrls: [],
         existingImages: [],
       });
-    } catch (error: unknown) {
-      console.error("=== Error in Form Submission ===");
-      console.error("Error:", error);
-      console.error("Form Data:", data);
-      console.error("Image State:", imageState);
-      console.error("Selected Agent:", agents.find(agent => agent._id === data.agentId));
-      
-      if (isAxiosError(error)) {
-        const errorMessage = error.response?.data?.message;
-        const errorDetails = error.response?.data?.details;
-        
-        if (error.response?.status === 400) {
-          toast.error("Invalid Data", {
-            description: errorDetails || errorMessage || "Please check your input and try again.",
-          });
-        } else if (error.response?.status === 500) {
-          toast.error("Server Error", {
-            description: "There was a problem processing your request. Please try again later.",
-          });
-        } else if (error.response?.status === 409) {
-          toast.error("Duplicate Property", {
-            description: "A property with this name and address already exists. Please use a different name or address.",
-          });
-        } else if (errorMessage) {
-          toast.error("Error", {
-            description: errorMessage,
-          });
-        } else if (error.response) {
-          toast.error("Server Error", {
-            description: "An unexpected error occurred. Please try again.",
-          });
-        } else if (error.request) {
-          toast.error("Connection Error", {
-            description: "Unable to connect to the server. Please check your internet connection.",
-          });
-        } else {
-          toast.error("Request Error", {
-            description: `Failed to process request: ${error.message}`,
-          });
-        }
-      } else if (error instanceof Error) {
-        toast.error("Error", {
-          description: error.message,
-        });
-      } else {
-        toast.error("Unknown Error", {
-          description: "An unexpected error occurred. Please try again.",
-        });
-      }
+    } catch (error) {
+      const errorMessage = getErrorMessage(error);
+      toast.error("Error", {
+        description: errorMessage,
+      });
     }
   };
 

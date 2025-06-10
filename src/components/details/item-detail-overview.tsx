@@ -124,7 +124,7 @@ export const ItemDetailOverview = ({
             className="ml-0 px-4 py-2 bg-primary-yellow hover:bg-yellow-700 text-white rounded transition w-full sm:w-40 mt-2 sm:mt-0"
           >
             {property.bookingStatus?.status === "confirmed" && new Date(property.bookingStatus.endDate) > new Date()
-              ? isUserBooked ? "Booked" : "Booked"
+              ? isUserBooked ? "You Booked" : "Booked"
               : (status === "Rent" || status === "Rented")
                 ? "Book Now" 
                 : "Buy Now"}

@@ -32,6 +32,11 @@ const handleApiError = (error: unknown): never => {
       }
     });
 
+    // Handle network errors
+    if (!error.response && !error.request) {
+      throw new Error("Network error. Please check your internet connection.");
+    }
+
     if (error.response?.data?.message) {
       throw new Error(error.response.data.message);
     }
@@ -53,8 +58,18 @@ export const getAdvertisements = async (itemType: AdvertisementType) => {
     const response = await axiosInstance.get(`/adverts?itemType=${itemType}`);
     
     // Check if response has the expected structure
-    if (!response.data || !response.data.success || !response.data.data) {
-      throw new Error("Invalid response format from server");
+    if (!response.data) {
+      return {
+        success: true,
+        data: {
+          id: "",
+          itemType,
+          imageUrls: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        },
+        message: "No advertisements found"
+      };
     }
 
     // Transform the response data
@@ -62,18 +77,20 @@ export const getAdvertisements = async (itemType: AdvertisementType) => {
     return {
       success: true,
       data: {
-        id: data.id || data._id,
-        itemType: data.itemType,
-        imageUrls: data.imageUrls.map((img: any) => ({
-          url: img.url,
-          publicId: img.publicId,
-          _id: img._id,
-          id: img.id
-        })),
-        createdAt: data.createdAt,
-        updatedAt: data.updatedAt
+        id: data?.id || data?._id || "",
+        itemType: data?.itemType || itemType,
+        imageUrls: Array.isArray(data?.imageUrls) 
+          ? data.imageUrls.map((img: any) => ({
+              url: img.url,
+              publicId: img.publicId,
+              _id: img._id,
+              id: img.id
+            }))
+          : [],
+        createdAt: data?.createdAt || new Date().toISOString(),
+        updatedAt: data?.updatedAt || new Date().toISOString()
       },
-      message: response.data.message
+      message: response.data.message || "Advertisements retrieved successfully"
     };
   } catch (error) {
     console.error("Error fetching advertisements:", error);

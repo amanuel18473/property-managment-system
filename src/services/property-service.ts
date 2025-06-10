@@ -1,7 +1,6 @@
 import axiosInstance from "@/lib/axios-instance";
 import { Property, PropertyResponse } from "@/types/property.type";
-
-import axios from "axios";
+import { handleApiError, AppError } from "@/lib/error-handling";
 import { PropertyFormData } from "@/lib/validation/property-validation";
 
 const propertyBaseUrl = "/properties";
@@ -21,78 +20,71 @@ export const getAllProperties = async ({
   category?: string | null;
   city?: string | null;
 }): Promise<PropertyResponse> => {
-  console.log("=== Getting All Properties ===");
-  console.log("Request Parameters:", {
-    search,
-    limit,
-    page,
-    status,
-    category,
-    city
-  });
+  try {
+    const params = new URLSearchParams();
+    
+    if (search) params.append('search', search);
+    if (limit) params.append('limit', limit.toString());
+    if (page) params.append('page', page.toString());
+    if (status) params.append('propertyStatus', status);
+    if (category) params.append('category', category);
+    if (city) params.append('city', city);
 
-  const params = new URLSearchParams();
-  
-  if (search) params.append('search', search);
-  if (limit) params.append('limit', limit.toString());
-  if (page) params.append('page', page.toString());
-  if (status) params.append('propertyStatus', status);
-  if (category) params.append('category', category);
-  if (city) params.append('city', city);
+    const queryString = params.toString();
+    const url = queryString ? `${propertyBaseUrl}?${queryString}` : propertyBaseUrl;
+    
+    const res = await axiosInstance.get(url);
+    
+    if (!res.data || !res.data.data) {
+      throw new AppError("No properties found", 404, "NOT_FOUND");
+    }
 
-  const queryString = params.toString();
-  const url = queryString ? `${propertyBaseUrl}?${queryString}` : propertyBaseUrl;
-  
-  console.log("Request URL:", url);
-
-  const res = await axiosInstance.get(url);
-  
-  console.log("Response Status:", res.status);
-  console.log("Response Data:", res.data);
-  
-  if (res.status !== 200) {
-    throw new Error("Failed to fetch properties");
+    return res.data;
+  } catch (error) {
+    return handleApiError(error);
   }
-
-  if (!res.data || !res.data.data) {
-    throw new Error("No properties found");
-  }
-
-  return res.data;
 };
 
 export const getPropertiesByCategoryId = async (
   categoryId: string,
   status?: string
 ): Promise<Property[]> => {
-  if (!categoryId) {
-    throw new Error("Category ID is required to fetch properties");
+  try {
+    if (!categoryId) {
+      throw new AppError("Category ID is required", 400, "BAD_REQUEST");
+    }
+
+    if (typeof categoryId !== "string" || categoryId.trim() === "") {
+      throw new AppError("Invalid category ID provided", 400, "BAD_REQUEST");
+    }
+
+    let url = `properties/${categoryId}?sort=-createdAt`;
+    if (status) {
+      url += `&status=${status}`;
+    }
+
+    const response = await axiosInstance.get(url);
+
+    if (!response.data || !response.data.data) {
+      throw new AppError("No properties found for this category", 404, "NOT_FOUND");
+    }
+
+    return response.data.data;
+  } catch (error) {
+    return handleApiError(error);
   }
-
-  if (typeof categoryId !== "string" || categoryId.trim() === "") {
-    throw new Error("Invalid category ID provided");
-  }
-
-  let url = `properties/${categoryId}?sort=-createdAt`;
-  if (status) {
-    url += `&status=${status}`;
-  }
-
-  const response = await axiosInstance.get(url);
-
-  if (!response.data || !response.data.data) {
-    throw new Error("No properties found for this category");
-  }
-
-  return response.data.data;
 };
 
 export const getPropertyById = async (id: string): Promise<Property> => {
   try {
+    if (!id) {
+      throw new AppError("Property ID is required", 400, "BAD_REQUEST");
+    }
+
     const res = await axiosInstance.get(`/property/${id}`);
     
     if (!res.data || !res.data.data) {
-      throw new Error("No property data found");
+      throw new AppError("Property not found", 404, "NOT_FOUND");
     }
 
     return res.data.data;
@@ -101,31 +93,17 @@ export const getPropertyById = async (id: string): Promise<Property> => {
   }
 };
 
-const handleApiError = (error: unknown): never => {
-  if (axios.isAxiosError(error)) {
-    if (error.response?.data?.message) {
-      throw new Error(error.response.data.message);
-    }
-    if (error.response) {
-      throw new Error(
-        error.response.data?.message || "Server error. Please try again."
-      );
-    }
-    if (error.request) {
-      throw new Error("No response from server. Please check your connection.");
-    }
-    throw new Error(`Request setup failed: ${error.message}`);
-  }
-  throw error;
-};
-
-export const createProperty = async (
-  data: PropertyFormData
-): Promise<Property> => {
+export const createProperty = async (data: PropertyFormData): Promise<Property> => {
   try {
-    console.log("Creating property with data:", data);
+    if (!data.agentId) {
+      throw new AppError("Agent ID is required", 400, "BAD_REQUEST");
+    }
+
+    if (!data.category) {
+      throw new AppError("Category is required", 400, "BAD_REQUEST");
+    }
+
     const transformedFormedData = transformToPropertyFormData(data);
-    console.log("Transformed form data:", transformedFormedData);
     
     const res = await axiosInstance.post("/property", transformedFormedData, {
       headers: {
@@ -134,27 +112,12 @@ export const createProperty = async (
     });
     
     if (!res.data) {
-      throw new Error("No response data received from server");
+      throw new AppError("Failed to create property", 500, "INTERNAL_SERVER_ERROR");
     }
     
     return res.data;
   } catch (error) {
-    if (axios.isAxiosError(error)) {
-      console.error("Server error details:", {
-        status: error.response?.status,
-        data: error.response?.data,
-        message: error.message
-      });
-      
-      if (error.response?.data?.message) {
-        throw new Error(error.response.data.message);
-      }
-      
-      if (error.response?.status === 500) {
-        throw new Error("Server error occurred while creating property. Please try again later.");
-      }
-    }
-    throw error;
+    return handleApiError(error);
   }
 };
 
@@ -166,18 +129,19 @@ export const updateProperty = async ({
   data: PropertyFormData;
 }): Promise<Property> => {
   try {
-    console.log("=== Update Property Debug ===");
-    console.log("Input data:", data);
-    
-    const transformedFormedData = transformToPropertyFormData(data);
-    console.log("Transformed FormData contents:");
-    for (let pair of transformedFormedData.entries()) {
-      if (pair[1] instanceof File) {
-        console.log(pair[0], `File: ${pair[1].name}`);
-      } else {
-        console.log(pair[0], pair[1]);
-      }
+    if (!id) {
+      throw new AppError("Property ID is required", 400, "BAD_REQUEST");
     }
+
+    if (!data.agentId) {
+      throw new AppError("Agent ID is required", 400, "BAD_REQUEST");
+    }
+
+    if (!data.category) {
+      throw new AppError("Category is required", 400, "BAD_REQUEST");
+    }
+
+    const transformedFormedData = transformToPropertyFormData(data);
 
     const res = await axiosInstance.patch(
       `/property/${id}`,
@@ -190,33 +154,25 @@ export const updateProperty = async ({
     );
 
     if (!res.data) {
-      throw new Error("No response data received from server");
+      throw new AppError("Failed to update property", 500, "INTERNAL_SERVER_ERROR");
     }
 
     return res.data;
   } catch (error) {
-    if (axios.isAxiosError(error)) {
-      console.error("Server error details:", {
-        status: error.response?.status,
-        data: error.response?.data,
-        message: error.message
-      });
-      
-      if (error.response?.data?.message) {
-        throw new Error(error.response.data.message);
-      }
-      
-      if (error.response?.status === 500) {
-        throw new Error("Server error occurred while updating property. Please try again later.");
-      }
-    }
-    throw error;
+    return handleApiError(error);
   }
 };
 
-export const deleteProperty = async (id: string) => {
-  const res = await axiosInstance.delete( `/property/${id}`,);
-  return res.data;
+export const deleteProperty = async (id: string): Promise<void> => {
+  try {
+    if (!id) {
+      throw new AppError("Property ID is required", 400, "BAD_REQUEST");
+    }
+
+    await axiosInstance.delete(`/property/${id}`);
+  } catch (error) {
+    return handleApiError(error);
+  }
 };
 
 export const transformToPropertyFormData = (data: PropertyFormData) => {

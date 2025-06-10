@@ -19,6 +19,7 @@ import { Separator } from "@/components/ui/separator";
 import ImageWithFallback from "@/components/shared/image-with-fallback";
 import ImageCarousel from "@/components/ImageCarousel";
 import { getAdvertisements } from "@/services/advertisement.service";
+import { toast } from "sonner";
 
 export default function PropertyPage() {
   const [limit] = useState(12);
@@ -67,6 +68,10 @@ export default function PropertyPage() {
         }
       } catch (error) {
         console.error("Error fetching advertisements:", error);
+        // Don't show error toast for network errors as they're handled by the main error boundary
+        if (!(error instanceof Error && error.message.includes("Network error"))) {
+          toast.error("Failed to fetch advertisements");
+        }
         setAdvertisements([]);
       }
     };
@@ -175,11 +180,14 @@ export default function PropertyPage() {
         <Navbar />
         <div className="flex flex-col items-center justify-center min-h-[300px] p-6 text-center">
           <h2 className="text-2xl font-semibold text-red-600 mb-2">
-            Failed to fetch properties
+            {error instanceof Error && error.message.includes("Network error")
+              ? "Network Error"
+              : "Failed to fetch properties"}
           </h2>
           <p className="text-gray-700 mb-4 max-w-md">
-            {error?.message ||
-              "Something went wrong. Please check your connection or try again."}
+            {error instanceof Error && error.message.includes("Network error")
+              ? "Please check your internet connection and try again."
+              : error?.message || "Something went wrong. Please try again."}
           </p>
           <Button
             onClick={() => window.location.reload()}

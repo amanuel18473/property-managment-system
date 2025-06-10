@@ -9,6 +9,9 @@ import {
   getAllCities,
 } from "@/services/property-service";
 import { Property, PropertyResponse } from "@/types/property.type";
+import { AppError, getErrorMessage } from "@/lib/error-handling";
+import { toast } from "sonner";
+import { PropertyFormData } from "@/lib/validation/property-validation";
 
 export type CreatePropertyPayload = {
   name: string;
@@ -53,7 +56,7 @@ export const useProperties = ({
   category?: string | null;
   city?: string | null;
 }) => {
-  return useQuery<PropertyResponse>({
+  return useQuery<PropertyResponse, Error>({
     queryKey: ["properties", page, limit, search, propertyStatus, category, city],
     queryFn: () =>
       getAllProperties({
@@ -74,14 +77,14 @@ export const useProperties = ({
 
 //**=====get a single property====== */
 export const useProperty = (id: string) =>
-  useQuery<Property>({
+  useQuery<Property, Error>({
     queryKey: ["property", id],
     queryFn: () => getPropertyById(id),
   });
 
 //**=====get properties by category====== */
 export const usePropertiesByCategory = (categoryId: string) =>
-  useQuery<Property[]>({
+  useQuery<Property[], Error>({
     queryKey: ["properties", categoryId],
     queryFn: () => getPropertiesByCategoryId(categoryId),
     enabled: !!categoryId, // Only fetch if categoryId is provided
@@ -91,10 +94,16 @@ export const usePropertiesByCategory = (categoryId: string) =>
 export const useCreateProperty = () => {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<Property, Error, PropertyFormData>({
     mutationFn: createProperty,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["properties"] });
+      toast.success("Property created successfully");
+    },
+    onError: (error: Error) => {
+      toast.error("Error", {
+        description: getErrorMessage(error),
+      });
     },
   });
 };
@@ -103,11 +112,16 @@ export const useCreateProperty = () => {
 export const useUpdateProperty = () => {
   const queryClient = useQueryClient();
 
-  return useMutation
-  ({
+  return useMutation<Property, Error, { id: string; data: PropertyFormData }>({
     mutationFn: updateProperty,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["properties"] });
+      toast.success("Property updated successfully");
+    },
+    onError: (error: Error) => {
+      toast.error("Error", {
+        description: getErrorMessage(error),
+      });
     },
   });
 };
@@ -120,13 +134,19 @@ export const useDeleteProperty = () => {
     mutationFn: deleteProperty,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["properties"] });
+      toast.success("Property deleted successfully");
+    },
+    onError: (error: Error) => {
+      toast.error("Error", {
+        description: getErrorMessage(error),
+      });
     },
   });
 };
 
 //**=====get all cities====== */
 export const useCities = () => {
-  return useQuery<string[]>({
+  return useQuery<string[], Error>({
     queryKey: ["cities"],
     queryFn: () => getAllCities(),
     staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
