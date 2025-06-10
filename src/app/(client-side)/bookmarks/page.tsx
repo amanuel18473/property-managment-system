@@ -314,7 +314,7 @@ export function BookmarkedProperty({ id }: { id: string | undefined }) {
 
   return (
     <div className="group hover:scale-105 transition-all duration-500">
-      <PropertyCard data={propertyResponse.data} />
+      <PropertyCard item={propertyResponse.data} />
     </div>
   );
 }

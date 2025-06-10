@@ -23,7 +23,7 @@ import {
   deleteSubCategory,
 } from "@/services/category.service";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import LoadingSpinner from "@/components/LoadingSpinner";
+import { CategoryManagementSkeleton } from "../skeletons/category-management-skeleton";
 import { toast } from "sonner";
 import { Card } from "../ui/card";
 
@@ -360,7 +360,7 @@ export function CategoryManagement() {
             </Button>
           </div>
         ) : isLoading ? (
-          <LoadingSpinner />
+          <CategoryManagementSkeleton />
         ) : filteredCategories.length === 0 ? (
           <p className="text-center text-muted-foreground py-4">
             No categories found

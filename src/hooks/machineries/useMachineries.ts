@@ -58,10 +58,11 @@ export const useMachineryList = ({
 
 //**======== get a single machinery ======== */
 export const useMachinery = ({ id }: { id: string }) =>
-  useQuery({
+  useQuery<MachineryResponseById, unknown>({
     queryKey: ["machinery", id],
     queryFn: () => getMachineryById(id),
   });
+
 //**======== create a new machinery (optimistic) ======== */
 export const useCreateMachinery = () => {
   const queryClient = useQueryClient();
