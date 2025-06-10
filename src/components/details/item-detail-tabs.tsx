@@ -28,22 +28,24 @@ const tabs = [
 export const ItemDetailTabs = ({ item }: ItemDetailTabsProps) => {
   return (
     <Tabs defaultValue="about" className="w-full pt-4 sm:pt-6">
-      <Card className="p-4 sm:p-6 md:p-8 bg-white shadow-lg rounded-xl">
-        <TabsList className="flex flex-wrap justify-start sm:justify-center gap-2">
-          {tabs.map(({ value, label }) => (
-            <TabsTrigger
-              key={value}
-              value={value}
-              className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm md:text-base rounded-lg data-[state=active]:bg-gray-200 data-[state=active]:text-black hover:bg-gray-200 transition"
-            >
-              {label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+      <Card className="p-3 sm:p-6 md:p-8 bg-white shadow-lg rounded-xl">
+        <div className="overflow-x-auto pb-2">
+          <TabsList className="flex flex-nowrap justify-start gap-2 min-w-max">
+            {tabs.map(({ value, label }) => (
+              <TabsTrigger
+                key={value}
+                value={value}
+                className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm md:text-base rounded-lg data-[state=active]:bg-gray-200 data-[state=active]:text-black hover:bg-gray-200 transition whitespace-nowrap"
+              >
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
 
         <TabsContent value="about">
-          <div className="bg-gray-50 rounded-xl p-4 sm:p-6 shadow-md">
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold mb-3 sm:mb-4 text-gray-800">
+          <div className="rounded-xl p-0 sm:p-0">
+            <h2 className="text-lg sm:text-2xl md:text-3xl font-semibold mb-2 sm:mb-0 text-gray-800">
               About This Property
             </h2>
             {item.description ? (
@@ -52,7 +54,7 @@ export const ItemDetailTabs = ({ item }: ItemDetailTabsProps) => {
                 dangerouslySetInnerHTML={{
                   __html: item.description
                     .split("\n")
-                    .map((p) => `<p class="mb-3 sm:mb-4">${p}</p>`)
+                    .map((p) => `<p class="mb-2 sm:mb-4">${p}</p>`)
                     .join(""),
                 }}
               />

@@ -5,7 +5,7 @@ import CategoryFilter from "@/components/CategoryFilter";
 import Filters from "@/components/Filters";
 import Grid from "@/components/Grid";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Menu, RefreshCcw } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import NoResults from "@/components/NoResults";
@@ -138,6 +138,9 @@ export default function PropertyPage() {
                 side="left"
                 className="w-80 max-h-screen overflow-y-auto space-y-6 p-4 pt-6"
               >
+                <SheetHeader>
+                  <SheetTitle>Property Filters</SheetTitle>
+                </SheetHeader>
                 <CategoryFilterSkeleton />
                 <FiltersSkeleton />
               </SheetContent>
@@ -205,19 +208,22 @@ export default function PropertyPage() {
       <Navbar />
       <div className="lg:pl-0">
         {/* Mobile Sidebar */}
-        <div className="lg:hidden px-4 pt-4">
+        <div className="lg:hidden px-2 sm:px-4 pt-2 sm:pt-4">
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-80 space-y-6 p-4">
+            <SheetContent side="left" className="w-[280px] sm:w-[320px] space-y-4 p-4">
+              <SheetHeader>
+                <SheetTitle>Property Filters</SheetTitle>
+              </SheetHeader>
               <CategoryFilter
                 selectedCategory={selectedCategory}
                 onSelect={handleCategorySelect}
               />
-              <Separator className="my-8" />
+              <Separator className="my-4" />
               <Filters
                 selectedAction={selectedAction}
                 setSelectedAction={setSelectedAction}
@@ -227,15 +233,14 @@ export default function PropertyPage() {
           </Sheet>
         </div>
 
-        <div className="flex pb-10">
-          <aside className="w-100 hidden lg:block sticky top-20 max-h-[calc(100vh-5rem)] overflow-y-auto pr-2 pt-6">
-            <Card className="space-y-6 p-4">
+        <div className="flex pb-6 sm:pb-10">
+          <aside className="w-[280px] sm:w-[320px] hidden lg:block sticky top-20 max-h-[calc(100vh-5rem)] overflow-y-auto pr-2 pt-6">
+            <Card className="space-y-4 p-4">
               <CategoryFilter
                 selectedCategory={selectedCategory}
                 onSelect={handleCategorySelect}
               />
               <Separator className="my-2" />
-
               <Filters
                 selectedAction={selectedAction}
                 setSelectedAction={setSelectedAction}
@@ -255,8 +260,8 @@ export default function PropertyPage() {
                   }`}
                 >
                   {!selectedCategory && advertisements.length > 0 && (
-                    <div className="pt-6 px-6 mb-6">
-                      <div className="h-[250px] rounded-xl overflow-hidden">
+                    <div className="pt-4 sm:pt-6 px-2 sm:px-4 md:px-6 mb-4 sm:mb-6">
+                      <div className="h-[200px] sm:h-[250px] rounded-xl overflow-hidden">
                         <ImageCarousel
                           images={advertisements.map((img) => img.url)}
                         />
@@ -267,10 +272,10 @@ export default function PropertyPage() {
                 </div>
 
                 {/* Pagination */}
-                <div className="flex justify-end items-center gap-2 mt-6">
+                <div className="flex justify-end items-center gap-2 mt-4 sm:mt-6 px-2 sm:px-4">
                   <Button
                     variant="outline"
-                    className="px-3 py-1 h-auto"
+                    className="px-2 sm:px-3 py-1 h-auto text-sm"
                     disabled={!hasPrevPage || isFetching}
                     onClick={() => handlePageChange(currentPage - 1)}
                   >
@@ -285,7 +290,7 @@ export default function PropertyPage() {
                         variant={
                           currentPage === pageNum ? "default" : "outline"
                         }
-                        className="px-3 py-1 h-auto"
+                        className="px-2 sm:px-3 py-1 h-auto text-sm"
                         disabled={isFetching}
                         onClick={() => handlePageChange(pageNum)}
                       >
@@ -296,7 +301,7 @@ export default function PropertyPage() {
 
                   <Button
                     variant="outline"
-                    className="px-3 py-1 h-auto"
+                    className="px-2 sm:px-3 py-1 h-auto text-sm"
                     disabled={!hasNextPage || isFetching}
                     onClick={() => handlePageChange(currentPage + 1)}
                   >

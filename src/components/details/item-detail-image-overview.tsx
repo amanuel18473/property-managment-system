@@ -7,7 +7,7 @@ export const ItemDetailImageOverview = ({ images }: { images: Array<string | { u
   const imageUrls = images.map(img => typeof img === 'string' ? img : img.url);
 
   return (
-    <div className="pt-1 pb-1 px-10 h-[500px]">
+    <div className="pt-1 pb-1 px-4 sm:px-10 h-[500px]">
       {imageUrls.length === 1 && (
         <div className="relative w-full h-full rounded-xl overflow-hidden">
           <ImageWithFallback
@@ -20,11 +20,11 @@ export const ItemDetailImageOverview = ({ images }: { images: Array<string | { u
       )}
 
       {imageUrls.length === 2 && (
-        <div className="flex gap-4 w-full h-full">
+        <div className="flex flex-col sm:flex-row gap-4 w-full h-full">
           {imageUrls.map((img, idx) => (
             <div
               key={idx}
-              className="relative w-1/2 h-full rounded-xl overflow-hidden"
+              className={`relative ${idx === 0 ? 'w-full h-2/3 sm:h-full sm:w-1/2' : 'w-full h-1/3 sm:h-full sm:w-1/2'} rounded-xl overflow-hidden`}
             >
               <ImageWithFallback
                 src={img}
@@ -38,8 +38,8 @@ export const ItemDetailImageOverview = ({ images }: { images: Array<string | { u
       )}
 
       {imageUrls.length >= 3 && (
-        <div className="flex w-full h-full gap-4">
-          <div className="relative w-2/3 h-full rounded-xl overflow-hidden">
+        <div className="flex flex-col sm:flex-row w-full h-full gap-4">
+          <div className="relative w-full h-2/3 sm:h-full sm:w-2/3 rounded-xl overflow-hidden">
             <ImageWithFallback
               src={imageUrls[0]}
               alt="Main property view"
@@ -48,11 +48,11 @@ export const ItemDetailImageOverview = ({ images }: { images: Array<string | { u
             />
           </div>
 
-          <div className="flex flex-col w-1/3 gap-4">
+          <div className="flex flex-row sm:flex-col w-full sm:w-1/3 gap-4 h-1/3 sm:h-full">
             {[imageUrls[1], imageUrls[2]].map((img, idx) => (
               <div
                 key={idx}
-                className="relative h-1/2 rounded-xl overflow-hidden"
+                className="relative w-1/2 sm:w-full h-full sm:h-1/2 rounded-xl overflow-hidden"
               >
                 <ImageWithFallback
                   src={img}

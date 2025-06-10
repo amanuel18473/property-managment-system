@@ -8,6 +8,8 @@ import { useAuthStore } from "@/stores/authStore";
 import { ShareButton } from "@/components/shared/share-button";
 import { useBookmarkToggle } from "@/hooks/useBookmarkToggle";
 import { Bookmark, BookmarkCheck } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 export const ItemDetailOverview = ({
   property,
@@ -77,108 +79,116 @@ export const ItemDetailOverview = ({
   };
 
   return (
-    <div className="px-4 sm:px-6 md:px-10 mx-auto">
-      <Card className="px-4 sm:px-6 md:px-8 py-2 rounded-[20px] shadow flex flex-col sm:flex-row justify-between items-start sm:items-center w-full bg-white">
-        <div className="flex flex-col gap-1 w-full sm:w-auto">
-          {/* Left side content */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-1">
-            <h1 className="text-base sm:text-lg font-medium text-gray-800">
-              {title}
-            </h1>
-            <span className="bg-primary-yellow text-white text-xs px-2 py-1 rounded mt-1 sm:mt-0">
-              {status}
-            </span>
-            {property.bookingStatus?.status === "confirmed" && (
-              <span className="text-xs text-gray-600 mt-1 sm:mt-0">
-                {isUserBooked ? "You Booked" : "Booked"}:{" "}
-                {new Date(
-                  property.bookingStatus.startDate
-                ).toLocaleDateString()}{" "}
-                -{" "}
-                {new Date(property.bookingStatus.endDate).toLocaleDateString()}
-              </span>
-            )}
-          </div>
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-1">
-            <svg
-              className="w-4 h-4 text-gray-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-              />
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-              />
-            </svg>
-            <p className="text-sm text-gray-600">
-              {address}, {city},
-            </p>
-            <span className="text-sm text-gray-600">
-              {area} <strong>m²</strong>
-            </span>
-          </div>
-          <button
-            onClick={handleBookingClick}
-            className="ml-0 px-4 py-2 bg-primary-yellow hover:bg-yellow-700 text-white rounded transition w-full sm:w-40 mt-2 sm:mt-0"
-          >
-            {property.bookingStatus?.status === "confirmed" &&
-            new Date(property.bookingStatus.endDate) > new Date()
-              ? isUserBooked
-                ? "Booked"
-                : "Booked"
-              : status === "Rent" || status === "Rented"
-              ? "Book Now"
-              : "Buy Now"}
-          </button>
-        </div>
+    <div className="px-3 sm:px-4 md:px-6 mx-auto">
+      <Card className="p-3 sm:p-4 md:p-4 rounded-xl shadow-lg bg-white">
+        <div className="flex flex-col lg:flex-row justify-between gap-2">
+          {/* Left Section */}
+          <div className="flex-1 space-y-1">
+            <div className="space-y-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
+                  {title}
+                </h1>
+                <Badge variant="secondary" className="bg-primary-yellow text-white px-2 py-0.5 text-sm">
+                  {status}
+                </Badge>
+                {property.bookingStatus?.status === "confirmed" && (
+                <div className="flex items-center gap-1 text-xs text-gray-600">
+                  <span className="font-medium">
+                    {isUserBooked ? "You Booked" : "Booked"}:
+                  </span>
+                  <span>
+                    {new Date(property.bookingStatus.startDate).toLocaleDateString()} -{" "}
+                    {new Date(property.bookingStatus.endDate).toLocaleDateString()}
+                  </span>
+                </div>
+              )}
+              </div>
+              
+             
+            </div>
 
-        {/* Right side content */}
-        <div className="flex flex-col items-start sm:items-end gap-2 w-full sm:w-auto mt-4 sm:mt-0">
-          <p className="text-lg sm:text-xl font-bold text-yellow-500">
-            {price} ETB
-          </p>
-
-          {/* Action Buttons Row */}
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <ShareButton
-              url={getShareUrl()}
-              title={title}
-              description={`Check out this ${status?.toLowerCase()} property: ${title} - ${price} ETB`}
-              image={property.imageUrls?.[0].url || ""}
-            />
-
-            <Card
-              className={`px-3 py-2 rounded-[12px] shadow cursor-pointer ${
-                isBookmarkedState ? "bg-red-500" : "bg-primary-yellow"
-              }`}
-              onClick={toggleBookmark}
-            >
+            <div className="flex flex-wrap items-center gap-3 text-gray-600">
               <div className="flex items-center gap-1">
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                </svg>
+                <span className="text-xs">{address}, {city}</span>
+              </div>
+              {area && (
+                <div className="flex items-center gap-1">
+                  <span className="text-xs">{area} m²</span>
+                </div>
+              )}
+            </div>
+
+            <Button
+              onClick={handleBookingClick}
+              className="w-full sm:w-auto bg-primary-yellow hover:bg-yellow-600 text-white px-4 py-1.5 rounded-lg transition-colors text-sm"
+            >
+              {property.bookingStatus?.status === "confirmed" &&
+              new Date(property.bookingStatus.endDate) > new Date()
+                ? isUserBooked
+                  ? "Booked"
+                  : "Booked"
+                : status === "Rent" || status === "Rented"
+                ? "Book Now"
+                : "Buy Now"}
+            </Button>
+          </div>
+
+          {/* Right Section */}
+          <div className="flex flex-col items-start lg:items-end gap-3">
+            <div className="text-xl sm:text-2xl font-bold text-primary-yellow">
+              {price} ETB
+            </div>
+
+            <div className="flex items-center gap-2">
+              <ShareButton
+                url={getShareUrl()}
+                title={title}
+                description={`Check out this ${status?.toLowerCase()} property: ${title} - ${price} ETB`}
+                image={property.imageUrls?.[0].url || ""}
+              />
+
+              <Button
+                variant="outline"
+                onClick={toggleBookmark}
+                className={`flex items-center gap-1.5 text-sm ${
+                  isBookmarkedState
+                    ? "bg-red-50 border-red-200 text-red-600 hover:bg-red-100"
+                    : "bg-primary-yellow/10 border-primary-yellow/20 text-primary-yellow hover:bg-primary-yellow/20"
+                }`}
+              >
                 {isBookmarkedState ? (
                   <>
-                    <BookmarkCheck
-                      size={16}
-                      className="text-white fill-current"
-                    />
-                    <span className="text-sm text-white">Saved</span>
+                    <BookmarkCheck size={18} className="fill-current" />
+                    <span>Saved</span>
                   </>
                 ) : (
                   <>
-                    <Bookmark size={16} className="text-white" />
-                    <span className="text-sm text-white">Save</span>
+                    <Bookmark size={18} />
+                    <span>Save</span>
                   </>
                 )}
-              </div>
-            </Card>
+              </Button>
+            </div>
           </div>
         </div>
       </Card>

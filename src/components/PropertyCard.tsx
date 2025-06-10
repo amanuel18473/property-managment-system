@@ -91,11 +91,11 @@ export default function PropertyCard({
   return (
     <Card
       className={`${
-        variant === "list" ? "flex-none w-[300px]" : ""
+        variant === "list" ? "flex-none w-[280px] sm:w-[300px]" : ""
       } rounded-xl shadow-md overflow-hidden bg-white transition-shadow hover:shadow-lg p-0 cursor-pointer`}
     >
       <div
-        className="relative h-[300px] overflow-hidden group"
+        className="relative h-[200px] sm:h-[250px] md:h-[300px] overflow-hidden group"
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         onMouseEnter={() => setIsFocused(true)}
@@ -229,33 +229,23 @@ export default function PropertyCard({
         </button>
       </div>
 
-      <CardContent className="px-5 pb-5 pt-0 -mt-4">
+      <CardContent className="px-3 sm:px-4 md:px-5 pb-3 sm:pb-4 md:pb-5 pt-0 -mt-2 sm:-mt-3 md:-mt-4">
         <div className="flex items-start justify-between">
-          <h2 className="text-base font-semibold text-card-title line-clamp-1">
+          <h2 className="text-sm sm:text-base font-semibold text-card-title line-clamp-1">
             {item.name}
           </h2>
         </div>
 
-        <div className="text-sm font-bold text-blue-800 flex items-center gap-1">
+        <div className="text-xs sm:text-sm font-bold text-blue-800 flex items-center gap-1">
           ETB {item.price}
           {item.propertyStatus === "Rent" && <span>/Month</span>}
         </div>
-        <div className="text-sm font-bold text-blue-800 flex items-center gap-1">
+        <div className="text-xs sm:text-sm font-bold text-blue-800 flex items-center gap-1">
           {categoryName}
         </div>
 
-        {/* <div className="flex items-center gap-2 text-xs text-gray-600">
-          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span className="line-clamp-1">
-            {variant === 'list' ? `${item.address}, ${item.city}` : item.location}
-          </span>
-        </div> */}
-
-        <div className="flex justify-between items-center">
-          <div className="flex items-center gap-3 text-xs text-gray-700">
+        <div className="flex justify-between items-center mt-2">
+          <div className="flex items-center gap-2 text-xs text-gray-700">
             <span className="flex items-center gap-1">
               📐 {item.squareArea} <strong>m²</strong>
             </span>
@@ -271,7 +261,7 @@ export default function PropertyCard({
 
           <div className="pt-1">
             <Link
-              className="text-xs px-3 py-1 text-primary-yellow border border-primary-yellow rounded-full shadow hover:bg-primary-yellow hover:text-white transition-all"
+              className="text-xs px-2 sm:px-3 py-1 text-primary-yellow border border-primary-yellow rounded-full shadow hover:bg-primary-yellow hover:text-white transition-all"
               href={`/property/${item.id}`}
             >
               View Details

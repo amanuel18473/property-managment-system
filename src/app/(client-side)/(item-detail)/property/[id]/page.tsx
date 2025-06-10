@@ -79,7 +79,7 @@ export default function PropertyDetailPage() {
         views={0}
         title={property.name}
       />
-      <div className="px-4 sm:px-6 md:px-10 mx-auto flex flex-col lg:flex-row gap-6">
+      <div className="px-2 sm:px-4 md:px-6 lg:px-10 mx-auto flex flex-col lg:flex-row gap-4 lg:gap-6">
         <div className="w-full lg:w-3/4">
           <ItemDetailTabs item={property} />
         </div>

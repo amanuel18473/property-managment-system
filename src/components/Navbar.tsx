@@ -28,7 +28,7 @@ export default function Navbar() {
   }, []);
 
   return (
-    <div className="sticky top-0 bg-white z-50 shadow-md">
+    <div className="sticky top-0 bg-white z-50 shadow-md  pr-5">
 
       <div className="w-full flex items-center justify-between flex-wrap gap-4 py-4">
         {/* Logo and Title - Left */}
@@ -79,7 +79,7 @@ export default function Navbar() {
               )}
             </div>
           </Link>
-          <div className="relative group cursor-pointer">
+          {/* <div className="relative group cursor-pointer">
             <div className="flex items-center gap-1 text-black group-hover:text-primary-yellow transition-colors duration-200">
               <span className="text-base font-medium">EN</span>
               <ChevronDown size={18} />
@@ -88,7 +88,7 @@ export default function Navbar() {
               <li className="px-4 py-2 hover:bg-gray-100">EN</li>
               <li className="px-4 py-2 hover:bg-gray-100">አማ</li>
             </ul>
-          </div>
+          </div> */}
           <div className="w-9 h-9 rounded-full bg-gray-300 flex items-center justify-center">
             <span className="text-white font-semibold">P</span>
           </div>

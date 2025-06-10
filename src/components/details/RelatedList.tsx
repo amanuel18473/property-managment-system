@@ -29,7 +29,7 @@ export default function RelatedList({ property }: RelatedListProps) {
   }
 
   return (
-    <div className="w-full px-20">
+    <div className="w-full px-10">
       <h2 className="text-2xl font-semibold text-gray-800 mb-6">
         Related Items
       </h2>

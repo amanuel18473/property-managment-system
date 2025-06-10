@@ -41,7 +41,7 @@ export default function HeroNavbar() {
             Contact Us
           </Link>
 
-          <LanguageChoice />
+          {/* <LanguageChoice /> */}
 
           {isAuthenticated ? (
             <button

@@ -44,7 +44,7 @@ export default function ContactPage() {
         <h4 className="text-center text-3xl font-bold tracking-tighter">
           Trust Business Group
         </h4>
-        <LanguageChoice />
+        {/* <LanguageChoice /> */}
       </section>
 
       {/* Contact Form and Information */}

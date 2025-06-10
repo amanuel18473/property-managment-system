@@ -554,9 +554,7 @@ export function CategoryManagement() {
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>
-              Are you sure you want to delete this category?
-            </DialogTitle>
+            <DialogTitle>Delete Category</DialogTitle>
           </DialogHeader>
           <div className="flex justify-end gap-2 mt-4">
             <Button
