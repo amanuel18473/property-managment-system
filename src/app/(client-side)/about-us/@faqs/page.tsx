@@ -39,7 +39,7 @@ const faqs = [
 
 export default function Faqs() {
   return (
-    <section className="bg-gray-50 py-20 px-4">
+    <section id="faqs" className="bg-gray-50 py-20 px-4">
       <div className="max-w-5xl mx-auto text-center">
         <h2 className="text-4xl font-bold text-gray-900">
           Frequently Asked Questions

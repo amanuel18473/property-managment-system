@@ -17,9 +17,9 @@ export default function AboutUsHeader() {
         </h1>
         <nav className="flex gap-4">
           <NavLink href="/">Home</NavLink>
-          <NavLink href="who-are-we">Who Are We?</NavLink>
-          <NavLink href="our-services">Our Services</NavLink>
-          <NavLink href="help">Help</NavLink>
+          <NavLink href="#who-are-we">Who Are We?</NavLink>
+          <NavLink href="#services">Our Services</NavLink>
+          <NavLink href="#help">Help</NavLink>
           <NavLink href="/about-us">About Us</NavLink>
           <NavLink href="/contact-us">Contact</NavLink>
           <NavLink href="/blog">Blog</NavLink>

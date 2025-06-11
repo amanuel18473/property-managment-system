@@ -132,14 +132,14 @@ export const useRemoveCartItem = () => {
 
   return useMutation({
     mutationFn: removeCartItem,
-
+    throwOnError: false,
     onMutate: async (itemId) => {
       await queryClient.cancelQueries({ queryKey: ["cart"] });
       const previousCart = queryClient.getQueryData<CartResponse>(["cart"]);
 
       queryClient.setQueryData<CartResponse>(["cart"], (old) => {
         if (!old?.data) return old;
-        
+
         const filtered = old.data.items.filter((item) => item.id !== itemId);
         return {
           ...old,

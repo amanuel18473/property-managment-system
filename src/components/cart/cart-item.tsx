@@ -98,6 +98,9 @@ export default function CartItem({ item }: { item: CartItem }) {
       toast.error("Invalid quantity", {
         description: `Quantity must be between 1 and ${item.machinery.quantity}`,
       });
+      // Reset quantity to previous valid value
+      setQuantity(item.quantity);
+      setDebouncedQuantity(item.quantity);
       return;
     }
 
@@ -108,11 +111,25 @@ export default function CartItem({ item }: { item: CartItem }) {
         startDate: date?.from?.toISOString(),
         endDate: date?.to?.toISOString(),
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to update quantity:", error);
-      toast.error("Update failed", {
-        description: "Could not update item quantity",
-      });
+      // Reset quantity to previous valid value
+      setQuantity(item.quantity);
+      setDebouncedQuantity(item.quantity);
+
+      // Handle specific error cases
+      if (error?.response?.status === 400) {
+        toast.error("Invalid update", {
+          description:
+            error.response?.data?.message ||
+            "Could not update item quantity. Please try again.",
+        });
+      } else {
+        toast.error("Update failed", {
+          description:
+            "Could not update item quantity. Please try again later.",
+        });
+      }
     }
   };
 
@@ -121,35 +138,15 @@ export default function CartItem({ item }: { item: CartItem }) {
     if (newQty >= 1 && newQty <= item.machinery.quantity) {
       setQuantity(newQty);
       setDebouncedQuantity(newQty);
+    } else {
+      // Show error toast if trying to set invalid quantity
+      toast.error("Invalid quantity", {
+        description: `Quantity must be between 1 and ${item.machinery.quantity}`,
+      });
     }
   };
 
-  // const handleQuantityChange = async (newQuantity: number) => {
-  //   if (newQuantity < 0) {
-  //     return;
-  //   }
-
-  //   if (newQuantity > item.machinery.quantity) {
-  //     toast.error("Invalid quantity", {
-  //       description: `Maximum available quantity is ${item.machinery.quantity}`,
-  //     });
-  //     return;
-  //   }
-
-  //   try {
-  //     await updateCartItem({
-  //       itemId: item.id,
-  //       quantity: newQuantity,
-  //       startDate: date?.from?.toISOString(),
-  //       endDate: date?.to?.toISOString(),
-  //     });
-  //   } catch (error) {
-  //     console.error("Failed to update quantity:", error);
-  //     toast.error("Update failed", {
-  //       description: "Could not update item quantity",
-  //     });
-  //   }
-  // };
+ 
 
   const validateDateRange = (range: DateRange | undefined): boolean => {
     if (!range || !range.from || !range.to) {

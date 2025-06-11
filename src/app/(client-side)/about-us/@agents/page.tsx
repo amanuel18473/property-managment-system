@@ -32,7 +32,10 @@ const agents = [
 
 export default function Agents() {
   return (
-    <section className="container mx-auto px-4 py-20 bg-gradient-to-b from-white to-gray-50">
+    <section
+      id="agents"
+      className="container mx-auto px-4 py-20 bg-gradient-to-b from-white to-gray-50"
+    >
       <div className="text-center mb-16">
         <div className="inline-block mb-4 bg-amber-50 text-amber-600 font-medium px-4 py-1.5 rounded-full text-sm tracking-wide border border-amber-100">
           Our Expert Team

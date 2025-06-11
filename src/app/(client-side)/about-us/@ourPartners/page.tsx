@@ -51,7 +51,10 @@ export default function OurPartners() {
   }, [emblaApi, onInit, onSelect]);
 
   return (
-    <section className="container mx-auto px-4 py-10 bg-gradient-to-b from-gray-50 to-white">
+    <section
+      id="partners"
+      className="container mx-auto px-4 py-10 bg-gradient-to-b from-gray-50 to-white"
+    >
       <h2 className="text-4xl text-primary-yellow font-bold  mb-5 tracking-tight">
         Our Partners
       </h2>

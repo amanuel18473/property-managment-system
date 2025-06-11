@@ -2,7 +2,7 @@ import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 
 export default function WhoAreWe() {
   return (
-    <section className="container mx-auto px-4">
+    <section id="us" className="container mx-auto px-4">
       <Card className="border-none shadow-lg overflow-hidden p-6 md:p-8">
         <CardTitle className="text-4xl text-primary-yellow">
           Who Are We?

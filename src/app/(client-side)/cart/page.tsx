@@ -30,7 +30,32 @@ export default function CartPage() {
     data: cartData,
     isLoading: isLoadingCartItems,
     isFetching: isFetchingCartItems,
+    error: cartError,
   } = useCartItems();
+
+  // Handle error state
+  if (cartError) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 flex items-center justify-center">
+        <Alert variant="destructive" className="max-w-md">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Error</AlertTitle>
+          <AlertDescription>
+            {cartError instanceof Error
+              ? cartError.message
+              : "Failed to load cart items. Please try again later."}
+          </AlertDescription>
+          <Button
+            variant="outline"
+            className="mt-4"
+            onClick={() => router.refresh()}
+          >
+            Try Again
+          </Button>
+        </Alert>
+      </div>
+    );
+  }
 
   const subtotal = cartData?.data?.subtotal || 0;
   const tax = cartData?.data?.tax || 0;

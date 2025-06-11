@@ -50,7 +50,7 @@ const whyChooseUs = [
 ];
 export default function OurServices() {
   return (
-    <section className="bg-gray-50 py-20">
+    <section id="services" className="bg-gray-50 py-20">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <Badge className="mb-4 bg-primary-yellow/10 text-primary-yellow hover:bg-primary-yellow/20 font-medium px-4 py-1.5">

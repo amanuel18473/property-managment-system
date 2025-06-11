@@ -21,6 +21,14 @@ import {
   Key,
   UserPlus,
   FileText,
+  HelpCircle,
+  Info,
+  ImageIcon,
+  Star,
+  Briefcase,
+  Share2,
+  Share,
+  PenLine,
 } from "lucide-react";
 import {
   Tooltip,
@@ -48,13 +56,11 @@ const routes = [
     label: "Properties",
     icon: Building2,
     href: "/admin/properties",
-    badge: "12",
   },
   {
     label: "Machineries",
     icon: Truck,
     href: "/admin/machineries",
-    badge: "5",
   },
   {
     label: "Categories",
@@ -66,13 +72,11 @@ const routes = [
     label: "Advertisements",
     icon: Megaphone,
     href: "/admin/advertisements",
-    badge: "4",
   },
   {
     label: "Bookings",
     icon: Calendar,
     href: "/admin/bookings",
-    badge: null,
   },
   {
     label: "Settings",
@@ -100,8 +104,49 @@ const nestedRoutes = [
     children: [
       { label: "Revenue", href: "/admin/revenue", icon: CreditCard },
       { label: "Expenses", href: "/admin/expenses", icon: Wallet },
-      { label: "Payment Methods", href: "/admin/payment-methods", icon: CreditCard },
+      {
+        label: "Payment Methods",
+        href: "/admin/payment-methods",
+        icon: CreditCard,
+      },
       { label: "Reports", href: "/admin/reports", icon: FileText },
+    ],
+  },
+  {
+    label: "Site Content",
+    icon: FileText,
+    children: [
+      {
+        label: "Hero Content",
+        href: "/admin/hero",
+        icon: ImageIcon,
+      }, // for homepage banners, titles, etc.
+      { label: "FAQs", href: "/admin/faqs", icon: HelpCircle },
+      // {
+      //   label: "Who Are We?",
+      //   href: "/admin/about-us",
+      //   icon: Info,
+      // },
+      // {
+      //   label: "Why Choose Us",
+      //   href: "/admin/why-choose-us",
+      //   icon: Star,
+      // },
+      {
+        label: "Our Services",
+        href: "/admin/our-services",
+        icon: Briefcase,
+      },
+      {
+        label: "Our Partners",
+        href: "/admin/partners",
+        icon: Users,
+      },
+      {
+        label: "Social Links",
+        href: "/admin/social-links",
+        icon: Share2,
+      },
     ],
   },
 ];
@@ -111,9 +156,10 @@ export function AdminNav({ collapsed = false }) {
   const [openSections, setOpenSections] = useState<string[]>([]);
   const { data: bookingsData } = useGetBookings();
 
-  const pendingBookingsCount = bookingsData?.bookings.filter(
-    (booking) => booking.status.toLowerCase() === "pending"
-  ).length || 0;
+  const pendingBookingsCount =
+    bookingsData?.bookings.filter(
+      (booking) => booking.status.toLowerCase() === "pending"
+    ).length || 0;
 
   const toggleSection = (label: string) => {
     setOpenSections((prev) =>
@@ -130,7 +176,10 @@ export function AdminNav({ collapsed = false }) {
           {routes.map((route) => {
             const isActive = pathname === route.href;
             const Icon = route.icon;
-            const badge = route.label === "Bookings" && pendingBookingsCount > 0 ? pendingBookingsCount.toString() : route.badge;
+            const badge =
+              route.label === "Bookings" && pendingBookingsCount > 0
+                ? pendingBookingsCount.toString()
+                : route.badge;
 
             return (
               <Tooltip key={route.href} delayDuration={300}>
@@ -167,7 +216,8 @@ export function AdminNav({ collapsed = false }) {
                         variant="outline"
                         className={cn(
                           "bg-primary/5 text-primary",
-                          route.label === "Bookings" && "bg-yellow-500/10 text-yellow-700 hover:bg-yellow-500/20"
+                          route.label === "Bookings" &&
+                            "bg-yellow-500/10 text-yellow-700 hover:bg-yellow-500/20"
                         )}
                       >
                         {badge}
@@ -184,7 +234,8 @@ export function AdminNav({ collapsed = false }) {
                           variant="outline"
                           className={cn(
                             "h-5 bg-primary/5 text-primary",
-                            route.label === "Bookings" && "bg-yellow-500/10 text-yellow-700"
+                            route.label === "Bookings" &&
+                              "bg-yellow-500/10 text-yellow-700"
                           )}
                         >
                           {badge}
