@@ -208,27 +208,34 @@ export default function PropertyPage() {
       <Navbar />
       <div className="lg:pl-0">
         {/* Mobile Sidebar */}
-        <div className="lg:hidden px-2 sm:px-4 pt-2 sm:pt-4">
+        <div className="lg:hidden px-2 sm:px-4 pt-0 sm:pt-4">
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-[280px] sm:w-[320px] space-y-4 p-4">
-              <SheetHeader>
-                <SheetTitle>Property Filters</SheetTitle>
-              </SheetHeader>
-              <CategoryFilter
-                selectedCategory={selectedCategory}
-                onSelect={handleCategorySelect}
-              />
-              <Separator className="my-4" />
-              <Filters
-                selectedAction={selectedAction}
-                setSelectedAction={setSelectedAction}
-                onCityChange={handleCityChange}
-              />
+            <SheetContent 
+              side="left" 
+              className="w-[280px] sm:w-[320px] p-0 h-full flex flex-col"
+            >
+              <div className="p-4 border-b">
+                <SheetHeader>
+                  <SheetTitle>Property Filters</SheetTitle>
+                </SheetHeader>
+              </div>
+              <div className="flex-1 overflow-y-auto p-4 space-y-0">
+                <CategoryFilter
+                  selectedCategory={selectedCategory}
+                  onSelect={handleCategorySelect}
+                />
+                <Separator className="my-1" />
+                <Filters
+                  selectedAction={selectedAction}
+                  setSelectedAction={setSelectedAction}
+                  onCityChange={handleCityChange}
+                />
+              </div>
             </SheetContent>
           </Sheet>
         </div>
@@ -260,8 +267,8 @@ export default function PropertyPage() {
                   }`}
                 >
                   {!selectedCategory && advertisements.length > 0 && (
-                    <div className="pt-4 sm:pt-6 px-2 sm:px-4 md:px-6 mb-4 sm:mb-6">
-                      <div className="h-[200px] sm:h-[250px] rounded-xl overflow-hidden">
+                    <div className="pt-2 sm:pt-4 px-2 sm:px-4 md:px-6 mb-2 sm:mb-4">
+                      <div className="h-[150px] sm:h-[180px] md:h-[200px] rounded-lg sm:rounded-xl overflow-hidden">
                         <ImageCarousel
                           images={advertisements.map((img) => img.url)}
                         />

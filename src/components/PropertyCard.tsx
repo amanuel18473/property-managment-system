@@ -90,9 +90,8 @@ export default function PropertyCard({
 
   return (
     <Card
-      className={`${
-        variant === "list" ? "flex-none w-[280px] sm:w-[300px]" : ""
-      } rounded-xl shadow-md overflow-hidden bg-white transition-shadow hover:shadow-lg p-0 cursor-pointer`}
+      className={`${variant === "list" ? "flex-none w-[280px] sm:w-[300px]" : ""
+        } rounded-xl shadow-md overflow-hidden bg-white transition-shadow hover:shadow-lg p-0 cursor-pointer`}
     >
       <div
         className="relative h-[200px] sm:h-[250px] md:h-[300px] overflow-hidden group"
@@ -109,13 +108,11 @@ export default function PropertyCard({
                 <div className="relative h-[300px] w-full">
                   <ImageWithFallback
                     src={img}
-                    alt={`${
-                      typeof item.name === "string" ? item.name : "Property"
-                    } - Image ${index + 1}`}
+                    alt={`${typeof item.name === "string" ? item.name : "Property"
+                      } - Image ${index + 1}`}
                     fill
-                    className={`object-cover transition-opacity duration-300 ${
-                      loadedImages.has(index) ? "opacity-100" : "opacity-0"
-                    }`}
+                    className={`object-cover transition-opacity duration-300 ${loadedImages.has(index) ? "opacity-100" : "opacity-0"
+                      }`}
                     fallbackSrc="/placeholder.jpg"
                     priority={index === 0}
                     loading={index === 0 ? "eager" : "lazy"}
@@ -192,15 +189,17 @@ export default function PropertyCard({
 
         {/* Status Badge */}
         <span
-          className={`absolute top-2 left-2 px-2 py-1 text-xs font-semibold rounded-md text-white ${
-            item.propertyStatus === "Sell" ? "bg-[#00157F]" : "bg-orange-500"
-          }`}
+          className={`absolute top-2 left-2 px-2 py-1 text-xs font-semibold rounded-md text-white ${item.propertyStatus === "Sell" ? "bg-[#00157F]" : "bg-orange-500"
+            }`}
         >
           {item.propertyStatus.toUpperCase()}
         </span>
 
         {/* Booking Status Badge */}
-        {item.bookingStatus?.bookerStatus?.status && (
+        {item.bookingStatus?.bookerStatus && 
+         typeof item.bookingStatus.bookerStatus === 'object' && 
+         'status' in item.bookingStatus.bookerStatus && 
+         typeof item.bookingStatus.bookerStatus.status === 'string' && (
           <span
             className={`absolute top-2 left-24 px-2 py-1 text-xs font-semibold rounded-md text-white ${
               item.bookingStatus.bookerStatus.status === "Available" ? "bg-green-500" : "bg-red-500"
@@ -216,11 +215,10 @@ export default function PropertyCard({
           onClick={toggleBookmark}
         >
           <svg
-            className={`w-4 h-4 ${
-              isBookmarkedState
+            className={`w-4 h-4 ${isBookmarkedState
                 ? "text-orange-500 fill-current"
                 : "text-gray-400 fill-current hover:text-orange-500"
-            } transition-colors`}
+              } transition-colors`}
             viewBox="0 0 24 24"
             xmlns="http://www.w3.org/2000/svg"
           >
@@ -247,16 +245,21 @@ export default function PropertyCard({
         <div className="flex justify-between items-center mt-2">
           <div className="flex items-center gap-2 text-xs text-gray-700">
             <span className="flex items-center gap-1">
-              📐 {item.squareArea} <strong>m²</strong>
+              📐 {item.squareArea} <strong>M²</strong>
             </span>
             <>
-              <span className="flex items-center gap-1">
-                🛏 {item.rooms?.bathRooms}
-              </span>
-              <span className="flex items-center gap-1">
-                🛁 {item.rooms?.bedRooms}
-              </span>
+              {item.rooms?.bathRooms && item.rooms.bathRooms > 0 && (
+                <span className="flex items-center gap-1">
+                  🛁 {item.rooms.bathRooms}
+                </span>
+              )}
+              {item.rooms?.bedRooms && item.rooms.bedRooms > 0 && (
+                <span className="flex items-center gap-1">
+                  🛏 {item.rooms.bedRooms}
+                </span>
+              )}
             </>
+
           </div>
 
           <div className="pt-1">
@@ -264,7 +267,8 @@ export default function PropertyCard({
               className="text-xs px-2 sm:px-3 py-1 text-primary-yellow border border-primary-yellow rounded-full shadow hover:bg-primary-yellow hover:text-white transition-all"
               href={`/property/${item.id}`}
             >
-              View Details
+              <span className="hidden sm:inline">View Details</span>
+              <span className="sm:hidden">View</span>
             </Link>
           </div>
         </div>

@@ -89,7 +89,7 @@ export const ItemDetailOverview = ({
                 <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
                   {title}
                 </h1>
-                <Badge variant="secondary" className="bg-primary-yellow text-white px-2 py-0.5 text-sm">
+                <Badge variant="secondary" className="bg-primary-yellow text-white px-2 py-0.5 text-xs sm:text-sm">
                   {status}
                 </Badge>
                 {property.bookingStatus?.status === "confirmed" && (
@@ -104,8 +104,6 @@ export const ItemDetailOverview = ({
                 </div>
               )}
               </div>
-              
-             
             </div>
 
             <div className="flex flex-wrap items-center gap-3 text-gray-600">
@@ -138,24 +136,62 @@ export const ItemDetailOverview = ({
               )}
             </div>
 
-            <Button
-              onClick={handleBookingClick}
-              className="w-full sm:w-auto bg-primary-yellow hover:bg-yellow-600 text-white px-4 py-1.5 rounded-lg transition-colors text-sm"
-            >
-              {property.bookingStatus?.status === "confirmed" &&
-              new Date(property.bookingStatus.endDate) > new Date()
-                ? isUserBooked
-                  ? "Booked"
-                  : "Booked"
-                : status === "Rent" || status === "Rented"
-                ? "Book Now"
-                : "Buy Now"}
-            </Button>
+            {/* Price on mobile */}
+            <div className="sm:hidden text-lg font-bold text-primary-yellow">
+              {price} ETB
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+              <Button
+                onClick={handleBookingClick}
+                className="w-full sm:w-auto bg-primary-yellow hover:bg-yellow-600 text-white px-3 py-1.5 sm:px-4 rounded-lg transition-colors text-xs sm:text-sm"
+              >
+                {property.bookingStatus?.status === "confirmed" &&
+                new Date(property.bookingStatus.endDate) > new Date()
+                  ? isUserBooked
+                    ? "Booked"
+                    : "Booked"
+                  : status === "Rent" || status === "Rented"
+                  ? "Book Now"
+                  : "Buy Now"}
+              </Button>
+
+              <div className="flex items-center gap-2 sm:hidden">
+                <ShareButton
+                  url={getShareUrl()}
+                  title={title}
+                  description={`Check out this ${status?.toLowerCase()} property: ${title} - ${price} ETB`}
+                  image={property.imageUrls?.[0].url || ""}
+                />
+
+                <Button
+                  variant="outline"
+                  onClick={toggleBookmark}
+                  className={`flex-1 flex items-center justify-center gap-1.5 text-xs ${
+                    isBookmarkedState
+                      ? "bg-red-50 border-red-200 text-red-600 hover:bg-red-100"
+                      : "bg-primary-yellow/10 border-primary-yellow/20 text-primary-yellow hover:bg-primary-yellow/20"
+                  }`}
+                >
+                  {isBookmarkedState ? (
+                    <>
+                      <BookmarkCheck size={16} className="fill-current" />
+                      <span>Saved</span>
+                    </>
+                  ) : (
+                    <>
+                      <Bookmark size={16} />
+                      <span>Save</span>
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
           </div>
 
-          {/* Right Section */}
-          <div className="flex flex-col items-start lg:items-end gap-3">
-            <div className="text-xl sm:text-2xl font-bold text-primary-yellow">
+          {/* Right Section - Only visible on sm and up */}
+          <div className="hidden sm:flex flex-col items-start lg:items-end gap-3">
+            <div className="text-lg sm:text-xl md:text-2xl font-bold text-primary-yellow">
               {price} ETB
             </div>
 

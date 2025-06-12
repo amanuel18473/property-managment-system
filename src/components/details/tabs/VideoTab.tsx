@@ -8,7 +8,7 @@ export const VideoTab = ({ videoUrl }: VideoTabProps) => {
   // If no video URL is provided, show a placeholder or message
   if (!videoUrl) {
     return (
-      <div className="w-full aspect-[16/6] flex items-center justify-center bg-gray-100 rounded-xl">
+      <div className="w-full h-[250px] sm:h-[350px] md:h-[400px] flex items-center justify-center bg-gray-100 rounded-none sm:rounded-xl">
         <p className="text-gray-500">No video available</p>
       </div>
     );
@@ -26,15 +26,17 @@ export const VideoTab = ({ videoUrl }: VideoTabProps) => {
   const embedUrl = `https://www.youtube.com/embed/${videoId}`;
 
   return (
-    <div className="w-full aspect-[16/6]">
-      <iframe
-        className="rounded-xl w-full h-full"
-        src={embedUrl}
-        title="YouTube video player"
-        frameBorder="0"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowFullScreen
-      ></iframe>
+    <div className="w-full -mx-3 sm:mx-0">
+      <div className="w-full h-[250px] sm:h-[350px] md:h-[400px]">
+        <iframe
+          className="w-full h-full rounded-none sm:rounded-xl"
+          src={embedUrl}
+          title="YouTube video player"
+          frameBorder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+        ></iframe>
+      </div>
     </div>
   );
 };
