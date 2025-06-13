@@ -55,7 +55,7 @@ export default function ImageCarousel({ images }: { images: string[] }) {
               alt={`Property image ${index + 1}`}
               width={700}
               height={400}
-              className="flex-none w-full h-70 object-cover"
+              className="flex-none w-full h-70 object-fill"
             />
           ))}
         </div>

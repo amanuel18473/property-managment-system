@@ -20,6 +20,7 @@ export const GalleryTab = ({
     align: "center",
     slidesToScroll: 1,
     containScroll: "trimSnaps",
+    dragFree: true,
   });
 
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -43,19 +44,20 @@ export const GalleryTab = ({
   }, [emblaApi, onSelect]);
 
   return (
-    <CardContent className="w-full">
+    <CardContent className="w-full -mx-3 sm:mx-0">
       <div className="relative">
-        <div className="overflow-hidden rounded-xl" ref={emblaRef}>
+        <div className="overflow-hidden rounded-none sm:rounded-xl" ref={emblaRef}>
           <div className="flex">
             {imageUrls.map((img, index) => (
               <div key={index} className="relative flex-[0_0_100%] min-w-0">
-                <div className="relative h-[400px] w-full">
+                <div className="relative h-[250px] sm:h-[350px] md:h-[400px] w-full">
                   <ImageWithFallback
                     src={img.url}
                     alt={`Gallery image ${index + 1}`}
                     fill
-                    className="object-cover"
+                    className="object-contain sm:object-cover"
                     priority={index === 0}
+                    sizes="100vw"
                   />
                 </div>
               </div>
@@ -64,38 +66,38 @@ export const GalleryTab = ({
         </div>
 
         {/* Navigation Buttons */}
-        <div className="absolute inset-0 flex items-center justify-between p-4">
+        <div className="absolute inset-0 flex items-center justify-between p-2 sm:p-4">
           <button
             onClick={scrollPrev}
             disabled={!canScrollPrev}
             className={clsx(
-              "p-2 rounded-full bg-white/70 hover:bg-white text-black shadow transition-all",
+              "p-1.5 sm:p-2 rounded-full bg-white/70 hover:bg-white text-black shadow transition-all",
               !canScrollPrev && "opacity-50 cursor-not-allowed"
             )}
           >
-            <ChevronLeft className="w-6 h-6" />
+            <ChevronLeft className="w-4 h-4 sm:w-6 sm:h-6" />
           </button>
 
           <button
             onClick={scrollNext}
             disabled={!canScrollNext}
             className={clsx(
-              "p-2 rounded-full bg-white/70 hover:bg-white text-black shadow transition-all",
+              "p-1.5 sm:p-2 rounded-full bg-white/70 hover:bg-white text-black shadow transition-all",
               !canScrollNext && "opacity-50 cursor-not-allowed"
             )}
           >
-            <ChevronRight className="w-6 h-6" />
+            <ChevronRight className="w-4 h-4 sm:w-6 sm:h-6" />
           </button>
         </div>
 
         {/* Dots Indicator */}
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+        <div className="absolute bottom-2 sm:bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 sm:gap-2">
           {imageUrls.map((_, index) => (
             <button
               key={index}
               onClick={() => emblaApi?.scrollTo(index)}
               className={clsx(
-                "w-2.5 h-2.5 rounded-full transition-all",
+                "w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full transition-all",
                 selectedIndex === index
                   ? "bg-white scale-125"
                   : "bg-white/50 hover:bg-white/70"

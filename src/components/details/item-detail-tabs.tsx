@@ -29,13 +29,31 @@ export const ItemDetailTabs = ({ item }: ItemDetailTabsProps) => {
   return (
     <Tabs defaultValue="about" className="w-full pt-4 sm:pt-6">
       <Card className="p-3 sm:p-6 md:p-8 bg-white shadow-lg rounded-xl">
-        <div className="overflow-x-auto pb-2">
-          <TabsList className="flex flex-nowrap justify-start gap-2 min-w-max">
+        {/* Mobile Tabs - Horizontal Scroll */}
+        <div className="sm:hidden">
+          <div className="overflow-x-auto -mx-3 px-3 pb-2">
+            <TabsList className="flex flex-nowrap justify-start gap-2 min-w-max">
+              {tabs.map(({ value, label }) => (
+                <TabsTrigger
+                  key={value}
+                  value={value}
+                  className="px-4 py-2 text-sm rounded-lg data-[state=active]:bg-primary-yellow data-[state=active]:text-white hover:bg-gray-100 transition whitespace-nowrap"
+                >
+                  {label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+        </div>
+
+        {/* Desktop Tabs */}
+        <div className="hidden sm:block">
+          <TabsList className="flex flex-wrap justify-start gap-2">
             {tabs.map(({ value, label }) => (
               <TabsTrigger
                 key={value}
                 value={value}
-                className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm md:text-base rounded-lg data-[state=active]:bg-gray-200 data-[state=active]:text-black hover:bg-gray-200 transition whitespace-nowrap"
+                className="px-4 py-2 text-sm md:text-base rounded-lg data-[state=active]:bg-primary-yellow data-[state=active]:text-white hover:bg-gray-100 transition"
               >
                 {label}
               </TabsTrigger>
@@ -43,9 +61,9 @@ export const ItemDetailTabs = ({ item }: ItemDetailTabsProps) => {
           </TabsList>
         </div>
 
-        <TabsContent value="about">
-          <div className="rounded-xl p-0 sm:p-0">
-            <h2 className="text-lg sm:text-2xl md:text-3xl font-semibold mb-2 sm:mb-0 text-gray-800">
+        <TabsContent value="about" className="mt-4">
+          <div className="rounded-xl p-0">
+            <h2 className="text-lg sm:text-2xl md:text-3xl font-semibold mb-2 sm:mb-4 text-gray-800">
               About This Property
             </h2>
             {item.description ? (
@@ -66,19 +84,19 @@ export const ItemDetailTabs = ({ item }: ItemDetailTabsProps) => {
           </div>
         </TabsContent>
 
-        <TabsContent value="feature">
+        <TabsContent value="feature" className="mt-4">
           <FeatureTab features={item.features || []} />
         </TabsContent>
 
-        <TabsContent value="gallery">
+        <TabsContent value="gallery" className="mt-4">
           <GalleryTab imageUrls={item.imageUrls || ["/placeholder.jpg"]} />
         </TabsContent>
 
-        <TabsContent value="video">
+        <TabsContent value="video" className="mt-4">
           <VideoTab videoUrl={item.videoUrl || ""} />
         </TabsContent>
 
-        <TabsContent value="maps">
+        <TabsContent value="maps" className="mt-4">
           <MapTab
             mapUrl={
               item.mapUrl ||
