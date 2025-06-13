@@ -3,17 +3,49 @@
 import { landingContentData } from "@/types/landing.interface";
 import useEmblaCarousel from "embla-carousel-react";
 import Image from "next/image";
-import HeroNavbar from "./layout/hero-navbar";
+import { Button } from "./ui/button";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
+
+import { Sarabun } from "next/font/google";
+import ImageWithFallback from "./shared/image-with-fallback";
+
+export const sarabun = Sarabun({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"], // Load only the weights you need
+  display: "swap",
+});
 
 export default function HeroCarousel() {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+
+    const interval = setInterval(() => {
+      emblaApi.scrollNext();
+    }, 5000);
+
+    const onSelect = () => {
+      const index = emblaApi.selectedScrollSnap();
+      setActiveIndex(index);
+    };
+
+    emblaApi.on("select", onSelect);
+    onSelect();
+
+    return () => {
+      clearInterval(interval);
+      emblaApi.off("select", onSelect);
+    };
+  }, [emblaApi]);
 
   return (
-    <section className="relative h-screen w-full overflow-hidden">
-      <div className="overflow-hidden h-full" ref={emblaRef}>
-        <div className="flex h-full">
+    <section className="relative h-screen w-full">
+      {/* Scrollable image carousel in background */}
+      <div className="absolute inset-0 z-0 overflow-hidden" ref={emblaRef}>
+        <div className="flex h-full w-full">
           {landingContentData.map((content, index) => (
             <div
               key={index}
@@ -21,71 +53,75 @@ export default function HeroCarousel() {
             >
               <Image
                 src={content.image.url}
-                alt={content.image.alt || "Property Image"}
+                alt={content.image.alt || "Background Image"}
                 fill
                 className="object-cover"
                 priority
               />
-
-              {/* Text with overlay background on image */}
-              <div className="absolute inset-0 bg-black/40 flex flex-col items-start justify-center px-6 text-center">
-                <div className="absolute top-0 w-full px-5 py-3 text-white">
-                  <HeroNavbar />
-                </div>
-                <div className="w-1/3 absolute top-1/2 left-1/4 -translate-x-1/2 -translate-y-1/2">
-                  <h1 className="text-white text-4xl md:text-5xl lg:text-6xl font-bold mb-4">
-                    {content.title}
-                  </h1>
-                  <p className="text-white text-lg md:text-xl">
-                    {content.description}
-                  </p>
-                </div>
-                <div className="absolute bottom-1/5  right-5  -translate-x-1/2 flex gap-4 font-sans">
-                  <Link
-                    href="/property"
-                    className="text-2xl px-5 py-3 bg-primary-yellow hover:bg-primary-yellow/80 text-black rounded-md flex items-center gap-2"
-                  >
-                    <Image
-                      src="/icons/property-icon.svg"
-                      alt="Property"
-                      width={20}
-                      height={20}
-                    />
-                    Property
-                  </Link>
-
-                  <Link
-                    href="/machinery"
-                    className="text-2xl px-5 py-3 bg-secondary-blue hover:bg-secondary-blue/80 text-white rounded-md flex items-center gap-2"
-                  >
-                    <Image
-                      src="/icons/machinery-icon.svg"
-                      alt="Machinery"
-                      width={20}
-                      height={20}
-                    />{" "}
-                    Machinery
-                  </Link>
-                </div>
-              </div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Navigation Buttons */}
-      <button
-        onClick={() => emblaApi?.scrollPrev()}
-        className="absolute left-6 top-1/2 -translate-y-1/2 z-10 bg-white/70 p-3 rounded-full hover:bg-white transition"
-      >
-        <ChevronLeft className="h-6 w-6 text-gray-800" />
-      </button>
-      <button
-        onClick={() => emblaApi?.scrollNext()}
-        className="absolute right-6 top-1/2 -translate-y-1/2 z-10 bg-white/70 p-3 rounded-full hover:bg-white transition"
-      >
-        <ChevronRight className="h-6 w-6 text-gray-800" />
-      </button>
+      {/* Overlay content */}
+      <div className="relative z-10 flex flex-col items-start justify-center h-full w-full bg-black/10  text-center">
+        {/* Title */}
+        <div className="flex items-center justify-center w-full h-full">
+          {/* <h1
+            className={cn(
+              sarabun.className,
+              "text-center text-white text-2xl md:text-3xl lg:text-4xl font-bold px-4"
+            )}
+          >
+            {activeContent.title}
+          </h1> */}
+          <div className="absolute top-2/5 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center gap-4 w-full h-full">
+            <ImageWithFallback
+              src="/another/center-logo.svg"
+              alt="logo"
+              width={320}
+              height={320}
+              className="object-cover"
+              priority
+            />
+          </div>
+        </div>
+
+        {/* Buttons */}
+        <div className="absolute bottom-1/4 left-0 right-0 flex max-md:justify-center max-md:items-center md:left-2/4  gap-4 max-md:px-4  font-sans">
+          {/* <div className="absolute bottom-1/4 md:right-2 -translate-x-1/2 flex gap-6 font-sans"> */}
+          <Link href="/properties">
+            <Button className="text-lg px-8 py-4 shadow-xl hover:shadow-2xl transition-all duration-300 flex items-center gap-3 h-auto">
+              <Image
+                src="/icons/property-icon.svg"
+                alt="Property"
+                width={22}
+                height={22}
+                className="filter brightness-0 invert"
+              />
+              <span className="font-semibold tracking-wide text-primary-yellow">
+                Property
+              </span>
+            </Button>
+          </Link>
+
+          <Link href="/machinery">
+            <Button
+              variant="outline"
+              className="group text-lg px-8 py-4 rounded-lg shadow-xl hover:shadow-2xl transition-all duration-300 flex items-center gap-3 h-auto"
+            >
+              <Image
+                src="/icons/machinery-icon.svg"
+                alt="Machinery"
+                width={22}
+                height={22}
+                className="invert sepia saturate-[600%] hue-rotate-[10deg] brightness-[95%]"
+              />
+              <span className="font-semibold tracking-wide">Machinery</span>
+            </Button>
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }

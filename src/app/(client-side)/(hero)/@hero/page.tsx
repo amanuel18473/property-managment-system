@@ -14,7 +14,7 @@ const aboutHomeData = {
 export default function AboutUsHero() {
   return (
     <section
-      id="hero"
+      id="/"
       className="min-w-full h-[80vh] md:h-[90vh] relative flex-shrink-0"
     >
       <ImageWithFallback

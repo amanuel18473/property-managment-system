@@ -21,11 +21,29 @@ export interface LandingCTA {
 
 export const landingContentData: LandingPageContent[] = [
   {
-    title: "Welcome to Trust Business Group",
+    title: "Trust Business Group",
     description:
       "We are a team of experienced professionals who are dedicated to providing the best possible service to our clients.",
     image: {
-      url: "/images/landing-image2.png",
+      url: "/images/header.jpg",
+      alt: "Modern Apartment",
+    },
+  },
+  {
+    title: "Trust Business Group",
+    description:
+      "We are a team of experienced professionals who are dedicated to providing the best possible service to our clients.",
+    image: {
+      url: "/images/landing5.png",
+      alt: "Modern Apartment",
+    },
+  },
+  {
+    title: "Trust Business Group",
+    description:
+      "We are a team of experienced professionals who are dedicated to providing the best possible service to our clients.",
+    image: {
+      url: "/images/landing4.png",
       alt: "Modern Apartment",
     },
   },
@@ -34,7 +52,7 @@ export const landingContentData: LandingPageContent[] = [
     description:
       "Browse a curated collection of modern, cozy, and luxurious listings tailored to your needs.",
     image: {
-      url: "/images/landing-image.png",
+      url: "/images/landing.png",
       alt: "Luxury Villa",
     },
   },
@@ -43,7 +61,7 @@ export const landingContentData: LandingPageContent[] = [
     description:
       "Find your dream home with intuitive search and expert support from Trust Business Group.",
     image: {
-      url: "/images/landing-image.png",
+      url: "/images/landing2.png",
       alt: "Cozy Townhouse",
     },
   },
