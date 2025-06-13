@@ -186,7 +186,12 @@ export const transformToPropertyFormData = (data: PropertyFormData) => {
   formData.append("price", data.price.toString());
   formData.append("squareArea", data.squareArea);
   formData.append("floor", data.floor.toString());
-  formData.append("rooms", JSON.stringify(data.rooms));
+  
+  // Handle rooms data properly
+  if (data.rooms) {
+    formData.append("rooms", JSON.stringify(data.rooms));
+  }
+  
   formData.append("address", JSON.stringify(data.address));
   
   // Ensure agent is properly set

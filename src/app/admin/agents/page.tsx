@@ -370,3 +370,7 @@ export function AgentsPageContent() {
     </Card>
   );
 }
+
+export default function AgentsPage() {
+  return <AgentsPageContent />;
+}

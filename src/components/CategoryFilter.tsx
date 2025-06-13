@@ -12,7 +12,8 @@ export default function CategoryFilter({
   selectedCategory,
   onSelect,
 }: CategoryFilterProps) {
-  const { data: categories = [], isLoading, error } = useCategories();
+  const { data, isLoading, error } = useCategories();
+  const categories = Array.isArray(data) ? data : [];
 
   if (isLoading) {
     return <CategoryFilterSkeleton />;
