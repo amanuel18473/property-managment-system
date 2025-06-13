@@ -90,7 +90,7 @@ export default function HeroCarousel() {
         {/* Buttons */}
         <div className="absolute bottom-1/4 left-0 right-0 flex max-md:justify-center max-md:items-center md:left-2/4  gap-4 max-md:px-4  font-sans">
           {/* <div className="absolute bottom-1/4 md:right-2 -translate-x-1/2 flex gap-6 font-sans"> */}
-          <Link href="/properties">
+          <Link href="/property">
             <Button className="text-lg px-8 py-4 shadow-xl hover:shadow-2xl transition-all duration-300 flex items-center gap-3 h-auto">
               <Image
                 src="/icons/property-icon.svg"
