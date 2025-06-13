@@ -38,20 +38,7 @@ export const propertySchema = z.object({
   squareArea: z.string().min(1, "Area is required"),
   category: z.string().min(1, "Category is required"),
   agentId: z.string().min(1, "Agent is required"),
-
-  rooms: z.object({
-    bedRooms: z
-      .number({ invalid_type_error: "Bedrooms must be a number" })
-      .min(0, "Bedrooms must be at least 0")
-      .nullable()
-      .optional(),
-    bathRooms: z
-      .number({ invalid_type_error: "Bathrooms must be a number" })
-      .min(0, "Bathrooms must be at least 0")
-      .nullable()
-      .optional(),
-  }).optional(),
-
+  rooms: z.any().optional(),
   address: z.object({
     street: z.string()
       .min(1, "Street is required")
@@ -59,7 +46,6 @@ export const propertySchema = z.object({
     city: z.string().min(1, "City is required"),
     country: z.string().min(1, "Country is required"),
   }),
-
   mapUrl: z.string().optional(),
   videoUrl: z.string().url("Invalid video URL").optional().or(z.literal("")),
   description: z.string().optional(),
@@ -94,10 +80,13 @@ export const transformInitialData = (item: Property): PropertyFormData => {
       PropertyFurnished.Unfurnished,
     price: item.price || 0,
     floor: item.floor || 0,
-    rooms: item.rooms || { bedRooms: 0, bathRooms: 0 },
+    rooms: {
+      bedRooms: item.rooms?.bedRooms ?? 0,
+      bathRooms: item.rooms?.bathRooms ?? 0
+    },
     squareArea: item.squareArea || "",
     category: typeof item.category === 'string' ? item.category : item.category?.name || "",
-    agentId: item.agentId || "",
+    agentId: item.agent?._id || "",
     description: item.description || "",
     address: {
       street: item.address?.street || "",

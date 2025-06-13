@@ -129,8 +129,10 @@ export function PropertyFormDialog({
       console.log("Transformed Data:", transformedData);
       console.log("Initial Image URLs:", initialData.imageUrls);
       
-      // Ensure agentId is set from initialData
-      transformedData.agentId = initialData.agent._id;
+      // Ensure agentId is set from initialData with null check
+      if (initialData.agent && initialData.agent._id) {
+        transformedData.agentId = initialData.agent._id;
+      }
       reset(transformedData);
       
       // Map the complete image objects
@@ -480,21 +482,27 @@ export function PropertyFormDialog({
 
           <div className="grid grid-cols-2 gap-4">
             <FormInput
-              label="Bedrooms (Optional)"
+              label="Bedrooms"
               type="number"
               {...register("rooms.bedRooms", { 
                 valueAsNumber: true,
-                setValueAs: (v) => v === "" ? null : Number(v)
+                setValueAs: (v) => {
+                  const num = Number(v);
+                  return isNaN(num) ? 0 : Math.max(0, num);
+                }
               })}
               error={errors.rooms?.bedRooms?.message}
               placeholder="Enter number of bedrooms"
             />
             <FormInput
-              label="Bathrooms (Optional)"
+              label="Bathrooms"
               type="number"
               {...register("rooms.bathRooms", { 
                 valueAsNumber: true,
-                setValueAs: (v) => v === "" ? null : Number(v)
+                setValueAs: (v) => {
+                  const num = Number(v);
+                  return isNaN(num) ? 0 : Math.max(0, num);
+                }
               })}
               error={errors.rooms?.bathRooms?.message}
               placeholder="Enter number of bathrooms"
