@@ -56,8 +56,8 @@ export default function HeroNavbar() {
   }
 
   const navLinks = [
-    { name: "About", href: "#about-us" },
     { name: "Home", href: "/" },
+    { name: "About", href: "#about-us" },
     { name: "Services", href: "#services" },
     { name: "Partners", href: "#partners" },
     { name: "FAQs", href: "#faqs" },
