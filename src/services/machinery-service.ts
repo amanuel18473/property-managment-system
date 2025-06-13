@@ -59,22 +59,8 @@ export const getAllMachinery = async ({
 export const getMachineryById = async (
   id: string
 ): Promise<MachineryResponseById> => {
-  try {
-    if (!id) {
-      throw new Error("Machinery ID is required");
-    }
-
-    const res = await axiosInstance.get(`/machinery/${id}`);
-    
-    if (!res.data || !res.data.data) {
-      throw new Error("No data received from server");
-    }
-
-    return res.data;
-  } catch (error) {
-    console.error("Error fetching machinery:", error);
-    throw error;
-  }
+  const res = await axiosInstance.get(`/machinery/${id}`);
+  return res.data;
 };
 
 // ** ==== create a new machinery ==== */

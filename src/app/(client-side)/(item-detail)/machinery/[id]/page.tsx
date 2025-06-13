@@ -145,7 +145,8 @@ export default function MachineryDetailPage() {
   const slug = params.id as string;
   const id = slug.split("-").pop();
 
-  const { data, isLoading, isError, error } = useMachinery({ id: id as string });
+  const { data: { data: machinery } = {}, isLoading: machineryLoading } =
+    useMachinery({ id: id as string });
 
   const { data: machineryListResponse, isLoading: machineryListLoading } =
     useMachineryList({
@@ -153,26 +154,13 @@ export default function MachineryDetailPage() {
     });
 
   useEffect(() => {
-    if (data?.data) {
-      console.log("machinery detail", data.data);
+    if (machinery) {
+      console.log("machinery detail", machinery);
     }
-  }, [data]);
+  }, [machinery]);
 
-  if (isLoading) return <MachineryDetailSkeleton />;
-  if (isError || !data?.data) {
-    const errorMessage = "Failed to load machinery details";
-    
-    return (
-      <div className="w-full px-2 sm:px-4 lg:px-6">
-        <ErrorState
-          message={errorMessage}
-          onRetry={() => window.location.reload()}
-        />
-      </div>
-    );
-  }
-
-  const machinery = data.data;
+  if (machineryLoading) return <MachineryDetailSkeleton />;
+  if (!machinery) return <NoDataAvailable />;
 
   return (
     <div className="mx-0 py-6 space-y-2">
@@ -187,8 +175,8 @@ export default function MachineryDetailPage() {
         <div className="w-2/3">
           <MachineryDetailTabs
             item={machinery}
-            isLoading={isLoading}
-            error={undefined}
+            isLoading={machineryLoading}
+            error={machinery ? undefined : "Failed to load machinery details"}
           />
         </div>
         <div className="w-1/3">
@@ -264,7 +252,8 @@ export function ItemDetailOverview({
     }
 
     try {
-      await addToCart({ machineryId: machinery.id, quantity: 1 });
+      const res = await addToCart({ machineryId: machinery.id, quantity: 1 });
+      console.log("add to cart res", res);
       setIsAddedToCartState(true);
       toast.success("Item added to cart!");
     } catch (err: unknown) {
@@ -445,10 +434,8 @@ const MachineryDetailTabsSkeleton = () => {
 
 const ErrorState = ({
   message = "Failed to load machinery details",
-  onRetry,
 }: {
   message?: string;
-  onRetry: () => void;
 }) => {
   return (
     <div className="w-full p-6">
@@ -458,14 +445,6 @@ const ErrorState = ({
           <h3 className="text-lg font-semibold">Error</h3>
         </div>
         <p className="mt-2 text-red-600">{message}</p>
-        <div className="mt-3 text-center">
-          <button
-            onClick={onRetry}
-            className="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-md transition"
-          >
-            Retry
-          </button>
-        </div>
       </Card>
     </div>
   );
@@ -487,10 +466,7 @@ const MachineryDetailTabs = ({
   if (error || !item) {
     return (
       <div className="w-full">
-        <ErrorState
-          message={error}
-          onRetry={() => window.location.reload()}
-        />
+        <ErrorState message={error} />
       </div>
     );
   }

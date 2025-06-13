@@ -5,6 +5,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  /* --primary-yellow: #846a39; */
   --primary-yellow: #efbf04;
   --yellow-secondary: #ffd396;
   --secondary-blue: #1822ba;

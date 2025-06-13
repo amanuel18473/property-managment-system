@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 
@@ -51,7 +51,11 @@ export default function ActivationPage() {
       }
 
       toast.success(
-        result.message || "Account activated successfully! Redirecting..."
+        result.message || "Account activated successfully! Redirecting...",
+        {
+          description:
+            "You can now login with your new account. Please check your email to verify your account.",
+        }
       );
       router.replace("/login");
     } catch (error) {

@@ -126,71 +126,54 @@ export default function BookmarksPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header with tabs in top right */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-8">
-            <div className="flex items-center gap-4">
-              <div className="relative">
-                <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-3 rounded-2xl shadow-lg">
-                  <BookmarkIcon className="h-8 w-8 text-white" />
-                </div>
-                <div className="absolute -top-1 -right-1 bg-gradient-to-r from-pink-400 to-rose-400 w-6 h-6 rounded-full flex items-center justify-center">
-                  <Sparkles className="h-3 w-3 text-white" />
-                </div>
-              </div>
-              <div>
-                <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
-                  My Bookmarks
-                </h1>
-                <p className="text-gray-600 mt-1">
-                  Your saved favorites in one place
-                </p>
-              </div>
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-10 gap-6">
+          <div className="flex items-center gap-4">
+            <div className="bg-gray-200 p-2 rounded-xl">
+              <BookmarkIcon className="h-6 w-6 text-gray-600" />
             </div>
+            <div>
+              <h1 className="text-2xl md:text-3xl font-semibold text-gray-800">
+                My Bookmarks
+              </h1>
+              <p className="text-sm text-gray-500">
+                All your saved items in one place
+              </p>
+            </div>
+          </div>
 
-            {/* Tab Navigation - Top Right */}
-            <div className="flex gap-2">
-              {tabs.map((tab) => {
-                const isActive = activeTab === tab.id;
-
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`
-                      flex items-center gap-3 px-6 py-3 rounded-2xl font-semibold transition-all duration-300 
-                      transform hover:scale-105 backdrop-blur-sm border border-white/20
+          {/* Tabs */}
+          <div className="flex gap-2 flex-wrap">
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition
+                    ${
+                      isActive
+                        ? "bg-indigo-600 text-white shadow"
+                        : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-100"
+                    }`}
+                >
+                  <tab.icon className="h-4 w-4" />
+                  <span>{tab.label}</span>
+                  <span
+                    className={`text-xs font-semibold px-2 py-0.5 rounded-full
                       ${
                         isActive
-                          ? "bg-primary-yellow text-white shadow-lg shadow-primary-yellow/25"
-                          : "bg-white/80 text-gray-700 hover:bg-primary-yellow hover:text-white"
-                      }
-                    `}
-                  >
-                    <tab.icon
-                      className={`h-5 w-5 ${
-                        isActive ? "text-white" : " text-gray-600"
+                          ? "bg-white/20 text-white"
+                          : "bg-gray-200 text-gray-600"
                       }`}
-                    />
-                    <span>{tab.label}</span>
-                    <span
-                      className={`
-                        px-2.5 py-1 rounded-full text-sm font-bold min-w-6 text-center
-                        ${
-                          isActive
-                            ? "bg-white/20 text-white"
-                            : "bg-gray-100 text-gray-600"
-                        }
-                      `}
-                    >
-                      {tab.count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -198,7 +181,7 @@ export default function BookmarksPage() {
         {filteredBookmarks.length === 0 ? (
           <EmptyBookmarksState />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredBookmarks.map((bookmark, index) => {
               if (!bookmark.item) {
                 return (
@@ -212,7 +195,7 @@ export default function BookmarksPage() {
               return (
                 <div
                   key={bookmark._id}
-                  className="animate-fade-in-up group"
+                  className="animate-fade-in-up"
                   style={{ animationDelay: `${index * 100}ms` }}
                 >
                   {bookmark.itemType === "Machinery" ? (

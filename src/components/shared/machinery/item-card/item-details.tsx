@@ -8,6 +8,7 @@ interface ItemDetailsProps {
   subcategoryName: string;
   city: string;
   updatedAt: string;
+  createdAt: string;
 }
 
 export function ItemDetails({
@@ -16,6 +17,7 @@ export function ItemDetails({
   subcategoryName,
   city,
   updatedAt,
+  createdAt,
 }: ItemDetailsProps) {
   return (
     <div className="space-y-2">
@@ -35,7 +37,7 @@ export function ItemDetails({
         <div className="flex items-center text-xs text-muted-foreground">
           <Clock size={12} className="mr-1" />
           <span>
-            {formatDistanceToNow(new Date(updatedAt), {
+            {formatDistanceToNow(new Date(createdAt), {
               addSuffix: true,
             })}
           </span>

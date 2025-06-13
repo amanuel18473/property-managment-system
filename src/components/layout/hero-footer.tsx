@@ -25,24 +25,24 @@ interface FooterLinkColumnProps {
 
 const footerLinks = {
   company: [
-    { label: "About Us", href: "/about" },
-    { label: "Our Team", href: "/team" },
-    { label: "Careers", href: "/careers" },
-    { label: "Blog", href: "/blog" },
+    { label: "About Us", href: "/#about" },
+    { label: "Our Team", href: "/#agents" },
+    { label: "Careers", href: "/#careers" },
+    { label: "Blog", href: "/#blog" },
   ],
   property: [
-    { label: "Browse Properties", href: "/properties" },
-    { label: "Property Sales", href: "/properties?status=Sell" },
-    { label: "Property Rentals", href: "/properties?status=Rent" },
+    { label: "Browse Properties", href: "/property" },
+    { label: "Property Sales", href: "/property?type=buy" },
+    { label: "Property Rentals", href: "/property?type=rent" },
   ],
   machinery: [
     { label: "Browse Machinery", href: "/machinery" },
-    { label: "Machinery Sales", href: "/machinery/sales" },
-    { label: "Machinery Rentals", href: "/machinery/rentals" },
+    { label: "Machinery Sales", href: "/machinery/type=buy" },
+    { label: "Machinery Rentals", href: "/machinery/type=rent" },
   ],
   support: [
-    { label: "Help Center", href: "/help" },
-    { label: "FAQs", href: "/faqs" },
+    { label: "Help Center", href: "/contact-us" },
+    { label: "FAQs", href: "/#faqs" },
   ],
 };
 

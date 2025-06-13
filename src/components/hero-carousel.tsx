@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 
 import { Sarabun } from "next/font/google";
 import ImageWithFallback from "./shared/image-with-fallback";
+import { cn } from "@/lib/utils";
 
 export const sarabun = Sarabun({
   subsets: ["latin"],
@@ -18,7 +19,6 @@ export const sarabun = Sarabun({
 
 export default function HeroCarousel() {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
-  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     if (!emblaApi) return;
@@ -28,8 +28,7 @@ export default function HeroCarousel() {
     }, 5000);
 
     const onSelect = () => {
-      const index = emblaApi.selectedScrollSnap();
-      setActiveIndex(index);
+      emblaApi.selectedScrollSnap();
     };
 
     emblaApi.on("select", onSelect);
@@ -76,14 +75,22 @@ export default function HeroCarousel() {
             {activeContent.title}
           </h1> */}
           <div className="absolute top-2/5 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center gap-4 w-full h-full">
-            <ImageWithFallback
+            {/* <ImageWithFallback
               src="/another/center-logo.svg"
               alt="logo"
               width={320}
               height={320}
               className="object-cover"
               priority
-            />
+            /> */}
+            <h1
+              className={cn(
+                sarabun.className,
+                "text-center text-primary-yellow text-3xl md:text-4xl lg:text-5xl font-bold px-4"
+              )}
+            >
+              Trust Business Group
+            </h1>
           </div>
         </div>
 

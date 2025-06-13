@@ -31,19 +31,17 @@ export const sarabun = Sarabun({
 export default function HeroNavbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
-  const { isAuthenticated, logout: handleLogout } = useAuthStore(
-    useShallow((state) => ({
-      isAuthenticated: state.isAuthenticated,
-      logout: state.logout,
-    }))
-  );
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isFetchingUserData = useAuthStore((state) => state.isFetchingUserData);
+  const handleLogout = useAuthStore((state) => state.logout);
 
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
+    setMounted(true);
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
     };
@@ -51,6 +49,11 @@ export default function HeroNavbar() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Don't render anything until mounted to prevent hydration mismatch
+  if (!mounted) {
+    return null;
+  }
 
   const navLinks = [
     { name: "About", href: "#about-us" },
@@ -113,7 +116,7 @@ export default function HeroNavbar() {
                   key={link.name}
                   href={link.href}
                   className={cn(
-                    "flex font-bold items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 hover:text-primary-yellow hover:scale-105",
+                    "flex font-bold items-center gap-1.5 px-3 py-2 rounded-lg text-xs  transition-all duration-300 hover:text-primary-yellow hover:scale-105",
                     isActiveLink(link.href)
                       ? "text-primary-yellow"
                       : "text-white hover:text-primary-yellow"
@@ -146,7 +149,10 @@ export default function HeroNavbar() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-48  bg-white backdrop-blur-xl border-white/20 shadow-2xl">
-                  <DropdownMenuItem className="text-black hover:text-primary-yellow hover:bg-white/10 cursor-pointer text-sm">
+                  <DropdownMenuItem
+                    onClick={() => router.push("/profile")}
+                    className="text-black hover:text-primary-yellow hover:bg-white/10 cursor-pointer text-sm"
+                  >
                     <User size={14} className="mr-2" />
                     Profile
                   </DropdownMenuItem>

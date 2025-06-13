@@ -28,6 +28,7 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
           price={item.price}
           subcategoryName={item.subcategory.name}
           updatedAt={item.updatedAt}
+          createdAt={item.createdAt}
         />
 
         <div className="flex-grow" />

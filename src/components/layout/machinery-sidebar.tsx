@@ -1,5 +1,4 @@
 "use client";
-import { Suspense } from "react";
 
 import SubCategoriesFilterCard from "../shared/machinery/machinery-sidebar/sub-category-filter";
 import CategoriesFilterCard from "../shared/machinery/machinery-sidebar/categories-filter";
@@ -69,7 +68,7 @@ export const fuelTypeOptions = [
   { id: "benzene", label: "Benzene" },
 ];
 
-export function MachinerySidebarContent() {
+export default function MachinerySidebarContent() {
   const { data: categoriesResponse, isLoading } = useCategoryList();
   const { allSelectedParams } = useUpdateSearchParams();
   const searchParams = useSearchParams();
@@ -174,13 +173,5 @@ export function MachinerySidebarContent() {
         </div>
       )}
     </div>
-  );
-}
-
-export default function MachinerySidebar() {
-  return (
-    <Suspense fallback={null}>
-      <MachinerySidebarContent />
-    </Suspense>
   );
 }
