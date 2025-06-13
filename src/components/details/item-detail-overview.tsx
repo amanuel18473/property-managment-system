@@ -93,15 +93,14 @@ export const ItemDetailOverview = ({
                   {status}
                 </Badge>
                 {property.bookingStatus?.status === "confirmed" && (
-                <div className="flex items-center gap-1 text-xs text-gray-600">
-                  <span className="font-medium">
-                    {isUserBooked ? "You Booked" : "Booked"}:
-                  </span>
-                  <span>
-                    {new Date(property.bookingStatus.startDate).toLocaleDateString()} -{" "}
-                    {new Date(property.bookingStatus.endDate).toLocaleDateString()}
-                  </span>
-                </div>
+                  <span className="text-xs text-gray-600 mt-1 sm:mt-0">
+                   {isUserBooked ? "You Booked" : "Booked"}:{" "}Add commentMore actions
+                {new Date(
+                  property.bookingStatus.startDate
+                ).toLocaleDateString()}{" "}
+                -{" "}
+                {new Date(property.bookingStatus.endDate).toLocaleDateString()}
+                </span>
               )}
               </div>
             </div>
