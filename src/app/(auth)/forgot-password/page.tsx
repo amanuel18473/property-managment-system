@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
 
       toast.success(response.message || " Reset link sent to your email");
       console.log(" Reset password request:", data);
-      // navigate to next page
+      router.push("/login");
       return;
     } catch (error: unknown) {
       console.error(" Unexpected error during password reset:", error);

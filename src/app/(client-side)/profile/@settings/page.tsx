@@ -161,6 +161,7 @@ export default function SettingsPanel() {
                   <Input
                     id="email"
                     type="email"
+                    disabled
                     {...registerPersonalInfo("email")}
                     className={`pl-10 pr-4 py-2 w-full border-gray-200 focus:ring-2 focus:ring-blue-200 focus:border-blue-400 transition-all duration-300 ${
                       personalInfoErrors?.email

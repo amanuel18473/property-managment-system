@@ -28,10 +28,21 @@ export const sarabun = Sarabun({
   display: "swap",
 });
 
+const navLinks = [
+  { name: "Home", href: "/" },
+  { name: "About", href: "#about-us" },
+  { name: "Services", href: "#services" },
+  { name: "Partners", href: "#partners" },
+  { name: "Agents", href: "#agents" },
+  { name: "FAQs", href: "#faqs" },
+  { name: "Contact", href: "#contact" },
+];
+
 export default function HeroNavbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [currentHash, setCurrentHash] = useState("");
 
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isFetchingUserData = useAuthStore((state) => state.isFetchingUserData);
@@ -50,26 +61,65 @@ export default function HeroNavbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    const updateHash = () => {
+      setCurrentHash(window.location.hash);
+    };
+
+    updateHash(); // initial value
+    window.addEventListener("hashchange", updateHash);
+
+    return () => window.removeEventListener("hashchange", updateHash);
+  }, []);
+
+  useEffect(() => {
+    const sectionIds = navLinks
+      .filter((link) => link.href.startsWith("#"))
+      .map((link) => link.href.replace("#", ""));
+
+    const sections = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter(Boolean) as HTMLElement[];
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setCurrentHash(`#${entry.target.id}`);
+          }
+        });
+      },
+      {
+        root: null,
+        rootMargin: "0px 0px -60% 0px",
+        threshold: 0.1,
+      }
+    );
+
+    sections.forEach((section) => {
+      observer.observe(section);
+    });
+
+    return () => {
+      sections.forEach((section) => observer.unobserve(section));
+    };
+  }, []);
+
   // Don't render anything until mounted to prevent hydration mismatch
   if (!mounted) {
     return null;
   }
 
-  const navLinks = [
-    { name: "Home", href: "/" },
-    { name: "About", href: "#about-us" },
-    { name: "Services", href: "#services" },
-    { name: "Partners", href: "#partners" },
-    { name: "FAQs", href: "#faqs" },
-    { name: "Agents", href: "#agents" },
-    { name: "Contact", href: "#contact" },
-  ];
-
   const isActiveLink = (href: string) => {
-    if (href === "/") {
-      return pathname === "/";
+    if (href.startsWith("#")) {
+      return currentHash === href;
     }
-    return pathname.includes(href);
+
+    if (href === "/") {
+      return pathname === "/" && currentHash === "";
+    }
+
+    return pathname.startsWith(href);
   };
 
   const handleMobileNavClick = () => {
@@ -115,6 +165,9 @@ export default function HeroNavbar() {
                 <Link
                   key={link.name}
                   href={link.href}
+                  onClick={() =>
+                    setCurrentHash(link.href.startsWith("#") ? link.href : "")
+                  }
                   className={cn(
                     "flex font-bold items-center gap-1.5 px-3 py-2 rounded-lg text-xs  transition-all duration-300 hover:text-primary-yellow hover:scale-105",
                     isActiveLink(link.href)
