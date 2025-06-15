@@ -6,9 +6,9 @@ import {
   CardDescription,
   CardTitle,
 } from "@/components/ui/card";
+import { useCountUp } from "@/hooks/useCountUp";
 import { Building, DollarSign, Home, Users } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
-import { useCountUp } from "../../../../hooks/useCountUp";
 
 const stats = [
   {
@@ -67,7 +67,7 @@ export default function AboutUs() {
   return (
     <section
       id="about-us"
-      className="relative container mx-auto px-4 py-32 bg-gradient-to-b from-white via-gray-50/50 to-white"
+      className="relative container mx-auto pt-20  bg-gradient-to-b from-white via-gray-50/50 to-white"
       ref={sectionRef}
     >
       {/* Decorative background elements */}
@@ -79,7 +79,6 @@ export default function AboutUs() {
 
       {/* About Text Section */}
       <Card className="relative border border-gray-100 shadow-lg rounded-3xl bg-white/98 backdrop-blur-sm p-10 md:p-16 transition-all duration-500 hover:shadow-xl mb-20 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-primary-yellow/3 via-transparent to-transparent opacity-30" />
         <div className="relative space-y-10">
           <div className="relative mb-8">
             <span className="block w-16 h-1 bg-primary-yellow rounded-full mb-4" />
@@ -132,7 +131,7 @@ function StatCard({
   const animatedCount = useCountUp(stat.count, hasAnimated);
   return (
     <Card className="group border border-gray-100 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-500 transform hover:-translate-y-1 bg-white/95 backdrop-blur-sm">
-      <CardContent className="p-10 flex flex-col items-center text-center relative overflow-hidden">
+      <CardContent className=" flex flex-col items-center text-center relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary-yellow/3 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
         <div className="relative mb-8 bg-primary-yellow/5 p-6 rounded-2xl transform group-hover:scale-105 transition-transform duration-500">
           {stat.icon}
