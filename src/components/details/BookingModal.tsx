@@ -4,14 +4,52 @@ import { Button } from "../ui/button";
 import { format } from "date-fns";
 import { useCreateBooking } from "@/hooks/bookings/useBookings";
 import { Property } from "@/types/property.type";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
+import { Calendar } from "@/components/ui/calendar";
+import { CalendarIcon } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 interface BookingModalProps {
   isOpen: boolean;
   onClose: () => void;
   property: Property;
+}
+
+const DatePickerWithCalendar = ({ 
+  selected, 
+  onChange, 
+  className 
+}: { 
+  selected: Date | null
+  onChange: (date: Date | null) => void
+  className?: string
+}) => {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          variant={"outline"}
+          className={cn(
+            "w-full justify-start text-left font-normal",
+            !selected && "text-muted-foreground",
+            className
+          )}
+        >
+          <CalendarIcon className="mr-2 h-4 w-4" />
+          {selected ? format(selected, "PPP") : <span>Pick a date</span>}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-0" align="start">
+        <Calendar
+          mode="single"
+          selected={selected || undefined}
+          onSelect={onChange}
+          initialFocus
+          required
+        />
+      </PopoverContent>
+    </Popover>
+  )
 }
 
 export const BookingModal = ({
@@ -79,24 +117,18 @@ export const BookingModal = ({
             <>
               <div className="space-y-2">
                 <h4 className="font-medium">Start Date</h4>
-                <DatePicker
+                <DatePickerWithCalendar
                   selected={startDate}
                   onChange={handleStartDateSelect}
-                  minDate={getMinDate()}
                   className="w-full p-2 border rounded-md"
-                  placeholderText="Select start date"
-                  dateFormat="MMMM d, yyyy"
                 />
               </div>
               <div className="space-y-2">
                 <h4 className="font-medium">End Date</h4>
-                <DatePicker
+                <DatePickerWithCalendar
                   selected={endDate}
                   onChange={handleEndDateSelect}
-                  minDate={startDate || getMinDate()}
                   className="w-full p-2 border rounded-md"
-                  placeholderText="Select end date"
-                  dateFormat="MMMM d, yyyy"
                 />
               </div>
               {property.bookingStatus?.bookerStatus?.endDate && (

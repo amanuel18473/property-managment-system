@@ -1,11 +1,13 @@
 "use client";
 
 import { useAuthStore } from "@/stores/authStore";
-import { LogIn, LogOut, User, ChevronDown, User2 } from "lucide-react";
+import { LogIn, LogOut, User, ChevronDown, User2, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRef, useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useDebounce } from "@/hooks/useDebounce";
+import { usePathname } from "next/navigation";
 
 export default function Navbar() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -13,6 +15,47 @@ export default function Navbar() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [searchInput, setSearchInput] = useState(searchParams.get("search") || "");
+  const debouncedSearch = useDebounce(searchInput, 500);
+
+  // Update search input when URL search param changes
+  useEffect(() => {
+    const searchParam = searchParams.get("search");
+    if (searchParam) {
+      setSearchInput(searchParam);
+    }
+  }, [searchParams]);
+
+  // Handle search and navigation
+  const handleSearch = () => {
+    if (debouncedSearch.trim().length >= 3) {
+      const searchQuery = encodeURIComponent(debouncedSearch.trim());
+      if (pathname === "/property") {
+        // If we're on the property page, just update the URL
+        router.push(`/property?search=${searchQuery}`);
+      } else {
+        // If we're not on the property page, navigate there with search
+        router.push(`/property?search=${searchQuery}`);
+      }
+    }
+  };
+
+  // Handle search on Enter key
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      handleSearch();
+    }
+  };
+
+  // Handle search input change
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchInput(e.target.value);
+    if (e.target.value.trim().length >= 3) {
+      handleSearch();
+    }
+  };
 
   return (
     <div className="sticky top-0 bg-white z-20 pr-5 shadow-sm">
@@ -76,11 +119,17 @@ export default function Navbar() {
 
         {/* Search Field - Center */}
         <div className="w-full md:flex-1 md:max-w-md px-2 md:px-4">
-          <input
-            type="text"
-            placeholder="Search..."
-            className="w-full px-3 py-1.5 md:px-4 md:py-1.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent text-sm"
-          />
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search properties..."
+              value={searchInput}
+              onChange={handleSearchChange}
+              onKeyPress={handleKeyPress}
+              className="w-full pl-10 pr-4 py-1.5 md:py-1.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent text-sm"
+            />
+          </div>
         </div>
 
         <div className="hidden md:flex items-center gap-2 md:gap-4 pr-2">

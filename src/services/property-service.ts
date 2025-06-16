@@ -23,7 +23,7 @@ export const getAllProperties = async ({
   try {
     const params = new URLSearchParams();
     
-    if (search) params.append('search', search);
+    if (search && search.trim().length >= 3) params.append('search', search.trim());
     if (limit) params.append('limit', limit.toString());
     if (page) params.append('page', page.toString());
     if (status) params.append('propertyStatus', status);
@@ -47,7 +47,8 @@ export const getAllProperties = async ({
 
 export const getPropertiesByCategoryId = async (
   categoryId: string,
-  status?: string
+  status?: string,
+  search?: string
 ): Promise<Property[]> => {
   try {
     if (!categoryId) {
@@ -58,10 +59,19 @@ export const getPropertiesByCategoryId = async (
       throw new AppError("Invalid category ID provided", 400, "BAD_REQUEST");
     }
 
-    let url = `properties/${categoryId}?sort=-createdAt`;
+    const params = new URLSearchParams();
+    params.append('sort', '-createdAt');
+    
     if (status) {
-      url += `&status=${status}`;
+      params.append('status', status);
     }
+    
+    if (search && search.trim().length >= 3) {
+      params.append('search', search.trim());
+    }
+
+    const queryString = params.toString();
+    const url = `properties/${categoryId}?${queryString}`;
 
     const response = await axiosInstance.get(url);
 

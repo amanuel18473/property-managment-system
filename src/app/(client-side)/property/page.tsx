@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import CategoryFilter from "@/components/CategoryFilter";
 import Filters from "@/components/Filters";
 import Grid from "@/components/Grid";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Menu, RefreshCcw } from "lucide-react";
+import { Menu, RefreshCcw, Search } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import NoResults from "@/components/NoResults";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,11 +20,16 @@ import ImageWithFallback from "@/components/shared/image-with-fallback";
 import ImageCarousel from "@/components/ImageCarousel";
 import { getAdvertisements } from "@/services/advertisement.service";
 import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
+import { useDebounce } from "@/hooks/useDebounce";
+import { useSearchParams } from "next/navigation";
 
 export default function PropertyPage() {
+  const searchParams = useSearchParams();
   const [limit] = useState(12);
   const [currentPage, setCurrentPage] = useState(1);
-  const [search] = useState("");
+  const [searchInput, setSearchInput] = useState(searchParams.get("search") || "");
+  const debouncedSearch = useDebounce(searchInput, 500);
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedAction, setSelectedAction] = useState<"Sell" | "Rent" | "">(
     ""
@@ -33,6 +38,14 @@ export default function PropertyPage() {
   const [advertisements, setAdvertisements] = useState<
     Array<{ url: string; publicId: string; _id: string; id: string }>
   >([]);
+
+  // Update search input when URL search param changes
+  useEffect(() => {
+    const searchParam = searchParams.get("search");
+    if (searchParam) {
+      setSearchInput(searchParam);
+    }
+  }, [searchParams]);
 
   // Add scroll restoration
   useEffect(() => {
@@ -87,7 +100,7 @@ export default function PropertyPage() {
   } = useProperties({
     page: currentPage,
     limit,
-    search,
+    search: debouncedSearch,
     category: selectedCategory || null,
     propertyStatus: selectedAction || null,
     city: selectedCity || null,
@@ -257,6 +270,20 @@ export default function PropertyPage() {
           </aside>
 
           <div className="flex-1">
+            {/* Search Input */}
+            <div className="px-2 sm:px-4 md:px-6 pt-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Input
+                  type="text"
+                  placeholder="Search properties..."
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-yellow focus:border-transparent"
+                />
+              </div>
+            </div>
+
             {!properties.length ? (
               <NoResults />
             ) : (

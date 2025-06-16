@@ -32,12 +32,15 @@ const iconMap: Record<string, any> = {
   // Add more mappings as needed
 };
 
-export const FeatureTab = ({ features = [] }: { features?: string[] }) => {
+export const FeatureTab = ({ features = [] }: { features?: string[] | null }) => {
+  // Ensure features is always an array
+  const safeFeatures = Array.isArray(features) ? features : [];
+  
   return (
     <CardContent className="w-full">
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-        {features.length > 0 ? (
-          features.map((label, index) => {
+        {safeFeatures.length > 0 ? (
+          safeFeatures.map((label, index) => {
             const Icon = iconMap[label] || LucidePanelTop;
             return (
               <Badge

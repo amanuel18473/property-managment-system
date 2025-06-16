@@ -83,10 +83,10 @@ export const useProperty = (id: string) =>
   });
 
 //**=====get properties by category====== */
-export const usePropertiesByCategory = (categoryId: string) =>
+export const usePropertiesByCategory = (categoryId: string, search?: string) =>
   useQuery<Property[], Error>({
-    queryKey: ["properties", categoryId],
-    queryFn: () => getPropertiesByCategoryId(categoryId),
+    queryKey: ["properties", categoryId, search],
+    queryFn: () => getPropertiesByCategoryId(categoryId, undefined, search),
     enabled: !!categoryId, // Only fetch if categoryId is provided
   });
 
