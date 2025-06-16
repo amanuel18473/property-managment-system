@@ -94,7 +94,7 @@ function Partner({
     <ImageWithFallback
       src={partner.logo}
       // quality={100}
-      fallbackSrc="/placeholder-logo.svg"
+
       alt={`${partner.name} logo`}
       width={300}
       height={300}

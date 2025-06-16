@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
-import { useShallow } from "zustand/react/shallow";
 import { cn } from "@/lib/utils";
 import { Menu, LogIn, LogOut, User, UserCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -158,8 +157,6 @@ export default function HeroNavbar() {
 
         {/* Desktop Navigation + Auth - Right Side */}
         <div className="hidden lg:flex items-center gap-2">
-          {/* <div className="self-start py-6 hidden lg:flex items-center gap-2"> */}
-          {/* Navigation Links */}
           <div className="flex items-center gap-1">
             {navLinks.map((link) => {
               if (link.href === "/") {

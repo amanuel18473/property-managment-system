@@ -60,14 +60,14 @@ export default function HeroCarousel() {
         </div>
       </div>
 
-      <div className="pt-20 relative z-10 flex flex-col items-center justify-center gap-8 h-full w-full bg-black/10">
+      <div className="lg:pt-20 relative z-10 flex flex-col items-center justify-center gap-8 h-full w-full bg-black/10">
         <p className="text-primary-yellow  font-bold text-2xl md:text-4xl lg:text-5xl  mb-8">
           Trust Bussiness Group
         </p>
         <div className="flex items-center justify-center w-full gap-8">
           <Link href="/property" className="cursor-pointer">
             <Button className="cursor-pointer text-lg px-8 py-4 shadow-xl hover:shadow-2xl transition-all duration-300 flex items-center gap-3 h-auto">
-              <Image
+              <ImageWithFallback
                 src="/icons/property-icon.svg"
                 alt="Property"
                 width={22}
