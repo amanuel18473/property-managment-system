@@ -84,7 +84,6 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
   login: async (email: string, password: string, callback: () => void) => {
-    callback();
     set({
       isLoginLoading: true,
     });
@@ -94,6 +93,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         email,
         password,
       });
+      console.log("login response ", response);
 
       const { status: httpStatus } = response;
       if (httpStatus >= 200 && httpStatus < 300) {
@@ -118,6 +118,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         callback();
       }
     } catch (error: unknown) {
+      console.log("login error", error);
       handleApiError(error);
     } finally {
       set({
@@ -127,12 +128,18 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
   updateProfile: async (data: any) => {
     try {
-      const response = await axiosInstance.put("auth/update-profile", data, {
-        withCredentials: true,
-      });
+      const response = await axiosInstance.patch(
+        "auth/update-profile",
+        {
+          fullName: data.fullName,
+        },
+        {
+          withCredentials: true,
+        }
+      );
       console.log("profile updated", response);
-      const { success, message } = response.data;
-      if (success) {
+      const { message } = response.data;
+      if (response.status === 200) {
         toast.success("Success", {
           description: message || "Profile updated successfully",
         });
@@ -145,7 +152,6 @@ export const useAuthStore = create<AuthState>((set) => ({
         });
       }
     } catch (error: unknown) {
-      console.log("error", error);
       handleApiError(error);
     }
   },

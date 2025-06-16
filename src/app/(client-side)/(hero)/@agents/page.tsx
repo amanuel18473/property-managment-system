@@ -1,5 +1,6 @@
 import ImageWithFallback from "@/components/shared/image-with-fallback";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ChevronRight } from "lucide-react";
 import React from "react";
 
@@ -54,33 +55,63 @@ export default function Agents() {
         {agents.map((agent, index) => (
           <Card
             key={index}
-            className="border p-0 border-gray-100 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 group overflow-hidden bg-white"
+            className="border border-gray-100 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 group bg-white text-center"
           >
-            <CardHeader className="w-full h-72 relative overflow-hidden">
-              <ImageWithFallback
-                src={agent.image}
-                fallbackSrc="/placeholder-agent.svg"
-                fill
-                alt={`Photo of ${agent.name}`}
-                className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/10 z-10" />
-            </CardHeader>
+            <div className="flex justify-center pt-2">
+              <Avatar className="size-28 border-4 border-white shadow-md">
+                <AvatarImage
+                  asChild
+                  src={agent.image}
+                  alt={`Photo of ${agent.name}`}
+                >
+                  <ImageWithFallback
+                    fallbackSrc="/placeholder-agent.svg"
+                    src={agent.image}
+                    alt={agent.name}
+                    className="object-cover"
+                    width={96}
+                    height={96}
+                  />
+                </AvatarImage>
+                <AvatarFallback>
+                  {agent.name
+                    .split(" ")
+                    .map((n) => n[0])
+                    .join("")}
+                </AvatarFallback>
+              </Avatar>
+            </div>
 
-            <CardContent className="p-6 md:p-7">
-              <h3 className="text-xl font-semibold mb-1 text-gray-800">
-                {agent.name}
-              </h3>
-              <p className="text-amber-600 font-medium mb-3 text-sm tracking-wide">
-                {agent.role}
-              </p>
-              <p className="text-gray-600 text-sm leading-relaxed">
+            <CardContent className="">
+              <div className="text-center mb-6">
+                <h3 className="text-xl font-bold text-gray-900 mb-1 group-hover:text-primary-yellow transition-colors duration-300">
+                  {agent.name}
+                </h3>
+                <p className="text-primary-yellow font-semibold text-sm uppercase tracking-wider mb-2">
+                  {agent.role}
+                </p>
+              </div>
+
+              <p className="text-start text-gray-600 text-sm leading-relaxed mb-6 min-h-[60px]">
                 {agent.bio}
               </p>
-              <button className="mt-5 text-amber-600 font-medium text-sm flex items-center gap-1 hover:gap-2 transition-all group-hover:text-amber-700">
-                Contact {agent.name.split(" ")[0]}
-                <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </button>
+
+              {/* <div className="space-y-3">
+                    <button className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-300 shadow-md hover:shadow-lg group/btn">
+                      <div className="flex items-center justify-center gap-2">
+                        <Phone className="w-4 h-4 group-hover/btn:rotate-12 transition-transform duration-300" />
+                        <span>Call {agent.name.split(" ")[0]}</span>
+                      </div>
+                    </button>
+
+                    <button className="w-full border-2 border-gray-200 hover:border-amber-300 text-gray-700 hover:text-amber-600 font-semibold py-3 px-4 rounded-xl transition-all duration-300 group/btn bg-white/50 backdrop-blur-sm">
+                      <div className="flex items-center justify-center gap-2">
+                        <Mail className="w-4 h-4 group-hover/btn:scale-110 transition-transform duration-300" />
+                        <span>Send Email</span>
+                        <ChevronRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform duration-300" />
+                      </div>
+                    </button>
+                  </div> */}
             </CardContent>
           </Card>
         ))}

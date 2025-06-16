@@ -1,5 +1,14 @@
 "use client";
-import { Moon, Sun, User, Settings, LogOut } from "lucide-react";
+
+import {
+  Moon,
+  Sun,
+  User,
+  Settings,
+  LogOut,
+  ChevronRight,
+  Home,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -17,7 +26,8 @@ import {
   TooltipTrigger,
 } from "@radix-ui/react-tooltip";
 import { useAuthStore } from "@/stores/authStore";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
+import Link from "next/link";
 import { NotificationsDropdown } from "./notifications-dropdown";
 
 interface HeaderProps {
@@ -29,8 +39,41 @@ export function Header({ theme, toggleTheme }: HeaderProps) {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
   const router = useRouter();
+  const pathname = usePathname();
+
+  const segments = pathname.split("/").filter(Boolean);
+
+  const crumbs = segments.map((segment, idx) => {
+    const href = "/" + segments.slice(0, idx + 1).join("/");
+    const name = segment
+      .replace(/-/g, " ")
+      .replace(/\b\w/g, (l) => l.toUpperCase());
+
+    return { href, name };
+  });
+
   return (
-    <header className="h-16 border-b bg-card flex items-center justify-end px-6 w-full">
+    <header className="h-16 border-b bg-card flex items-center justify-between px-6 w-full">
+      {/* Breadcrumbs */}
+      <nav className="text-sm text-muted-foreground flex items-center gap-1 truncate max-w-[70%]">
+        <Link href="/" className="text-muted-foreground hover:text-primary">
+          <Home className="w-4 h-4" />
+        </Link>
+
+        {crumbs.map((crumb, index) => (
+          <div key={index} className="flex items-center gap-1 truncate">
+            <ChevronRight className="w-4 h-4 text-gray-400" />
+            <Link
+              href={crumb.href}
+              className="hover:text-primary capitalize truncate"
+            >
+              {crumb.name}
+            </Link>
+          </div>
+        ))}
+      </nav>
+
+      {/* Right-side controls */}
       <div className="flex items-center gap-3 min-w-0">
         <TooltipProvider>
           <Tooltip>
@@ -67,8 +110,8 @@ export function Header({ theme, toggleTheme }: HeaderProps) {
                 <AvatarFallback>
                   {user?.fullName
                     ?.split(" ")
-                    .map?.((name) => name[0])
-                    ?.join("")
+                    .map((name) => name[0])
+                    .join("")
                     .toUpperCase()}
                 </AvatarFallback>
               </Avatar>

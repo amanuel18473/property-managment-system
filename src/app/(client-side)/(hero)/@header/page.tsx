@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
-import { useShallow } from "zustand/react/shallow";
 import { cn } from "@/lib/utils";
 import { Menu, LogIn, LogOut, User, UserCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Link as ScrollLink } from "react-scroll";
 
 import { Sarabun } from "next/font/google";
 import ImageWithFallback from "@/components/shared/image-with-fallback";
@@ -28,10 +28,21 @@ export const sarabun = Sarabun({
   display: "swap",
 });
 
+const navLinks = [
+  { name: "Home", href: "/" },
+  { name: "About", href: "about-us" },
+  { name: "Services", href: "services" },
+  { name: "Partners", href: "partners" },
+  { name: "Agents", href: "agents" },
+  { name: "FAQs", href: "faqs" },
+  { name: "Contact", href: "contact" },
+];
+
 export default function HeroNavbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [currentHash, setCurrentHash] = useState("");
 
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isFetchingUserData = useAuthStore((state) => state.isFetchingUserData);
@@ -50,26 +61,65 @@ export default function HeroNavbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    const updateHash = () => {
+      setCurrentHash(window.location.hash);
+    };
+
+    updateHash(); // initial value
+    window.addEventListener("hashchange", updateHash);
+
+    return () => window.removeEventListener("hashchange", updateHash);
+  }, []);
+
+  useEffect(() => {
+    const sectionIds = navLinks
+      .filter((link) => link.href.startsWith("#"))
+      .map((link) => link.href.replace("#", ""));
+
+    const sections = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter(Boolean) as HTMLElement[];
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setCurrentHash(`#${entry.target.id}`);
+          }
+        });
+      },
+      {
+        root: null,
+        rootMargin: "0px 0px -60% 0px",
+        threshold: 0.1,
+      }
+    );
+
+    sections.forEach((section) => {
+      observer.observe(section);
+    });
+
+    return () => {
+      sections.forEach((section) => observer.unobserve(section));
+    };
+  }, []);
+
   // Don't render anything until mounted to prevent hydration mismatch
   if (!mounted) {
     return null;
   }
 
-  const navLinks = [
-    { name: "Home", href: "/" },
-    { name: "About", href: "#about-us" },
-    { name: "Services", href: "#services" },
-    { name: "Partners", href: "#partners" },
-    { name: "FAQs", href: "#faqs" },
-    { name: "Agents", href: "#agents" },
-    { name: "Contact", href: "#contact" },
-  ];
-
   const isActiveLink = (href: string) => {
-    if (href === "/") {
-      return pathname === "/";
+    if (href.startsWith("#")) {
+      return currentHash === href;
     }
-    return pathname.includes(href);
+
+    if (href === "/") {
+      return pathname === "/" && currentHash === "";
+    }
+
+    return pathname.startsWith(href);
   };
 
   const handleMobileNavClick = () => {
@@ -107,17 +157,39 @@ export default function HeroNavbar() {
 
         {/* Desktop Navigation + Auth - Right Side */}
         <div className="hidden lg:flex items-center gap-2">
-          {/* <div className="self-start py-6 hidden lg:flex items-center gap-2"> */}
-          {/* Navigation Links */}
           <div className="flex items-center gap-1">
             {navLinks.map((link) => {
+              if (link.href === "/") {
+                return (
+                  <Link
+                    key={link.name}
+                    href={link.href}
+                    onClick={() => setCurrentHash("")}
+                    className={cn(
+                      "flex font-bold items-center gap-1.5 px-3 py-2 rounded-lg text-xs transition-all duration-300 hover:text-primary-yellow hover:scale-105",
+                      isActiveLink(link.href)
+                        ? "text-primary-yellow"
+                        : "text-white hover:text-primary-yellow"
+                    )}
+                  >
+                    <span className="whitespace-nowrap">
+                      {link.name.toUpperCase()}
+                    </span>
+                  </Link>
+                );
+              }
               return (
-                <Link
+                <ScrollLink
                   key={link.name}
-                  href={link.href}
+                  to={link.href}
+                  spy={true}
+                  smooth={true}
+                  offset={-80}
+                  duration={500}
+                  onClick={() => setCurrentHash(`#${link.href}`)}
                   className={cn(
-                    "flex font-bold items-center gap-1.5 px-3 py-2 rounded-lg text-xs  transition-all duration-300 hover:text-primary-yellow hover:scale-105",
-                    isActiveLink(link.href)
+                    "flex font-bold items-center gap-1.5 px-3 py-2 rounded-lg text-xs cursor-pointer transition-all duration-300 hover:text-primary-yellow hover:scale-105",
+                    isActiveLink(`#${link.href}`)
                       ? "text-primary-yellow"
                       : "text-white hover:text-primary-yellow"
                   )}
@@ -125,7 +197,7 @@ export default function HeroNavbar() {
                   <span className="whitespace-nowrap">
                     {link.name.toUpperCase()}
                   </span>
-                </Link>
+                </ScrollLink>
               );
             })}
           </div>
@@ -205,20 +277,44 @@ export default function HeroNavbar() {
               </DialogHeader>
               <div className="flex flex-col items-center gap-2">
                 {navLinks.map((link) => {
+                  if (link.href === "/") {
+                    return (
+                      <Link
+                        key={link.name}
+                        href={link.href}
+                        onClick={handleMobileNavClick}
+                        className={cn(
+                          "flex items-center gap-3 px-4 py-3 text-sm font-medium transition-all duration-300 hover:bg-white/10 hover:scale-105",
+                          isActiveLink(link.href)
+                            ? "text-primary-yellow"
+                            : "text-black/90 hover:text-black"
+                        )}
+                      >
+                        {link.name}
+                      </Link>
+                    );
+                  }
                   return (
-                    <Link
+                    <ScrollLink
                       key={link.name}
-                      href={link.href}
-                      onClick={handleMobileNavClick}
+                      to={link.href}
+                      spy={true}
+                      smooth={true}
+                      offset={-80}
+                      duration={500}
+                      onClick={() => {
+                        setCurrentHash(`#${link.href}`);
+                        handleMobileNavClick();
+                      }}
                       className={cn(
-                        "flex items-center gap-3 px-4 py-3  text-sm font-medium transition-all duration-300 hover:bg-white/10 hover:scale-105",
-                        isActiveLink(link.href)
-                          ? "text-primary-yellow "
-                          : "text-black/90 hover:text-black "
+                        "flex items-center gap-3 px-4 py-3 text-sm font-medium transition-all duration-300 hover:bg-white/10 hover:scale-105 cursor-pointer",
+                        isActiveLink(`#${link.href}`)
+                          ? "text-primary-yellow"
+                          : "text-black/90 hover:text-black"
                       )}
                     >
                       {link.name}
-                    </Link>
+                    </ScrollLink>
                   );
                 })}
 

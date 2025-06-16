@@ -50,7 +50,7 @@ const whyChooseUs = [
 ];
 export default function OurServices() {
   return (
-    <section id="services" className="bg-gray-50 py-20">
+    <section id="services" className="py-20">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <Badge className="mb-4 bg-primary-yellow/10 text-primary-yellow hover:bg-primary-yellow/20 font-medium px-4 py-1.5">
@@ -67,7 +67,7 @@ export default function OurServices() {
               key={index}
               className="border-none rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
             >
-              <CardContent className="p-8">
+              <CardContent className="p-4">
                 <div className="bg-primary-yellow/10 text-primary-yellow p-3 rounded-full w-fit mb-4">
                   {item.icon}
                 </div>

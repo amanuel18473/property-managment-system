@@ -19,11 +19,8 @@ export default function AboutUsHero() {
     >
       <ImageWithFallback
         src={aboutHomeData.image.url}
-        fallbackSrc="/placholder.svg"
         alt={aboutHomeData.image.alt || "About Us Hero Image"}
         fill
-        placeholder="blur"
-        blurDataURL="/placeholder.svg"
         className="object-cover"
         priority
       />

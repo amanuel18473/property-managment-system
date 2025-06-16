@@ -5,11 +5,10 @@ import useEmblaCarousel from "embla-carousel-react";
 import Image from "next/image";
 import { Button } from "./ui/button";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import { Sarabun } from "next/font/google";
 import ImageWithFallback from "./shared/image-with-fallback";
-import { cn } from "@/lib/utils";
 
 export const sarabun = Sarabun({
   subsets: ["latin"],
@@ -25,7 +24,7 @@ export default function HeroCarousel() {
 
     const interval = setInterval(() => {
       emblaApi.scrollNext();
-    }, 5000);
+    }, 6000);
 
     const onSelect = () => {
       emblaApi.selectedScrollSnap();
@@ -41,8 +40,7 @@ export default function HeroCarousel() {
   }, [emblaApi]);
 
   return (
-    <section className="relative h-screen w-full">
-      {/* Scrollable image carousel in background */}
+    <section className="relative h-screen w-full scroll-smooth">
       <div className="absolute inset-0 z-0 overflow-hidden" ref={emblaRef}>
         <div className="flex h-full w-full">
           {landingContentData.map((content, index) => (
@@ -50,7 +48,7 @@ export default function HeroCarousel() {
               key={index}
               className="min-w-full h-screen relative flex-shrink-0"
             >
-              <Image
+              <ImageWithFallback
                 src={content.image.url}
                 alt={content.image.alt || "Background Image"}
                 fill
@@ -62,44 +60,14 @@ export default function HeroCarousel() {
         </div>
       </div>
 
-      {/* Overlay content */}
-      <div className="relative z-10 flex flex-col items-start justify-center h-full w-full bg-black/10  text-center">
-        {/* Title */}
-        <div className="flex items-center justify-center w-full h-full">
-          {/* <h1
-            className={cn(
-              sarabun.className,
-              "text-center text-white text-2xl md:text-3xl lg:text-4xl font-bold px-4"
-            )}
-          >
-            {activeContent.title}
-          </h1> */}
-          <div className="absolute top-2/5 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center gap-4 w-full h-full">
-            {/* <ImageWithFallback
-              src="/another/center-logo.svg"
-              alt="logo"
-              width={320}
-              height={320}
-              className="object-cover"
-              priority
-            /> */}
-            <h1
-              className={cn(
-                sarabun.className,
-                "text-center text-primary-yellow text-3xl md:text-4xl lg:text-5xl font-bold px-4"
-              )}
-            >
-              Trust Business Group
-            </h1>
-          </div>
-        </div>
-
-        {/* Buttons */}
-        <div className="absolute bottom-1/4 left-0 right-0 flex max-md:justify-center max-md:items-center md:left-2/4  gap-4 max-md:px-4  font-sans">
-          {/* <div className="absolute bottom-1/4 md:right-2 -translate-x-1/2 flex gap-6 font-sans"> */}
-          <Link href="/property">
-            <Button className="text-lg px-8 py-4 shadow-xl hover:shadow-2xl transition-all duration-300 flex items-center gap-3 h-auto">
-              <Image
+      <div className="lg:pt-20 relative z-10 flex flex-col items-center justify-center gap-8 h-full w-full bg-black/10">
+        <p className="text-primary-yellow  font-bold text-2xl md:text-4xl lg:text-5xl  mb-8">
+          Trust Bussiness Group
+        </p>
+        <div className="flex items-center justify-center w-full gap-8">
+          <Link href="/property" className="cursor-pointer">
+            <Button className="cursor-pointer text-lg px-8 py-4 shadow-xl hover:shadow-2xl transition-all duration-300 flex items-center gap-3 h-auto">
+              <ImageWithFallback
                 src="/icons/property-icon.svg"
                 alt="Property"
                 width={22}
@@ -112,10 +80,10 @@ export default function HeroCarousel() {
             </Button>
           </Link>
 
-          <Link href="/machinery">
+          <Link href="/machinery" className="cursor-pointer">
             <Button
               variant="outline"
-              className="group text-lg px-8 py-4 rounded-lg shadow-xl hover:shadow-2xl transition-all duration-300 flex items-center gap-3 h-auto"
+              className="cursor-pointer group text-lg px-8 py-4 rounded-lg shadow-xl hover:shadow-2xl transition-all duration-300 flex items-center gap-3 h-auto"
             >
               <Image
                 src="/icons/machinery-icon.svg"
@@ -127,6 +95,15 @@ export default function HeroCarousel() {
               <span className="font-semibold tracking-wide">Machinery</span>
             </Button>
           </Link>
+          {/* <h1
+            className={cn(
+              sarabun.className,
+              "text-center text-white text-2xl md:text-3xl lg:text-4xl font-bold px-4"
+            )}
+          >
+            {activeContent.title}
+            
+          </h1> */}
         </div>
       </div>
     </section>
