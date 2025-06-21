@@ -72,14 +72,14 @@ export default function Navbar() {
             />
           </Link>
           <div className="hidden md:block">
-            <Link
+            {/* <Link
               href="/property"
               className="text-sm text-blue-500 underline block pl-1"
             >
               <p className="text-xs text-gray-400 leading-relaxed">
                 Trust Properties
               </p>
-            </Link>
+            </Link> */}
           </div>
           <div className="flex items-center gap-2 md:hidden">
             <Link
@@ -118,7 +118,7 @@ export default function Navbar() {
         </div>
 
         {/* Search Field - Center */}
-        <div className="w-full md:flex-1 md:max-w-md px-2 md:px-4">
+        {/* <div className="w-full md:flex-1 md:max-w-md px-2 md:px-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
@@ -130,7 +130,7 @@ export default function Navbar() {
               className="w-full pl-10 pr-4 py-1.5 md:py-1.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent text-sm"
             />
           </div>
-        </div>
+        </div> */}
 
         <div className="hidden md:flex items-center gap-2 md:gap-4 pr-2">
           <Link

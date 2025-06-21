@@ -343,7 +343,7 @@ export default function PropertyPage() {
 
           <div className="flex-1">
             {/* Search Input */}
-            <div className="px-2 sm:px-4 md:px-6 pt-4">
+            {/* <div className="px-2 sm:px-4 md:px-6 pt-4">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
@@ -354,7 +354,7 @@ export default function PropertyPage() {
                   className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-yellow focus:border-transparent"
                 />
               </div>
-            </div>
+            </div> */}
 
             {!properties.length ? (
               <NoResults />
