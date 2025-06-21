@@ -97,6 +97,8 @@ export const useAuthStore = create<AuthState>((set) => ({
 
       const { status: httpStatus } = response;
       if (httpStatus >= 200 && httpStatus < 300) {
+        callback();
+
         const { success, user, message, accessToken } = response.data;
         if (!success || !user || !accessToken) {
           toast.error("Login Failed", {
@@ -115,7 +117,6 @@ export const useAuthStore = create<AuthState>((set) => ({
           isAuthenticated: true,
           isAdmin: user.role === "admin",
         });
-        callback();
       }
     } catch (error: unknown) {
       console.log("login error", error);
