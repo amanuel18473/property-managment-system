@@ -17,10 +17,10 @@ const GuestOnlyRoute = ({ children }: Props) => {
 
   useEffect(() => {
     if (!isLoginLoading && isAuthenticated) {
-      toast.error("Access denied", {
-        description: "you're already logged in!",
-      });
-      router.replace("/");
+      // toast.error("Access denied", {
+      //   description: "you're already logged in!",
+      // });
+      // router.replace("/");
 
       return;
     }
