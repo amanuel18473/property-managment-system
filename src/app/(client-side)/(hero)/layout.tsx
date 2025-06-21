@@ -11,6 +11,7 @@ export default function LandingPageLayout({
   ourServices,
   faqs,
   ourPartners,
+  contact,
 }: {
   header: React.ReactNode;
   children: React.ReactNode;
@@ -21,6 +22,7 @@ export default function LandingPageLayout({
   ourServices: React.ReactNode;
   ourPartners: React.ReactNode;
   faqs: React.ReactNode;
+  contact: React.ReactNode;
 }) {
   return (
     <main className="bg-yellow-50 dark:bg-gray-900 scroll-smooth transition-all duration-700 ">
@@ -41,6 +43,9 @@ export default function LandingPageLayout({
 
         {/* FAQ Section */}
         {faqs}
+
+        {/* Contact Section */}
+        {contact}
       </div>
     </main>
   );

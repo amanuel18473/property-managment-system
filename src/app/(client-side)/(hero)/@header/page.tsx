@@ -119,6 +119,10 @@ export default function HeroNavbar() {
       return pathname === "/" && currentHash === "";
     }
 
+    if (href === "/contact-us") {
+      return pathname === "/contact-us";
+    }
+
     return pathname.startsWith(href);
   };
 
@@ -159,7 +163,7 @@ export default function HeroNavbar() {
         <div className="hidden lg:flex items-center gap-2">
           <div className="flex items-center gap-1">
             {navLinks.map((link) => {
-              if (link.href === "/") {
+              if (link.href === "/" || link.href === "/contact-us") {
                 return (
                   <Link
                     key={link.name}
@@ -277,12 +281,12 @@ export default function HeroNavbar() {
               </DialogHeader>
               <div className="flex flex-col items-center gap-2">
                 {navLinks.map((link) => {
-                  if (link.href === "/") {
+                  if (link.href === "/" || link.href === "/contact-us") {
                     return (
                       <Link
                         key={link.name}
                         href={link.href}
-                        onClick={handleMobileNavClick}
+                        onClick={() => setCurrentHash("")}
                         className={cn(
                           "flex items-center gap-3 px-4 py-3 text-sm font-medium transition-all duration-300 hover:bg-white/10 hover:scale-105",
                           isActiveLink(link.href)

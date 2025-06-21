@@ -6,7 +6,7 @@ import Filters from "@/components/Filters";
 import Grid from "@/components/Grid";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Menu, RefreshCcw, Search } from "lucide-react";
+import { Menu, RefreshCcw, Search, WifiOff, AlertCircle } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import NoResults from "@/components/NoResults";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -38,6 +38,7 @@ export default function PropertyPage() {
   const [advertisements, setAdvertisements] = useState<
     Array<{ url: string; publicId: string; _id: string; id: string }>
   >([]);
+  const [isOffline, setIsOffline] = useState(false);
 
   // Update search input when URL search param changes
   useEffect(() => {
@@ -69,6 +70,30 @@ export default function PropertyPage() {
     return () => {
       window.removeEventListener("beforeunload", handleBeforeUnload);
       window.removeEventListener("load", handleLoad);
+    };
+  }, []);
+
+  // Add network status check
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOffline(false);
+      toast.success("You are back online!");
+    };
+
+    const handleOffline = () => {
+      setIsOffline(true);
+      toast.error("You are currently offline. Please check your internet connection.");
+    };
+
+    // Initial check
+    setIsOffline(!navigator.onLine);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
     };
   }, []);
 
@@ -134,6 +159,33 @@ export default function PropertyPage() {
     window.location.reload();
   };
 
+  if (isOffline) {
+    return (
+      <main className="space-y-8 bg-gray-50 min-h-screen">
+        <Navbar />
+        <div className="flex flex-col items-center justify-center min-h-[300px] p-6 text-center">
+          <div className="bg-white p-8 rounded-lg shadow-md max-w-md w-full">
+            <WifiOff className="h-12 w-12 text-red-500 mx-auto mb-4" />
+            <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+              No Internet Connection
+            </h2>
+            <p className="text-gray-600 mb-6">
+              Please check your internet connection and try again. Some features may be limited while offline.
+            </p>
+            <Button
+              onClick={() => window.location.reload()}
+              className="w-full"
+              variant="default"
+            >
+              <RefreshCcw className="mr-2 h-4 w-4" />
+              Retry Connection
+            </Button>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   if (isLoading) {
     return (
       <main className="space-y-2 bg-gray-50 min-h-screen">
@@ -195,22 +247,42 @@ export default function PropertyPage() {
       <main className="space-y-8 bg-gray-50 min-h-screen">
         <Navbar />
         <div className="flex flex-col items-center justify-center min-h-[300px] p-6 text-center">
-          <h2 className="text-2xl font-semibold text-red-600 mb-2">
-            {error instanceof Error && error.message.includes("Network error")
-              ? "Network Error"
-              : "Failed to fetch properties"}
-          </h2>
-          <p className="text-gray-700 mb-4 max-w-md">
-            {error instanceof Error && error.message.includes("Network error")
-              ? "Please check your internet connection and try again."
-              : error?.message || "Something went wrong. Please try again."}
-          </p>
-          <Button
-            onClick={() => window.location.reload()}
-            variant="destructive"
-          >
-            Retry
-          </Button>
+          <div className="bg-white p-8 rounded-lg shadow-md max-w-md w-full">
+            <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+            <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+              {error instanceof Error && error.message.includes("Network error")
+                ? "Network Error"
+                : "Something Went Wrong"}
+            </h2>
+            <p className="text-gray-600 mb-6">
+              {error instanceof Error && error.message.includes("Network error")
+                ? "Please check your internet connection and try again."
+                : error?.message || "We're having trouble loading the properties. Please try again."}
+            </p>
+            <div className="space-y-3">
+              <Button
+                onClick={() => window.location.reload()}
+                className="w-full"
+                variant="default"
+              >
+                <RefreshCcw className="mr-2 h-4 w-4" />
+                Retry
+              </Button>
+              <Button
+                onClick={() => {
+                  setCurrentPage(1);
+                  setSearchInput("");
+                  setSelectedCategory("");
+                  setSelectedAction("");
+                  setSelectedCity("");
+                }}
+                className="w-full"
+                variant="outline"
+              >
+                Reset Filters
+              </Button>
+            </div>
+          </div>
         </div>
       </main>
     );
