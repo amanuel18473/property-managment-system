@@ -45,6 +45,7 @@ import { useBookmarkToggle } from "@/hooks/useBookmarkToggle";
 import { useAddToCart } from "@/hooks/useCart";
 import { toast } from "sonner";
 import { handleApiError } from "@/lib/handleApiError";
+import { MachineryDetailSkeleton } from "@/components/loading-skeleton/machinery-detail-page-skeleton";
 
 // Loading Skeleton for the entire page
 
