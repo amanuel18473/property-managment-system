@@ -35,11 +35,11 @@ export default function LandingPageLayout({
         {/* Why Choose Us Section */}
         {ourServices}
 
-        {/* Our Partners Section */}
-        {ourPartners}
-
         {/* Meet Our Agents Section */}
         {agents}
+
+        {/* Our Partners Section */}
+        {ourPartners}
 
         {/* FAQ Section */}
         {faqs}
