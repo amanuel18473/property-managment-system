@@ -3,9 +3,6 @@ import React from "react";
 
 export default function LandingPageLayout({
   header,
-  children,
-  hero,
-  stats,
   aboutUs,
   agents,
   ourServices,
