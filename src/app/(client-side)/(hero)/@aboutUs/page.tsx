@@ -1,49 +1,77 @@
 "use client";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardTitle,
-} from "@/components/ui/card";
-import { useCountUp } from "@/hooks/useCountUp";
-import { Building, DollarSign, Home, Users } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
+import { Building, DollarSign, Home, Users } from "lucide-react";
+
+function useCountUp(target: number, shouldStart: boolean) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (!shouldStart) return;
+
+    const duration = 2000;
+    const steps = 60;
+    const increment = target / steps;
+    let current = 0;
+
+    const timer = setInterval(() => {
+      current += increment;
+      if (current >= target) {
+        setCount(target);
+        clearInterval(timer);
+      } else {
+        setCount(Math.floor(current));
+      }
+    }, duration / steps);
+
+    return () => clearInterval(timer);
+  }, [target, shouldStart]);
+
+  return count;
+}
 
 const stats = [
   {
-    icon: <Users className="h-10 w-10 text-primary-yellow" />,
+    icon: <Users className="size-6" />,
     count: 2500,
     suffix: "+",
     label: "Satisfied Clients",
-    description: "Happy property owners who trust us with their investments",
+    description: "Property owners who trust our services and expertise.",
+    color: "from-blue-400 to-blue-600",
+    bgGradient: "from-blue-50 to-blue-100",
   },
   {
-    icon: <Building className="h-10 w-10 text-primary-yellow" />,
+    icon: <Building className="size-6" />,
     count: 150,
     suffix: "+",
     label: "Corporate Partners",
-    description: "Businesses that collaborate with us for property solutions",
+    description: "Organizations collaborating for property solutions.",
+    color: "from-purple-400 to-purple-600",
+    bgGradient: "from-purple-50 to-purple-100",
   },
   {
-    icon: <Home className="h-10 w-10 text-primary-yellow" />,
+    icon: <Home className="size-6" />,
     count: 5000,
     suffix: "+",
     label: "Properties Managed",
-    description: "Residential and commercial properties under our care",
+    description: "Residential & commercial properties under our care.",
+    color: "from-green-400 to-green-600",
+    bgGradient: "from-green-50 to-green-100",
   },
   {
-    icon: <DollarSign className="h-10 w-10 text-primary-yellow" />,
+    icon: <DollarSign className="size-6" />,
     count: 500,
     prefix: "$",
     suffix: "M+",
     label: "Total Sales",
-    description: "Property transactions facilitated by our team",
+    description: "Successful property transactions facilitated.",
+    color: "from-amber-400 to-amber-600",
+    bgGradient: "from-amber-50 to-amber-100",
   },
 ];
 
 export default function AboutUs() {
-  const sectionRef = useRef<HTMLElement>(null);
+  const sectionRef = useRef(null);
   const [hasAnimated, setHasAnimated] = useState(false);
 
   useEffect(() => {
@@ -58,7 +86,6 @@ export default function AboutUs() {
     );
 
     if (currentRef) observer.observe(currentRef);
-
     return () => {
       if (currentRef) observer.unobserve(currentRef);
     };
@@ -67,55 +94,57 @@ export default function AboutUs() {
   return (
     <section
       id="about-us"
-      className="relative container mx-auto pt-20  bg-gradient-to-b from-white via-gray-50/50 to-white"
+      className="relative pt-20  px-6  md:px-16 lg:px-20 hd:px-28 wxga:px-32 xl:px-40 min-h-screen overflow-hidden "
       ref={sectionRef}
     >
-      {/* Decorative background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-24 -right-24 w-[500px] h-[500px] bg-primary-yellow/3 rounded-full blur-3xl" />
-        <div className="absolute -bottom-24 -left-24 w-[500px] h-[500px] bg-primary-yellow/3 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary-yellow/2 rounded-full blur-3xl opacity-50" />
-      </div>
-
-      {/* About Text Section */}
-      <Card className="relative border border-gray-100 shadow-lg rounded-3xl bg-white/98 backdrop-blur-sm p-10 md:p-16 transition-all duration-500 hover:shadow-xl mb-20 overflow-hidden">
-        <div className="relative space-y-10">
-          <div className="relative mb-8">
-            <span className="block w-16 h-1 bg-primary-yellow rounded-full mb-4" />
-            <CardTitle className="text-4xl md:text-5xl font-bold text-gray-900 tracking-tight">
+      <div className="relative container mx-auto ">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-16 items-start">
+          <div
+            className={`transition-all duration-1000 col-span-2 ${
+              hasAnimated
+                ? "opacity-100 translate-x-0"
+                : "opacity-0 -translate-x-10"
+            }`}
+          >
+            <h1 className="text-5xl md:text-7xl font-black    mb-8">
               About Us
-            </CardTitle>
-          </div>
-          <CardDescription className="text-base md:text-lg text-gray-700 leading-relaxed space-y-8">
-            <p className="mb-8">
-              Greetings from{" "}
-              <strong className="text-primary-yellow font-semibold">
-                TRUST PROPERTY MANAGEMENT
-              </strong>
-              ! Our goal is to make maintaining assets less stressful. As an
-              administrator, we are aware of the amount of labor involved in
-              managing everything—from locating trustworthy renters to
-              coordinating upkeep.
-            </p>
-            <p className="mb-8">
-              Our specialty is simplifying and streamlining that procedure.
-              Consider us your amiable, supportive partner in safeguarding and
-              increasing the value of what&apos;s invested in your trust.
-            </p>
-            <p className="text-gray-800">
-              We&apos;re dedicated to honest, dependable service and transparent
-              communication. Let us take care of the minutiae so you can
-              concentrate on what really counts.
-            </p>
-          </CardDescription>
-        </div>
-      </Card>
+            </h1>
 
-      {/* Stats Section */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-        {stats.map((stat, index) => (
-          <StatCard key={index} stat={stat} hasAnimated={hasAnimated} />
-        ))}
+            <div className="text-slate-700 leading-relaxed space-y-5 text-lg">
+              <p>
+                Welcome to{" "}
+                <span className="font-bold bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent">
+                  TRUST PROPERTY MANAGEMENT
+                </span>
+                , where we simplify property management. We understand the
+                challenges of handling assets, finding tenants, and maintaining
+                properties.
+              </p>
+              <p>
+                Our mission is to make this process seamless for you. We’re your
+                trusted partner in maximizing your property value while reducing
+                stress.
+              </p>
+            </div>
+          </div>
+
+          <div
+            className={`col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-6 transition-all duration-1000 ${
+              hasAnimated
+                ? "opacity-100 translate-x-0"
+                : "opacity-0 translate-x-10"
+            }`}
+          >
+            {stats.map((stat, index) => (
+              <StatCard
+                key={index}
+                stat={stat}
+                hasAnimated={hasAnimated}
+                delay={index * 100}
+              />
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -127,25 +156,39 @@ function StatCard({
 }: {
   stat: (typeof stats)[0];
   hasAnimated: boolean;
+  delay: number;
 }) {
   const animatedCount = useCountUp(stat.count, hasAnimated);
+
   return (
-    <Card className="group border border-gray-100 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-500 transform hover:-translate-y-1 bg-white/95 backdrop-blur-sm">
-      <CardContent className=" flex flex-col items-center text-center relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-yellow/3 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-        <div className="relative mb-8 bg-primary-yellow/5 p-6 rounded-2xl transform group-hover:scale-105 transition-transform duration-500">
+    <div
+      className={`relative bg-white/90 backdrop-blur-xl rounded-2xl p-6 shadow-sm border border-white/30 transition-all`}
+    >
+      <div
+        className={`absolute inset-0 bg-gradient-to-br ${stat.bgGradient} opacity-10 rounded-2xl`}
+      />
+
+      <div className="relative flex flex-col items-center text-center space-y-4">
+        <div
+          className={`p-3 rounded-2xl bg-gradient-to-br ${stat.color} text-white shadow-md`}
+        >
           {stat.icon}
         </div>
-        <h3 className="text-4xl font-bold mb-4 bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent tracking-tight">
-          {`${stat.prefix || ""}${animatedCount.toLocaleString()}${
-            stat.suffix || ""
-          }`}
-        </h3>
-        <p className="text-lg font-semibold text-primary-yellow mb-4">
-          {stat.label}
-        </p>
-        <p className="text-gray-600 leading-relaxed">{stat.description}</p>
-      </CardContent>
-    </Card>
+
+        <div className="space-y-2">
+          <h3
+            className={`text-3xl font-black bg-gradient-to-r ${stat.color} bg-clip-text text-transparent`}
+          >
+            {`${stat.prefix || ""}${animatedCount.toLocaleString()}${
+              stat.suffix || ""
+            }`}
+          </h3>
+          <p className="text-lg font-bold text-slate-800">{stat.label}</p>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            {stat.description}
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }

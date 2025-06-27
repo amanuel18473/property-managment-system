@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import React from "react";
 
-const whyChooseUs = [
+const ourServices = [
   {
     icon: <UserCheck2Icon className="size-12" />,
     title: "Experienced Team",
@@ -50,22 +50,22 @@ const whyChooseUs = [
 ];
 export default function OurServices() {
   return (
-    <section id="services" className="py-20">
+    <section
+      id="services"
+      className="relative pt-20 pb-5 px-6  md:px-16 lg:px-20 hd:px-28 wxga:px-32 xl:px-40 min-h-screen overflow-hidden "
+    >
       <div className="container mx-auto px-4">
-        <div className="text-center mb-16">
-          <Badge className="mb-4 bg-primary-yellow/10 text-primary-yellow hover:bg-primary-yellow/20 font-medium px-4 py-1.5">
+        <div className="text-left mb-16">
+          <h1 className="text-5xl md:text-7xl font-black    mb-8">
             Our services
-          </Badge>
-          <h2 className="text-4xl font-bold mb-4 text-gray-800">
-            Why Choose Us
-          </h2>
+          </h1>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {whyChooseUs.map((item, index) => (
+          {ourServices.map((item, index) => (
             <Card
               key={index}
-              className="border-none rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+              className="border-none rounded-xl overflow-hidden shadow-sm hover:shadow-sm transition-all duration-300 transform hover:-translate-y-1"
             >
               <CardContent className="p-4">
                 <div className="bg-primary-yellow/10 text-primary-yellow p-3 rounded-full w-fit mb-4">

@@ -51,10 +51,11 @@ export default function OurPartners() {
   }, [emblaApi, onInit, onSelect]);
 
   return (
-    <section id="partners" className="container mx-auto py-20 ">
-      <h2 className="text-4xl text-primary-yellow font-bold px-4  mb-5 tracking-tight">
-        Our Partners
-      </h2>
+    <section
+      id="partners"
+      className="container mx-auto py-20 px-6  md:px-16 lg:px-20 hd:px-28 wxga:px-32 xl:px-40 "
+    >
+      <h1 className="text-5xl md:text-7xl font-black    mb-8">Our Partners</h1>
 
       <div className="relative w-fit mx-auto">
         <div className="overflow-hidden " ref={emblaRef}>

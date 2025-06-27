@@ -22,7 +22,7 @@ export default function LandingPageLayout({
   contact: React.ReactNode;
 }) {
   return (
-    <main className="bg-yellow-50 dark:bg-gray-900 scroll-smooth transition-all duration-700 ">
+    <main className="bg-white scroll-smooth transition-all duration-700 ">
       {header}
       <HeroCarousel />
       <div className="flex flex-col gap-y-24 pb-24 pt-16">

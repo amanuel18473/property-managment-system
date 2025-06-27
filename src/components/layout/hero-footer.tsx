@@ -1,5 +1,6 @@
 "use client";
-import React from "react";
+
+import React, { useState } from "react";
 import {
   LucideIcon,
   Mail,
@@ -7,6 +8,7 @@ import {
   MapPin,
   Building2,
   Truck,
+  ChevronDown,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -52,38 +54,62 @@ const contactInfo = {
   email: "info@trustbusinessgroup.com",
 };
 
+// ✅ Footer Link Column With Accordion
 const FooterLinkColumn: React.FC<FooterLinkColumnProps> = ({
   title,
   links,
   icon: Icon,
-}) => (
-  <div className="transition-all duration-300 hover:translate-y-[-2px]">
-    <h3 className="text-lg font-semibold mb-4 flex items-center gap-2 text-white">
-      {Icon && (
-        <Icon
-          size={20}
-          className="text-yellow-400 transition-transform duration-300 group-hover:scale-110"
-        />
-      )}
-      {title}
-    </h3>
-    <ul className="space-y-2.5">
-      {links.map((link) => (
-        <li key={link.label}>
-          <Link
-            href={link.href}
-            className="text-sm text-gray-400 hover:text-yellow-400 transition-all duration-300 relative group"
-            aria-label={`Navigate to ${link.label}`}
-          >
-            <span className="relative z-10">{link.label}</span>
-            <span className="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 group-hover:w-full transition-all duration-300"></span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  </div>
-);
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
 
+  const toggleAccordion = () => setIsOpen(!isOpen);
+
+  return (
+    <div className="transition-all duration-300 hover:translate-y-[-2px]">
+      <button
+        className="flex justify-between items-center w-full md:cursor-default"
+        onClick={toggleAccordion}
+      >
+        <h3 className="text-lg font-semibold mb-4 flex items-center gap-2 text-white md:mb-4">
+          {Icon && (
+            <Icon
+              size={20}
+              className="text-yellow-400 transition-transform duration-300 group-hover:scale-110"
+            />
+          )}
+          {title}
+        </h3>
+        <ChevronDown
+          className={`md:hidden transition-transform ${
+            isOpen ? "rotate-180" : "rotate-0"
+          }`}
+          size={20}
+        />
+      </button>
+
+      <ul
+        className={`space-y-2.5 overflow-hidden transition-all duration-300 md:block ${
+          isOpen ? "max-h-96 mb-4" : "max-h-0"
+        } md:max-h-full`}
+      >
+        {links.map((link) => (
+          <li key={link.label}>
+            <Link
+              href={link.href}
+              className="text-sm text-gray-400 hover:text-yellow-400 transition-all duration-300 relative group"
+              aria-label={`Navigate to ${link.label}`}
+            >
+              <span className="relative z-10">{link.label}</span>
+              <span className="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 group-hover:w-full transition-all duration-300"></span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+// ✅ Main Footer Component
 export default function HeroFooter() {
   return (
     <footer className="bg-gradient-to-br from-gray-900 to-gray-950 text-white">
@@ -122,7 +148,11 @@ export default function HeroFooter() {
             links={footerLinks.machinery}
             icon={Truck}
           />
-          <FooterLinkColumn title="Company" links={footerLinks.company} />
+          <FooterLinkColumn
+            title="Company"
+            links={footerLinks.company}
+            icon={Building2}
+          />
 
           {/* Contact Info */}
           <div className="lg:col-span-1 md:col-span-2 sm:col-span-1">
@@ -162,7 +192,7 @@ export default function HeroFooter() {
                 </div>
                 <a
                   href={`mailto:${contactInfo.email}`}
-                  className="group-hover:text-yellow-400 transition-colors duration-300 text-wrap line-clamp-2  max-w-fit"
+                  className="group-hover:text-yellow-400 transition-colors duration-300 text-wrap line-clamp-2 max-w-fit"
                 >
                   {contactInfo.email}
                 </a>

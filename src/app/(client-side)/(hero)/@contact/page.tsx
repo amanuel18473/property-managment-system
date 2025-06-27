@@ -36,7 +36,10 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-0 bg-gray-50">
+    <section
+      id="contact"
+      className="px-6  md:px-16 lg:px-20 hd:px-28 wxga:px-32 xl:px-40"
+    >
       <div className="max-w-7xl mx-auto px-4">
         <div className="text-center mb-5">
           <h2 className="text-4xl font-bold text-gray-900">Contact Us</h2>
@@ -210,4 +213,4 @@ function MapInfo() {
       </Card>
     </div>
   );
-} 
+}

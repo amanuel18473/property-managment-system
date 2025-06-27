@@ -28,7 +28,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://trust-property-management.vercel.app"),
+  metadataBase: new URL("https://ethiotrustasset.com"),
   title:
     "Trust Property Management | Rent & Buy Real Estate | Rent & Buy Property",
   description:
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     title: "Trust Property Management | Rent & Buy Real Estate",
     description:
       "Browse, filter, and manage properties with a sleek UI and powerful tools.",
-    url: "https://trust-property-management.vercel.app",
+    url: "https://ethiotrustasset.com",
     siteName: "Trust Property Management",
     images: [
       {

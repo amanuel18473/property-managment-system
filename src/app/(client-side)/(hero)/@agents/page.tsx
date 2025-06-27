@@ -1,7 +1,6 @@
 import ImageWithFallback from "@/components/shared/image-with-fallback";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ChevronRight } from "lucide-react";
 import React from "react";
 
 const agents = [
@@ -35,16 +34,16 @@ export default function Agents() {
   return (
     <section
       id="agents"
-      className="container mx-auto px-4 py-20 bg-gradient-to-b from-white to-gray-50"
+      className="container mx-auto px-6  md:px-16 lg:px-20 hd:px-28 wxga:px-32 xl:px-40 py-20"
     >
-      <div className="text-center mb-16">
+      <div className="text-start mb-16">
         <div className="inline-block mb-4 bg-amber-50 text-amber-600 font-medium px-4 py-1.5 rounded-full text-sm tracking-wide border border-amber-100">
           Our Expert Team
         </div>
         <h2 className="text-3xl md:text-4xl font-bold mb-6 text-gray-800 leading-tight">
           Meet Our Property Specialists
         </h2>
-        <p className="text-gray-600 max-w-2xl mx-auto text-base md:text-lg leading-relaxed">
+        <p className=" text-start text-gray-600 max-w-sm text-base md:text-lg tracking-tight">
           Our team of dedicated professionals brings decades of combined
           experience to deliver exceptional property management services
           tailored to your needs.
@@ -95,23 +94,6 @@ export default function Agents() {
               <p className="text-start text-gray-600 text-sm leading-relaxed mb-6 min-h-[60px]">
                 {agent.bio}
               </p>
-
-              {/* <div className="space-y-3">
-                    <button className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-300 shadow-md hover:shadow-lg group/btn">
-                      <div className="flex items-center justify-center gap-2">
-                        <Phone className="w-4 h-4 group-hover/btn:rotate-12 transition-transform duration-300" />
-                        <span>Call {agent.name.split(" ")[0]}</span>
-                      </div>
-                    </button>
-
-                    <button className="w-full border-2 border-gray-200 hover:border-amber-300 text-gray-700 hover:text-amber-600 font-semibold py-3 px-4 rounded-xl transition-all duration-300 group/btn bg-white/50 backdrop-blur-sm">
-                      <div className="flex items-center justify-center gap-2">
-                        <Mail className="w-4 h-4 group-hover/btn:scale-110 transition-transform duration-300" />
-                        <span>Send Email</span>
-                        <ChevronRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform duration-300" />
-                      </div>
-                    </button>
-                  </div> */}
             </CardContent>
           </Card>
         ))}
