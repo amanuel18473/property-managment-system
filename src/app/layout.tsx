@@ -1,14 +1,31 @@
 import type { Metadata } from "next";
-// import { Poppins } from "next/font/google";
+import { Poppins, Sarabun, Inter, Roboto } from "next/font/google";
 import "./globals.css";
 import ClientLayout from "./client-layout";
 
-// const poppins = Poppins({
-//   variable: "--font-poppins",
-//   weight: ["400", "700"],
-//   subsets: ["latin"],
-//   display: "swap",
-// });
+const roboto = Roboto({
+  variable: "--font-roboto",
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+  subsets: ["latin"],
+});
+
+const poppins = Poppins({
+  variable: "--font-poppins",
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const sarabun = Sarabun({
+  subsets: ["latin"],
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800"],
+  display: "swap",
+});
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://trust-property-management.vercel.app"),

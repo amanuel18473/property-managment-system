@@ -17,16 +17,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Link as ScrollLink } from "react-scroll";
 
-import { Sarabun } from "next/font/google";
 import ImageWithFallback from "@/components/shared/image-with-fallback";
 import { DialogHeader } from "@/components/ui/dialog";
 import { DialogTitle } from "@radix-ui/react-dialog";
-
-export const sarabun = Sarabun({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -133,7 +126,7 @@ export default function HeroNavbar() {
   return (
     <nav
       className={cn(
-        sarabun.className,
+        "font-sarbun",
         "w-full py-4 px-4 lg:py-5 md:px-6 lg:px-10 fixed top-0 z-50",
         // "w-full py-4 px-4 lg:pt-2 p md:px-6 lg:px-10 fixed top-0 z-50",
         scrolled ? "bg-black/60 backdrop-blur-md shadow-lg" : "bg-transparent"
