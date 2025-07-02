@@ -13,28 +13,28 @@ import React, { useEffect, useRef, useState } from "react";
 const stats = [
   {
     icon: <Users className="h-10 w-10 text-primary-yellow" />,
-    count: 2500,
+    count: 10,
     suffix: "+",
     label: "Satisfied Clients",
     description: "Happy property owners who trust us with their investments",
   },
   {
     icon: <Building className="h-10 w-10 text-primary-yellow" />,
-    count: 150,
+    count: 20,
     suffix: "+",
     label: "Corporate Partners",
     description: "Businesses that collaborate with us for property solutions",
   },
   {
     icon: <Home className="h-10 w-10 text-primary-yellow" />,
-    count: 5000,
+    count: 9,
     suffix: "+",
     label: "Properties Managed",
     description: "Residential and commercial properties under our care",
   },
   {
     icon: <DollarSign className="h-10 w-10 text-primary-yellow" />,
-    count: 500,
+    count: 30,
     prefix: "$",
     suffix: "M+",
     label: "Total Sales",
@@ -88,24 +88,20 @@ export default function AboutUs() {
           </div>
           <CardDescription className="text-base md:text-lg text-gray-700 leading-relaxed space-y-8">
             <p className="mb-8">
-              Greetings from{" "}
+              {/* Greetings from{" "} */}
               <strong className="text-primary-yellow font-semibold">
                 TRUST PROPERTY MANAGEMENT
               </strong>
-              ! Our goal is to make maintaining assets less stressful. As an
-              administrator, we are aware of the amount of labor involved in
-              managing everything—from locating trustworthy renters to
-              coordinating upkeep.
+                is a professional service provider specializing in property management solutions.                
             </p>
             <p className="mb-8">
-              Our specialty is simplifying and streamlining that procedure.
-              Consider us your amiable, supportive partner in safeguarding and
-              increasing the value of what&apos;s invested in your trust.
+            We are dedicated to connecting property owners with quality tenants while ensuring
+            that every asset is maintained, managed, and marketed with the utmost transparency and efficiency.                
             </p>
             <p className="text-gray-800">
-              We&apos;re dedicated to honest, dependable service and transparent
-              communication. Let us take care of the minutiae so you can
-              concentrate on what really counts.
+            Our approach is built on a foundation of trust, innovation, and a deep understanding of the real 
+            estate market, allowing us to deliver exceptional service that maximizes asset value and minimizes 
+            hassle for property owners.
             </p>
           </CardDescription>
         </div>

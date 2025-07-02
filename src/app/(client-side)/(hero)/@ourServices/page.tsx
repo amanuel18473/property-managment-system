@@ -7,6 +7,10 @@ import {
   Headphones,
   UserCheck2Icon,
   Zap,
+  Megaphone,
+  Users,
+  Wrench,
+  MessageSquare,
 } from "lucide-react";
 import React from "react";
 
@@ -15,37 +19,43 @@ const whyChooseUs = [
     icon: <UserCheck2Icon className="size-12" />,
     title: "Experienced Team",
     description:
-      "Our seasoned professionals bring decades of collective experience in property management to deliver exceptional results.",
+      "At Trust Property Management, we bridge the gap between property owners and quality tenants through a streamlined, technology-driven process.",
   },
   {
     icon: <Headphones className="size-12" />,
-    title: "Personalized Service",
+    title: "24/7 Support",
     description:
-      "Experience service tailored just for you — because one size doesn't fit all. We listen, adapt, and deliver with a personal touch every step of the way.",
+      "Our commitment to a professional, data-driven approach ensures that every property under our management is positioned for success in today's competitive market.",
   },
   {
     icon: <CheckCircle className="size-12" />,
     title: "Proven Success",
     description:
-      "Backed by results, driven by impact. Our track record speaks louder than promises. Our clients will be our testimonials to this.",
+      "Ensure Quality Tenants: Implement a thorough screening process to select tenants who are reliable and financially stable.",
   },
   {
-    icon: <HandHelping className="size-12" />,
-    title: "Exceptional Customer Service",
+    icon: <Megaphone className="size-12" />,
+    title: "Market Properties Effectively",
     description:
-      "Going above and beyond to ensure every customer feels valued and heard. At the heart of exceptional customer service.",
+      "Utilize digital marketing, SEO, and targeted advertising to ensure maximum exposure.",
   },
   {
-    icon: <Database className="size-12" />,
-    title: "One-time Collection",
+    icon: <Users className="size-12" />,
+    title: "Personalized Service",
     description:
-      "Ensuring timely rent collection fosters a hassle-free experience for both landlords and tenants. It promotes financial stability and strengthens relationships.",
+      "Personalize Service: Experience service tailored just for you — because one size doesn't fit all. We listen, adapt, and deliver with a personal touch every step of the way.",
   },
   {
-    icon: <Zap className="size-12" />,
-    title: "Technology-driven Solutions",
+    icon: <Wrench className="size-12" />,
+    title: "Maintain Property Value",
     description:
-      "Leveraging cutting-edge technology to streamline operations, enhance communication, and deliver superior property management services.",
+      "Schedule regular inspections and maintenance routines to keep properties in top condition.",
+  },
+  {
+    icon: <MessageSquare className="size-12" />,
+    title: "Provide Transparent Communication",
+    description:
+      "Keep property owners informed with regular performance updates and detailed financial reports.",
   },
 ];
 export default function OurServices() {
@@ -54,11 +64,14 @@ export default function OurServices() {
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <Badge className="mb-4 bg-primary-yellow/10 text-primary-yellow hover:bg-primary-yellow/20 font-medium px-4 py-1.5">
-            Our services
+            Our Services
           </Badge>
           <h2 className="text-4xl font-bold mb-4 text-gray-800">
             Why Choose Us
           </h2>
+          <p className="text-gray-600 max-w-2xl mx-auto mt-4">
+            At Trust Property Management, we bridge the gap between property owners and quality tenants through a streamlined, technology-driven process.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

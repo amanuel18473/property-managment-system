@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Link as ScrollLink } from "react-scroll";
+import { Link as ScrollLink, scrollSpy } from "react-scroll";
 
 import ImageWithFallback from "@/components/shared/image-with-fallback";
 import { DialogHeader } from "@/components/ui/dialog";
@@ -43,6 +43,10 @@ export default function HeroNavbar() {
 
   const router = useRouter();
   const pathname = usePathname();
+
+  useEffect(() => {
+    scrollSpy.update();
+  });
 
   useEffect(() => {
     setMounted(true);
