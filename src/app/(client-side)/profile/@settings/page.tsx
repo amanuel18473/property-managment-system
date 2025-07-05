@@ -60,7 +60,7 @@ export default function SettingsPanel() {
     defaultValues: {
       fullName: user?.fullName || "",
       email: user?.email || "",
-      phoneNumber: user?.phoneNumber || "0911234565",
+      // phoneNumber: user?.phoneNumber || "0911234565",
     },
     resolver: zodResolver(personalInfoSchema),
   });
@@ -174,7 +174,7 @@ export default function SettingsPanel() {
               </div>
 
               {/* Phone Number */}
-              <div className="space-y-2">
+              {/* <div className="space-y-2">
                 <label
                   htmlFor="phoneNumber"
                   className="block text-sm font-medium text-gray-700"
@@ -199,7 +199,7 @@ export default function SettingsPanel() {
                 <ErrorMessage
                   error={personalInfoErrors?.phoneNumber?.message}
                 />
-              </div>
+              </div> */}
             </div>
 
             {/* Save Profile Button */}

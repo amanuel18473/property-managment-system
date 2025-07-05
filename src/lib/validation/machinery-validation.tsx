@@ -46,17 +46,8 @@ export const machinerySchema = z
     condition: z.nativeEnum(Condition, {
       errorMap: () => ({ message: "Select a valid condition" }),
     }),
-    videoUrl: z
-      .string({
-        invalid_type_error: "Video URL must be a string",
-        description: "Enter the video URL of the machinery",
-        message: "Video URL must be a string",
-      })
-      .trim()
-      .optional()
-      .refine((val) => !val || /^https?:\/\/\S+$/.test(val), {
-        message: "Video URL must be valid",
-      }),
+    mapUrl: z.string().optional(),
+    videoUrl: z.string().url("Invalid video URL").optional().or(z.literal("")),
     imageUrls: z.array(
       z.object({
         url: z.string().url("Invalid image URL").optional(),
@@ -194,6 +185,7 @@ export const transformInitialData = (
     quantity: item.quantity || 1,
     condition: item.condition || Condition.New,
     videoUrl: item.videoUrl || undefined,
+    mapUrl: item.mapUrl || undefined,
     imageUrls:
       item.imageUrls && item.imageUrls.length > 0 ? item.imageUrls : [],
     images: [],

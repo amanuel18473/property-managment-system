@@ -1,4 +1,6 @@
 import { Skeleton } from "../ui/skeleton";
+import { MachineryDetailTabsSkeleton } from "./machinery-details-tab-skeleton";
+import { AgentContactCardSkeleton } from "./agent-contact-card-skeleton";
 
 export const MachineryDetailSkeleton = () => {
   return (

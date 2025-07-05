@@ -50,8 +50,8 @@ const footerLinks = {
 
 const contactInfo = {
   address: "Bole St. Wollo Sfr, Semay Tower 7th floor, Addis Ababa, Ethiopia",
-  phone: "+251 912 345 678",
-  email: "info@trustbusinessgroup.com",
+  phone: "+251 983 323 373",
+  email: "contact@ethiotrustasset.com",
 };
 
 // ✅ Footer Link Column With Accordion
@@ -99,7 +99,9 @@ const FooterLinkColumn: React.FC<FooterLinkColumnProps> = ({
               className="text-sm text-gray-400 hover:text-yellow-400 transition-all duration-300 relative group"
               aria-label={`Navigate to ${link.label}`}
             >
-              <span className="relative z-10">{link.label}</span>
+              <span className="relative z-10  line-clamp-3 break-words">
+                {link.label}
+              </span>
               <span className="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 group-hover:w-full transition-all duration-300"></span>
             </Link>
           </li>
@@ -183,7 +185,7 @@ export default function HeroFooter() {
                   {contactInfo.phone}
                 </a>
               </li>
-              <li className="flex items-center gap-3 text-gray-400 group">
+              <li className="flex items-center gap-3 text-gray-400 group  line-clamp-3 break-words">
                 <div className="bg-gray-800 p-2 rounded-full group-hover:bg-yellow-400 group-hover:text-gray-900 transition-colors duration-300">
                   <Mail
                     className="text-yellow-400 group-hover:text-gray-900 transition-colors duration-300"

@@ -46,18 +46,18 @@ import { useAddToCart } from "@/hooks/useCart";
 import { toast } from "sonner";
 import { handleApiError } from "@/lib/handleApiError";
 import { MachineryDetailSkeleton } from "@/components/loading-skeleton/machinery-detail-page-skeleton";
-
-// Loading Skeleton for the entire page
-
-// Agent Contact Card Skeleton
+import { MachineryDetailTabsSkeleton } from "@/components/loading-skeleton/machinery-details-tab-skeleton";
 
 export default function MachineryDetailPage() {
   const params = useParams();
   const slug = params.id as string;
   const id = slug.split("-").pop();
 
-  const { data: { data: machinery } = {}, isLoading: machineryLoading } =
-    useMachinery({ id: id as string });
+  const { data: machineryResponse, isLoading: machineryLoading } = useMachinery(
+    { id: id as string }
+  );
+
+  const machinery = machineryResponse?.data;
 
   const { data: machineryListResponse, isLoading: machineryListLoading } =
     useMachineryList({
