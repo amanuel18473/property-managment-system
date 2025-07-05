@@ -62,7 +62,7 @@ export default function OurServices() {
   return (
     <section
       id="services"
-      className="relative pt-20 pb-5 px-6  md:px-16 lg:px-20 hd:px-28 wxga:px-32 xl:px-40 min-h-screen overflow-hidden "
+      className="relative  pb-5 px-6  md:px-16 lg:px-20 hd:px-28 wxga:px-32 xl:px-40 min-h-screen overflow-hidden "
     >
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
@@ -92,7 +92,7 @@ export default function OurServices() {
                 <h3 className="text-xl font-bold mb-3 text-gray-800">
                   {item.title}
                 </h3>
-                <p className="text-gray-600">{item.description}</p>
+                <p className="text-gray-600 text-justify">{item.description}</p>
               </CardContent>
             </Card>
           ))}
