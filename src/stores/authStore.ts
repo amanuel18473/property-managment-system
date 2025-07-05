@@ -133,6 +133,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         "auth/update-profile",
         {
           fullName: data.fullName,
+          phoneNumber: data.phoneNumber,
         },
         {
           withCredentials: true,
