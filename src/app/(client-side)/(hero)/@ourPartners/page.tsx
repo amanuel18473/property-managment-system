@@ -7,14 +7,12 @@ import ImageWithFallback from "@/components/shared/image-with-fallback";
 
 const partners = [
   { name: "Ethio Telecom", logo: "/images/partners/ethio-telecom.png" },
-  { name: "Safaricom Ethiopia", logo: "/images/partners/safaricom.png" },
-  { name: "Gift Real Estate", logo: "/images/partners/gift-real-estate.png" },
-  {
-    name: "Sur Construction PLC",
-    logo: "/images/partners/sur-construction.png",
-  },
+  { name: "Zemen Insurance", logo: "/images/partners/zemen.png" },
+  { name: "Zemen Bank", logo: "/images/partners/zemen_bank.png" },
+  { name: "Dash Bank", logo: "/images/partners/dashn bank.png" },
   { name: "Trust Technology", logo: "/images/partners/trust-tech.png" },
-  { name: "Ayat Real Estate", logo: "/images/partners/ayat-share.png" },
+  { name: "Awash Bank", logo: "/images/partners/awashbank.png" },
+  { name: "Tsehay Bank", logo: "/images/partners/tsehay.png" },
 ];
 
 export default function OurPartners() {
@@ -34,50 +32,53 @@ export default function OurPartners() {
     [emblaApi]
   );
 
-  const onInit = useCallback((emblaApi) => {
+  const onInit = useCallback(() => {
+    if (!emblaApi) return;
     setScrollSnaps(emblaApi.scrollSnapList());
-  }, []);
+  }, [emblaApi]);
 
-  const onSelect = useCallback((emblaApi) => {
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
     setSelectedIndex(emblaApi.selectedScrollSnap());
-  }, []);
+  }, [emblaApi]);
 
   useEffect(() => {
     if (!emblaApi) return;
 
-    onInit(emblaApi);
-    onSelect(emblaApi);
+    onInit();
+    onSelect();
     emblaApi.on("reInit", onInit).on("reInit", onSelect).on("select", onSelect);
   }, [emblaApi, onInit, onSelect]);
 
   return (
-    <section
-      id="partners"
-      className="container mx-auto py-20 px-6  md:px-16 lg:px-20 hd:px-28 wxga:px-32 xl:px-40 "
-    >
-      <h1 className="text-5xl md:text-7xl font-black    mb-8">Our Partners</h1>
+    <section id="partners" className="py-20">
+      <div className="container mx-auto px-4">
+        <h2 className="text-4xl text-primary-yellow font-bold text-center mb-10 tracking-tight">
+          Our Partners
+        </h2>
 
-      <div className="relative w-fit mx-auto">
-        <div className="overflow-hidden " ref={emblaRef}>
-          <div className="flex gap-8 md:gap-12">
-            {partners.map((partner, index) => (
-              <Partner key={index} partner={partner} />
-            ))}
+        <div className="relative mx-auto">
+          <div className="overflow-hidden" ref={emblaRef}>
+            <div className="flex items-center gap-8 md:gap-12">
+              {partners.map((partner, index) => (
+                <Partner key={index} partner={partner} />
+              ))}
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="flex justify-center mt-10 gap-2">
-        {scrollSnaps.map((_, idx) => (
-          <button
-            key={idx}
-            className={`size-3 rounded-full transition-all duration-300 ${
-              idx === selectedIndex ? "bg-primary-yellow w-6" : "bg-gray-300"
-            }`}
-            onClick={() => onDotButtonClick(idx)}
-            aria-label={`Go to slide ${idx + 1}`}
-          />
-        ))}
+        <div className="flex justify-center mt-10 gap-2">
+          {scrollSnaps.map((_, idx) => (
+            <button
+              key={idx}
+              className={`size-3 rounded-full transition-all duration-300 ${
+                idx === selectedIndex ? "bg-primary-yellow w-6" : "bg-gray-300"
+              }`}
+              onClick={() => onDotButtonClick(idx)}
+              aria-label={`Go to slide ${idx + 1}`}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -92,14 +93,13 @@ function Partner({
   };
 }) {
   return (
-    <ImageWithFallback
-      src={partner.logo}
-      // quality={100}
-
-      alt={`${partner.name} logo`}
-      width={300}
-      height={300}
-      className="object-contain opacity-90 hover:opacity-100"
-    />
+    <div className="relative h-24 w-48 flex-shrink-0">
+      <ImageWithFallback
+        src={partner.logo}
+        alt={`${partner.name} logo`}
+        fill
+        className="object-contain opacity-90 hover:opacity-100"
+      />
+    </div>
   );
 }

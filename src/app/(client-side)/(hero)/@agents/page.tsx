@@ -5,29 +5,34 @@ import React from "react";
 
 const agents = [
   {
-    name: "Sarah Johnson",
-    role: "Senior Property Manager",
-    image: "/images/agent-woman.png",
-    bio: "With over 15 years of experience, Sarah specializes in luxury property management and client relations.",
+    name: "Lidiya Getu",
+    role: "General Manager",
+    image: "/images/agent/Lidiya.jpg",
+    bio: `Lidiya brings over 5 years of leadership. She excels at building strategic partnerships and driving growth,
+     ensuring every client enjoys personalized, high-quality service.
+     Her hands-on approach and keen eye for opportunity have transformed underperforming portfolios into thriving, fully leased properties.`,
   },
   {
-    name: "Michael Chen",
-    role: "Leasing Specialist",
-    image: "/images/agent-man.png",
-    bio: "Michael has helped hundreds of property owners find reliable tenants with his marketing expertise.",
-  },
+    name: "Helina Admasu",
+    role: "Marketing Manager",
+    image: "/images/agent/Helina.jpg",
+    bio: `Helina's creative vision and data-driven campaigns have attracted hundreds of qualified tenants to our properties.
+     With a background in digital advertising and brand storytelling, she knows exactly how to showcase each listing's 
+     best features whether it's a cozy apartment or a sleek office space so vacancies get filled faster and with ideal tenants.`  },
   {
-    name: "Olivia Martinez",
-    role: "Maintenance Coordinator",
-    image: "/images/agent-woman.png",
-    bio: "Olivia ensures all properties are maintained to the highest standards through her network of trusted contractors.",
-  },
-  {
-    name: "James Wilson",
-    role: "Financial Advisor",
-    image: "/images/agent-man.png",
-    bio: "James helps clients maximize returns on their property investments through strategic financial planning.",
-  },
+    name: "Yohannes Zemedu",
+    role: "Operational Manager",
+    image: "/images/agent/yohans.JPG",
+    bio:`Yohannes is the engine that keeps our day-to-day running smoothly. 
+    From fine-tuning our maintenance workflows to implementing cutting-edge management software, 
+    he ensures every tenant request and owner need is handled with efficiency and care. His dedication to process 
+    excellence means fewer headaches and more peace of mind for everyone we serve.`  },
+  // {
+  //   name: "James Wilson",
+  //   role: "Financial Advisor",
+  //   image: "/images/agent-man.png",
+  //   bio: "James helps clients maximize returns on their property investments through strategic financial planning.",
+  // },
 ];
 
 export default function Agents() {
@@ -50,48 +55,35 @@ export default function Agents() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
         {agents.map((agent, index) => (
           <Card
             key={index}
             className="border border-gray-100 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 group bg-white text-center"
           >
-            <div className="flex justify-center pt-2">
-              <Avatar className="size-28 border-4 border-white shadow-md">
-                <AvatarImage
-                  asChild
+            <div className="flex justify-center pt-6">
+              <div className="relative h-40 w-40 overflow-hidden rounded-full border-4 border-white">
+                <ImageWithFallback
+                  fallbackSrc="/placeholder-agent.svg"
                   src={agent.image}
-                  alt={`Photo of ${agent.name}`}
-                >
-                  <ImageWithFallback
-                    fallbackSrc="/placeholder-agent.svg"
-                    src={agent.image}
-                    alt={agent.name}
-                    className="object-cover"
-                    width={96}
-                    height={96}
-                  />
-                </AvatarImage>
-                <AvatarFallback>
-                  {agent.name
-                    .split(" ")
-                    .map((n) => n[0])
-                    .join("")}
-                </AvatarFallback>
-              </Avatar>
+                  alt={agent.name}
+                  className="object-cover object-top"
+                  fill
+                />
+              </div>
             </div>
 
-            <CardContent className="">
-              <div className="text-center mb-6">
+            <CardContent className="p-6">
+              <div className="text-center mb-4">
                 <h3 className="text-xl font-bold text-gray-900 mb-1 group-hover:text-primary-yellow transition-colors duration-300">
                   {agent.name}
                 </h3>
-                <p className="text-primary-yellow font-semibold text-sm uppercase tracking-wider mb-2">
+                <p className="text-primary-yellow font-semibold text-sm uppercase tracking-wider">
                   {agent.role}
                 </p>
               </div>
 
-              <p className="text-start text-gray-600 text-sm leading-relaxed mb-6 min-h-[60px]">
+              <p className="text-center text-gray-600 text-sm leading-relaxed min-h-[120px]">
                 {agent.bio}
               </p>
             </CardContent>

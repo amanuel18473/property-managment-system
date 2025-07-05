@@ -32,8 +32,8 @@ function useCountUp(target: number, shouldStart: boolean) {
 
 const stats = [
   {
-    icon: <Users className="size-6" />,
-    count: 2500,
+    icon: <Users className="h-10 w-10 text-primary-yellow" />,
+    count: 10,
     suffix: "+",
     label: "Satisfied Clients",
     description: "Property owners who trust our services and expertise.",
@@ -41,8 +41,8 @@ const stats = [
     bgGradient: "from-blue-50 to-blue-100",
   },
   {
-    icon: <Building className="size-6" />,
-    count: 150,
+    icon: <Building className="h-10 w-10 text-primary-yellow" />,
+    count: 20,
     suffix: "+",
     label: "Corporate Partners",
     description: "Organizations collaborating for property solutions.",
@@ -50,8 +50,8 @@ const stats = [
     bgGradient: "from-purple-50 to-purple-100",
   },
   {
-    icon: <Home className="size-6" />,
-    count: 5000,
+    icon: <Home className="h-10 w-10 text-primary-yellow" />,
+    count: 9,
     suffix: "+",
     label: "Properties Managed",
     description: "Residential & commercial properties under our care.",
@@ -59,8 +59,8 @@ const stats = [
     bgGradient: "from-green-50 to-green-100",
   },
   {
-    icon: <DollarSign className="size-6" />,
-    count: 500,
+    icon: <DollarSign className="h-10 w-10 text-primary-yellow" />,
+    count: 30,
     prefix: "$",
     suffix: "M+",
     label: "Total Sales",
@@ -144,6 +144,27 @@ export default function AboutUs() {
               />
             ))}
           </div>
+          <CardDescription className="text-base md:text-lg text-gray-700 leading-relaxed space-y-8">
+            <p className="mb-8">
+              {/* Greetings from{" "} */}
+              <strong className="text-primary-yellow font-semibold">
+                TRUST PROPERTY MANAGEMENT
+              </strong>
+              is a professional service provider specializing in property
+              management solutions.
+            </p>
+            <p className="mb-8">
+              We are dedicated to connecting property owners with quality
+              tenants while ensuring that every asset is maintained, managed,
+              and marketed with the utmost transparency and efficiency.
+            </p>
+            <p className="text-gray-800">
+              Our approach is built on a foundation of trust, innovation, and a
+              deep understanding of the real estate market, allowing us to
+              deliver exceptional service that maximizes asset value and
+              minimizes hassle for property owners.
+            </p>
+          </CardDescription>
         </div>
       </div>
     </section>

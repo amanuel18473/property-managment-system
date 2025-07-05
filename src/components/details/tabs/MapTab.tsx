@@ -1,54 +1,54 @@
 "use client";
 
+import { AlertTriangle } from "lucide-react";
+
 interface MapTabProps {
   mapUrl: string;
 }
 
 export const MapTab = ({ mapUrl }: MapTabProps) => {
-  // If no map URL is provided, show a placeholder or message
-  if (!mapUrl) {
-    return (
-      <div className="w-full aspect-[16/6] flex items-center justify-center bg-gray-100 rounded-xl">
-        <p className="text-gray-500">No map available</p>
-      </div>
-    );
-  }
+  // Function to extract the src URL from an iframe snippet
+  const getSrcFromIframe = (iframeString: string): string => {
+    if (!iframeString || typeof iframeString !== 'string') return '';
+    
+    // Trim and check if it's likely an iframe tag
+    const trimmedString = iframeString.trim();
+    if (trimmedString.startsWith('<iframe')) {
+      const match = trimmedString.match(/src="([^"]+)"/);
+      return match ? match[1] : '';
+    }
+    // If not an iframe, assume it's a direct URL
+    return trimmedString;
+  };
 
-  // Convert regular Google Maps URL to embed URL
-  const getEmbedUrl = (url: string) => {
+  const extractedUrl = getSrcFromIframe(mapUrl);
+
+  const isValidEmbedUrl = (url: string): boolean => {
+    if (!url) return false;
     try {
-      // If it's already an embed URL, return it
-      if (url.includes('embed')) {
-        return url;
-      }
-
-      // If it's a regular Google Maps URL, convert it to embed format
-      if (url.includes('google.com/maps')) {
-        // Extract the place ID or coordinates from the URL
-        const placeIdMatch = url.match(/place\/([^\/]+)/);
-        const coordsMatch = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
-        
-        if (placeIdMatch) {
-          return `https://www.google.com/maps/embed/v1/place?key=YOUR_API_KEY&q=place_id:${placeIdMatch[1]}`;
-        } else if (coordsMatch) {
-          return `https://www.google.com/maps/embed/v1/view?key=YOUR_API_KEY&center=${coordsMatch[1]},${coordsMatch[2]}&zoom=15`;
-        }
-      }
-
-      // If it's a direct embed URL, return it
-      return url;
+      const parsedUrl = new URL(url);
+      // A simple but effective check for Google Maps embed URLs
+      return (
+        parsedUrl.hostname.includes("google.com") &&
+        parsedUrl.pathname.includes("/maps/embed")
+      );
     } catch (error) {
-      console.error('Error processing map URL:', error);
-      return '';
+      console.error("Invalid URL format:", error);
+      return false;
     }
   };
 
-  const embedUrl = getEmbedUrl(mapUrl);
+  const isEmbeddable = isValidEmbedUrl(extractedUrl);
 
-  if (!embedUrl) {
+  if (!isEmbeddable) {
     return (
-      <div className="w-full aspect-[16/6] flex items-center justify-center bg-gray-100 rounded-xl">
-        <p className="text-gray-500">Invalid map URL</p>
+      <div className="w-full aspect-[16/6] flex flex-col items-center justify-center bg-red-50 border border-red-200 text-red-700 rounded-xl p-4">
+        <AlertTriangle className="h-8 w-8 mb-2" />
+        <p className="font-semibold">Map Not Available</p>
+        <p className="text-center text-sm mt-1">
+          The provided map link is not a valid Google Maps embed URL.      
+         
+        </p>
       </div>
     );
   }
@@ -57,7 +57,7 @@ export const MapTab = ({ mapUrl }: MapTabProps) => {
     <div className="w-full aspect-[16/6]">
       <iframe
         className="rounded-xl w-full h-full"
-        src={embedUrl}
+        src={extractedUrl}
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
         allowFullScreen
