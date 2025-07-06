@@ -137,7 +137,7 @@ export const ItemDetailOverview = ({
 
             {/* Price on mobile */}
             <div className="sm:hidden text-lg font-bold text-primary-yellow">
-              {price} ETB
+            {Number(price).toLocaleString()} ETB
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
@@ -191,7 +191,7 @@ export const ItemDetailOverview = ({
           {/* Right Section - Only visible on sm and up */}
           <div className="hidden sm:flex flex-col items-start lg:items-end gap-3">
             <div className="text-lg sm:text-xl md:text-2xl font-bold text-primary-yellow">
-              {price} ETB
+              {Number(price).toLocaleString()} ETB
             </div>
 
             <div className="flex items-center gap-2">

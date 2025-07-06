@@ -38,7 +38,7 @@ export const FeatureTab = ({ features = [] }: { features?: string[] | null }) =>
   
   return (
     <CardContent className="w-full">
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="flex flex-wrap gap-3">
         {safeFeatures.length > 0 ? (
           safeFeatures.map((label, index) => {
             const Icon = iconMap[label] || LucidePanelTop;
@@ -46,10 +46,10 @@ export const FeatureTab = ({ features = [] }: { features?: string[] | null }) =>
               <Badge
                 key={index}
                 variant="outline"
-                className="flex items-center gap-2 border-orange-400 text-orange-800 rounded-full px-4 py-2 text-sm font-medium"
+                className="flex items-center gap-2 border-orange-400 text-orange-800 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap flex-shrink-0"
               >
-                <Icon className="w-4 h-4" />
-                <span>{label}</span>
+                <Icon className="w-4 h-4 flex-shrink-0" />
+                <span className="truncate max-w-[120px]">{label}</span>
               </Badge>
             );
           })
