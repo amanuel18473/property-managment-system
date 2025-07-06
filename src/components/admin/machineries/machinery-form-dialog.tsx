@@ -145,11 +145,11 @@ export function MachineryFormDialog({
 
   //******* useEffect setting initial data from props ********//
   useEffect(() => {
-    if (initialData) {
+    if (initialData && categoriesData?.data) {
       const transformedInitialData = transformInitialData({
         ...initialData,
       });
-      const category = categoriesData?.data.find(
+      const category = categoriesData.data.find(
         (category) => category.id === initialData.category.id
       );
       setSelectedCategory(category);
@@ -169,7 +169,7 @@ export function MachineryFormDialog({
         newPreviewUrls: [],
         existingImages: transformedInitialData.imageUrls || [],
       });
-    } else {
+    } else if (!initialData) {
       reset(defaultMachineryData);
       setImageState({
         newFiles: [],
@@ -177,7 +177,7 @@ export function MachineryFormDialog({
         existingImages: [],
       });
     }
-  }, [initialData, reset]);
+  }, [initialData, reset, categoriesData]);
 
   //******* useEffect for revoking image URLs after component unmounts ********//
   // useEffect(() => {

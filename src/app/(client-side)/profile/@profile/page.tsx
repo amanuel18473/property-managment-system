@@ -62,14 +62,14 @@ export default function ProfileSection() {
               {user?.email}
             </span>{" "}
           </div>
-          {/* <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-blue-50 transition-colors group">
+          <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-blue-50 transition-colors group">
             <div className="bg-blue-100 p-2 rounded-full group-hover:bg-blue-200 transition-colors">
               <Phone className="size-3.5 text-blue-600" />
             </div>
             <span className="text-gray-700 font-medium">
-              {user?.phoneNumber || "0911234565"}
+              {user?.phoneNumber}
             </span>
-          </div> */}
+          </div>
         </div>
       </div>
     </div>
