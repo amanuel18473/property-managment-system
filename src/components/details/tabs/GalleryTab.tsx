@@ -44,7 +44,7 @@ export const GalleryTab = ({
   }, [emblaApi, onSelect]);
 
   return (
-    <CardContent className="w-full -mx-3 sm:mx-0">
+    <CardContent className="w-full -mx-0 sm:mx-0">
       <div className="relative">
         <div className="overflow-hidden rounded-none sm:rounded-xl" ref={emblaRef}>
           <div className="flex">

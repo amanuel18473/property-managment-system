@@ -242,7 +242,7 @@ export default function PropertyCard({
         </div>
 
         <div className="text-xs sm:text-sm font-bold text-blue-800 flex items-center gap-1">
-          ETB {item.price}
+          ETB {Number(item.price).toLocaleString()}
           {item.propertyStatus === "Rent" && <span>/Month</span>}
         </div>
         <div className="text-xs sm:text-sm font-bold text-blue-800 flex items-center gap-1">

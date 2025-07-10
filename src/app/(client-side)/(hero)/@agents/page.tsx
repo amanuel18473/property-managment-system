@@ -34,7 +34,7 @@ export default function Agents() {
   return (
     <section id="agents" className="w-full hd:px-10 py-12 md:py-20">
       <div className="container mx-auto px-4 md:px-10 lg:px-20">
-        <h2 className="text-3xl md:text-4xl font-bold text-left text-[#FF9000] mb-2">
+        <h2 className="text-3xl md:text-4xl font-bold text-left text-primary-yellow mb-2">
           Meet our Agents
         </h2>
         <p className="text-base md:text-lg text-left text-black mb-8 font-medium">

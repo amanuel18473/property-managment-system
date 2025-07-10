@@ -46,10 +46,10 @@ export const FeatureTab = ({ features = [] }: { features?: string[] | null }) =>
               <Badge
                 key={index}
                 variant="outline"
-                className="flex items-center gap-2 border-orange-400 text-orange-800 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap flex-shrink-0"
+                className="flex items-center gap-2 border-orange-400 text-orange-800 rounded-full px-4 py-2 text-sm font-medium whitespace-normal flex-shrink-0"
               >
                 <Icon className="w-4 h-4 flex-shrink-0" />
-                <span className="truncate max-w-[120px]">{label}</span>
+                <span className="break-words line-clamp-3 sm:line-clamp-none sm:whitespace-nowrap text-xs sm:text-sm">{label}</span>
               </Badge>
             );
           })

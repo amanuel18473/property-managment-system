@@ -58,7 +58,7 @@ export default function MachineryCard({ data }: Props) {
         </div>
 
         <div className="text-blue-800 font-bold text-base">
-          ${data.price.toLocaleString()}
+          ${Number(data.price).toLocaleString()}
           {data.negotiable && (
             <span className="ml-1 text-xs text-gray-500 font-medium">
               (Negotiable)
@@ -68,7 +68,7 @@ export default function MachineryCard({ data }: Props) {
 
         {data.rentPrice && (
           <div className="text-sm text-gray-500">
-            Rent: ${data.rentPrice} / day
+            Rent: ${Number(data.rentPrice).toLocaleString()} / day
           </div>
         )}
 

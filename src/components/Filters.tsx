@@ -42,6 +42,7 @@ type FiltersProps = {
   selectedAction: "Sell" | "Rent" | "";
   setSelectedAction: (action: "Sell" | "Rent" | "") => void;
   onCityChange?: (city: string) => void;
+  onSearch?: (params: { city: string; bedrooms: number; bathrooms: number }) => void;
 };
 
 // type Feature = {
@@ -52,7 +53,8 @@ type FiltersProps = {
 export default function Filters({ 
   selectedAction, 
   setSelectedAction,
-  onCityChange 
+  onCityChange,
+  onSearch
 }: FiltersProps) {
   const [bedrooms, setBedrooms] = useState(1);
   const [bathrooms, setBathrooms] = useState(1);
@@ -67,7 +69,7 @@ export default function Filters({
 
   const handleCityChange = (city: string) => {
     setSelectedCity(city);
-    onCityChange?.(city);
+    onCityChange?.(city); // Filtering by city is disabled for now
   };
 
   const toggleFeature = (featureLabel: string) => {
@@ -106,6 +108,31 @@ export default function Filters({
     { value: "emergency", label: "Emergency Exit" },
     { value: "security", label: "Security Guard" },
   ]
+
+  const handleSearch = () => {
+    const params = {
+      city: selectedCity,
+      bedrooms,
+      bathrooms,
+    };
+    console.log('[Filters] Search params:', params);
+    if (onSearch) {
+      onSearch(params);
+    }
+  };
+
+  const handleClear = () => {
+    setSelectedCity("");
+    setBedrooms(1);
+    setBathrooms(1);
+    if (onSearch) {
+      onSearch({
+        city: "",
+        bedrooms: 1,
+        bathrooms: 1,
+      });
+    }
+  };
 
   return (
       <CardContent className="pt-0 space-y-5">
@@ -309,6 +336,24 @@ export default function Filters({
             ))}
           </div>
         </div> */}
+      {(selectedCity !== "" || bedrooms !== 0 || bathrooms !== 0) && (
+        <div className="flex gap-2 justify-end pt-2">
+          <Button
+            type="button"
+            className="bg-primary-yellow text-white"
+            onClick={handleSearch}
+          >
+            Search
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleClear}
+          >
+            Clear
+          </Button>
+        </div>
+      )}
       </CardContent>
   );
 }

@@ -129,12 +129,13 @@ export default function HeroNavbar() {
 
   return (
     <nav
-      className={cn(
-        "font-sarbun",
-        "w-full py-4 px-4 lg:py-5 md:px-6 lg:px-10 fixed top-0 z-50",
-        // "w-full py-4 px-4 lg:pt-2 p md:px-6 lg:px-10 fixed top-0 z-50",
-        scrolled ? "bg-black/60 backdrop-blur-md shadow-lg" : "bg-transparent"
-      )}
+    className={cn(
+      "font-sarbun",
+      "w-full pr-4 fixed top-0 z-50",
+      scrolled ? "bg-black/60 backdrop-blur-md shadow-lg" : "bg-transparent"
+    )}
+    
+    
     >
       <div className="w-full  mx-auto flex items-center justify-between">
         {/* Logo - Left Side */}

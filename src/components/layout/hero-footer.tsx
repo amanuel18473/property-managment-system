@@ -49,7 +49,7 @@ const footerLinks = {
 };
 
 const contactInfo = {
-  address: "Bole St. Wollo Sfr, Semay Tower 7th floor, Addis Ababa, Ethiopia",
+  address: "Bole St. Wollo Sefer, Semay Tower 7th floor, Addis Ababa, Ethiopia",
   phone: "+251 983 323 373",
   email: "contact@ethiotrustasset.com",
 };

@@ -32,25 +32,25 @@ function useCountUp(target: number, shouldStart: boolean) {
 
 const stats = [
   {
-    icon: <Users className="h-10 w-10 text-orange-500 mx-auto" />,
+    icon: <Users className="h-10 w-10 text-primary-yellow mx-auto" />,
     count: "10+",
     label: "Satisfied Clients",
     description: "Happy property owners who trust us with their investments",
   },
   {
-    icon: <Building className="h-10 w-10 text-orange-500 mx-auto" />,
+    icon: <Building className="h-10 w-10 text-primary-yellow mx-auto" />,
     count: "20+",
     label: "Corporate Partners",
     description: "Businesses that collaborate with us for property solutions",
   },
   {
-    icon: <Home className="h-10 w-10 text-orange-500 mx-auto" />,
+    icon: <Home className="h-10 w-10 text-primary-yellow mx-auto" />,
     count: "9+",
     label: "Properties Managed",
     description: "Residential and commercial properties under our care",
   },
   {
-    icon: <DollarSign className="h-10 w-10 text-orange-500 mx-auto" />,
+    icon: <DollarSign className="h-10 w-10 text-primary-yellow mx-auto" />,
     count: "$30M+",
     label: "Total Sales",
     description: "Property transactions facilitated by our team",
@@ -85,11 +85,11 @@ export default function AboutUs() {
     >
       <div className="w-full max-w-5xl">
         <div className="mb-6">
-          <h2 className="text-3xl md:text-4xl font-bold text-orange-500 mb-2">
-            Who we are?
+          <h2 className="text-3xl md:text-4xl font-bold text-primary-yellow mb-2">
+           Who we are?
           </h2>
-          <div className="bg-gray-100 rounded-xl p-4 md:p-6 shadow-sm text-justify">
-            <p className="font-semibold mb-2">
+          <div className="bg-gray-100 rounded-xl p-4 md:p-6 text-justify">
+          <p className="font-medium mb-2 text-gray-800">
               Greetings from TRUST PROPERTY MANAGEMENT! Our goal is to make
               maintaining assets less stressful. As an administrator, we are
               aware of the amount of labor involved in managing everything, from
@@ -114,6 +114,7 @@ export default function AboutUs() {
 function StatCard({
   stat,
   hasAnimated,
+  delay,
 }: {
   stat: (typeof stats)[0];
   hasAnimated: boolean;
@@ -128,12 +129,12 @@ function StatCard({
   return (
     <div className="flex flex-col items-center justify-center bg-white rounded-xl p-6 border border-gray-200">
       {stat.icon}
-      <div className="text-3xl font-extrabold text-orange-500 mt-4 mb-1">
+      <div className="text-3xl font-extrabold text-primary-yellow mt-4 mb-1">
         {stat.count.startsWith("$")
           ? `$${animatedCount.toLocaleString()}M+`
           : `${animatedCount.toLocaleString()}+`}
       </div>
-      <div className="text-base font-medium text-gray-800">{stat.label}</div>
+      <div className="text-base font-semibold text-gray-800">{stat.label}</div>
     </div>
   );
 }

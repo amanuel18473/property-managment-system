@@ -40,7 +40,7 @@ export const ContactAgent = ({ agent }: { agent: User | undefined }) => {
           </div>
         </div>
         <div className="space-y-1">
-          <p className="text-xs sm:text-sm text-gray-600">{email}</p>
+          <p className="text-xs sm:text-sm text-gray-600 break-all">{email}</p>
           <p className="text-xs sm:text-sm text-gray-600">{phoneNumber}</p>
         </div>
 

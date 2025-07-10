@@ -14,15 +14,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { MapPin } from "lucide-react";
+import { contactService } from '@/services/contact-service';
 
 export default function Contact() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
-    subject: "",
     message: "",
   });
+
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState('');
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -31,8 +35,25 @@ export default function Contact() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLoading(true);
+    setSuccess(false);
+    setError('');
+    try {
+      await contactService.sendContact({
+        name: formData.name,
+        email: formData.email,
+        phoneNumber: formData.phone,
+        message: formData.message,
+      });
+      setSuccess(true);
+      setFormData({ name: '', email: '', phone: '', message: '' });
+    } catch (err) {
+      setError('Failed to send message. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -54,6 +75,9 @@ export default function Contact() {
             handleSubmit={handleSubmit}
             formData={formData}
             handleChange={handleChange}
+            loading={loading}
+            success={success}
+            error={error}
           />
         </div>
       </div>
@@ -65,18 +89,23 @@ function ContactUsForm({
   handleSubmit,
   formData,
   handleChange,
+  loading,
+  success,
+  error,
 }: {
   handleSubmit: (e: React.FormEvent) => void;
   formData: {
     name: string;
     email: string;
     phone: string;
-    subject: string;
     message: string;
   };
   handleChange: (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => void;
+  loading: boolean;
+  success: boolean;
+  error: string;
 }) {
   return (
     <div className="space-y-8 h-full">
@@ -126,27 +155,13 @@ function ContactUsForm({
             <div className="grid gap-6 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="phone">
-                  Phone <span className="text-red-500">*</span>
+                  Phone
                 </Label>
                 <Input
                   id="phone"
                   name="phone"
                   placeholder="+251912345678"
                   value={formData.phone}
-                  onChange={handleChange}
-                  className="focus:ring-2 focus:ring-primary-yellow focus:outline-none"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="subject">
-                  Subject <span className="text-red-500">*</span>
-                </Label>
-                <Input
-                  id="subject"
-                  name="subject"
-                  placeholder="Service Inquiry"
-                  required
-                  value={formData.subject}
                   onChange={handleChange}
                   className="focus:ring-2 focus:ring-primary-yellow focus:outline-none"
                 />
@@ -172,9 +187,12 @@ function ContactUsForm({
             <Button
               type="submit"
               className="w-full text-black bg-primary-yellow hover:bg-primary-yellow/80 transition-all duration-200 font-semibold py-3 rounded-xl shadow-lg"
+              disabled={loading}
             >
-              Send Message
+              {loading ? 'Sending...' : 'Send Message'}
             </Button>
+            {success && <p className="text-green-600 text-xs mt-2">Message sent successfully!</p>}
+            {error && <p className="text-red-600 text-xs mt-2">{error}</p>}
           </form>
         </CardContent>
       </Card>

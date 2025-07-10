@@ -12,6 +12,8 @@ export const getAllProperties = async ({
   status,
   category,
   city,
+  bedrooms,
+  bathrooms,
 }: {
   search?: string;
   limit?: number;
@@ -19,6 +21,8 @@ export const getAllProperties = async ({
   status?: string | null;
   category?: string | null;
   city?: string | null;
+  bedrooms?: number;
+  bathrooms?: number;
 }): Promise<PropertyResponse> => {
   try {
     const params = new URLSearchParams();
@@ -29,11 +33,15 @@ export const getAllProperties = async ({
     if (status) params.append('propertyStatus', status);
     if (category) params.append('category', category);
     if (city) params.append('city', city);
+    if (bedrooms) params.append('bedrooms', bedrooms.toString());
+    if (bathrooms) params.append('bathrooms', bathrooms.toString());
 
     const queryString = params.toString();
     const url = queryString ? `${propertyBaseUrl}?${queryString}` : propertyBaseUrl;
+    console.log(url);
     
     const res = await axiosInstance.get(url);
+    console.log(res);
     
     if (!res.data || !res.data.data) {
       throw new AppError("No properties found", 404, "NOT_FOUND");
@@ -48,7 +56,9 @@ export const getAllProperties = async ({
 export const getPropertiesByCategoryId = async (
   categoryId: string,
   status?: string,
-  search?: string
+  search?: string,
+  bedrooms?: number,
+  bathrooms?: number
 ): Promise<Property[]> => {
   try {
     if (!categoryId) {
@@ -69,6 +79,8 @@ export const getPropertiesByCategoryId = async (
     if (search && search.trim().length >= 3) {
       params.append('search', search.trim());
     }
+    if (bedrooms) params.append('bedrooms', bedrooms.toString());
+    if (bathrooms) params.append('bathrooms', bathrooms.toString());
 
     const queryString = params.toString();
     const url = `properties/${categoryId}?${queryString}`;
@@ -139,6 +151,10 @@ export const updateProperty = async ({
   data: PropertyFormData;
 }): Promise<Property> => {
   try {
+    // Debug: Log input parameters
+    console.log("[updateProperty] id:", id);
+    console.log("[updateProperty] data:", data);
+
     if (!id) {
       throw new AppError("Property ID is required", 400, "BAD_REQUEST");
     }
@@ -153,6 +169,18 @@ export const updateProperty = async ({
 
     const transformedFormedData = transformToPropertyFormData(data);
 
+    // Debug: Log transformed FormData
+    if (transformedFormedData instanceof FormData) {
+      console.log("[updateProperty] FormData entries:");
+      for (let pair of transformedFormedData.entries()) {
+        if (pair[1] instanceof File) {
+          console.log(pair[0], `File: ${pair[1].name}`);
+        } else {
+          console.log(pair[0], pair[1]);
+        }
+      }
+    }
+
     const res = await axiosInstance.patch(
       `/property/${id}`,
       transformedFormedData,
@@ -162,6 +190,9 @@ export const updateProperty = async ({
         }
       }
     );
+
+    // Debug: Log response
+    console.log("[updateProperty] response:", res.data);
 
     if (!res.data) {
       throw new AppError("Failed to update property", 500, "INTERNAL_SERVER_ERROR");

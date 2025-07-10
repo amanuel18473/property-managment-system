@@ -47,6 +47,7 @@ import { toast } from "sonner";
 import { handleApiError } from "@/lib/handleApiError";
 import { MachineryDetailSkeleton } from "@/components/loading-skeleton/machinery-detail-page-skeleton";
 import { MachineryDetailTabsSkeleton } from "@/components/loading-skeleton/machinery-details-tab-skeleton";
+import { ShareButton } from "@/components/shared/share-button";
 
 export default function MachineryDetailPage() {
   const params = useParams();
@@ -261,12 +262,12 @@ export function ItemDetailOverview({
             <Eye size={16} /> 1.5k views
           </span>
           <div className="flex items-center gap-2">
-            <Card className="px-3 py-2 rounded-[12px] shadow bg-primary-yellow">
-              <div className="flex items-center gap-1 cursor-pointer">
-                <Share size={16} className="text-white" />
-                <span className="text-sm text-white">Share</span>
-              </div>
-            </Card>
+            <ShareButton
+              url={typeof window !== "undefined" ? window.location.href : ""}
+              title={machinery.name}
+              description={`Check out this ${machinery.status?.toLowerCase()} machinery: ${machinery.name} - ${Number(machinery.price).toLocaleString()} Birr${machinery.availabilityType === AvailabilityType.Buy ? "" : "/hour"}`}
+              image={machinery.imageUrls && machinery.imageUrls.length > 0 ? machinery.imageUrls[0].url : ""}
+            />
 
             <Card
               className={`px-3 py-2 rounded-[12px] shadow cursor-pointer ${

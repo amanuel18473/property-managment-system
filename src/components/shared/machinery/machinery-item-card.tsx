@@ -25,7 +25,7 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
         <ItemDetails
           city={item.address.city}
           name={item.name}
-          price={item.price}
+          price={Number(item.price).toLocaleString()}
           subcategoryName={item.subcategory.name}
           updatedAt={item.updatedAt}
           createdAt={item.createdAt}

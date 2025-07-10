@@ -457,19 +457,65 @@ export function PropertyFormDialog({
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <FormInput
-              label="Price"
-              type="number"
-              step="0.01"
-              {...register("price", { valueAsNumber: true })}
-              error={errors.price?.message}
-              placeholder="Enter price"
+            {/* Price with thousands separator */}
+            <Controller
+              control={control}
+              name="price"
+              render={({ field }) => {
+                let displayValue = "";
+                if (
+                  (typeof field.value === "number" && !isNaN(field.value)) ||
+                  (typeof field.value === "string" && field.value && (field.value as string).trim() !== "")
+                ) {
+                  const num = Number(field.value);
+                  displayValue = isNaN(num) ? "" : num.toLocaleString();
+                }
+                return (
+                  <FormInput
+                    label="Price"
+                    type="text"
+                    value={displayValue}
+                    onChange={e => {
+                      // Remove commas and non-digit except dot, then parse
+                      const raw = e.target.value.replace(/,/g, "").replace(/[^\d.]/g, "");
+                      const num = raw === "" ? "" : Number(raw);
+                      field.onChange(num);
+                    }}
+                    error={errors.price?.message}
+                    placeholder="Enter price"
+                  />
+                );
+              }}
             />
-            <FormInput
-              label="Area"
-              {...register("squareArea")}
-              error={errors.squareArea?.message}
-              placeholder="Enter area"
+            {/* Area with thousands separator */}
+            <Controller
+              control={control}
+              name="squareArea"
+              render={({ field }) => {
+                let displayValue = "";
+                if (
+                  (typeof field.value === "number" && !isNaN(field.value)) ||
+                  (typeof field.value === "string" && field.value && (field.value as string).trim() !== "")
+                ) {
+                  const num = Number(field.value);
+                  displayValue = isNaN(num) ? "" : num.toLocaleString();
+                }
+                return (
+                  <FormInput
+                    label="Area"
+                    type="text"
+                    value={displayValue}
+                    onChange={e => {
+                      // Remove commas and non-digit except dot, then parse
+                      const raw = e.target.value.replace(/,/g, "").replace(/[^\d.]/g, "");
+                      // Allow empty string for area
+                      field.onChange(raw);
+                    }}
+                    error={errors.squareArea?.message}
+                    placeholder="Enter area"
+                  />
+                );
+              }}
             />
             <FormInput
               label="Floor"
@@ -491,7 +537,7 @@ export function PropertyFormDialog({
                   return isNaN(num) ? 0 : Math.max(0, num);
                 }
               })}
-              error={errors.rooms?.bedRooms?.message}
+              error={errors.rooms && "bedRooms" in errors.rooms ? (errors.rooms as any).bedRooms?.message : undefined}
               placeholder="Enter number of bedrooms"
             />
             <FormInput
@@ -504,7 +550,7 @@ export function PropertyFormDialog({
                   return isNaN(num) ? 0 : Math.max(0, num);
                 }
               })}
-              error={errors.rooms?.bathRooms?.message}
+              error={errors.rooms && "bathRooms" in errors.rooms ? (errors.rooms as any).bathRooms?.message : undefined}
               placeholder="Enter number of bathrooms"
             />
           </div>

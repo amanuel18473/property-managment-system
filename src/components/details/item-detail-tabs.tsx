@@ -39,16 +39,44 @@ export const ItemDetailTabs = ({ item }: ItemDetailTabsProps) => {
     : [{ url: "/placeholder.jpg", publicId: "" }];
     
   const safeVideoUrl = safeItem.videoUrl || "";
-  const safeMapUrl = safeItem.mapUrl || "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3940.7752690011102!2d38.770632777524085!3d8.992815468034154!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x164b85e6bbbc2be7%3A0x1a52d24a784b596f!2zU2VtYXkgVG93ZXIgfCDhiLDhiJvhi60g4Ymz4YuI4Yit!5e0!3m2!1sen!2set!4v1745831824974!5m2!1sen!2set";
+  const safeMapUrl = safeItem.mapUrl || "";
+
+  // Validation helpers
+  const hasFeatures = Array.isArray(safeFeatures) && safeFeatures.length > 0;
+  const hasGallery = Array.isArray(safeImageUrls) && safeImageUrls.length > 0 && safeImageUrls.some(img => img.url && !img.url.includes('placeholder'));
+  const hasVideo = typeof safeVideoUrl === 'string' && safeVideoUrl.trim() !== '';
+  // Map validation: must be a valid Google Maps embed URL
+  const isValidEmbedUrl = (url: string): boolean => {
+    if (!url) return false;
+    try {
+      const parsedUrl = new URL(url);
+      return (
+        parsedUrl.hostname.includes("google.com") &&
+        parsedUrl.pathname.includes("/maps/embed")
+      );
+    } catch {
+      return false;
+    }
+  };
+  const hasMap = isValidEmbedUrl(safeMapUrl);
+
+  // Dynamically build tabs
+  const dynamicTabs = [
+    { value: "about", label: "About", show: true },
+    { value: "feature", label: "Features", show: hasFeatures },
+    { value: "gallery", label: "Gallery", show: hasGallery },
+    { value: "video", label: "Video", show: hasVideo },
+    { value: "maps", label: "Map", show: hasMap },
+  ].filter(tab => tab.show);
 
   return (
     <Tabs defaultValue="about" className="w-full pt-4 sm:pt-6">
-      <Card className="p-3 sm:p-6 md:p-8 bg-white shadow-lg rounded-xl">
+      <Card className="p-3 sm:p-6 md:p-8 bg-white rounded-xl">
         {/* Mobile Tabs - Horizontal Scroll */}
         <div className="sm:hidden">
           <div className="overflow-x-auto -mx-3 px-3 pb-2">
             <TabsList className="flex flex-nowrap justify-start gap-2 min-w-max">
-              {tabs.map(({ value, label }) => (
+              {dynamicTabs.map(({ value, label }) => (
                 <TabsTrigger
                   key={value}
                   value={value}
@@ -64,7 +92,7 @@ export const ItemDetailTabs = ({ item }: ItemDetailTabsProps) => {
         {/* Desktop Tabs */}
         <div className="hidden sm:block">
           <TabsList className="flex flex-wrap justify-start gap-2">
-            {tabs.map(({ value, label }) => (
+            {dynamicTabs.map(({ value, label }) => (
               <TabsTrigger
                 key={value}
                 value={value}
@@ -76,44 +104,79 @@ export const ItemDetailTabs = ({ item }: ItemDetailTabsProps) => {
           </TabsList>
         </div>
 
-        <TabsContent value="about" className="mt-4">
-          <div className="rounded-xl p-0">
-            <h2 className="text-lg sm:text-2xl md:text-3xl font-semibold mb-2 sm:mb-4 text-gray-800">
-              About This Property
-            </h2>
-            {safeItem.description ? (
-              <div
-                className="prose prose-gray max-w-none text-sm sm:text-base md:text-lg"
-                dangerouslySetInnerHTML={{
-                  __html: safeItem.description
-                    .split("\n")
-                    .map((p: string) => `<p class="mb-2 sm:mb-4">${p}</p>`)
-                    .join(""),
-                }}
-              />
-            ) : (
-              <p className="text-gray-500 italic">
-                No description available for this property.
-              </p>
-            )}
-          </div>
-        </TabsContent>
+        {/* About Tab */}
+        {dynamicTabs.some(tab => tab.value === "about") && (
+          <TabsContent value="about" className="mt-0 ">
+            <div className="w-full aspect-[16/7] min-h-[200px] sm:min-h-[260px] md:min-h-[280px] overflow-auto rounded-xl p-0">
+              <h2 className="sm:block text-base sm:text-lg md:text-2xl font-semibold mb-1 sm:mb-1 text-gray-800">
+                About This Property
+              </h2>
+              {safeItem.description ? (
+                <div
+                  className="prose prose-gray max-w-none text-sm sm:text-base md:text-lg"
+                  dangerouslySetInnerHTML={{
+                    __html: safeItem.description
+                      .split("\n")
+                      .map((p: string) => `<p class=\"mb-2 sm:mb-4\">${p}</p>`)
+                      .join(""),
+                  }}
+                />
+              ) : (
+                <p className="text-gray-500 italic">
+                  No description available for this property.
+                </p>
+              )}
+            </div>
+          </TabsContent>
+        )}
 
-        <TabsContent value="feature" className="mt-4">
-          <FeatureTab features={safeFeatures} />
-        </TabsContent>
+        {/* Features Tab */}
+        {dynamicTabs.some(tab => tab.value === "feature") && (
+          <TabsContent value="feature" className="mt-0 mt-0">
+            <div className="w-full aspect-[16/7] min-h-[200px] sm:min-h-[260px] md:min-h-[280px] overflow-auto">
+              <h2 className="hidden sm:block text-base sm:text-lg md:text-2xl font-semibold mb-4 sm:mb-4 text-gray-800">
+                This Property Features
+              </h2>
+              <FeatureTab features={safeFeatures} />
+            </div>
+          </TabsContent>
+        )}
 
-        <TabsContent value="gallery" className="mt-4">
-          <GalleryTab imageUrls={safeImageUrls} />
-        </TabsContent>
+        {/* Gallery Tab */}
+        {dynamicTabs.some(tab => tab.value === "gallery") && (
+          <TabsContent value="gallery" className="mt-0">
+            {/* <div className="w-full aspect-[19/7] min-h-[180px] max-h-[70vh] sm:min-h-[220px] sm:max-h-none md:min-h-[280px] overflow-auto"> */}
+              <h2 className="hidden sm:block text-base sm:text-lg md:text-2xl font-semibold mb-2 sm:mb-4 text-gray-800">
+                This Property Gallery
+              </h2>
+              <GalleryTab imageUrls={safeImageUrls} />
+            {/* </div> */}
+          </TabsContent>
+        )}
 
-        <TabsContent value="video" className="mt-4">
-          <VideoTab videoUrl={safeVideoUrl} />
-        </TabsContent>
+        {/* Video Tab */}
+        {dynamicTabs.some(tab => tab.value === "video") && (
+          <TabsContent value="video" className="mt-0">
+            {/* <div className="w-full aspect-[16/7] min-h-[180px] max-h-[70vh] sm:min-h-[220px] sm:max-h-none md:min-h-[280px] overflow-auto"> */}
+              <h2 className="hidden sm:block text-base sm:text-lg md:text-2xl font-semibold mb-2 sm:mb-4 text-gray-800">
+                This Property Video Tour
+              </h2>
+              <VideoTab videoUrl={safeVideoUrl} />
+            {/* </div> */}
+          </TabsContent>
+        )}
 
-        <TabsContent value="maps" className="mt-4">
-          <MapTab mapUrl={safeMapUrl} />
-        </TabsContent>
+        {/* Map Tab */}
+        {dynamicTabs.some(tab => tab.value === "maps") && (
+          <TabsContent value="maps" className="mt-4">
+            <div className="w-full aspect-[16/7] min-h-[200px] sm:min-h-[260px] md:min-h-[280px]">
+              <h2 className="hidden sm:block text-base sm:text-lg md:text-2xl font-semibold mb-2 sm:mb-4 text-gray-800">
+               This Property Location Map
+              </h2>
+              <MapTab mapUrl={safeMapUrl} />
+            </div>
+          </TabsContent>
+        )}
       </Card>
     </Tabs>
   );
