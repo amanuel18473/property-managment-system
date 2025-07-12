@@ -1,3 +1,7 @@
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuthStore } from "@/stores/authStore";
+import { notificationService } from "@/services/notification-service";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -5,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { User } from "@/types/user.type";
 
 // Accepts agent object from property
-export const ContactAgent = ({ agent }: { agent: User | undefined }) => {
+export const ContactAgent = ({ agent, propertyId }: { agent: User | undefined, propertyId: string }) => {
   // Default values when agent is null
   const defaultAgent = {
     fullName: "Trust Property",
@@ -20,6 +24,44 @@ export const ContactAgent = ({ agent }: { agent: User | undefined }) => {
   const phoneNumber = agent?.phoneNumber || defaultAgent.phoneNumber;
   const role = agent?.role || defaultAgent.role;
   const profilePicture = agent?.avator?.url || "/images/default-avatar.png";
+
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState("");
+  const router = useRouter();
+  const { isAuthenticated } = useAuthStore();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setSuccess(false);
+
+    if (!isAuthenticated) {
+      router.push("/login");
+      return;
+    }
+
+    if (message.trim().length < 5) {
+      setError("Message must be at least 5 characters long.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await notificationService.sendMessage({
+        itemType: "Property",
+        item: propertyId,
+        message,
+      });
+      setSuccess(true);
+      setMessage("");
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "Failed to send message.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <Card className="w-full mt-4 sm:mt-8">
@@ -43,15 +85,25 @@ export const ContactAgent = ({ agent }: { agent: User | undefined }) => {
           <p className="text-xs sm:text-sm text-gray-600 break-all">{email}</p>
           <p className="text-xs sm:text-sm text-gray-600">{phoneNumber}</p>
         </div>
-
-        <Textarea
-          placeholder="Message"
-          className="min-h-[120px] sm:min-h-[150px] resize-none text-sm"
-          maxLength={500}
-        />
-        <Button className="w-full sm:w-auto bg-primary-yellow hover:bg-yellow-600 transition-colors">
-          Submit
-        </Button>
+        <form onSubmit={handleSubmit} className="space-y-2">
+          <Textarea
+            placeholder="Message"
+            className="min-h-[120px] sm:min-h-[150px] resize-none text-sm"
+            maxLength={500}
+            value={message}
+            onChange={e => setMessage(e.target.value)}
+            required
+          />
+          <Button
+            className="w-full sm:w-auto bg-primary-yellow hover:bg-yellow-600 transition-colors"
+            type="submit"
+            disabled={loading}
+          >
+            {loading ? "Sending..." : "Submit"}
+          </Button>
+          {success && <div className="text-green-600 text-xs">Message sent successfully!</div>}
+          {error && <div className="text-red-600 text-xs">{error}</div>}
+        </form>
       </CardContent>
     </Card>
   );

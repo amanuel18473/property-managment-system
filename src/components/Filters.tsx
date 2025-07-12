@@ -41,7 +41,6 @@ const features = [
 type FiltersProps = {
   selectedAction: "Sell" | "Rent" | "";
   setSelectedAction: (action: "Sell" | "Rent" | "") => void;
-  onCityChange?: (city: string) => void;
   onSearch?: (params: { city: string; bedrooms: number; bathrooms: number }) => void;
 };
 
@@ -53,11 +52,10 @@ type FiltersProps = {
 export default function Filters({ 
   selectedAction, 
   setSelectedAction,
-  onCityChange,
   onSearch
 }: FiltersProps) {
-  const [bedrooms, setBedrooms] = useState(1);
-  const [bathrooms, setBathrooms] = useState(1);
+  const [bedrooms, setBedrooms] = useState(0);
+  const [bathrooms, setBathrooms] = useState(0);
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
   const [selectedAdvancedFeatures, setSelectedAdvancedFeatures] = useState<string[]>([]);
   const [selectedSafetyFeatures, setSelectedSafetyFeatures] = useState<string[]>([]);
@@ -66,11 +64,6 @@ export default function Filters({
   const [selectedCity, setSelectedCity] = useState<string>("");
 
   const { data: cities, isLoading: isLoadingCities } = useCities();
-
-  const handleCityChange = (city: string) => {
-    setSelectedCity(city);
-    onCityChange?.(city); // Filtering by city is disabled for now
-  };
 
   const toggleFeature = (featureLabel: string) => {
     setSelectedFeatures(prev => 
@@ -123,13 +116,13 @@ export default function Filters({
 
   const handleClear = () => {
     setSelectedCity("");
-    setBedrooms(1);
-    setBathrooms(1);
+    setBedrooms(0);
+    setBathrooms(0);
     if (onSearch) {
       onSearch({
         city: "",
-        bedrooms: 1,
-        bathrooms: 1,
+        bedrooms: 0,
+        bathrooms: 0,
       });
     }
   };
@@ -158,8 +151,8 @@ export default function Filters({
         {/* City Dropdown */}
         <div>
           <label className="block text-sm font-medium mb-1">Location</label>
-          <label className="block text-sm font-light mb-1">City</label>
-          <Select value={selectedCity} onValueChange={handleCityChange}>
+          {/* <label className="block text-sm font-light mb-1">City</label> */}
+          <Select value={selectedCity} onValueChange={(city) => setSelectedCity(city)}>
             <SelectTrigger className="w-full border border-orange-300 rounded-md">
               <SelectValue placeholder="Select City" />
             </SelectTrigger>
@@ -336,7 +329,7 @@ export default function Filters({
             ))}
           </div>
         </div> */}
-      {(selectedCity !== "" || bedrooms !== 0 || bathrooms !== 0) && (
+      {(selectedCity !== "" || bedrooms > 0 || bathrooms > 0) && (
         <div className="flex gap-2 justify-end pt-2">
           <Button
             type="button"

@@ -48,8 +48,6 @@ const emblaOptions = {
 // Format currency based on locale
 const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
     maximumFractionDigits: 0,
   }).format(amount);
 };
@@ -182,14 +180,15 @@ export const getPropertyColumns = (
     ),
     cell: ({ row }) => {
       const amount = parseFloat(row.getValue("price"));
+      console.log("Priceeeeee",amount);
       const formatted = formatCurrency(amount);
       const propertyStatus = row.original.propertyStatus;
 
       return (
         <div className="flex flex-col gap-1">
           <div className="flex items-center">
-            <DollarSign className="h-4 w-4 text-muted-foreground mr-1" />
-            <span className="font-medium">{formatted}</span>
+            {/* <DollarSign className="h-4 w-4 text-muted-foreground mr-1" /> */}
+            <span className="font-medium">{formatted} ETB</span>
           </div>
           <Badge
             variant="outline"

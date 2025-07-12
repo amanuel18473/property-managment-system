@@ -48,6 +48,8 @@ export const useProperties = ({
   propertyStatus,
   category,
   city,
+  bedrooms,
+  bathrooms,
 }: {
   page: number;
   limit: number;
@@ -55,9 +57,11 @@ export const useProperties = ({
   propertyStatus?: string | null;
   category?: string | null;
   city?: string | null;
+  bedrooms?: number;
+  bathrooms?: number;
 }) => {
   return useQuery<PropertyResponse, Error>({
-    queryKey: ["properties", page, limit, search, propertyStatus, category, city],
+    queryKey: ["properties", page, limit, search, propertyStatus, category, city, bedrooms, bathrooms],
     queryFn: () =>
       getAllProperties({
         page,
@@ -66,6 +70,8 @@ export const useProperties = ({
         status: propertyStatus,
         category,
         city,
+        bedrooms,
+        bathrooms,
       }),
     staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
     gcTime: 10 * 60 * 1000, // Keep data in cache for 10 minutes

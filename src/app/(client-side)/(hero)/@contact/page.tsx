@@ -37,6 +37,13 @@ export default function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Client-side validation
+    if (formData.message.length < 5) {
+      setError('Message must be at least 5 characters long.');
+      return;
+    }
+    
     setLoading(true);
     setSuccess(false);
     setError('');
@@ -49,8 +56,15 @@ export default function Contact() {
       });
       setSuccess(true);
       setFormData({ name: '', email: '', phone: '', message: '' });
-    } catch (err) {
-      setError('Failed to send message. Please try again.');
+    } catch (err: any) {
+      console.error('Contact form error:', err);
+      if (err.response?.data?.message) {
+        setError(err.response.data.message);
+      } else if (err.message) {
+        setError(err.message);
+      } else {
+        setError('Failed to send message. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -155,12 +169,14 @@ function ContactUsForm({
             <div className="grid gap-6 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="phone">
-                  Phone
+                  Phone <span className="text-red-500">*</span>
                 </Label>
                 <Input
                   id="phone"
                   name="phone"
+                  type="tel"
                   placeholder="+251912345678"
+                  required
                   value={formData.phone}
                   onChange={handleChange}
                   className="focus:ring-2 focus:ring-primary-yellow focus:outline-none"
@@ -182,6 +198,12 @@ function ContactUsForm({
                 onChange={handleChange}
                 className="focus:ring-2 focus:ring-primary-yellow focus:outline-none"
               />
+              <div className="text-xs text-gray-500 flex justify-between">
+                <span>Minimum 5 characters required</span>
+                <span className={formData.message.length < 5 ? 'text-red-500' : 'text-green-500'}>
+                  {formData.message.length}/5 characters
+                </span>
+              </div>
             </div>
 
             <Button

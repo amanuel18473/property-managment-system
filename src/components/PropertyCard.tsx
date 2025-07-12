@@ -234,7 +234,7 @@ export default function PropertyCard({
         </button>
       </div>
 
-      <CardContent className="px-3 sm:px-4 md:px-5 pb-3 sm:pb-4 md:pb-5 pt-0 -mt-2 sm:-mt-3 md:-mt-4">
+      <CardContent className="px-0 sm:px-4 md:px-5 pb-3 sm:pb-4 md:pb-5 pt-0 -mt-2 sm:-mt-3 md:-mt-4">
         <div className="flex items-start justify-between">
           <h2 className="text-sm sm:text-base font-semibold text-card-title line-clamp-1">
             {item.name}
@@ -254,18 +254,18 @@ export default function PropertyCard({
             <span className="flex items-center gap-1">
               📐 {item.squareArea} <strong>M²</strong>
             </span>
-            <>
-              {item.rooms?.bathRooms && item.rooms.bathRooms > 0 && (
-                <span className="flex items-center gap-1">
-                  🛁 {item.rooms.bathRooms}
-                </span>
-              )}
-              {item.rooms?.bedRooms && item.rooms.bedRooms > 0 && (
-                <span className="flex items-center gap-1">
-                  🛏 {item.rooms.bedRooms}
-                </span>
-              )}
-            </>
+            {/* Only show bathrooms if > 0 */}
+            {item.rooms?.bathRooms && item.rooms.bathRooms > 0 && (
+              <span className="flex items-center gap-1">
+                🛁 {item.rooms.bathRooms}
+              </span>
+            )}
+            {/* Only show bedrooms if > 0 */}
+            {item.rooms?.bedRooms && item.rooms.bedRooms > 0 && (
+              <span className="flex items-center gap-1">
+                🛏 {item.rooms.bedRooms}
+              </span>
+            )}
           </div>
 
           <div className="pt-1">

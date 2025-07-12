@@ -31,10 +31,10 @@ export default function PropertyPage() {
   const [searchInput, setSearchInput] = useState(searchParams.get("search") || "");
   const debouncedSearch = useDebounce(searchInput, 500);
   const [selectedCategory, setSelectedCategory] = useState("");
-  const [selectedAction, setSelectedAction] = useState<"Sell" | "Rent" | "">(
-    ""
-  );
+  const [selectedAction, setSelectedAction] = useState<"Sell" | "Rent" | "">("");
   const [selectedCity, setSelectedCity] = useState<string>("");
+  const [selectedBedrooms, setSelectedBedrooms] = useState<number>(0);
+  const [selectedBathrooms, setSelectedBathrooms] = useState<number>(0);
   const [advertisements, setAdvertisements] = useState<
     Array<{ url: string; publicId: string; _id: string; id: string }>
   >([]);
@@ -129,6 +129,8 @@ export default function PropertyPage() {
     category: selectedCategory || null,
     propertyStatus: selectedAction || null,
     city: selectedCity || null,
+    bedrooms: selectedBedrooms > 0 ? selectedBedrooms : undefined,
+    bathrooms: selectedBathrooms > 0 ? selectedBathrooms : undefined,
   });
 
   const totalResults = propertiesResponse?.pagination?.total || 0;
@@ -150,9 +152,18 @@ export default function PropertyPage() {
     }
   };
 
-  const handleCityChange = (city: string) => {
+  const handleFiltersSearch = ({ city, bedrooms, bathrooms }: { city: string; bedrooms: number; bathrooms: number }) => {
     setSelectedCity(city);
-    setCurrentPage(1); // Reset to first page when changing city
+    setSelectedBedrooms(bedrooms);
+    setSelectedBathrooms(bathrooms);
+    setCurrentPage(1);
+  };
+
+  const handleFiltersClear = () => {
+    setSelectedCity("");
+    setSelectedBedrooms(0);
+    setSelectedBathrooms(0);
+    setCurrentPage(1);
   };
 
   const handleRefresh = () => {
@@ -318,7 +329,7 @@ export default function PropertyPage() {
                 <Filters
                   selectedAction={selectedAction}
                   setSelectedAction={setSelectedAction}
-                  onCityChange={handleCityChange}
+                  onSearch={handleFiltersSearch}
                 />
               </div>
             </SheetContent>
@@ -336,7 +347,7 @@ export default function PropertyPage() {
               <Filters
                 selectedAction={selectedAction}
                 setSelectedAction={setSelectedAction}
-                onCityChange={handleCityChange}
+                onSearch={handleFiltersSearch}
               />
             </Card>
           </aside>
