@@ -53,7 +53,7 @@ export function CategoryManagement() {
         ? data.data
         : [];
       // Debug log: see what the backend returns
-      console.log("Fetched categories raw:", categoriesArray);
+
       // Normalize type to ensure filtering works (capitalize first letter)
       const normalized = categoriesArray.map((cat) => ({
         ...cat,
@@ -80,7 +80,7 @@ export function CategoryManagement() {
       }
       setFetchError(message);
       toast.error(message);
-      console.error("Failed to fetch categories:", error);
+ 
     } finally {
       setIsLoading(false); // hide spinner
     }
