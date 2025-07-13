@@ -7,7 +7,6 @@ export const contactService = {
     
     
     const res = await axiosInstance.post(url, body);
-    console.log('[contactService] Response:', res.data);
     return res.data;
   },
 }; 
