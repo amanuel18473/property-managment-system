@@ -91,7 +91,6 @@ export const useAuthStore = create<AuthState>((set) => ({
         email,
         password,
       });
-      console.log("login response ", response);
 
       const { status: httpStatus } = response;
       if (httpStatus >= 200 && httpStatus < 300) {
@@ -137,7 +136,7 @@ export const useAuthStore = create<AuthState>((set) => ({
           withCredentials: true,
         }
       );
-      console.log("profile updated", response);
+   
       const { message } = response.data;
       if (response.status === 200) {
         toast.success("Success", {
