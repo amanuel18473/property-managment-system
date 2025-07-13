@@ -5,7 +5,6 @@ export const contactService = {
     const url = `/contact`;
     const body = { name, email, phoneNumber, message };
     
-    console.log('[contactService] Sending contact request:', url, body);
     
     const res = await axiosInstance.post(url, body);
     console.log('[contactService] Response:', res.data);
