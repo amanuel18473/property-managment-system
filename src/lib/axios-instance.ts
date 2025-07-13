@@ -27,8 +27,6 @@ axiosInstance.interceptors.response.use(
           { withCredentials: true }
         );
 
-        console.log("refresh Response", refreshResponse);
-
         const newAccessToken = refreshResponse.data?.accessToken;
         if (newAccessToken) {
           return axiosInstance(originalRequest);
