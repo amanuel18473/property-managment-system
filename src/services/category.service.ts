@@ -6,7 +6,6 @@ export const createSubCategory = async (name: string, categoryId: string) => {
   const payload = { name, categoryId: categoryId };
   console.log("Creating subcategory:", payload);
   const response = await axiosInstance.post(`/subcategory`, payload);
-  console.log("Subcategory created:", response.data);
   return response.data;
 };
 
@@ -36,7 +35,6 @@ export const getAllCategories = async (): Promise<{ data: Category[] }> => {
   try {
     const response = await axiosInstance.get("/categories");
     // Always return the full API response for flexibility
-    console.log("~~~~~~~~~~~~~~~~~~~",response);
     return { data: response.data.data || [] };
   } catch (error) {
     console.error("Error fetching categories:", error);
