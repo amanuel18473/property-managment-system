@@ -116,7 +116,6 @@ export const useAuthStore = create<AuthState>((set) => ({
         });
       }
     } catch (error: unknown) {
-      console.log("login error", error);
       handleApiError(error);
     } finally {
       set({
