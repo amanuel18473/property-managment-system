@@ -53,7 +53,6 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   fetchUserData: async () => {
     set({ isFetchingUserData: true });
-    console.log("feching user data");
     try {
       const response = await axiosInstance.get("/auth/get-profile", {
         withCredentials: true,
@@ -71,7 +70,6 @@ export const useAuthStore = create<AuthState>((set) => ({
       }
     } catch (err: unknown) {
       // handleApiError(err);
-      console.log("fetching user data failed.", err);
       set({
         user: null,
         isAuthenticated: false,
