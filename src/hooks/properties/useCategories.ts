@@ -23,7 +23,6 @@ export const useCategories = () => {
       const { data } = await axiosInstance.get<CategoriesResponse>(
         "/categories?type=Property"
       );
-      console.log("Fetched categories:", data);
       // Ensure we always return an array
       const categories = Array.isArray(data.data) ? data.data : [];
       return categories;
