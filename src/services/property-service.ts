@@ -38,10 +38,10 @@ export const getAllProperties = async ({
 
     const queryString = params.toString();
     const url = queryString ? `${propertyBaseUrl}?${queryString}` : propertyBaseUrl;
-    console.log(url);
+    
     
     const res = await axiosInstance.get(url);
-    console.log(res);
+ 
     
     if (!res.data || !res.data.data) {
       throw new AppError("No properties found", 404, "NOT_FOUND");
@@ -152,8 +152,6 @@ export const updateProperty = async ({
 }): Promise<Property> => {
   try {
     // Debug: Log input parameters
-    console.log("[updateProperty] id:", id);
-    console.log("[updateProperty] data:", data);
 
     if (!id) {
       throw new AppError("Property ID is required", 400, "BAD_REQUEST");
@@ -171,10 +169,8 @@ export const updateProperty = async ({
 
     // Debug: Log transformed FormData
     if (transformedFormedData instanceof FormData) {
-      console.log("[updateProperty] FormData entries:");
       for (let pair of transformedFormedData.entries()) {
         if (pair[1] instanceof File) {
-          console.log(pair[0], `File: ${pair[1].name}`);
         } else {
           console.log(pair[0], pair[1]);
         }
@@ -192,7 +188,7 @@ export const updateProperty = async ({
     );
 
     // Debug: Log response
-    console.log("[updateProperty] response:", res.data);
+    
 
     if (!res.data) {
       throw new AppError("Failed to update property", 500, "INTERNAL_SERVER_ERROR");
@@ -294,7 +290,6 @@ export const transformToPropertyFormData = (data: PropertyFormData) => {
   }
 
   // Log the final FormData for debugging
-  console.log("Final FormData contents:");
   for (let pair of formData.entries()) {
     if (pair[1] instanceof File) {
       console.log(pair[0], `File: ${pair[1].name}`);
@@ -315,7 +310,6 @@ export const getAllCities = async (): Promise<string[]> => {
     // Return the cities array from the data property
     return Array.isArray(response.data.data) ? response.data.data : [];
   } catch (error) {
-    console.error("Error fetching cities:", error);
     return []; // Return empty array on error
   }
 };
