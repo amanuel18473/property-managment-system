@@ -28,35 +28,17 @@ export default function CategoryFilter({
   }
 
   return (
-    <CardContent className="pt-0">
-      <h2
-        className="text-xl font-semibold mb-1 cursor-pointer hover:text-primary-yellow transition-colors"
-        onClick={() => onSelect("")}
-      >
-        Category
-      </h2>
-      <div className="max-h-60 overflow-y-auto pr-1">
-        <ul className="space-y-0">
-          {categories.map((category) => {
-            const isSelected = selectedCategory === category._id;
-            return (
-              <li
-                key={`category-${category._id}`}
-                className={`cursor-pointer px-3 py-2 border-b 
-                  ${
-                    isSelected
-                      ? "bg-primary-yellow text-white font-medium"
-                      : "text-gray-700 hover:text-black hover:bg-gray-100"
-                  }
-                  transition-colors rounded-md`}
-                onClick={() => onSelect(category._id)}
-              >
-                {category.name}
-              </li>
-            );
-          })}
-        </ul>
+    <div className="pt-0">
+
+      <div>
+        <select defaultValue={""} onChange={(e) => onSelect(e.target.value)} className="text-xs px-4 py-2 rounded-sm border border-gray-400 select:border-purple-700 select:border-2">
+          <option value="" disabled>select category</option>
+          {categories.map((c,index)=><option key={index} value={c._id}>{c.name}</option>)}
+          
+          
+        </select>
       </div>
-    </CardContent>
+
+    </div>
   );
 }

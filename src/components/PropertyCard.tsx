@@ -91,11 +91,11 @@ export default function PropertyCard({
   return (
     <Card
       className={`${
-        variant === "list" ? "flex-none w-[280px] sm:w-[300px]" : ""
+        variant === "list" ? "flex-none w-[40px] sm:w-[70px]" : ""
       } rounded-xl shadow-md overflow-hidden bg-white transition-shadow hover:shadow-lg p-0 cursor-pointer`}
     >
       <div
-        className="relative h-[200px] sm:h-[250px] md:h-[300px] overflow-hidden group"
+        className="relative h-[100px] sm:h-[100px] md:h-[150px] overflow-hidden group"
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         onMouseEnter={() => setIsFocused(true)}
@@ -106,7 +106,7 @@ export default function PropertyCard({
           <div className="flex">
             {images.map((img, index) => (
               <div key={index} className="relative flex-[0_0_100%] min-w-0">
-                <div className="relative h-[300px] w-full">
+                <div className="relative h-[150px] w-full">
                   <ImageWithFallback
                     src={img}
                     alt={`${

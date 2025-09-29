@@ -128,15 +128,15 @@ export default function Filters({
   };
 
   return (
-      <CardContent className="pt-0 space-y-5">
+      <div className="flex flex-wrap pt-0 ml-4 w-auto gap-y-4">
         {/* Buy / Rent Toggle */}
-        <CardContent>
-        <div className="flex bg-gray-100 p-1 rounded-md">
+        
+        <div className="flex h-9 bg-gray-100  rounded-md">
           {["", "Sell", "Rent"].map((action) => (
             <Button
               key={action || "all"}
               onClick={() => setSelectedAction(action as "Sell" | "Rent" | "")}
-              className={`w-1/3 px-6 py-1 text-sm rounded-md ${
+              className={`w-1/3 px-3  text-xs rounded-md h-full ${
                 selectedAction === action
                   ? "bg-primary-yellow text-white hover:bg-primary-yellow"
                   : "bg-transparent text-black"
@@ -147,10 +147,10 @@ export default function Filters({
             </Button>
           ))}
         </div>
-        </CardContent>
+        
         {/* City Dropdown */}
-        <div>
-          <label className="block text-sm font-medium mb-1">Location</label>
+        <div className="ml-4">
+          
           {/* <label className="block text-sm font-light mb-1">City</label> */}
           <Select value={selectedCity} onValueChange={(city) => setSelectedCity(city)}>
             <SelectTrigger className="w-full border border-orange-300 rounded-md">
@@ -221,20 +221,20 @@ export default function Filters({
         </div> */}
 
         {/* Rooms - Bedrooms & Bathrooms */}
-        <div className="space-y-4">
+        <div className="flex flex-row ml-4 ">
           {[
             { label: "Bedrooms", value: bedrooms, setValue: setBedrooms },
             { label: "Bathrooms", value: bathrooms, setValue: setBathrooms },
           ].map(({ label, value, setValue }) => (
-            <div key={label}>
-              <label className="block text-sm font-medium mb-1">{label}</label>
+            <div className="ml-4" key={label}>
+              <label className="block text-xs font-medium mb-1 justify-center">{label}</label>
               <div className="flex items-center gap-4">
                 <Button
                   type="button"
                   size="icon"
                   variant="outline"
                   onClick={() => setValue(Math.max(1, value - 1))}
-                  className="h-8 w-8 rounded-full"
+                  className="h-6 w-9 rounded-sm"
                 >
                   <Minus className="h-4 w-4" />
                 </Button>
@@ -244,7 +244,7 @@ export default function Filters({
                   size="icon"
                   variant="outline"
                   onClick={() => setValue(value + 1)}
-                  className="h-8 w-8 rounded-full"
+                  className="h-6 w-9 rounded-sm"
                 >
                   <Plus className="h-4 w-4" />
                 </Button>
@@ -330,16 +330,17 @@ export default function Filters({
           </div>
         </div> */}
       {(selectedCity !== "" || bedrooms > 0 || bathrooms > 0) && (
-        <div className="flex gap-2 justify-end pt-2">
+        <div className="flex gap-2 justify-end pt-2 ml-5">
           <Button
             type="button"
-            className="bg-primary-yellow text-white"
+            className="bg-primary-yellow text-white text-xs px-4 py-1"
             onClick={handleSearch}
           >
             Search
           </Button>
           <Button
             type="button"
+            className="text-xs px-4"
             variant="outline"
             onClick={handleClear}
           >
@@ -347,6 +348,6 @@ export default function Filters({
           </Button>
         </div>
       )}
-      </CardContent>
+      </div>
   );
 }

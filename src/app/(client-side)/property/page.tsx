@@ -23,6 +23,8 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useSearchParams } from "next/navigation";
+import { CardAction,CardContent,CardDescription,CardFooter,CardHeader,CardTitle } from "@/components/ui/card";
+import Contactform from "./contact_us_form";
 
 export default function PropertyPage() {
   const searchParams = useSearchParams();
@@ -173,6 +175,7 @@ export default function PropertyPage() {
   if (isOffline) {
     return (
       <main className="space-y-8 bg-gray-50 min-h-screen">
+      
         <Navbar />
         <div className="flex flex-col items-center justify-center min-h-[300px] p-6 text-center">
           <div className="bg-white p-8 rounded-lg shadow-md max-w-md w-full">
@@ -200,6 +203,7 @@ export default function PropertyPage() {
   if (isLoading) {
     return (
       <main className="space-y-2 bg-gray-50 min-h-screen">
+        
         <Navbar />
         <div className="lg:pl-10">
           {/* Mobile Sidebar */}
@@ -299,8 +303,10 @@ export default function PropertyPage() {
     );
   }
 
+  if(false){
   return (
     <main className="bg-gray-50 min-h-screen">
+      
       <Navbar />
       <div className="lg:pl-0">
         {/* Mobile Sidebar */}
@@ -431,5 +437,105 @@ export default function PropertyPage() {
         </div>
       </div>
     </main>
-  );
+  );}
+
+  return(<div className="flex flex-col w-full">
+    <Navbar />
+      {/* Background Image */}
+      <div
+        className="flex flex-col items-center justify-center h-140 bg-black/70 bg-center w-full rounded-sm mt-1 bg-bla-50"
+        style={{
+          
+          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)),
+          url('https://sobharealty.com/sites/default/files/styles/webp/public/2024-08/1440x726_7.jpg.webp?itok=QuoyGni-')`, // Put your image in the public/ folder
+        }}
+      >
+        <h1 className="text-white text-4xl md:text-5xl font-bold text-center">
+    Trust Property Management
+  </h1>
+  <h2 className="text-white mt-5">we handle it, you reap the benefit</h2>
+      </div>
+
+      {/* Black Overlay */}
+      <div className="flex flex-col  -mt-20 w-full items-center justify-center mb-5 overflow-x-auto">
+      <Card className="w-[90%] h-60 sm:h-40" >
+        <CardHeader>
+          <CardTitle>Items filteration</CardTitle>
+          
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-y-4">
+          
+          <CategoryFilter
+                selectedCategory={selectedCategory}
+                onSelect={handleCategorySelect}
+              />
+              
+              <Filters
+                selectedAction={selectedAction}
+                setSelectedAction={setSelectedAction}
+                onSearch={handleFiltersSearch}
+              />
+              </CardContent>
+      </Card>
+      </div>
+      {!properties.length ? (
+              <NoResults />
+            ) : (
+              <>
+                <div
+                  className={`space-y-0 flex flex-col ${
+                    isFetching ? "opacity-50 pointer-events-none" : ""
+                  }`}
+                >
+                  
+                  <Grid items={properties} />
+                </div>
+
+                {/* Pagination */}
+                <div className="flex justify-center mb-10 items-center gap-2 mt-4 sm:mt-6 px-2 sm:px-4">
+                  <Button
+                    variant="outline"
+                    className="px-2 sm:px-3 py-1 h-auto text-sm"
+                    disabled={!hasPrevPage || isFetching}
+                    onClick={() => handlePageChange(currentPage - 1)}
+                  >
+                    Previous
+                  </Button>
+
+                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                    const pageNum = i + 1;
+                    return (
+                      <Button
+                        key={pageNum}
+                        variant={
+                          currentPage === pageNum ? "default" : "outline"
+                        }
+                        className="px-2 sm:px-3 py-1 h-auto text-sm"
+                        disabled={isFetching}
+                        onClick={() => handlePageChange(pageNum)}
+                      >
+                        {pageNum}
+                      </Button>
+                    );
+                  })}
+
+                  <Button
+                    variant="outline"
+                    className="px-2 sm:px-3 py-1 h-auto text-sm"
+                    disabled={!hasNextPage || isFetching}
+                    onClick={() => handlePageChange(currentPage + 1)}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </>
+            )}
+
+            <div className="flex items-end-safe justify-center">
+      <Contactform/>
+      </div>
+      
+      
+      
+      </div>);
 }
