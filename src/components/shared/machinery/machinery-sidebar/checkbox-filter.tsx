@@ -35,7 +35,7 @@ export default function CheckboxFilter({
 
   return (
     <CardContent>
-      <h3 className="text-lg font-semibold mb-4 text-gray-800">{title}</h3>
+      <h3 className="text-xs font-semibold mb-4 text-gray-800">{title}</h3>
       <div className="flex flex-wrap gap-4">
         {items.map(({ id, label }) => (
           <div key={id} className="flex items-center space-x-2">
@@ -47,7 +47,7 @@ export default function CheckboxFilter({
             />
             <Label
               htmlFor={id}
-              className="text-sm font-medium text-gray-700 cursor-pointer"
+              className="text-xs font-medium text-gray-700 cursor-pointer"
             >
               {label}
             </Label>

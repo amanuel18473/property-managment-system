@@ -32,9 +32,9 @@ export default function CategoriesFilterCard({
   }, []);
 
   return (
-    <Card>
-      <CardContent className="space-y-4">
-        <h3 className="text-lg text-center font-semibold text-gray-800">
+    <Card className="flex">
+      <CardContent className="space-y-2">
+        <h3 className="text-xs text-center font-semibold text-gray-800">
           Categories
         </h3>
         <ul className="space-y-2">
@@ -44,7 +44,7 @@ export default function CategoriesFilterCard({
               variant="outline"
               onClick={() => handleSelectCategory({ id, name })}
               className={cn(
-                "w-full py-3 transition-all duration-200 justify-start text-start ",
+                "py-1 transition-all duration-200 justify-start text-xs text-start ",
                 selectedCategory === slugify(name)
                   ? "bg-yellow-secondary hover:bg-yellow-secondary/70 text-black shadow"
                   : "bg-gray-50 hover:bg-gray-100 text-gray-700"

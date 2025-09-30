@@ -128,7 +128,7 @@ export default function Filters({
   };
 
   return (
-      <div className="flex flex-wrap pt-0 ml-4 w-auto gap-y-4">
+      <div className="flex flex-wrap pt-0 sm:ml-4 w-auto gap-y-4">
         {/* Buy / Rent Toggle */}
         
         <div className="flex h-9 bg-gray-100  rounded-md">
@@ -221,12 +221,12 @@ export default function Filters({
         </div> */}
 
         {/* Rooms - Bedrooms & Bathrooms */}
-        <div className="flex flex-row ml-4 ">
+        <div className="flex flex-row sm:ml-4 ">
           {[
             { label: "Bedrooms", value: bedrooms, setValue: setBedrooms },
             { label: "Bathrooms", value: bathrooms, setValue: setBathrooms },
           ].map(({ label, value, setValue }) => (
-            <div className="ml-4" key={label}>
+            <div className="sm:ml-4" key={label}>
               <label className="block text-xs font-medium mb-1 justify-center">{label}</label>
               <div className="flex items-center gap-4">
                 <Button
@@ -234,7 +234,7 @@ export default function Filters({
                   size="icon"
                   variant="outline"
                   onClick={() => setValue(Math.max(1, value - 1))}
-                  className="h-6 w-9 rounded-sm"
+                  className={"h-6 w-9 rounded-sm"+(value===bathrooms?" ml-4 sm:ml-0 ":"")}
                 >
                   <Minus className="h-4 w-4" />
                 </Button>

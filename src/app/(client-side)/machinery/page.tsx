@@ -15,6 +15,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import Sidebar from "./@sidebar/page";
 
 export default function MachineryListingPage() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -91,14 +93,45 @@ export default function MachineryListingPage() {
     <div className="w-full space-y-6 sm:space-y-8">
       {/* Results header - Mobile */}
       <div className="block sm:hidden">
-        <p className="text-sm text-gray-600 px-2">{totalItems} results found</p>
+        <p className="text-sm text-gray-600 px-2 ml-15">{totalItems} results found</p>
       </div>
 
+
+
+      <div
+        className="flex flex-col items-center justify-center h-140 bg-black/70 bg-center w-full rounded-sm mt-1 bg-bla-50"
+        style={{
+          
+          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)),
+          url('https://sobharealty.com/sites/default/files/styles/webp/public/2024-08/1440x726_7.jpg.webp?itok=QuoyGni-')`, // Put your image in the public/ folder
+        }}
+      >
+        <h1 className="text-white text-4xl md:text-5xl font-bold text-center">
+    Trust Property Management
+  </h1>
+  <h2 className="text-white font-medium mt-5">we handle the detail, you reap the benefit</h2>
+      </div>
+
+      {/* Black Overlay */}
+      <div className="flex flex-col transform scale-90  -mt-20 w-full items-center justify-center mb-5 overflow-x-auto">
+      <Card className="w-[95%] h-auto sm:h-auto" >
+        <CardHeader>
+          <CardTitle><Sidebar/></CardTitle>
+        </CardHeader>
+        
+        </Card>
+      </div>
+
+
+
+
       {/* Machinery Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
+      <div className="flex justify-center items-center">
+      <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-7 lg:gap-10">
         {machineryData.map((item) => (
           <ItemCard key={item.id} item={item} />
         ))}
+      </div>
       </div>
 
       {/* Pagination */}

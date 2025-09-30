@@ -83,28 +83,130 @@ export default function MachinerySidebarContent() {
     (category) => slugify(category.name) === selectedCategory
   );
 
+  if (false)
+    return (
+      <div className="relative w-full flex flex-col p-3 sm:p-4 lg:p-6 gap-4 sm:gap-6 h-full">
+        {isLoading ? (
+          <CategoriesFilterCardSkeleton />
+        ) : (
+          categoriesResponse &&
+          categoriesResponse?.data?.length > 0 && (
+            <div className="w-full">
+              <CategoriesFilterCard categories={categoriesResponse.data} />
+            </div>
+          )
+        )}
+
+        <Card className="w-full">
+          {isLoading ? (
+            <div className="p-4 space-y-4">
+              <BuyRentToggleSkeleton />
+              <SubCategoriesFilterCardSkeleton />
+            </div>
+          ) : (
+            <div className="space-y-4 sm:space-y-6">
+              <div className="w-full">
+                <BuyRentToggle />
+              </div>
+
+              {categoriesResponse?.data &&
+                categoriesResponse.data.length > 0 &&
+                categoriesResponse.data.map((category) =>
+                  slugify(category.name) === selectedCategory ? (
+                    <div key={category.id} className="w-full">
+                      <SubCategoriesFilterCard
+                        subCategories={category.subCategories}
+                      />
+                    </div>
+                  ) : null
+                )}
+
+              {!isLoading && (
+                <div className="space-y-4 sm:space-y-5">
+                  <DropdownFilter
+                    title="Location"
+                    searchParam={SearchFiltersParam.LOCATION}
+                    items={locations}
+                  />
+                  <DropdownFilter
+                    title="Manufacturer"
+                    searchParam={SearchFiltersParam.MANUFACTURER}
+                    items={manufacturers}
+                  />
+                  <DropdownFilter
+                    title="Manufactured Year"
+                    searchParam={SearchFiltersParam.MANUFACTURED_YEAR}
+                    items={manufacturedYears}
+                  />
+                  <DropdownFilter
+                    title="Manufacturer Company"
+                    searchParam={SearchFiltersParam.MANUFACTURER_COMPANY}
+                    items={manufacturerCompanies}
+                  />
+                  <CheckboxFilter
+                    title="Condition"
+                    searchParam={SearchFiltersParam.CONDITION}
+                    items={conditionOptions}
+                  />
+                  <CheckboxFilter
+                    title="Engine Type"
+                    searchParam={SearchFiltersParam.ENGINE_TYPE}
+                    items={engineTypeOptions}
+                  />
+                  <CheckboxFilter
+                    title="Fuel Type"
+                    searchParam={SearchFiltersParam.FUEL_TYPE}
+                    items={fuelTypeOptions}
+                  />
+                </div>
+              )}
+            </div>
+          )}
+        </Card>
+
+        {/* Active Filters */}
+        {!isLoading && activeCategoryCount > 0 && (
+          <div className="w-full">
+            <ActiveFitersCard
+              categories={categoriesResponse?.data || []}
+              subCategories={matchedCategory?.subCategories || []}
+            />
+          </div>
+        )}
+      </div>
+    );
+
   return (
-    <div className="relative w-full flex flex-col p-3 sm:p-4 lg:p-6 gap-4 sm:gap-6 h-full">
+    <div className=" w-full flex sm:flex-row flex-col overflow-x-auto  p-3 sm:p-4 lg:p-6 gap-4 sm:gap-6">
       {isLoading ? (
         <CategoriesFilterCardSkeleton />
       ) : (
         categoriesResponse &&
         categoriesResponse?.data?.length > 0 && (
-          <div className="w-full">
+          <div className="flex flex-col gap-y-4">
             <CategoriesFilterCard categories={categoriesResponse.data} />
+            {/* Active Filters */}
+            {!isLoading && activeCategoryCount > 0 && (
+              <div className=" w-full sm:w-auto">
+                <ActiveFitersCard
+                  categories={categoriesResponse?.data || []}
+                  subCategories={matchedCategory?.subCategories || []}
+                />
+              </div>
+            )}
           </div>
         )
       )}
 
-      <Card className="w-full">
+      <Card className="">
         {isLoading ? (
           <div className="p-4 space-y-4">
             <BuyRentToggleSkeleton />
             <SubCategoriesFilterCardSkeleton />
           </div>
         ) : (
-          <div className="space-y-4 sm:space-y-6">
-            <div className="w-full">
+          <div className="flex flex-wrap space-y-2 sm:space-y-4">
+            <div className="">
               <BuyRentToggle />
             </div>
 
@@ -112,7 +214,7 @@ export default function MachinerySidebarContent() {
               categoriesResponse.data.length > 0 &&
               categoriesResponse.data.map((category) =>
                 slugify(category.name) === selectedCategory ? (
-                  <div key={category.id} className="w-full">
+                  <div key={category.id} className="ml-4">
                     <SubCategoriesFilterCard
                       subCategories={category.subCategories}
                     />
@@ -121,7 +223,7 @@ export default function MachinerySidebarContent() {
               )}
 
             {!isLoading && (
-              <div className="space-y-4 sm:space-y-5">
+              <div className="flex flex-wrap  w-full space-y-4 sm:space-y-5">
                 <DropdownFilter
                   title="Location"
                   searchParam={SearchFiltersParam.LOCATION}
@@ -162,16 +264,6 @@ export default function MachinerySidebarContent() {
           </div>
         )}
       </Card>
-
-      {/* Active Filters */}
-      {!isLoading && activeCategoryCount > 0 && (
-        <div className="w-full">
-          <ActiveFitersCard
-            categories={categoriesResponse?.data || []}
-            subCategories={matchedCategory?.subCategories || []}
-          />
-        </div>
-      )}
     </div>
   );
 }

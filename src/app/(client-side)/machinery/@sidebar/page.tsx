@@ -3,11 +3,14 @@ import SidebarContainer from "@/components/layout/sidebar-container";
 import React from "react";
 
 export default function Sidebar() {
-  return (
+  if(false)return (
     <div>
       <SidebarContainer>
         <MachinerySidebar />
       </SidebarContainer>
     </div>
   );
+
+  return(<div><MachinerySidebar/></div>)
+  
 }
