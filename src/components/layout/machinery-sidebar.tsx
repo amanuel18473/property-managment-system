@@ -177,7 +177,7 @@ export default function MachinerySidebarContent() {
     );
 
   return (
-    <div className=" w-full flex sm:flex-row flex-col overflow-x-auto  p-3 sm:p-4 lg:p-6 gap-4 sm:gap-6">
+    <div className=" w-full flex sm:flex-row flex-col overflow-x-auto  p-3 sm:p-4 lg:p-6 gap-2 sm:gap-6">
       {isLoading ? (
         <CategoriesFilterCardSkeleton />
       ) : (
@@ -200,7 +200,7 @@ export default function MachinerySidebarContent() {
 
       <Card className="">
         {isLoading ? (
-          <div className="p-4 space-y-4">
+          <div className="p-2 space-y-4">
             <BuyRentToggleSkeleton />
             <SubCategoriesFilterCardSkeleton />
           </div>
@@ -223,12 +223,12 @@ export default function MachinerySidebarContent() {
               )}
 
             {!isLoading && (
-              <div className="flex flex-wrap  w-full space-y-4 sm:space-y-5">
-                <DropdownFilter
+              <div className="flex flex-wrap gap-x-1  w-full space-y-2 sm:space-y-2">
+                {/*<DropdownFilter
                   title="Location"
                   searchParam={SearchFiltersParam.LOCATION}
                   items={locations}
-                />
+                />*/}
                 <DropdownFilter
                   title="Manufacturer"
                   searchParam={SearchFiltersParam.MANUFACTURER}
@@ -239,11 +239,11 @@ export default function MachinerySidebarContent() {
                   searchParam={SearchFiltersParam.MANUFACTURED_YEAR}
                   items={manufacturedYears}
                 />
-                <DropdownFilter
+                {/*<DropdownFilter
                   title="Manufacturer Company"
                   searchParam={SearchFiltersParam.MANUFACTURER_COMPANY}
                   items={manufacturerCompanies}
-                />
+                />*/}
                 <CheckboxFilter
                   title="Condition"
                   searchParam={SearchFiltersParam.CONDITION}
