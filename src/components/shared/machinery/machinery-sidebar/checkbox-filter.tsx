@@ -6,8 +6,13 @@ import { CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
-import { DropdownMenu } from "@/components/ui/dropdown-menu";
-import { DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@radix-ui/react-dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
+
 
 export type CheckboxItem = {
   id: string;
@@ -36,19 +41,22 @@ export default function CheckboxFilter({
   };
 
   return (
-    <CardContent>
-      <h3 className="text-xs font-medium mb-4 text-gray-800">{title}</h3>
-      <div className="flex flex-wrap gap-4 border p-2 rounded-sm px-3 ">
+    <div className=" px-2 sm:-ml-3 w-full sm:w-auto">
+      
+      
         <DropdownMenu>
-          <DropdownMenuTrigger>
+          
+          <DropdownMenuTrigger className="w-full">
+            <div className="flex flex-wrap gap-4 border p-2.5 rounded-md px-4 ">
             <button
               
               className="text-xs  font-bold text-gray-700 cursor-pointer"
             >select {title}</button>
+            </div>
           </DropdownMenuTrigger>
-          <DropdownMenuContent  className="w-56 shadow-lg rounded-lg space-y-2">
+          <DropdownMenuContent  className="w-56 shadow-lg rounded-lg space-y-1">
         {items.map(({ id, label }) => (
-          <div key={id} className="flex items-center gap-x-1 p-2 bg-white rounded-lg">
+          <div key={id} className="flex items-center gap-x-1 p-1 bg-white rounded-lg">
             <DropdownMenuItem key={id}>
               <div className="flex flex-wrap gap-y-5 gap-x-1">
             <Checkbox
@@ -69,7 +77,7 @@ export default function CheckboxFilter({
         ))}
         </DropdownMenuContent>
         </DropdownMenu>
-      </div>
-    </CardContent>
+      
+    </div>
   );
 }

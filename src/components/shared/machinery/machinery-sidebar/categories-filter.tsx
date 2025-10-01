@@ -8,6 +8,14 @@ import { Category } from "@/types/category.type";
 import { slugify } from "@/lib/slugify";
 import { useMachineryFilterContext } from "@/context/machinery-filter-provider";
 import { Suspense, useEffect } from "react";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu"
 
 export default function CategoriesFilterCard({
   categories,
@@ -32,7 +40,7 @@ export default function CategoriesFilterCard({
   }, []);
 
   return (
-    <Card className="flex">
+    /*<Card className="flex">
       <CardContent className="space-y-2">
         <h3 className="text-xs text-center font-semibold text-gray-800">
           Categories
@@ -55,6 +63,36 @@ export default function CategoriesFilterCard({
           ))}
         </ul>
       </CardContent>
-    </Card>
+    </Card>*/
+    <div>
+      
+      
+        <div>
+        <DropdownMenu>
+      <DropdownMenuTrigger className="w-auto  rounded-md border px-4 py-2.5 text-xs space-y-1">
+        Select Category
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-full shadow-lg  text-xs rounded-md ">
+        
+        
+        {categories.map(({ id, name }) => (
+          <DropdownMenuItem
+          className="text-xs px-3 py-2"
+            key={id}
+            onClick={() => handleSelectCategory({ id, name })}
+          >
+            {name}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+    </div>
+        
+     
+    
+    </div>
+  
+
+    
   );
 }

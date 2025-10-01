@@ -11,8 +11,8 @@ export default function BuyRentToggle() {
   const searchParams = useSearchParams();
   const typeParam = searchParams.get(SearchFiltersParam.TYPE) || "buy";
   return (
-    <CardContent className="flex">
-      <div className="flex gap-x-2 bg-gray-200 rounded-lg px-1 py-1 w-full">
+    <div className="flex">
+      <div className="flex gap-x-2 bg-gray-200 rounded-lg px-0.5 py-0.5 w-full">
         {["buy", "rent"].map((type) => (
           <Button
             key={type}
@@ -28,6 +28,6 @@ export default function BuyRentToggle() {
           </Button>
         ))}
       </div>
-    </CardContent>
+    </div>
   );
 }

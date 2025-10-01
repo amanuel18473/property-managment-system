@@ -179,91 +179,79 @@ export default function MachinerySidebarContent() {
   return (
     <div className=" w-full flex sm:flex-row flex-col overflow-x-auto  p-3 sm:p-4 lg:p-6 gap-2 sm:gap-6">
       {isLoading ? (
-        <CategoriesFilterCardSkeleton />
+        <div className="p-2 space-y-4">
+          <BuyRentToggleSkeleton />
+          <SubCategoriesFilterCardSkeleton />
+        </div>
       ) : (
-        categoriesResponse &&
-        categoriesResponse?.data?.length > 0 && (
-          <div className="flex flex-col gap-y-4">
-            <CategoriesFilterCard categories={categoriesResponse.data} />
-            {/* Active Filters */}
-            {!isLoading && activeCategoryCount > 0 && (
-              <div className=" w-full sm:w-auto">
-                <ActiveFitersCard
-                  categories={categoriesResponse?.data || []}
-                  subCategories={matchedCategory?.subCategories || []}
-                />
-              </div>
+        <div className="flex flex-wrap  sm:space-y-4 gap-x-1  w-full space-y-2">
+          <div className="px-2">
+            <BuyRentToggle />
+          </div>
+          <CategoriesFilterCard categories={categoriesResponse.data} />
+          {categoriesResponse?.data &&
+            categoriesResponse.data.length > 0 &&
+            categoriesResponse.data.map((category) =>
+              slugify(category.name) === selectedCategory ? (
+                <div key={category.id} className="ml-4">
+                  <SubCategoriesFilterCard
+                    subCategories={category.subCategories}
+                  />
+                </div>
+              ) : null
             )}
-          </div>
-        )
-      )}
-
-      <Card className="">
-        {isLoading ? (
-          <div className="p-2 space-y-4">
-            <BuyRentToggleSkeleton />
-            <SubCategoriesFilterCardSkeleton />
-          </div>
-        ) : (
-          <div className="flex flex-wrap space-y-2 sm:space-y-4">
-            <div className="">
-              <BuyRentToggle />
+          {!isLoading && activeCategoryCount > 0 && (
+            <div className=" w-full sm:w-auto">
+              <ActiveFitersCard
+                categories={categoriesResponse?.data || []}
+                subCategories={matchedCategory?.subCategories || []}
+              />
             </div>
+          )}
 
-            {categoriesResponse?.data &&
-              categoriesResponse.data.length > 0 &&
-              categoriesResponse.data.map((category) =>
-                slugify(category.name) === selectedCategory ? (
-                  <div key={category.id} className="ml-4">
-                    <SubCategoriesFilterCard
-                      subCategories={category.subCategories}
-                    />
-                  </div>
-                ) : null
-              )}
+          
 
-            {!isLoading && (
-              <div className="flex flex-wrap gap-x-1  w-full space-y-2 sm:space-y-2">
-                {/*<DropdownFilter
+          {!isLoading && (
+            <div className="flex flex-wrap gap-x-1  w-full space-y-2 sm:space-y-2">
+              {/*<DropdownFilter
                   title="Location"
                   searchParam={SearchFiltersParam.LOCATION}
                   items={locations}
                 />*/}
-                <DropdownFilter
-                  title="Manufacturer"
-                  searchParam={SearchFiltersParam.MANUFACTURER}
-                  items={manufacturers}
-                />
-                <DropdownFilter
-                  title="Manufactured Year"
-                  searchParam={SearchFiltersParam.MANUFACTURED_YEAR}
-                  items={manufacturedYears}
-                />
-                {/*<DropdownFilter
+              <DropdownFilter
+                title="Manufacturer"
+                searchParam={SearchFiltersParam.MANUFACTURER}
+                items={manufacturers}
+              />
+              <DropdownFilter
+                title="Manufactured Year"
+                searchParam={SearchFiltersParam.MANUFACTURED_YEAR}
+                items={manufacturedYears}
+              />
+              {/*<DropdownFilter
                   title="Manufacturer Company"
                   searchParam={SearchFiltersParam.MANUFACTURER_COMPANY}
                   items={manufacturerCompanies}
                 />*/}
-                <CheckboxFilter
-                  title="Condition"
-                  searchParam={SearchFiltersParam.CONDITION}
-                  items={conditionOptions}
-                />
-                <CheckboxFilter
-                  title="Engine Type"
-                  searchParam={SearchFiltersParam.ENGINE_TYPE}
-                  items={engineTypeOptions}
-                />
-                <CheckboxFilter
-                  title="Fuel Type"
-                  searchParam={SearchFiltersParam.FUEL_TYPE}
-                  items={fuelTypeOptions}
-                />
-              </div>
-            )}
-          </div>
-        )}
-      </Card>
+              <CheckboxFilter
+                title="Condition"
+                searchParam={SearchFiltersParam.CONDITION}
+                items={conditionOptions}
+              />
+              <CheckboxFilter
+                title="Engine Type"
+                searchParam={SearchFiltersParam.ENGINE_TYPE}
+                items={engineTypeOptions}
+              />
+              <CheckboxFilter
+                title="Fuel Type"
+                searchParam={SearchFiltersParam.FUEL_TYPE}
+                items={fuelTypeOptions}
+              />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -9,7 +9,7 @@ import { MachineryImageCarousel } from "./item-card/image-carousel";
 
 export default function ItemCard({ item }: { item: MachineryItem }) {
   return (
-    <Card className="group relative w-72 max-md:w-sm m-0 p-0 overflow-hidden rounded-md transition-all duration-300 border border-gray-200 shadow hover:shadow-xl">
+    <Card className="group relative w-79 max-md:w-sm m-0 p-0 overflow-hidden rounded-md transition-all duration-300 border border-gray-200 shadow hover:shadow-xl">
       <div className="absolute top-4 left-4 z-10">
         <Badge
           variant="secondary"
