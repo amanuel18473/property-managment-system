@@ -8,6 +8,12 @@ import { slugify } from "@/lib/slugify";
 import { SubCategory } from "@/types/category.type";
 import { useEffect } from "react";
 import { useMachineryFilterContext } from "@/context/machinery-filter-provider";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function SubCategoriesFilterCard({
   subCategories,
@@ -30,11 +36,41 @@ export default function SubCategoriesFilterCard({
   }, []);
 
   return (
-    <CardContent>
-      <h3 className="text-lg font-semibold mb-4 text-gray-800">
-        Sub Categories
-      </h3>
-      <div className="flex flex-wrap gap-3">
+    <div className="flex ml-2 w-full sm:w-auto">
+      
+      <div className="w-full">
+        <DropdownMenu>
+          <DropdownMenuTrigger className="w-full">
+            <button className="border w-full px-4 py-2.5 text-xs rounded-lg cursor-pointer">
+              select subcategory
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            {subCategories.map(({ id, name }) => (
+              <DropdownMenuItem key={id}>
+                <Button
+                  key={id}
+                  variant={
+                    selectedSubCategories.find((s) => s.id === id)
+                      ? "default"
+                      : "outline"
+                  }
+                  onClick={() => handleSelectSubCategory({ id, name })}
+                  className={cn(
+                    "py-1 font-medium text-xs w-full transition-all duration-200",
+                    selectedSubCategories.find((s) => s.id === id)
+                      ? "bg-yellow-secondary hover:bg-yellow-secondary/70 text-black border-2 border-yellow-500"
+                      : "border-gray-200 hover:border-gray-300"
+                  )}
+                >
+                  {name}
+                </Button>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      {/*<div className="flex flex-wrap gap-3">
         {subCategories.map(({ id, name }) => (
           <Button
             key={id}
@@ -54,7 +90,7 @@ export default function SubCategoriesFilterCard({
             {name}
           </Button>
         ))}
-      </div>
-    </CardContent>
+      </div>*/}
+    </div>
   );
 }

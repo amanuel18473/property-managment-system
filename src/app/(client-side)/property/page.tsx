@@ -38,6 +38,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import Contactform from "./contact_us_form";
+import ItemCardSkeleton from "@/components/loading-skeleton/item-card-skeleto";
 
 export default function PropertyPage() {
   const searchParams = useSearchParams();
@@ -231,57 +232,16 @@ export default function PropertyPage() {
 
   if (isLoading) {
     return (
-      <main className="space-y-2 bg-gray-50 min-h-screen">
-        <Navbar />
-        <div className="lg:pl-10">
-          {/* Mobile Sidebar */}
-          <div className="lg:hidden px-4 pt-4">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="outline" size="icon">
-                  <Menu className="h-5 w-5" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent
-                side="left"
-                className="w-80 max-h-screen overflow-y-auto space-y-6 p-4 pt-6"
-              >
-                <SheetHeader>
-                  <SheetTitle>Property Filters</SheetTitle>
-                </SheetHeader>
-                <CategoryFilterSkeleton />
-                <FiltersSkeleton />
-              </SheetContent>
-            </Sheet>
-          </div>
-
-          <div className="flex gap-8 pb-10">
-            <aside className="w-80 hidden lg:block sticky top-6 self-start h-[calc(100vh-3rem)] overflow-y-auto pr-2 space-y-6">
-              <CategoryFilterSkeleton />
-              <FiltersSkeleton />
-            </aside>
-
-            <div className="flex-1 space-y-8">
-              <div className="flex justify-end mb-4">
-                <Button
-                  variant="outline"
-                  onClick={handleRefresh}
-                  className="h-9"
-                  disabled={isFetching}
-                >
-                  <RefreshCcw
-                    className={`mr-2 h-4 w-4 ${
-                      isFetching ? "animate-spin" : ""
-                    }`}
-                  />
-                  {isFetching ? "Refreshing..." : "Refresh"}
-                </Button>
+      <div className="w-full flex flex-col items-center">
+              <div className="w-full h-70 bg-gray-100"></div>
+              <div className="w-[80%] flex justify-center h-20 border shadow-lg p-20 rounded-lg -mt-20 bg-gray-100"></div>
+              {/* Loading skeleton grid */}
+              <div className="grid ml-10 mt-20 grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
+                {Array.from({ length: limit }).map((_, index) => (
+                  <ItemCardSkeleton key={index} />
+                ))}
               </div>
-              <GridSkeleton />
             </div>
-          </div>
-        </div>
-      </main>
     );
   }
 

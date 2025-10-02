@@ -193,32 +193,14 @@ export default function MachinerySidebarContent() {
             categoriesResponse.data.length > 0 &&
             categoriesResponse.data.map((category) =>
               slugify(category.name) === selectedCategory ? (
-                <div key={category.id} className="ml-4">
+                <div key={category.id} className="">
                   <SubCategoriesFilterCard
                     subCategories={category.subCategories}
                   />
                 </div>
               ) : null
             )}
-          {!isLoading && activeCategoryCount > 0 && (
-            <div className=" w-full sm:w-auto">
-              <ActiveFitersCard
-                categories={categoriesResponse?.data || []}
-                subCategories={matchedCategory?.subCategories || []}
-              />
-            </div>
-          )}
-
-          
-
-          {!isLoading && (
-            <div className="flex flex-wrap gap-x-1  w-full space-y-2 sm:space-y-2">
-              {/*<DropdownFilter
-                  title="Location"
-                  searchParam={SearchFiltersParam.LOCATION}
-                  items={locations}
-                />*/}
-              <DropdownFilter
+            <DropdownFilter
                 title="Manufacturer"
                 searchParam={SearchFiltersParam.MANUFACTURER}
                 items={manufacturers}
@@ -228,6 +210,19 @@ export default function MachinerySidebarContent() {
                 searchParam={SearchFiltersParam.MANUFACTURED_YEAR}
                 items={manufacturedYears}
               />
+          
+
+          
+
+          {!isLoading && (
+            <div className="flex flex-wrap gap-x-1 sm:ml-2.5  w-full space-y-2 sm:space-y-2">
+              {/*<DropdownFilter
+                  title="Location"
+                  searchParam={SearchFiltersParam.LOCATION}
+                  items={locations}
+                />*/}
+              
+              
               {/*<DropdownFilter
                   title="Manufacturer Company"
                   searchParam={SearchFiltersParam.MANUFACTURER_COMPANY}
@@ -248,6 +243,14 @@ export default function MachinerySidebarContent() {
                 searchParam={SearchFiltersParam.FUEL_TYPE}
                 items={fuelTypeOptions}
               />
+              {!isLoading && activeCategoryCount > 0 && (
+            <div className=" w-full sm:w-auto">
+              <ActiveFitersCard
+                categories={categoriesResponse?.data || []}
+                subCategories={matchedCategory?.subCategories || []}
+              />
+            </div>
+          )}
             </div>
           )}
         </div>

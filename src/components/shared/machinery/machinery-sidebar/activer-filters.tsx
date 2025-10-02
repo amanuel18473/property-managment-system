@@ -162,11 +162,11 @@ export default function ActiveFitersCard({
       </CardContent>
     </Card>*/
 
-    <div className="">
+    <div className="sm:ml-1 ml-2">
       <Button
         variant="outline"
         onClick={clearFilters}
-        className="w-20 text-xs px-5 cursor-pointer py-3 ml-2 sm:ml-3 text-red-500 border-red-300 hover:bg-red-50"
+        className="w-20 text-xs px-5 cursor-pointer py-3 text-red-500 border-red-300 hover:bg-red-50"
       >
         Clear All
       </Button>

@@ -56,9 +56,11 @@ export default function MachineryListingPage() {
 
   if (isLoading || !machineryResponse || !Array.isArray(machineryData)) {
     return (
-      <div className="w-full">
+      <div className="w-full flex flex-col items-center">
+        <div className="w-full h-70 bg-gray-100"></div>
+        <div className="w-[80%] flex justify-center h-20 border shadow-lg p-20 rounded-lg -mt-20 bg-gray-100"></div>
         {/* Loading skeleton grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
+        <div className="grid ml-10 mt-20 grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
           {Array.from({ length: limit }).map((_, index) => (
             <ItemCardSkeleton key={index} />
           ))}
