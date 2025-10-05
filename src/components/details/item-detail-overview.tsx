@@ -79,11 +79,13 @@ export const ItemDetailOverview = ({
   };
 
   return (
-    <div className="px-3 sm:px-4 md:px-6 mx-auto">
-      <Card className="p-3 sm:p-4 md:p-4 rounded-xl shadow-lg bg-white">
-        <div className="flex flex-col lg:flex-row justify-between gap-2">
+    <div className="flex flex-col sm:grid sm:grid-cols-4 ">
+      <div className="sm:col-span-3">
+    <div className="flex flex-col px-3 sm:px-4 md:px-6 w-auto">
+      <Card className="flex flex-col p-3 w-[55%] sm:w-[40%] ml-10 sm:ml-20 sm:p-4 md:p-4 rounded-xl shadow-lg bg-white">
+        <div className="flex flex-col lg:flex-wrap  gap-4 w-auto ">
           {/* Left Section */}
-          <div className="flex-1 space-y-1">
+          <div className=" space-y-1">
             <div className="space-y-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
@@ -188,8 +190,20 @@ export const ItemDetailOverview = ({
             </div>
           </div>
 
-          {/* Right Section - Only visible on sm and up */}
-          <div className="hidden sm:flex flex-col items-start lg:items-end gap-3">
+          
+        </div>
+      </Card>
+
+      <BookingModal
+        isOpen={isBookingModalOpen}
+        onClose={() => setIsBookingModalOpen(false)}
+        property={property}
+      />
+    </div>
+    </div>
+    <div className="sm:col-span-1">
+    {/* Right Section - Only visible on sm and up */}
+          <div className="hidden sm:flex mt-25 flex-col items-start lg:items-start gap-3">
             <div className="text-lg sm:text-xl md:text-2xl font-bold text-primary-yellow">
               {Number(price).toLocaleString()} ETB
             </div>
@@ -225,14 +239,7 @@ export const ItemDetailOverview = ({
               </Button>
             </div>
           </div>
-        </div>
-      </Card>
-
-      <BookingModal
-        isOpen={isBookingModalOpen}
-        onClose={() => setIsBookingModalOpen(false)}
-        property={property}
-      />
+          </div>
     </div>
   );
 };

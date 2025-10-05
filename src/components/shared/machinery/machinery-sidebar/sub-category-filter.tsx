@@ -37,7 +37,6 @@ export default function SubCategoriesFilterCard({
 
   return (
     <div className="flex ml-2 w-full sm:w-auto">
-      
       <div className="w-full">
         <DropdownMenu>
           <DropdownMenuTrigger className="w-full">

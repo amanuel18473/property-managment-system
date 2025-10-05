@@ -39,6 +39,7 @@ import {
 } from "@/components/ui/card";
 import Contactform from "./contact_us_form";
 import ItemCardSkeleton from "@/components/loading-skeleton/item-card-skeleto";
+import TrustMap from "./trust_tech_map_location";
 
 export default function PropertyPage() {
   const searchParams = useSearchParams();
@@ -433,7 +434,7 @@ export default function PropertyPage() {
       <Navbar />
       {/* Background Image */}
       <div
-        className="flex flex-col items-center justify-center h-140 bg-black/70 bg-center w-full rounded-sm mt-1 bg-bla-50"
+        className="flex flex-col items-center justify-center h-180 bg-black/70 bg-center w-full rounded-sm mt-1 bg-bla-50"
         style={{
           backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)),
           url('https://sobharealty.com/sites/default/files/styles/webp/public/2024-08/1440x726_7.jpg.webp?itok=QuoyGni-')`, // Put your image in the public/ folder
@@ -524,6 +525,9 @@ export default function PropertyPage() {
         <div className="col-span-2 items-end justify-end ">
           <Contactform />
         </div>
+      </div>
+      <div className="w-full ">
+      <TrustMap/>
       </div>
     </div>
   );

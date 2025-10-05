@@ -18,6 +18,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Sidebar from "./@sidebar/page";
 import Contactform from "../property/contact_us_form";
+import TrustMap from "../property/trust_tech_map_location";
 
 export default function MachineryListingPage() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -102,7 +103,7 @@ export default function MachineryListingPage() {
       </div>
 
       <div
-        className="flex flex-col items-center justify-center h-140 bg-black/70 bg-center w-full rounded-sm mt-1 bg-bla-50"
+        className="flex flex-col items-center justify-center h-200 bg-black/70 bg-center w-full rounded-sm mt-1 bg-bla-50"
         style={{
           backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)),
           url('https://sobharealty.com/sites/default/files/styles/webp/public/2024-08/1440x726_7.jpg.webp?itok=QuoyGni-')`, // Put your image in the public/ folder
@@ -117,7 +118,7 @@ export default function MachineryListingPage() {
       </div>
 
       {/* Black Overlay */}
-      <div className="flex flex-col transform scale-90  -mt-20 w-full items-center justify-center mb-5 overflow-x-auto">
+      <div className="flex flex-col transform scale-90  -mt-40 w-full items-center justify-center mb-5 overflow-x-auto">
         <Card className="w-[95%] h-auto sm:h-auto shadow-lg rounded-lg">
           <CardContent className="px-2 py-5 flex justify-center items-center">
             <div className="grid grid-cols-1 sm:grid-cols-2">
@@ -288,7 +289,9 @@ export default function MachineryListingPage() {
         <div className="col-span-2 items-end justify-end ">
           <Contactform />
         </div>
+        <div className="w-full"></div>
       </div>
+      <TrustMap />
     </div>
   );
 }

@@ -12,12 +12,16 @@ const contactFormSchema = z.object({
     .regex(/^\+?[1-9]\d{1,14}$/, "Invalid international phone number"),
   email: z.string().email(),
   message: z.string().optional(),
-  contact_mode: z.enum(["phone","email","whatsapp"],{required_error:"please select a contact method"})
+  contact_mode: z.enum(["phone", "email", "whatsapp"], {
+    required_error: "please select a contact method",
+  }),
 });
 
 type Contactformtype = z.infer<typeof contactFormSchema>;
 
 export default function Contactform() {
+  
+
   const {
     register,
     handleSubmit,
@@ -26,66 +30,72 @@ export default function Contactform() {
   } = useForm<Contactformtype>({ resolver: zodResolver(contactFormSchema) });
   const onSubmit: SubmitHandler<Contactformtype> = async (data) => {
     console.log(data);
-    toast.success(data.firstName+" is the message man!")
+    toast.success(data.firstName + " is the message man!");
     reset();
   };
 
   return (
     <div className="flex flex-col mt-5 border p-5 sm:py-8 sm:px-20 rounded-xl mb-5 shadow-xl w-3/4 sm:w-3/4 justify-self-center">
-        <h2 className="font-bold">Contact us</h2>
-        <h4 className="justify-self-center justify-center mb-3 font-light mt-3">We'd love to hear from you, send us a message!</h4>
+      <h2 className="font-bold">Contact us</h2>
+      <h4 className="justify-self-center justify-center mb-3 font-light mt-3">
+        We'd love to hear from you, send us a message!
+      </h4>
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="flex flex-col justify-center  gap-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-2 gap-4">
             <div>
-            <input
-              className="border w-full  focus:outline-none focus:border-orange-500 transition-colors duration-200 ease-in-out
+              <input
+                className="border w-full  focus:outline-none focus:border-orange-500 transition-colors duration-200 ease-in-out
                      rounded-lg px-3 py-2 text-xs"
-              {...register("firstName")}
-              placeholder="first name"
-              type="text"
-            />
-            {errors.firstName && (
-              <p className="text-red-500 text-xs">{errors.firstName.message}</p>
-            )}
+                {...register("firstName")}
+                placeholder="first name"
+                type="text"
+              />
+              {errors.firstName && (
+                <p className="text-red-500 text-xs">
+                  {errors.firstName.message}
+                </p>
+              )}
             </div>
             <div>
-            <input
-              className="border w-full  rounded-lg px-3 py-3 text-xs
+              <input
+                className="border w-full  rounded-lg px-3 py-3 text-xs
                     focus:outline-none focus:border-orange-500 transition-colors duration-200 ease-in-out"
-              {...register("lastName")}
-              placeholder="last name"
-              type="text"
-            />
-            {errors.lastName && (
-              <p className="text-red-500 text-xs">{errors.lastName.message}</p>
-            )}
+                {...register("lastName")}
+                placeholder="last name"
+                type="text"
+              />
+              {errors.lastName && (
+                <p className="text-red-500 text-xs">
+                  {errors.lastName.message}
+                </p>
+              )}
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-2 gap-4">
             <div>
-            <input
-              className="border w-full  rounded-lg px-3 py-3 text-xs
+              <input
+                className="border w-full  rounded-lg px-3 py-3 text-xs
                     focus:outline-none focus:border-orange-500 transition-colors duration-200 ease-in-out"
-              {...register("phone")}
-              placeholder="+251---------"
-              type="tel"
-            />
-            {errors.phone && (
-              <p className="text-red-500 text-xs">{errors.phone.message}</p>
-            )}
+                {...register("phone")}
+                placeholder="+251---------"
+                type="tel"
+              />
+              {errors.phone && (
+                <p className="text-red-500 text-xs">{errors.phone.message}</p>
+              )}
             </div>
             <div>
-            <input
-              className="border w-full rounded-lg px-3 py-3 text-xs
+              <input
+                className="border w-full rounded-lg px-3 py-3 text-xs
                     focus:outline-none focus:border-orange-500 transition-colors duration-200 ease-in-out"
-              {...register("email")}
-              placeholder="email"
-              type="email"
-            />
-            {errors.email && (
-              <p className="text-red-500 text-xs">{errors.email.message}</p>
-            )}
+                {...register("email")}
+                placeholder="email"
+                type="email"
+              />
+              {errors.email && (
+                <p className="text-red-500 text-xs">{errors.email.message}</p>
+              )}
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-2 gap-4 ">
@@ -103,23 +113,40 @@ export default function Contactform() {
             </div>
           </div>
           <h5 className="text-xs">Prefered contact method</h5>
-          
-          <div className="flex gap-4" >
+
+          <div className="flex gap-4">
             <label className="text-xs">
-            <input value="phone" type="radio" {...register("contact_mode")}  className="accent-orange-500"/>
-            phone
-          </label>
-          <label className="text-xs">
-            <input value="email" type="radio" {...register("contact_mode")}  className="accent-orange-500"/>
-            email
-          </label>
-          <label className="text-xs">
-            <input value="whatsapp" type="radio" {...register("contact_mode")}  className="accent-orange-500"/>
-            whatsapp
-          </label>
-          {errors.contact_mode && (
-                <p className="text-red-500 text-xs">{errors.contact_mode.message}</p>
-              )}
+              <input
+                value="phone"
+                type="radio"
+                {...register("contact_mode")}
+                className="accent-orange-500"
+              />
+              phone
+            </label>
+            <label className="text-xs">
+              <input
+                value="email"
+                type="radio"
+                {...register("contact_mode")}
+                className="accent-orange-500"
+              />
+              email
+            </label>
+            <label className="text-xs">
+              <input
+                value="whatsapp"
+                type="radio"
+                {...register("contact_mode")}
+                className="accent-orange-500"
+              />
+              whatsapp
+            </label>
+            {errors.contact_mode && (
+              <p className="text-red-500 text-xs">
+                {errors.contact_mode.message}
+              </p>
+            )}
           </div>
 
           <button
@@ -131,6 +158,7 @@ export default function Contactform() {
           </button>
         </div>
       </form>
+      
     </div>
   );
 }
