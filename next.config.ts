@@ -11,12 +11,12 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: process.env.NEXT_PUBLIC_API_BASE_HOST!,
+        hostname: "process.env.NEXT_PUBLIC_API_BASE_HOST!",
         pathname: "/images/**",
       },
       {
         protocol: "http",
-        hostname: process.env.NEXT_PUBLIC_API_BASE_HOST!,
+        hostname: "process.env.NEXT_PUBLIC_API_BASE_HOST!",
         pathname: "/images/**",
       },
       {
