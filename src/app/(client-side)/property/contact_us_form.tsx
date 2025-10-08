@@ -3,6 +3,8 @@ import { z } from "zod";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useMutation } from "@tanstack/react-query";
+import axiosInstance from "@/lib/axios-instance";
 
 const contactFormSchema = z.object({
   firstName: z.string().min(1, "first name can not be empty"),
@@ -11,26 +13,65 @@ const contactFormSchema = z.object({
     .string()
     .regex(/^\+?[1-9]\d{1,14}$/, "Invalid international phone number"),
   email: z.string().email(),
-  message: z.string().optional(),
-  contact_mode: z.enum(["phone", "email", "whatsapp"], {
+  description: z.string().optional(),
+  contactMethod: z.enum(["phone", "email", "whatsapp"], {
     required_error: "please select a contact method",
   }),
+  itemType: z.string().optional(),
+  item: z.string().optional(),
 });
 
 type Contactformtype = z.infer<typeof contactFormSchema>;
 
-export default function Contactform() {
-  
-
+export default function Contactform({
+  itemType,
+  propertyId,
+  machineryId,
+}: {
+  itemType?: string;
+  propertyId?: string;
+  machineryId?: string;
+}) {
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
     reset,
   } = useForm<Contactformtype>({ resolver: zodResolver(contactFormSchema) });
+
+  //const queryClient = useQueryClient();
+
+  const postBooking = async (data: Contactformtype) => {
+    const response = await axiosInstance.post("/bookings/create", data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    return response.data;
+  };
+
+  const mutation = useMutation({
+    mutationFn: postBooking,
+    onSuccess: () => {
+      //queryClient.invalidateQueries(["bookings"]);
+      toast.success("Booking created successfully!");
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message);
+    },
+  });
+
   const onSubmit: SubmitHandler<Contactformtype> = async (data) => {
-    console.log(data);
-    toast.success(data.firstName + " is the message man!");
+    data.itemType = itemType ?? "Machinery";
+    if(propertyId){
+      data.item = propertyId;
+    } 
+    if(machineryId){
+      data.item = machineryId;
+    }
+    await mutation.mutateAsync(data);
+    //mutation.mutate(data);
     reset();
   };
 
@@ -105,10 +146,12 @@ export default function Contactform() {
                 className="w-full border  rounded-lg px-3 py-2 text-xs resize-none
       focus:outline-none focus:border-orange-500 transition-colors duration-200 ease-in-out"
                 placeholder="message..."
-                {...register("message")}
+                {...register("description")}
               />
-              {errors.message && (
-                <p className="text-red-500 text-xs">{errors.message.message}</p>
+              {errors.description && (
+                <p className="text-red-500 text-xs">
+                  {errors.description.message}
+                </p>
               )}
             </div>
           </div>
@@ -119,7 +162,7 @@ export default function Contactform() {
               <input
                 value="phone"
                 type="radio"
-                {...register("contact_mode")}
+                {...register("contactMethod")}
                 className="accent-orange-500"
               />
               phone
@@ -128,7 +171,7 @@ export default function Contactform() {
               <input
                 value="email"
                 type="radio"
-                {...register("contact_mode")}
+                {...register("contactMethod")}
                 className="accent-orange-500"
               />
               email
@@ -137,14 +180,14 @@ export default function Contactform() {
               <input
                 value="whatsapp"
                 type="radio"
-                {...register("contact_mode")}
+                {...register("contactMethod")}
                 className="accent-orange-500"
               />
               whatsapp
             </label>
-            {errors.contact_mode && (
+            {errors.contactMethod && (
               <p className="text-red-500 text-xs">
-                {errors.contact_mode.message}
+                {errors.contactMethod.message}
               </p>
             )}
           </div>
@@ -158,7 +201,6 @@ export default function Contactform() {
           </button>
         </div>
       </form>
-      
     </div>
   );
 }

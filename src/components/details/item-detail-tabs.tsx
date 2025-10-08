@@ -48,7 +48,7 @@ export const ItemDetailTabs = ({ item }: ItemDetailTabsProps) => {
 
   return (
     <div className="w-full pt-4 sm:pt-6">
-      <Card className="p-3 sm:p-6 md:p-8 bg-white rounded-xl space-y-8">
+      <Card className="p-3 w-full sm:p-6 md:p-8 bg-white rounded-xl space-y-8">
         {/* About Section */}
         <section className="space-y-4">
           <h2 className="text-base sm:text-lg md:text-2xl font-semibold text-gray-800">
@@ -56,7 +56,7 @@ export const ItemDetailTabs = ({ item }: ItemDetailTabsProps) => {
           </h2>
           {safeItem.description ? (
             <div
-              className="prose prose-gray max-w-none text-sm sm:text-base md:text-lg"
+              className="prose prose-gray max-w-none text-xs sm:text-base md:text-xs"
               dangerouslySetInnerHTML={{
                 __html: safeItem.description
                   .split("\n")
@@ -74,7 +74,7 @@ export const ItemDetailTabs = ({ item }: ItemDetailTabsProps) => {
         {/* Features Section */}
         {hasFeatures && (
           <section className="space-y-4">
-            <h2 className="text-base sm:text-lg md:text-2xl font-semibold text-gray-800">
+            <h2 className="text-base sm:text-sm md:text-md font-semibold text-gray-800">
               This Property Features
             </h2>
             <FeatureTab features={safeFeatures} />
@@ -84,7 +84,7 @@ export const ItemDetailTabs = ({ item }: ItemDetailTabsProps) => {
         {/* Gallery Section */}
         {hasGallery && (
           <section className="space-y-4">
-            <h2 className="text-base sm:text-lg md:text-2xl font-semibold text-gray-800">
+            <h2 className="text-base sm:text-lg md:text-xl font-semibold text-gray-800">
               This Property Gallery
             </h2>
             <GalleryTab imageUrls={safeImageUrls} />

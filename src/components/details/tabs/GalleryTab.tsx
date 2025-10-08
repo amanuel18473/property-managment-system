@@ -49,8 +49,9 @@ export const GalleryTab = ({
         <div className="overflow-hidden rounded-none sm:rounded-xl" ref={emblaRef}>
           <div className="flex">
             {imageUrls.map((img, index) => (
-              <div key={index} className="relative flex-[0_0_100%] min-w-0">
-                <div className="relative h-[250px] sm:h-[350px] md:h-[400px] w-full">
+              <div key={index} className="relative flex-[0_0_100%] min-w-0 justify-center items-center">
+                <div className="flex items-center justify-center rounded-lg">
+                <div className="relative rounded-lg h-[250px] sm:h-[350px] md:h-[400px] w-full">
                   <ImageWithFallback
                     src={img.url}
                     alt={`Gallery image ${index + 1}`}
@@ -59,6 +60,7 @@ export const GalleryTab = ({
                     priority={index === 0}
                     sizes="100vw"
                   />
+                </div>
                 </div>
               </div>
             ))}

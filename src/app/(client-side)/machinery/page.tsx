@@ -287,7 +287,7 @@ export default function MachineryListingPage() {
           </h1>
         </div>
         <div className="col-span-2 items-end justify-end ">
-          <Contactform />
+          <Contactform itemType="Machinery" />
         </div>
         <div className="w-full"></div>
       </div>

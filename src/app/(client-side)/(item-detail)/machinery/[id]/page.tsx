@@ -77,96 +77,69 @@ export default function MachineryDetailPage() {
       <div className="flex flex-col w-full">
         <ItemDetailImageOverview images={machinery.imageUrls} />
       </div>
-      
-      {/* Fixed responsive negative margin */}
-      <div className="flex flex-col mt-4 sm:-mt-20 z-50 w-[70%] sm:w-[50%] px-2 sm:px-4">
-        <ItemDetailOverview machinery={machinery} />
+
+      {/* Main content container with left and right sections */}
+      <div className="relative w-full">
+        {/* Left Section - Positioned at left edge with negative margin */}
+        <div className="absolute left-0 top-0 transform -translate-y-1/2 w-[40%] sm:w-[40%] lg:w-[35%] px-4 sm:px-6 lg:px-8 z-50">
+          <LeftOverviewSection machinery={machinery} />
+        </div>
+
+        {/* Right Section - Positioned at right edge with negative margin */}
+        <div className="absolute right-0 top-0 transform  w-[65%] sm:w-[40%] lg:w-[35%] px-4 sm:px-6 lg:px-8 z-50">
+          <RightOverviewSection machinery={machinery} />
+        </div>
       </div>
+
+      {/* Spacer for the overlapping content */}
+      <div className="h-40 sm:h-24 lg:h-48"></div>
 
       <div className="px-2 mt-10 sm:px-4 md:px-6 lg:px-10 mx-auto flex flex-col gap-6">
         <div className="w-full">
           <MachineryDetailContent item={machinery} />
         </div>
-        
-        {/* Contact Information moved here after the content */}
-        <div className="w-full">
-          <AgentContactCard agent={machinery.agent} />
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 items-start mt-10 justify-center">
+        <div className="col-span-1 justify-center mt-20 ml-10">
+          <h1 className="text-4xl">
+            WE'D LOVE TO Hear From You,contact us!
+          </h1>
+        </div>
+        <div className="col-span-2 items-end justify-end ">
+          <Contactform itemType="Machinery" machineryId={id} />
         </div>
       </div>
 
       {/* Related Items Section */}
       <div className="w-full pt-4 px-2 sm:px-4 md:px-6">
-        
         <div className="flex justify-center items-center flex-col mt-10">
-          <h2 className="text-2xl font-semibold text-gray-800 mb-6">
-          Related Machinery
-        </h2>
-        <div className="grid  grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-9">
-          {!machineryListLoading &&
-            machineryListResponse?.data
-              ?.slice(0, 4)
-              .map((item) => <ItemCard key={item.id} item={item} />)}
-        </div>
+          <div className="flex flex-row items-center justify-center w-full">
+            <h3 className="text-xl font-semibold text-gray-800 mb-6">
+              Related Machinery
+            </h3>
+            <hr className="w-[50%] text-gray-600 "/>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-9">
+            {!machineryListLoading &&
+              machineryListResponse?.data
+                ?.slice(0, 4)
+                .map((item) => <ItemCard key={item.id} item={item} />)}
+          </div>
         </div>
       </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 items-start mt-10 justify-center">
-              <div className="col-span-1 justify-center mt-20 ml-10">
-                <h1 className="font-bold text-lg">
-                  WE’D LOVE TO Hear From You,contact us!
-                </h1>
-              </div>
-              <div className="col-span-2 items-end justify-end ">
-                <Contactform />
-              </div>
-
-              
-            </div>
-            <TrustMap/>
+      <TrustMap />
     </div>
   );
 }
 
-function ItemDetailOverview({ machinery }: { machinery: MachineryItem }) {
-  const { toggleBookmark, isBookmarkedState } = useBookmarkToggle({
-    type: "Machinery",
-    id: machinery.id,
-    initialBookmarked: machinery.isBookmarked ?? false,
-  });
-
+// Left Overview Section Component
+function LeftOverviewSection({ machinery }: { machinery: MachineryItem }) {
   const [isAddedToCartState, setIsAddedToCartState] = useState(
     machinery.isAddedToCart
   );
 
   const { mutateAsync: addToCart } = useAddToCart();
-
-  const getAvailabilityColor = (type: AvailabilityType) => {
-    switch (type) {
-      case AvailabilityType.Rent:
-        return "bg-green-600";
-      case AvailabilityType.Buy:
-        return "bg-blue-600";
-      case AvailabilityType.Rented:
-        return "bg-orange-600";
-      case AvailabilityType.Sold:
-        return "bg-red-600";
-      default:
-        return "bg-gray-600";
-    }
-  };
-
-  const getStatusColor = (status: Status) => {
-    switch (status) {
-      case Status.Active:
-        return "bg-green-100 text-green-800";
-      case Status.Inactive:
-        return "bg-gray-100 text-gray-800";
-      case Status.Maintenance:
-        return "bg-yellow-100 text-yellow-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  };
 
   const handleAddToCart = async () => {
     if (isAddedToCartState) {
@@ -186,11 +159,10 @@ function ItemDetailOverview({ machinery }: { machinery: MachineryItem }) {
   };
 
   return (
-    <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 p-4 bg-white rounded-xl shadow-md w-full max-w-7xl mx-auto">
-      {/* Left Section - Machinery Info */}
-      <div className="flex flex-col gap-3 w-full lg:w-2/3">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-wrap">
-          <h2 className="text-xl font-bold text-orange-600">
+    <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2">
+          <h2 className="text-lg sm:text-xl font-bold text-orange-600">
             {machinery.name}
           </h2>
           <div className="flex gap-2 flex-wrap">
@@ -212,43 +184,36 @@ function ItemDetailOverview({ machinery }: { machinery: MachineryItem }) {
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 text-sm text-gray-600">
+        <div className="flex flex-col gap-2 text-xs sm:text-sm text-gray-600">
           <span className="flex items-center gap-1">
             <MapPin className="w-4 h-4" />
             {machinery.address.country && `${machinery.address.country}, `}
             {machinery.address.city}
             {machinery.address.street && `, ${machinery.address.street}`}
           </span>
-          <span className="hidden sm:block">•</span>
           <span>
             {machinery.subcategory.name} / {machinery.category.name}
           </span>
           {machinery.model && (
-            <>
-              <span className="hidden sm:block">•</span>
-              <span className="flex items-center gap-1">
-                <Package className="w-4 h-4" />
-                {machinery.model}
-              </span>
-            </>
+            <span className="flex items-center gap-1">
+              <Package className="w-4 h-4" />
+              {machinery.model}
+            </span>
           )}
           {machinery.brand && (
-            <>
-              <span className="hidden sm:block">•</span>
-              <span className="flex items-center gap-1">
-                <Building className="w-4 h-4" />
-                {machinery.brand}
-              </span>
-            </>
+            <span className="flex items-center gap-1">
+              <Building className="w-4 h-4" />
+              {machinery.brand}
+            </span>
           )}
         </div>
 
-        {/* Add to Cart Button - Mobile First */}
-        <div className="flex lg:hidden w-full">
+        {/* Add to Cart Button - Mobile */}
+        <div className="flex lg:hidden w-full mt-2">
           {machinery.availabilityType !== AvailabilityType.Sold && (
             <button
               onClick={handleAddToCart}
-              className={`px-4 py-2 rounded transition flex items-center gap-2 w-full justify-center ${
+              className={`px-4 py-2 text-xs rounded transition flex items-center gap-2 w-full justify-center ${
                 isAddedToCartState
                   ? "bg-green-600 text-white"
                   : "bg-gray-200 text-gray-700 hover:bg-gray-300"
@@ -260,19 +225,54 @@ function ItemDetailOverview({ machinery }: { machinery: MachineryItem }) {
           )}
         </div>
       </div>
+    </div>
+  );
+}
 
-      {/* Right Section - Price and Actions */}
-      <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-3 w-full lg:w-1/3">
+// Right Overview Section Component
+function RightOverviewSection({ machinery }: { machinery: MachineryItem }) {
+  const { toggleBookmark, isBookmarkedState } = useBookmarkToggle({
+    type: "Machinery",
+    id: machinery.id,
+    initialBookmarked: machinery.isBookmarked ?? false,
+  });
+
+  const [isAddedToCartState, setIsAddedToCartState] = useState(
+    machinery.isAddedToCart
+  );
+
+  const { mutateAsync: addToCart } = useAddToCart();
+
+  const handleAddToCart = async () => {
+    if (isAddedToCartState) {
+      toast.info("Item already in cart");
+      return;
+    }
+
+    try {
+      const res = await addToCart({ machineryId: machinery.id, quantity: 1 });
+      console.log("add to cart res", res);
+      setIsAddedToCartState(true);
+      toast.success("Item added to cart!");
+    } catch (err: unknown) {
+      setIsAddedToCartState(false);
+      handleApiError(err);
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
+      <div className="flex flex-col items-end gap-3">
         {/* Price and Rating */}
-        <div className="flex flex-col sm:items-end gap-2">
+        <div className="flex flex-col items-end gap-2">
           <div className="flex items-center gap-2">
             <div className="flex text-yellow-500">
               {[...Array(4)].map((_, i) => (
-                <Star key={i} size={16} fill="currentColor" />
+                <Star key={i} size={14} fill="currentColor" />
               ))}
-              <Star size={16} className="text-yellow-500" />
+              <Star size={14} className="text-yellow-500" />
             </div>
-            <p className="text-lg md:text-xl font-bold text-blue-900">
+            <p className="text-lg sm:text-xl font-bold text-blue-900">
               {Number(machinery.price).toLocaleString()}
               <span className="text-sm font-medium">
                 {machinery.availabilityType === AvailabilityType.Buy
@@ -283,9 +283,9 @@ function ItemDetailOverview({ machinery }: { machinery: MachineryItem }) {
           </div>
 
           {/* Views and Actions */}
-          <div className="flex items-center gap-4 text-sm text-gray-500">
+          <div className="flex items-center gap-3 text-xs sm:text-sm text-gray-500">
             <span className="flex items-center gap-1">
-              <Eye size={16} /> 1.5k views
+              <Eye size={14} /> 1.5k views
             </span>
             <div className="flex items-center gap-2">
               <ShareButton
@@ -305,15 +305,15 @@ function ItemDetailOverview({ machinery }: { machinery: MachineryItem }) {
                   {isBookmarkedState ? (
                     <>
                       <BookmarkCheck
-                        size={16}
+                        size={14}
                         className="text-white fill-current"
                       />
-                      <span className="text-sm text-white">Saved</span>
+                      <span className="text-xs text-white">Saved</span>
                     </>
                   ) : (
                     <>
-                      <Bookmark size={16} className="text-white" />
-                      <span className="text-sm text-white">Save</span>
+                      <Bookmark size={14} className="text-white" />
+                      <span className="text-xs text-white">Save</span>
                     </>
                   )}
                 </div>
@@ -323,11 +323,11 @@ function ItemDetailOverview({ machinery }: { machinery: MachineryItem }) {
         </div>
 
         {/* Add to Cart Button - Desktop */}
-        <div className="hidden lg:flex w-full">
+        <div className="hidden lg:flex w-full mt-2">
           {machinery.availabilityType !== AvailabilityType.Sold && (
             <button
               onClick={handleAddToCart}
-              className={`px-4 py-2 rounded transition flex items-center gap-2 w-full justify-center ${
+              className={`px-4 py-2 text-xs rounded transition flex items-center gap-2 w-full justify-center ${
                 isAddedToCartState
                   ? "bg-green-600 text-white"
                   : "bg-gray-200 text-gray-700 hover:bg-gray-300"
@@ -343,56 +343,89 @@ function ItemDetailOverview({ machinery }: { machinery: MachineryItem }) {
   );
 }
 
+// Helper functions
+const getAvailabilityColor = (type: AvailabilityType) => {
+  switch (type) {
+    case AvailabilityType.Rent:
+      return "bg-green-600";
+    case AvailabilityType.Buy:
+      return "bg-blue-600";
+    case AvailabilityType.Rented:
+      return "bg-orange-600";
+    case AvailabilityType.Sold:
+      return "bg-red-600";
+    default:
+      return "bg-gray-600";
+  }
+};
+
+const getStatusColor = (status: Status) => {
+  switch (status) {
+    case Status.Active:
+      return "bg-green-100 text-green-800";
+    case Status.Inactive:
+      return "bg-gray-100 text-gray-800";
+    case Status.Maintenance:
+      return "bg-yellow-100 text-yellow-800";
+    default:
+      return "bg-gray-100 text-gray-800";
+  }
+};
+
 function MachineryDetailContent({ item }: { item: MachineryItem }) {
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2">
-      {/* Description Section */}
-      <div className="p-6">
-        <h3 className="text-xl font-semibold mb-4 text-gray-800">
-          About This Machinery
-        </h3>
-        <p className="text-gray-700 leading-relaxed">
-          {item.description}
-        </p>
-      </div>
-      {/* Gallery Section */}
-      {item.imageUrls && item.imageUrls.length > 0 && (
-        <Card className="p-6">
-          <h3 className="text-xl font-semibold mb-4 text-gray-800">Gallery</h3>
-          <GalleryTab imageUrls={item.imageUrls} />
-        </Card>
-      )}
-
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        {/* Description Section */}
+        <div className="p-6 bg-white rounded-lg shadow-sm">
+          <h3 className="text-lg font-semibold mb-4 text-gray-800">
+            About This Machinery
+          </h3>
+          <p className="text-gray-700 text-sm leading-relaxed">
+            {item.description}
+          </p>
+        </div>
+        
+        {/* Gallery Section */}
+        {item.imageUrls && item.imageUrls.length > 0 && (
+          <Card className="p-6">
+            <h3 className="text-lg font-semibold mb-4 text-gray-800">
+              Gallery
+            </h3>
+            <GalleryTab imageUrls={item.imageUrls} />
+          </Card>
+        )}
       </div>
 
       {/* Features Section */}
       {item.features && item.features.length > 0 && (
-        <Card className="p-6 w-[70%]">
-          <h3 className="text-sm font-semibold mb-4 text-gray-800">Features</h3>
+        <Card className="p-6">
+          <h3 className="text-lg font-semibold mb-4 text-gray-800">Features</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {item.features.map((feature, index) => (
-              <div key={index} className="flex items-center gap-3 bg-gray-50 p-3 rounded-lg">
+              <div
+                key={index}
+                className="flex items-center gap-3 bg-gray-50 p-3 rounded-lg"
+              >
                 <div className="bg-amber-100 w-6 h-6 rounded-full flex items-center justify-center">
                   <Check size={14} className="text-amber-600" />
                 </div>
-                <span className="text-gray-700">{feature}</span>
+                <span className="text-gray-700 text-sm">{feature}</span>
               </div>
             ))}
           </div>
         </Card>
       )}
-      
+
       {/* Specifications Section */}
-      <div className="flex items-center justify-center">
-      <Card className="p-6 w-4/5">
-        <h3 className="text-xl font-semibold mb-6 text-gray-800">
+      <Card className="p-6">
+        <h3 className="text-lg font-semibold mb-6 text-gray-800">
           Specifications
         </h3>
-        
+
         {/* Technical Specifications */}
         <div className="mb-8">
-          <h4 className="text-lg font-semibold mb-4 text-gray-800 flex items-center gap-2">
+          <h4 className="text-md font-semibold mb-4 text-gray-800 flex items-center gap-2">
             <Settings className="w-5 h-5 text-blue-600" />
             Technical Specifications
           </h4>
@@ -438,7 +471,9 @@ function MachineryDetailContent({ item }: { item: MachineryItem }) {
                 </div>
                 <div>
                   <span className="text-gray-600 text-sm">Serial Number</span>
-                  <p className="font-semibold text-gray-800 font-mono">{item.batch.serialNumber}</p>
+                  <p className="font-semibold text-gray-800 font-mono">
+                    {item.batch.serialNumber}
+                  </p>
                 </div>
               </div>
             )}
@@ -447,22 +482,28 @@ function MachineryDetailContent({ item }: { item: MachineryItem }) {
 
         {/* Manufacturer Details */}
         <div className="mb-8">
-          <h4 className="text-lg font-semibold mb-4 text-gray-800 flex items-center gap-2">
+          <h4 className="text-md font-semibold mb-4 text-gray-800 flex items-center gap-2">
             <Building className="w-5 h-5 text-indigo-600" />
             Manufacturer Details
           </h4>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-4 bg-gray-50 rounded-lg">
               <span className="text-gray-500 text-sm font-medium">Name</span>
-              <p className="font-semibold text-gray-800 mt-1">{item.manufacturer.name}</p>
+              <p className="font-semibold text-gray-800 mt-1">
+                {item.manufacturer.name}
+              </p>
             </div>
             <div className="p-4 bg-gray-50 rounded-lg">
               <span className="text-gray-500 text-sm font-medium">Company</span>
-              <p className="font-semibold text-gray-800 mt-1">{item.manufacturer.company}</p>
+              <p className="font-semibold text-gray-800 mt-1">
+                {item.manufacturer.company}
+              </p>
             </div>
             <div className="p-4 bg-gray-50 rounded-lg">
               <span className="text-gray-500 text-sm font-medium">Year</span>
-              <p className="font-semibold text-gray-800 mt-1">{item.manufacturer.year}</p>
+              <p className="font-semibold text-gray-800 mt-1">
+                {item.manufacturer.year}
+              </p>
             </div>
           </div>
         </div>
@@ -470,7 +511,7 @@ function MachineryDetailContent({ item }: { item: MachineryItem }) {
         {/* Engine Specifications */}
         {item.specification && (
           <div>
-            <h4 className="text-lg font-semibold mb-4 text-gray-800 flex items-center gap-2">
+            <h4 className="text-md font-semibold mb-4 text-gray-800 flex items-center gap-2">
               <Zap className="w-5 h-5 text-yellow-600" />
               Engine Specifications
             </h4>
@@ -482,7 +523,9 @@ function MachineryDetailContent({ item }: { item: MachineryItem }) {
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm font-medium">Fuel Type</span>
-                    <p className="font-semibold text-gray-800">{item.specification.fuelType}</p>
+                    <p className="font-semibold text-gray-800">
+                      {item.specification.fuelType}
+                    </p>
                   </div>
                 </div>
               )}
@@ -494,7 +537,9 @@ function MachineryDetailContent({ item }: { item: MachineryItem }) {
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm font-medium">Engine Power</span>
-                    <p className="font-semibold text-gray-800">{item.specification.enginePower}</p>
+                    <p className="font-semibold text-gray-800">
+                      {item.specification.enginePower}
+                    </p>
                   </div>
                 </div>
               )}
@@ -506,7 +551,9 @@ function MachineryDetailContent({ item }: { item: MachineryItem }) {
                   </div>
                   <div>
                     <span className="text-gray-600 text-sm font-medium">Engine Type</span>
-                    <p className="font-semibold text-gray-800">{item.specification.engineType}</p>
+                    <p className="font-semibold text-gray-800">
+                      {item.specification.engineType}
+                    </p>
                   </div>
                 </div>
               )}
@@ -514,14 +561,13 @@ function MachineryDetailContent({ item }: { item: MachineryItem }) {
           </div>
         )}
       </Card>
-      </div>
-
-      
 
       {/* Video Section */}
       {item.videoUrl && (
         <Card className="p-6">
-          <h3 className="text-xl font-semibold mb-4 text-gray-800">Video Tour</h3>
+          <h3 className="text-lg font-semibold mb-4 text-gray-800">
+            Video Tour
+          </h3>
           <VideoTab videoUrl={item.videoUrl} />
         </Card>
       )}
@@ -529,7 +575,7 @@ function MachineryDetailContent({ item }: { item: MachineryItem }) {
       {/* Map Section */}
       {item.mapUrl && (
         <Card className="p-6">
-          <h3 className="text-xl font-semibold mb-4 text-gray-800">Location</h3>
+          <h3 className="text-lg font-semibold mb-4 text-gray-800">Location</h3>
           <div className="relative aspect-video rounded-lg overflow-hidden">
             <iframe
               src={item.mapUrl}
@@ -541,7 +587,6 @@ function MachineryDetailContent({ item }: { item: MachineryItem }) {
           </div>
         </Card>
       )}
-      
     </div>
   );
 }
@@ -550,7 +595,9 @@ function AgentContactCard({ agent }: { agent?: MachineryItem["agent"] }) {
   if (!agent) {
     return (
       <Card className="p-6 w-full">
-        <h3 className="text-xl font-semibold mb-4 text-orange-600">Contact Information</h3>
+        <h3 className="text-xl font-semibold mb-4 text-orange-600">
+          Contact Information
+        </h3>
         <p className="text-gray-500 text-sm">No agent information available</p>
       </Card>
     );
@@ -558,7 +605,9 @@ function AgentContactCard({ agent }: { agent?: MachineryItem["agent"] }) {
 
   return (
     <Card className="p-6 w-full">
-      <h3 className="text-xl font-semibold mb-4 text-orange-600">Contact Information</h3>
+      <h3 className="text-xl font-semibold mb-4 text-orange-600">
+        Contact Information
+      </h3>
       <div className="flex items-center gap-4 mb-4">
         {agent.avatar?.url ? (
           <ImageWithFallback
@@ -587,7 +636,9 @@ function AgentContactCard({ agent }: { agent?: MachineryItem["agent"] }) {
         </div>
       </div>
       <div className="mt-6">
-        <h4 className="font-semibold mb-2 text-gray-800">Request Information</h4>
+        <h4 className="font-semibold mb-2 text-gray-800">
+          Request Information
+        </h4>
         <textarea
           className="w-full p-3 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
           rows={4}

@@ -88,10 +88,10 @@ export const ItemDetailOverview = ({
           <div className=" space-y-1">
             <div className="space-y-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg sm:text-xl font-semibold text-gray-900">
+                <h1 className="text-lg sm:text-sm font-semibold text-gray-900">
                   {title}
                 </h1>
-                <Badge variant="secondary" className="bg-primary-yellow text-white px-2 py-0.5 text-xs sm:text-sm">
+                <Badge variant="secondary" className="bg-primary-yellow text-white px-2 py-0.5 text-xs sm:text-xs">
                   {status}
                 </Badge>
                 {property.bookingStatus?.status === "confirmed" && (
@@ -143,9 +143,9 @@ export const ItemDetailOverview = ({
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
-              <Button
+              {/*<Button
                 onClick={handleBookingClick}
-                className="w-full sm:w-auto bg-primary-yellow hover:bg-yellow-600 text-white px-3 py-1.5 sm:px-4 rounded-lg transition-colors text-xs sm:text-sm"
+                className="w-full sm:w-auto bg-primary-yellow hover:bg-yellow-600 text-white px-3 py-1.5 sm:px-4 rounded-lg transition-colors text-xs sm:text-xs"
               >
                 {property.bookingStatus?.status === "confirmed" &&
                 new Date(property.bookingStatus.endDate) > new Date()
@@ -155,7 +155,7 @@ export const ItemDetailOverview = ({
                   : status === "Rent" || status === "Rented"
                   ? "Book Now"
                   : "Buy Now"}
-              </Button>
+              </Button>*/}
 
               <div className="flex items-center gap-2 sm:hidden">
                 <ShareButton

@@ -24,6 +24,7 @@ export default function ImageWithFallback({
 
   return (
     <Image
+     className="rounded-lg"
       {...props}
       src={imgSrc || fallbackSrc}
       alt={alt}

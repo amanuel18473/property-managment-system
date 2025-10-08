@@ -89,7 +89,7 @@ export default function PropertyDetailPage() {
         title={property.name}
       />
       </div>
-      <div className="px-2 mt-10 sm:px-4 md:px-6 lg:px-10 mx-auto flex flex-col lg:flex-row gap-4 lg:gap-6">
+      <div className="px-2 mt-10 w-full sm:px-4 md:px-6 lg:px-10 mx-auto flex flex-col lg:flex-row gap-4 lg:gap-6">
         <div className="w-full">
           <ItemDetailTabs item={property} />
         </div>
@@ -97,14 +97,23 @@ export default function PropertyDetailPage() {
           <ContactAgent agent={property.agent as unknown as User} propertyId={property._id} />
         </div>*/}
       </div>
-      <div className="flex flex-col sm:grid sm:grid-cols-2 mt-20 mb-10">
-        <div className="w-full px-5 py-3 h-95 overflow-y-auto"><h1 className="font-semibold text-xl">Property details</h1>{property.description}</div>
+      <div className="flex flex-col px-4 sm:grid sm:grid-cols-2 mt-20 mb-10">
+        <div className="w-full px-5 py-3 h-105 overflow-y-auto text-sm"><h1 className="font-semibold text-xl mb-8">Property details</h1>
+        <div>
+          <div
+              className="prose prose-gray max-w-none text-xs sm:text-base md:text-xs"
+              dangerouslySetInnerHTML={{
+                __html: property.description
+                  .split("\n")
+                  .map((p: string) => `<p class=\"mb-2 sm:mb-4\">${p}</p>`)
+                  .join(""),
+              }}
+            />
+          </div></div>
         <div className="rounded-xl px-5 py-3"><img className="w-full h-[400px]  rounded-xl"  src={property.imageUrls[0].url.toString()} alt="Property image" /></div>
       </div>
       {property.mapUrl&&<TrustMap mapurl={property.mapUrl} />}
-      <div className="w-full pt-4">
-        <RelatedList property={property} />
-      </div>
+      
       <div className="grid grid-cols-1 sm:grid-cols-3 items-start mt-10 justify-center">
               <div className="col-span-1 justify-center mt-20 ml-10">
                 <h1 className="font-bold text-lg">
@@ -112,11 +121,14 @@ export default function PropertyDetailPage() {
                 </h1>
               </div>
               <div className="col-span-2 items-end justify-end ">
-                <Contactform />
+                <Contactform itemType="Property" propertyId={id} />
               </div>
 
               
             </div>
+            <div className="w-full pt-4">
+        <RelatedList property={property} />
+      </div>
             <TrustMap/>
     </div>
   );
