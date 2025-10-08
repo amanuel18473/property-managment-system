@@ -1,98 +1,117 @@
+"use client";
+
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  Badge,
-  CheckCircle,
-  Database,
-  HandHelping,
-  Headphones,
-  UserCheck2Icon,
-  Zap,
-  Megaphone,
-  Users,
+  Building2,
   Wrench,
-  MessageSquare,
+  ClipboardCheck,
+  Users,
+  FileText,
+  ShieldCheck,
+  MapPin,
+  DollarSign,
+  Bell,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import React from "react";
 
 const ourServices = [
   {
-    icon: <UserCheck2Icon className="size-12" />,
-    title: "Experienced Team",
+    icon: <Building2 className="size-12" />,
+    title: "Property Administration",
     description:
-      "At Trust Property Management, we bridge the gap between property owners and quality tenants through a streamlined, technology-driven process.",
-  },
-  {
-    icon: <Headphones className="size-12" />,
-    title: "24/7 Support",
-    description:
-      "Our commitment to a professional, data-driven approach ensures that every property under our management is positioned for success in today's competitive market.",
-  },
-  {
-    icon: <CheckCircle className="size-12" />,
-    title: "Proven Success",
-    description:
-      "Ensure Quality Tenants: Implement a thorough screening process to select tenants who are reliable and financially stable.",
-  },
-  {
-    icon: <Megaphone className="size-12" />,
-    title: "Market Properties Effectively",
-    description:
-      "Utilize digital marketing, SEO, and targeted advertising to ensure maximum exposure.",
+      "We handle the day-to-day operations of residential, commercial, and mixed-use properties with structured systems — ensuring smooth tenant relations, timely rent collection, and professional oversight.",
   },
   {
     icon: <Users className="size-12" />,
-    title: "Personalized Service",
+    title: "Tenant & Lease Management",
     description:
-      "Personalize Service: Experience service tailored just for you — because one size doesn't fit all. We listen, adapt, and deliver with a personal touch every step of the way.",
+      "Our system tracks lease agreements, renewals, deposits, and tenant records — making the leasing process transparent, organized, and legally compliant.",
   },
   {
     icon: <Wrench className="size-12" />,
-    title: "Maintain Property Value",
+    title: "Maintenance & Facility Services",
     description:
-      "Schedule regular inspections and maintenance routines to keep properties in top condition.",
+      "We manage routine maintenance, repairs, and service requests through an organized work-order system — ensuring properties stay in top condition year-round.",
   },
   {
-    icon: <MessageSquare className="size-12" />,
-    title: "Provide Transparent Communication",
+    icon: <DollarSign className="size-12" />,
+    title: "Financial & Billing Management",
     description:
-      "Keep property owners informed with regular performance updates and detailed financial reports.",
+      "Our platform automates invoicing, utility billing, expense tracking, and financial reporting — giving owners and managers real-time visibility into property performance.",
+  },
+  {
+    icon: <ClipboardCheck className="size-12" />,
+    title: "Inspection & Compliance",
+    description:
+      "We conduct scheduled inspections, safety checks, and compliance reporting to maintain regulatory standards and ensure asset value protection.",
+  },
+  {
+    icon: <MapPin className="size-12" />,
+    title: "Property Marketing & Listing",
+    description:
+      "Vacancies are listed with professional visuals and details across digital platforms, helping properties attract quality tenants quickly and efficiently.",
+  },
+  {
+    icon: <ShieldCheck className="size-12" />,
+    title: "Security & Access Control",
+    description:
+      "We integrate access control, visitor management, and security protocols to create a safe, controlled environment for residents and businesses.",
+  },
+  {
+    icon: <FileText className="size-12" />,
+    title: "Document & Data Management",
+    description:
+      "All property documents — leases, utility agreements, maintenance reports, and more — are stored securely and accessed instantly through a centralized digital system.",
+  },
+  {
+    icon: <Bell className="size-12" />,
+    title: "Notifications & Alerts",
+    description:
+      "Owners, managers, and tenants receive automated reminders and real-time notifications for rent dues, maintenance schedules, lease expirations, and more.",
   },
 ];
+
 export default function OurServices() {
   return (
     <section
       id="services"
-      className="relative  pb-5 px-6  md:px-16 lg:px-20 hd:px-28 wxga:px-32 xl:px-40 min-h-screen overflow-hidden "
+      className="relative pb-24 pt-20 px-6 md:px-16 lg:px-20 hd:px-28 wxga:px-32 xl:px-40 bg-[#faf9f8]"
     >
       <div className="container mx-auto px-4">
+        {/* Header Section */}
         <div className="text-center mb-16">
-          <Badge className="mb-4 bg-primary-yellow/10 text-primary-yellow hover:bg-primary-yellow/20 font-medium px-4 py-1.5">
+          <Badge className="mb-4 bg-[#e0d3c2]/40 text-[#b28b67] font-semibold px-4 py-1.5 uppercase tracking-wider">
             Our Services
           </Badge>
-          <h2 className="text-4xl font-bold mb-4 text-gray-800">
-            Why Choose Us
+          <h2 className="text-4xl font-bold mb-4 text-gray-900 tracking-tight leading-snug">
+            Comprehensive Property Management System <br /> Services
           </h2>
-          <p className="text-gray-600 max-w-2xl mx-auto mt-4">
-            At Trust Property Management, we bridge the gap between property
-            owners and quality tenants through a streamlined, technology-driven
-            process.
+          <p className="text-gray-600 max-w-2xl mx-auto mt-4 text-lg leading-relaxed">
+            At <span className="font-semibold text-gray-900">Trust Business Group</span>, 
+            we deliver fully integrated property management solutions that
+            combine operational excellence, digital systems, and reliable service — 
+            ensuring your assets are managed smartly and sustainably.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {/* Service Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
           {ourServices.map((item, index) => (
             <Card
               key={index}
-              className="border-none rounded-xl overflow-hidden shadow-sm hover:shadow-sm transition-all duration-300 transform hover:-translate-y-1"
+              className="border-none rounded-2xl bg-white shadow-sm hover:shadow-md transition-all duration-400 hover:-translate-y-1 hover:bg-[#faf7f3]"
             >
-              <CardContent className="p-4">
-                <div className="bg-primary-yellow/10 text-primary-yellow p-3 rounded-full w-fit mb-4">
+              <CardContent className="p-6">
+                <div className="bg-[#b28b67]/10 text-[#b28b67] p-3 rounded-full w-fit mb-6 shadow-inner">
                   {item.icon}
                 </div>
-                <h3 className="text-xl font-bold mb-3 text-gray-800">
+                <h3 className="text-xl font-semibold mb-3 text-gray-900 leading-snug">
                   {item.title}
                 </h3>
-                <p className="text-gray-600 text-justify">{item.description}</p>
+                <p className="text-gray-600 leading-relaxed text-[15.5px]">
+                  {item.description}
+                </p>
               </CardContent>
             </Card>
           ))}

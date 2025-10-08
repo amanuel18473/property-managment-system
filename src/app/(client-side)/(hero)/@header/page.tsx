@@ -2,362 +2,447 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { useAuthStore } from "@/stores/authStore";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Menu, LogIn, LogOut, User, UserCircle2, Loader2 } from "lucide-react";
+import Image from "next/image";
+import { useAuthStore } from "@/stores/authStore";
+import {
+  Menu,
+  LogIn,
+  LogOut,
+  User,
+  UserCircle2,
+  Loader2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Link as ScrollLink, scrollSpy } from "react-scroll";
-
-import ImageWithFallback from "@/components/shared/image-with-fallback";
 import { DialogHeader } from "@/components/ui/dialog";
 import { DialogTitle } from "@radix-ui/react-dialog";
+import { Link as ScrollLink } from "react-scroll";
 
-const navLinks = [
-  { name: "Home", href: "/" },
-  { name: "About", href: "about-us" },
+/* -----------------------------
+   🧱 Data Types
+----------------------------- */
+type SubItem = {
+  title: string;
+  desc: string;
+  img?: string;
+};
+
+type MegaNavItem = {
+  title: string;
+  href: string;
+  img: string;
+  location?: string;
+  subItems?: SubItem[];
+};
+
+type NavLinkType =
+  | {
+      name: string;
+      mega: true;
+      items: MegaNavItem[];
+    }
+  | {
+      name: string;
+      href: string;
+      mega?: false;
+    };
+
+/* -----------------------------
+   📋 Nav Links
+----------------------------- */
+const navLinks: NavLinkType[] = [
+  { name: "About", href: "/pages/about" },
+  {
+    name: "Property",
+    mega: true,
+    items: [
+      {
+        title: "Luxury Apartments",
+        href: "/properties/apartments",
+        img: "/images/property/img1.png",
+        location: "Bole, Addis Ababa",
+        subItems: [
+          {
+            title: "Skyview Tower",
+            desc: "Elegant apartments with skyline views.",
+            img: "/images/property/img1.png",
+          },
+          {
+            title: "Pearl Residence",
+            desc: "Modern living with rooftop lounges.",
+            img: "/images/property/img2.png",
+          },
+        ],
+      },
+      {
+        title: "Shopping Mall",
+        href: "/properties/mall",
+        img: "/images/property/img2.png",
+        location: "Megenagna",
+        subItems: [
+          {
+            title: "Retail Zone A",
+            desc: "Top-tier lifestyle brands.",
+            img: "/images/property/img1.png",
+          },
+          {
+            title: "Entertainment Zone",
+            desc: "Dining, cinema & leisure experiences.",
+            img: "/images/property/img2.png",
+          },
+        ],
+      },
+      {
+        title: "Business Tower",
+        href: "/properties/business",
+        img: "/images/property/img3.png",
+        location: "Kazanchis, Addis Ababa",
+        subItems: [
+          {
+            title: "Office Suites",
+            desc: "Spacious modern workspaces.",
+            img: "/images/property/img1.png",
+          },
+          {
+            title: "Conference Floors",
+            desc: "Tech-equipped meeting rooms.",
+            img: "/images/property/img2.png",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    name: "Machinery",
+    mega: true,
+    items: [
+      {
+        title: "Heavy Equipment",
+        href: "/machinery/heavy",
+        img: "/images/machinery/machinery-1.png",
+        location: "Warehouse Zone A",
+        subItems: [
+          {
+            title: "Cranes",
+            desc: "High-performance cranes for heavy lifting.",
+            img: "/images/machinery/machinery-1.png",
+          },
+          {
+            title: "Loaders",
+            desc: "Efficient machinery for construction sites.",
+            img: "/images/machinery/machinery-2.png",
+          },
+        ],
+      },
+      {
+        title: "Light Tools",
+        href: "/machinery/tools",
+        img: "/images/machinery/machinery-2.png",
+        location: "Warehouse Zone B",
+        subItems: [
+          {
+            title: "Generators",
+            desc: "Reliable generators for field operations.",
+            img: "/images/machinery/machinery-1.png",
+          },
+          {
+            title: "Compressors",
+            desc: "High-capacity air compressors.",
+            img: "/images/machinery/machinery-2.png",
+          },
+        ],
+      },
+    ],
+  },
   { name: "Services", href: "services" },
-  { name: "Partners", href: "partners" },
-  { name: "Agents", href: "agents" },
-  { name: "FAQs", href: "faqs" },
   { name: "Contact", href: "contact" },
 ];
 
-export default function HeroNavbar() {
+/* -----------------------------
+   🌟 Navbar Component
+----------------------------- */
+export default function HeroNavbar({
+  forceVisibleBackground = false,
+}: {
+  forceVisibleBackground?: boolean;
+}) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [currentHash, setCurrentHash] = useState("");
-
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const isFetchingUserData = useAuthStore((state) => state.isFetchingUserData);
-  const handleLogout = useAuthStore((state) => state.logout);
 
   const router = useRouter();
-  const pathname = usePathname();
-
-  useEffect(() => {
-    scrollSpy.update();
-  });
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isFetchingUserData = useAuthStore((s) => s.isFetchingUserData);
+  const handleLogout = useAuthStore((s) => s.logout);
 
   useEffect(() => {
     setMounted(true);
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 80);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    const updateHash = () => {
-      setCurrentHash(window.location.hash);
-    };
-
-    updateHash(); // initial value
-    window.addEventListener("hashchange", updateHash);
-
-    return () => window.removeEventListener("hashchange", updateHash);
-  }, []);
-
-  useEffect(() => {
-    const sectionIds = navLinks
-      .filter((link) => link.href.startsWith("#"))
-      .map((link) => link.href.replace("#", ""));
-
-    const sections = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter(Boolean) as HTMLElement[];
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setCurrentHash(`#${entry.target.id}`);
-          }
-        });
-      },
-      {
-        root: null,
-        rootMargin: "0px 0px -60% 0px",
-        threshold: 0.1,
-      }
-    );
-
-    sections.forEach((section) => {
-      observer.observe(section);
-    });
-
-    return () => {
-      sections.forEach((section) => observer.unobserve(section));
-    };
-  }, []);
-
-  // Don't render anything until mounted to prevent hydration mismatch
-  if (!mounted) {
-    return null;
-  }
-
-  const isActiveLink = (href: string) => {
-    if (href.startsWith("#")) {
-      return currentHash === href;
-    }
-
-    if (href === "/") {
-      return pathname === "/" && currentHash === "";
-    }
-
-    if (href === "/contact-us") {
-      return pathname === "/contact-us";
-    }
-
-    return pathname.startsWith(href);
-  };
-
-  const handleMobileNavClick = () => {
-    setIsMobileMenuOpen(false);
-  };
+  if (!mounted) return null;
 
   return (
     <nav
-    className={cn(
-      "font-sarbun",
-      "w-full pr-4 fixed top-0 z-50",
-      scrolled ? "bg-black/60 backdrop-blur-md shadow-lg" : "bg-transparent"
-    )}
-    
-    
+      className={cn(
+        "fixed top-0 z-[999] w-full transition-all duration-500 ease-in-out",
+        scrolled || forceVisibleBackground
+          ? "bg-[linear-gradient(90deg,rgba(109,137,156,0.85)_0%,rgba(155,173,186,0.85)_50%,rgba(189,189,189,0.85)_100%)] backdrop-blur-md"
+          : "bg-transparent"
+      )}
     >
-      <div className="w-full  mx-auto flex items-center justify-between">
-        {/* Logo - Left Side */}
-        <div className="flex-shrink-0">
-          <Link
-            href="/"
-            className="text-primary-yellow text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight hover:text-yellow-300 transition-all duration-300 hover:scale-105"
-          >
-            <ImageWithFallback
-              // src="/another/top-logo.svg"
+      <div className="relative mx-auto max-w-[1280px] flex items-center justify-between h-[56px] px-12">
+        {/* LEFT LINKS */}
+        <div className="hidden lg:flex flex-1 justify-start items-center gap-8">
+          {navLinks.slice(0, 3).map((link) =>
+            isMegaLink(link) ? (
+              <MegaMenu key={link.name} link={link} />
+            ) : (
+              <Link
+                key={link.name}
+                href={link.href}
+                className="uppercase cursor-pointer !text-[12px] font-medium tracking-[1px] text-white hover:text-[#d5a249] transition-colors duration-300"
+              >
+                {link.name}
+              </Link>
+            )
+          )}
+        </div>
+
+        {/* CENTER LOGO */}
+        <div className="absolute left-1/2 -translate-x-1/2 flex items-center h-full">
+          <Link href="/" className="flex items-center justify-center">
+            <Image
               src="/trust-bussiness-group-logo.svg"
               alt="Logo"
-              // width={200}
-              // height={200}
-              width={100}
-              height={100}
-              className="object-contain overflow-clip"
+              width={130}
+              height={32}
+              className="object-contain brightness-0 invert"
             />
           </Link>
         </div>
 
-        {/* Desktop Navigation + Auth - Right Side */}
-        <div className="hidden lg:flex items-center gap-2">
-          <div className="flex items-center gap-1">
-            {navLinks.map((link) => {
-              if (link.href === "/" || link.href === "/contact-us") {
-                return (
-                  <Link
-                    key={link.name}
-                    href={link.href}
-                    onClick={() => setCurrentHash("")}
-                    className={cn(
-                      "flex font-bold items-center gap-1.5 px-3 py-2 rounded-lg text-xs transition-all duration-300 hover:text-primary-yellow hover:scale-105",
-                      isActiveLink(link.href)
-                        ? "text-primary-yellow"
-                        : "text-white hover:text-primary-yellow"
-                    )}
-                  >
-                    <span className="whitespace-nowrap">
-                      {link.name.toUpperCase()}
-                    </span>
-                  </Link>
-                );
-              }
-              return (
+        {/* RIGHT LINKS + AUTH */}
+        <div className="hidden lg:flex flex-1 justify-end items-center gap-8">
+          {navLinks.slice(3).map(
+            (link) =>
+              "href" in link && (
                 <ScrollLink
                   key={link.name}
                   to={link.href}
-                  spy={true}
-                  smooth={true}
-                  offset={-80}
-                  duration={500}
-                  onClick={() => setCurrentHash(`#${link.href}`)}
-                  className={cn(
-                    "flex font-bold items-center gap-1.5 px-3 py-2 rounded-lg text-xs cursor-pointer transition-all duration-300 hover:text-primary-yellow hover:scale-105",
-                    isActiveLink(`#${link.href}`)
-                      ? "text-primary-yellow"
-                      : "text-white hover:text-primary-yellow"
-                  )}
+                  smooth
+                  duration={700}
+                  offset={-70}
+                  spy
+                  className="uppercase cursor-pointer !text-[12px] font-medium tracking-[1px] text-white hover:text-[#d5a249] transition-colors duration-300"
                 >
-                  <span className="whitespace-nowrap">
-                    {link.name.toUpperCase()}
-                  </span>
+                  {link.name}
                 </ScrollLink>
-              );
-            })}
-          </div>
+              )
+          )}
 
-          {/* Divider */}
-          <div className="w-px h-5 bg-white/20 mx-2"></div>
-
-          {/* Auth Section */}
-          <div className="flex items-center ">
-            {isFetchingUserData ? (
-              <Loader2 />
-            ) : isAuthenticated ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-white hover:text-primary-yellow hover:bg-white/10 transition-all duration-300 px-3 py-2 rounded-lg border border-transparent hover:border-white/20 hover:scale-105"
-                  >
-                    <UserCircle2 size={16} />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-48  bg-white backdrop-blur-xl border-white/20 shadow-2xl">
-                  <DropdownMenuItem
-                    onClick={() => router.push("/profile")}
-                    className="text-black hover:text-primary-yellow hover:bg-white/10 cursor-pointer text-sm"
-                  >
-                    <User size={14} className="mr-2" />
-                    Profile
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator className="bg-white/20" />
-                  <DropdownMenuItem
-                    onClick={() => handleLogout(() => router.replace("/login"))}
-                    className="text-red-400 hover:text-red-300 hover:bg-red-500/10 cursor-pointer text-sm"
-                  >
-                    <LogOut size={14} className="mr-2" />
-                    Logout
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : (
-              <Button
-                asChild
-                variant="ghost"
-                size="sm"
-                className="text-white hover:text-primary-yellow hover:bg-primary-yellow/10 transition-all duration-300 border border-white/20 hover:border-primary-yellow/50 px-4 py-2 rounded-lg font-medium hover:scale-105 text-xs"
-              >
-                <Link href="/login" className="flex items-center gap-1.5">
-                  <LogIn size={14} />
-                  Login
-                </Link>
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {/* Mobile Menu Button - Right Side */}
-        <div className="lg:hidden">
-          <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-            <SheetTrigger asChild className="mr-2">
-              <Button
-                variant="ghost"
-                size="lg"
-                className="border rounded-none border-white/70 text-white transition-all duration-300 p-4  backdrop-blur-md "
-              >
-                <Menu size={60} />
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="top"
-              className="w-10/12 max-w-sm mx-auto mt-24 bg-white backdrop-blur-xl text-black rounded-md shadow-2xl p-6 flex flex-col items-center"
+          {isFetchingUserData ? (
+            <Loader2 />
+          ) : isAuthenticated ? (
+            <DropdownProfile
+              onLogout={() => handleLogout(() => router.replace("/login"))}
+            />
+          ) : (
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className="text-white !text-[11px] hover:text-[#d5a249] hover:bg-white/10 border border-white/30 px-4 py-1.5 rounded-lg font-medium tracking-wide transition-all duration-300"
             >
-              <DialogHeader className="sr-only">
-                <DialogTitle className="sr-only">
-                  Trust Business Group
-                </DialogTitle>
-              </DialogHeader>
-              <div className="flex flex-col items-center gap-2">
-                {navLinks.map((link) => {
-                  if (link.href === "/" || link.href === "/contact-us") {
-                    return (
-                      <Link
-                        key={link.name}
-                        href={link.href}
-                        onClick={() => setCurrentHash("")}
-                        className={cn(
-                          "flex items-center gap-3 px-4 py-3 text-sm font-medium transition-all duration-300 hover:bg-white/10 hover:scale-105",
-                          isActiveLink(link.href)
-                            ? "text-primary-yellow"
-                            : "text-black/90 hover:text-black"
-                        )}
-                      >
-                        {link.name}
-                      </Link>
-                    );
-                  }
-                  return (
-                    <ScrollLink
-                      key={link.name}
-                      to={link.href}
-                      spy={true}
-                      smooth={true}
-                      offset={-80}
-                      duration={500}
-                      onClick={() => {
-                        setCurrentHash(`#${link.href}`);
-                        handleMobileNavClick();
-                      }}
-                      className={cn(
-                        "flex items-center gap-3 px-4 py-3 text-sm font-medium transition-all duration-300 hover:bg-white/10 hover:scale-105 cursor-pointer",
-                        isActiveLink(`#${link.href}`)
-                          ? "text-primary-yellow"
-                          : "text-black/90 hover:text-black"
-                      )}
-                    >
-                      {link.name}
-                    </ScrollLink>
-                  );
-                })}
-
-                <div className="border-t border-white/30 space-y-2">
-                  {isAuthenticated ? (
-                    <>
-                      <Link
-                        href="/profile"
-                        onClick={handleMobileNavClick}
-                        className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-black/90 hover:text-black hover:bg-black/10 transition-all duration-300 border border-transparent hover:border-white/20"
-                      >
-                        <User size={18} />
-                        Profile
-                      </Link>
-                      <button
-                        onClick={() => {
-                          handleLogout(() => router.replace("/login"));
-                          handleMobileNavClick();
-                        }}
-                        className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all duration-300 w-full text-left border border-transparent hover:border-red-500/20"
-                      >
-                        <LogOut size={18} />
-                        Logout
-                      </button>
-                    </>
-                  ) : (
-                    <Link
-                      href="/login"
-                      onClick={handleMobileNavClick}
-                      className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-primary-yellow hover:text-yellow-300 hover:bg-primary-yellow/10 transition-all duration-300 border border-primary-yellow/30 hover:border-primary-yellow/50 hover:scale-105"
-                    >
-                      <LogIn size={18} />
-                      Login
-                    </Link>
-                  )}
-                </div>
-              </div>
-            </SheetContent>
-          </Sheet>
+              <Link href="/login" className="flex items-center gap-1.5">
+                <LogIn size={11} />
+                <span className="text-white !text-[11px]">Login</span>
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
     </nav>
+  );
+}
+
+/* -----------------------------
+   🔧 Helpers + Sub Components
+----------------------------- */
+function isMegaLink(link: NavLinkType): link is Extract<NavLinkType, { mega: true }> {
+  return "mega" in link && link.mega === true;
+}
+
+/* -----------------------------
+   🧩 MegaMenu Component
+----------------------------- */
+function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
+  const [activeItem, setActiveItem] = useState<MegaNavItem | null>(null);
+  const [activeSub, setActiveSub] = useState<SubItem | null>(null);
+  const [open, setOpen] = useState(false);
+  let timeout: NodeJS.Timeout;
+
+  const handleEnter = () => {
+    clearTimeout(timeout);
+    setOpen(true);
+  };
+
+  const handleLeave = () => {
+    timeout = setTimeout(() => {
+      setOpen(false);
+      setActiveItem(null);
+      setActiveSub(null);
+    }, 150);
+  };
+
+  return (
+    <div
+      className="relative group"
+      onMouseEnter={handleEnter}
+      onMouseLeave={handleLeave}
+    >
+      <button className="mega-button uppercase !text-[12px] font-medium tracking-[1px] text-white hover:text-[#d5a249] transition-colors duration-300 select-none">
+        {link.name}
+      </button>
+
+      {open && (
+        <div
+          className="absolute left-0 top-full mt-0 w-[980px] bg-white/95 backdrop-blur-xl shadow-2xl rounded-md flex overflow-hidden"
+          style={{ height: "540px" }}
+        >
+          {/* LEFT COLUMN: Main Categories */}
+          <div className="w-[35%] flex flex-col p-10 gap-4 border-r border-gray-200 bg-gray-50/60">
+            {link.items.map((item) => (
+              <div
+                key={item.title}
+                className={cn(
+                  "flex items-center gap-3 cursor-pointer transition-all p-2 rounded-md",
+                  activeItem?.title === item.title
+                    ? "bg-gray-100"
+                    : "hover:bg-gray-100"
+                )}
+                onMouseEnter={() => {
+                  setActiveItem(item);
+                  setActiveSub(null);
+                }}
+              >
+                <div className="relative w-10 h-10 rounded-md overflow-hidden flex-shrink-0">
+                  <Image
+                    src={item.img || "/images/default-thumbnail.jpg"}
+                    alt={item.title}
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+                <div>
+                  <h4
+                    className={cn(
+                      "!text-[13px] font-semibold uppercase",
+                      activeItem?.title === item.title
+                        ? "text-[#d5a249]"
+                        : "text-gray-800"
+                    )}
+                  >
+                    {item.title}
+                  </h4>
+                  {item.location && (
+                    <p className="text-[11px] text-gray-500">{item.location}</p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* MIDDLE COLUMN: Hidden until a main item is selected */}
+          {activeItem?.subItems?.length ? (
+            <div className="w-[30%] flex flex-col justify-start p-10 gap-5 border-r border-gray-200 bg-white transition-all duration-300">
+              {activeItem.subItems.map((sub) => (
+                <div
+                  key={sub.title}
+                  onMouseEnter={() => setActiveSub(sub)}
+                  className={cn(
+                    "cursor-pointer transition-all",
+                    activeSub?.title === sub.title
+                      ? "text-[#d5a249]"
+                      : "text-gray-800 hover:text-[#d5a249]"
+                  )}
+                >
+                  <h5 className="text-[13px] font-medium">{sub.title}</h5>
+                  <p className="text-[11px] text-gray-500">{sub.desc}</p>
+                </div>
+              ))}
+            </div>
+          ) : null}
+
+          {/* RIGHT COLUMN: Default image shown first, replaced when sub selected */}
+          <div
+            className={cn(
+              activeItem ? "w-[35%]" : "flex-1",
+              "relative h-full overflow-hidden rounded-r-md"
+            )}
+          >
+            <Image
+              key={activeSub?.title || activeItem?.title || "default"}
+              src={
+                activeSub?.img ||
+                activeItem?.img ||
+                link.items[0].img ||
+                "/images/property/default.jpg"
+              }
+              alt={activeSub?.title || activeItem?.title || link.items[0].title}
+              fill
+              className="object-cover transition-transform duration-700 ease-in-out scale-105 group-hover:scale-110"
+            />
+            <div className="absolute inset-0 bg-black/40 flex flex-col justify-end p-6 text-white transition-opacity duration-500">
+              <h3 className="text-lg font-semibold mb-1">
+                {activeSub?.title ||
+                  activeItem?.title ||
+                  link.items[0].title}
+              </h3>
+              <p className="text-sm text-gray-200">
+                {activeSub?.desc ||
+                  activeItem?.location ||
+                  link.items[0].location}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* -----------------------------
+   👤 Dropdown Profile
+----------------------------- */
+function DropdownProfile({ onLogout }: { onLogout: () => void }) {
+  return (
+    <div className="relative group">
+      <Button
+        variant="ghost"
+        size="sm"
+        className="text-white hover:text-[#d5a249] hover:bg-white/10 transition-all duration-300 px-3 py-1.5 rounded-lg border border-transparent hover:border-white/20 hover:scale-105"
+      >
+        <UserCircle2 size={16} />
+      </Button>
+      <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-md shadow-2xl p-2 hidden group-hover:block">
+        <Link
+          href="/profile"
+          className="flex items-center gap-2 px-3 py-2 text-sm text-black hover:text-[#d5a249]"
+        >
+          <User size={14} /> Profile
+        </Link>
+        <button
+          onClick={onLogout}
+          className="flex items-center gap-2 px-3 py-2 text-sm text-red-500 hover:text-red-400 w-full text-left"
+        >
+          <LogOut size={14} /> Logout
+        </button>
+      </div>
+    </div>
   );
 }

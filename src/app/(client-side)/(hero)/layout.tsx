@@ -8,6 +8,7 @@ export default function LandingPageLayout({
   ourServices,
   faqs,
   ourPartners,
+  carousel,
   contact,
 }: {
   header: React.ReactNode;
@@ -19,6 +20,7 @@ export default function LandingPageLayout({
   ourServices: React.ReactNode;
   ourPartners: React.ReactNode;
   faqs: React.ReactNode;
+  carousel:React.ReactNode;
   contact: React.ReactNode;
 }) {
   return (
@@ -26,14 +28,12 @@ export default function LandingPageLayout({
       {header}
       <HeroCarousel />
       <div className="flex flex-col gap-y-24 pb-24 pt-16">
-        {/* Who We Are Section */}
-        {aboutUs}
+
+    {/* carousel */}
+        {carousel}
 
         {/* Why Choose Us Section */}
         {ourServices}
-
-        {/* Meet Our Agents Section */}
-        {agents}
 
         {/* Our Partners Section */}
         {ourPartners}
