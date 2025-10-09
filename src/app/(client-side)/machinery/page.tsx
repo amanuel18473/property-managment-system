@@ -15,6 +15,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import Sidebar from "./@sidebar/page";
+import Contactform from "../property/contact_us_form";
+import TrustMap from "../property/trust_tech_map_location";
 
 export default function MachineryListingPage() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -53,9 +57,11 @@ export default function MachineryListingPage() {
 
   if (isLoading || !machineryResponse || !Array.isArray(machineryData)) {
     return (
-      <div className="w-full">
+      <div className="w-full flex flex-col items-center">
+        <div className="w-full h-70 bg-gray-100"></div>
+        <div className="w-[80%] flex justify-center h-20 border shadow-lg p-20 rounded-lg -mt-20 bg-gray-100"></div>
         {/* Loading skeleton grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
+        <div className="grid ml-10 mt-20 grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
           {Array.from({ length: limit }).map((_, index) => (
             <ItemCardSkeleton key={index} />
           ))}
@@ -91,14 +97,65 @@ export default function MachineryListingPage() {
     <div className="w-full space-y-6 sm:space-y-8">
       {/* Results header - Mobile */}
       <div className="block sm:hidden">
-        <p className="text-sm text-gray-600 px-2">{totalItems} results found</p>
+        <p className="text-sm text-gray-600 px-2 ml-15">
+          {totalItems} results found
+        </p>
+      </div>
+
+      <div
+        className="flex flex-col items-center justify-center h-200 bg-black/70 bg-center w-full rounded-sm mt-1 bg-bla-50"
+        style={{
+          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)),
+          url('https://sobharealty.com/sites/default/files/styles/webp/public/2024-08/1440x726_7.jpg.webp?itok=QuoyGni-')`, // Put your image in the public/ folder
+        }}
+      >
+        <h1 className="text-white text-4xl md:text-5xl font-bold text-center">
+          Trust Property Management
+        </h1>
+        <h2 className="text-white font-medium mt-5">
+          we handle the detail, you reap the benefit
+        </h2>
+      </div>
+
+      {/* Black Overlay */}
+      <div className="flex flex-col transform scale-90  -mt-40 w-full items-center justify-center mb-5 overflow-x-auto">
+        <Card className="w-[95%] h-auto sm:h-auto shadow-lg rounded-lg">
+          <CardContent className="px-2 py-5 flex justify-center items-center">
+            <div className="grid grid-cols-1 sm:grid-cols-2">
+              <div className="flex w-fulll justify-center items-center border-r-2">
+                <h1 className="font-poppins   text-3xl ">
+                  Luxury Villas for Sale in Dubai, UAE
+                </h1>
+              </div>
+              <div className="px-7 text-md">
+                Sobha Realty presents an exclusive selection of villas in Dubai,
+                each an epitome of refined luxury and elegance. These aren’t
+                merely homes; they are masterfully crafted sanctuaries, designed
+                to enhance and elevate your lifestyle to new heights. Discover
+                your dream villa in UAE with Sobha Realty, where every detail
+                reflects an unparalleled commitment to excellence.
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+      <div className="flex flex-col transform scale-90  mt-10 w-full items-center justify-center mb-5 overflow-x-auto">
+        <Card className="w-[95%] shadow-lg h-auto sm:h-auto">
+          <CardHeader>
+            <CardTitle>
+              <Sidebar />
+            </CardTitle>
+          </CardHeader>
+        </Card>
       </div>
 
       {/* Machinery Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
-        {machineryData.map((item) => (
-          <ItemCard key={item.id} item={item} />
-        ))}
+      <div className="flex justify-center items-center w-full">
+        <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-7 lg:gap-18   xl:gap-32">
+          {machineryData.map((item) => (
+            <ItemCard key={item.id} item={item} />
+          ))}
+        </div>
       </div>
 
       {/* Pagination */}
@@ -222,6 +279,19 @@ export default function MachineryListingPage() {
           </div>
         </div>
       )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 items-start mt-15 justify-center">
+        <div className="col-span-1 justify-center mt-20 ml-10">
+          <h1 className="font-bold text-lg">
+            WE’D LOVE TO Hear From You,contact us!
+          </h1>
+        </div>
+        <div className="col-span-2 items-end justify-end ">
+          <Contactform itemType="Machinery" />
+        </div>
+        <div className="w-full"></div>
+      </div>
+      <TrustMap />
     </div>
   );
 }

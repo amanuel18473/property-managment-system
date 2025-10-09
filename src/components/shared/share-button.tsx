@@ -103,13 +103,13 @@ export const ShareButton = ({
       case "icon":
         return (
           <button className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${className}`}>
-            <Share2 className="w-5 h-5" />
+            <Share2 className="w-2 h-3" />
           </button>
         );
       case "text":
         return (
           <button className={`flex items-center gap-2 hover:text-primary transition-colors ${className}`}>
-            <Share2 className="w-4 h-4" />
+            <Share2 className="w-3 h-3" />
             <span>Share</span>
           </button>
         );
@@ -117,7 +117,7 @@ export const ShareButton = ({
         return (
           <Card className={`px-3 py-2 rounded-[12px] shadow bg-primary-yellow cursor-pointer hover:bg-yellow-600 transition-colors ${className}`}>
             <div className="flex items-center gap-1">
-              <Share2 className="w-5 h-5 text-white" />
+              <Share2 className="w-3 h-3 text-white text-xs" />
               <span className="text-sm text-white">Share</span>
             </div>
           </Card>

@@ -11,14 +11,14 @@ export default function BuyRentToggle() {
   const searchParams = useSearchParams();
   const typeParam = searchParams.get(SearchFiltersParam.TYPE) || "buy";
   return (
-    <CardContent className="flex gap-4">
-      <div className="flex gap-4 bg-gray-200 px-2 py-1 w-full">
+    <div className="flex">
+      <div className="flex gap-x-2 bg-gray-200 rounded-lg px-0.5 py-0.5 w-full">
         {["buy", "rent"].map((type) => (
           <Button
             key={type}
             onClick={() => updateUrlParam("type", type)}
             className={cn(
-              "flex-1  text-center",
+              "flex-1 text-xs  text-center",
               typeParam === type
                 ? "bg-primary-yellow hover:bg-primary-yellow/80 text-black"
                 : "bg-white hover:bg-gray-100 text-gray-700"
@@ -28,6 +28,6 @@ export default function BuyRentToggle() {
           </Button>
         ))}
       </div>
-    </CardContent>
+    </div>
   );
 }

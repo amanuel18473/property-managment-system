@@ -27,7 +27,7 @@ export default function ActiveFitersCard({
   } = useUpdateSearchParams();
 
   return (
-    <Card>
+    /*<Card>
       <CardContent>
         <div className="flex flex-col gap-4">
           <div className="text-sm font-medium text-gray-500">
@@ -160,6 +160,16 @@ export default function ActiveFitersCard({
           </Button>
         </div>
       </CardContent>
-    </Card>
+    </Card>*/
+
+    <div className="sm:ml-1 ml-2">
+      <Button
+        variant="outline"
+        onClick={clearFilters}
+        className="w-20 text-xs px-5 cursor-pointer py-3 text-red-500 border-red-300 hover:bg-red-50"
+      >
+        Clear All
+      </Button>
+    </div>
   );
 }

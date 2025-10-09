@@ -52,8 +52,8 @@ function DropdownFilter({
   }, []);
 
   return (
-    <CardContent>
-      <h3 className="text-lg font-semibold mb-4 text-gray-800">{title}</h3>
+    <div className="w-full sm:w-auto px-2" >
+      
       <Select
         value={selectedParam == "all" || "" ? items[0].label : selectedParam}
         onValueChange={(value) => {
@@ -70,7 +70,7 @@ function DropdownFilter({
           });
         }}
       >
-        <SelectTrigger className="w-full">
+        <SelectTrigger className="text-xs w-full sm:w-auto">
           <SelectValue placeholder="Select an option" />
         </SelectTrigger>
         <SelectContent>
@@ -81,7 +81,7 @@ function DropdownFilter({
           ))}
         </SelectContent>
       </Select>
-    </CardContent>
+    </div>
   );
 }
 

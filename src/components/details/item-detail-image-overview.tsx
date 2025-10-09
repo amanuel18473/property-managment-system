@@ -7,19 +7,19 @@ export const ItemDetailImageOverview = ({ images }: { images: Array<string | { u
   const imageUrls = images.map(img => typeof img === 'string' ? img : img.url);
 
   return (
-    <div className="pt-1 pb-1 px-2 sm:px-10 h-[300px] sm:h-[500px]">
-      {imageUrls.length === 1 && (
+    <div className="pt-1 pb-1 px-2 sm:px-10 h-[300px] sm:h-[500px] bg-black/10 rounded-lg">
+      {/*imageUrls.length === 1 &&*/ (
         <div className="relative w-full h-full rounded-lg sm:rounded-xl overflow-hidden">
           <ImageWithFallback
             src={imageUrls[0]}
             alt="Main property view"
             fill
-            className="object-cover"
+            className="object-cover w-full"
           />
         </div>
       )}
 
-      {imageUrls.length === 2 && (
+      {/*imageUrls.length === 2 && (
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 w-full h-full">
           {imageUrls.map((img, idx) => (
             <div
@@ -35,9 +35,9 @@ export const ItemDetailImageOverview = ({ images }: { images: Array<string | { u
             </div>
           ))}
         </div>
-      )}
+      )*/}
 
-      {imageUrls.length >= 3 && (
+      {/*imageUrls.length >= 3 && (
         <div className="flex flex-col sm:flex-row w-full h-full gap-2 sm:gap-4">
           <div className="relative w-full h-2/3 sm:h-full sm:w-2/3 rounded-lg sm:rounded-xl overflow-hidden">
             <ImageWithFallback
@@ -64,7 +64,7 @@ export const ItemDetailImageOverview = ({ images }: { images: Array<string | { u
             ))}
           </div>
         </div>
-      )}
+      )*/}
     </div>
   );
 };
