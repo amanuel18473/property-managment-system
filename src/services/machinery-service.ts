@@ -27,7 +27,7 @@ export const getAllMachinery = async ({
   search?: string;
 }): Promise<MachineryResponse> => {
   // Base URL for fetching all machineries
-  let url = "/machineries";
+  let url = "/categories/machineries";
 
   if (categoryId) {
     url = `/machineries/${categoryId}`;
