@@ -148,7 +148,7 @@ export default function AboutPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
               <div className="relative h-56 rounded-xl overflow-hidden">
                 <ImageWithFallback
-                  src="/images/property/property-1.jpg"
+                  src="/pexels-cristian-rojas-7617028.jpg"
                   fallbackSrc="/placeholder.jpg"
                   alt="Luxury residential property"
                   fill
@@ -157,7 +157,7 @@ export default function AboutPage() {
               </div>
               <div className="relative h-56 rounded-xl overflow-hidden">
                 <ImageWithFallback
-                  src="/images/property/machinery-1.jpg"
+                  src="/pexels-erick-frias-cruceta-1919781444-34206834.jpg"
                   fallbackSrc="/placeholder.jpg"
                   alt="Heavy machinery for distribution"
                   fill
@@ -166,7 +166,7 @@ export default function AboutPage() {
               </div>
               <div className="relative h-56 rounded-xl overflow-hidden">
                 <ImageWithFallback
-                  src="/images/property/property-2.jpg"
+                  src="/pexels-heyho-7534561.jpg"
                   fallbackSrc="/placeholder.jpg"
                   alt="Commercial building"
                   fill

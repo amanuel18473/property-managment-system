@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { useAuthStore } from "@/stores/authStore";
 import {
-  Menu,
   LogIn,
   LogOut,
   User,
@@ -15,10 +14,11 @@ import {
   Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { DialogHeader } from "@/components/ui/dialog";
-import { DialogTitle } from "@radix-ui/react-dialog";
 import { Link as ScrollLink } from "react-scroll";
+
+// 🧩 Services
+import { getAllProperties } from "@/services/property-service";
+import { getAllMachinery } from "@/services/machinery-service";
 
 /* -----------------------------
    🧱 Data Types
@@ -32,8 +32,7 @@ type SubItem = {
 type MegaNavItem = {
   title: string;
   href: string;
-  img: string;
-  location?: string;
+  img?: string;
   subItems?: SubItem[];
 };
 
@@ -50,117 +49,6 @@ type NavLinkType =
     };
 
 /* -----------------------------
-   📋 Nav Links
------------------------------ */
-const navLinks: NavLinkType[] = [
-  { name: "About", href: "/pages/about" },
-  {
-    name: "Property",
-    mega: true,
-    items: [
-      {
-        title: "Luxury Apartments",
-        href: "/properties/apartments",
-        img: "/images/property/img1.png",
-        location: "Bole, Addis Ababa",
-        subItems: [
-          {
-            title: "Skyview Tower",
-            desc: "Elegant apartments with skyline views.",
-            img: "/images/property/img1.png",
-          },
-          {
-            title: "Pearl Residence",
-            desc: "Modern living with rooftop lounges.",
-            img: "/images/property/img2.png",
-          },
-        ],
-      },
-      {
-        title: "Shopping Mall",
-        href: "/properties/mall",
-        img: "/images/property/img2.png",
-        location: "Megenagna",
-        subItems: [
-          {
-            title: "Retail Zone A",
-            desc: "Top-tier lifestyle brands.",
-            img: "/images/property/img1.png",
-          },
-          {
-            title: "Entertainment Zone",
-            desc: "Dining, cinema & leisure experiences.",
-            img: "/images/property/img2.png",
-          },
-        ],
-      },
-      {
-        title: "Business Tower",
-        href: "/properties/business",
-        img: "/images/property/img3.png",
-        location: "Kazanchis, Addis Ababa",
-        subItems: [
-          {
-            title: "Office Suites",
-            desc: "Spacious modern workspaces.",
-            img: "/images/property/img1.png",
-          },
-          {
-            title: "Conference Floors",
-            desc: "Tech-equipped meeting rooms.",
-            img: "/images/property/img2.png",
-          },
-        ],
-      },
-    ],
-  },
-  {
-    name: "Machinery",
-    mega: true,
-    items: [
-      {
-        title: "Heavy Equipment",
-        href: "/machinery/heavy",
-        img: "/images/machinery/machinery-1.png",
-        location: "Warehouse Zone A",
-        subItems: [
-          {
-            title: "Cranes",
-            desc: "High-performance cranes for heavy lifting.",
-            img: "/images/machinery/machinery-1.png",
-          },
-          {
-            title: "Loaders",
-            desc: "Efficient machinery for construction sites.",
-            img: "/images/machinery/machinery-2.png",
-          },
-        ],
-      },
-      {
-        title: "Light Tools",
-        href: "/machinery/tools",
-        img: "/images/machinery/machinery-2.png",
-        location: "Warehouse Zone B",
-        subItems: [
-          {
-            title: "Generators",
-            desc: "Reliable generators for field operations.",
-            img: "/images/machinery/machinery-1.png",
-          },
-          {
-            title: "Compressors",
-            desc: "High-capacity air compressors.",
-            img: "/images/machinery/machinery-2.png",
-          },
-        ],
-      },
-    ],
-  },
-  { name: "Services", href: "services" },
-  { name: "Contact", href: "contact" },
-];
-
-/* -----------------------------
    🌟 Navbar Component
 ----------------------------- */
 export default function HeroNavbar({
@@ -168,7 +56,8 @@ export default function HeroNavbar({
 }: {
   forceVisibleBackground?: boolean;
 }) {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [propertyItems, setPropertyItems] = useState<MegaNavItem[]>([]);
+  const [machineryItems, setMachineryItems] = useState<MegaNavItem[]>([]);
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -184,7 +73,69 @@ export default function HeroNavbar({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [propertyRes, machineryRes] = await Promise.all([
+          getAllProperties({ limit: 10, page: 1 }),
+          getAllMachinery({ limit: 10, page: 1 }),
+        ]);
+
+        /* ===========================
+           🏙️ Property Mapping
+        ============================ */
+        const propertyMapped: MegaNavItem[] =
+          propertyRes.data?.map((category: any) => ({
+            title: category.name,
+            href: `/properties/${category.name.toLowerCase()}`,
+            img: category.properties?.[0]?.imageUrls?.[0]?.url || "",
+            subItems:
+              category.properties?.map((prop: any) => ({
+                title: prop.name,
+                desc:
+                  prop.description?.slice(0, 70) ||
+                  "Explore this property for more details.",
+                img: prop.imageUrls?.[0]?.url || "",
+              })) || [],
+          })) || [];
+
+        /* ===========================
+           ⚙️ Machinery Mapping (With your structure)
+        ============================ */
+        const machineryMapped: MegaNavItem[] =
+          machineryRes.data?.map((category: any) => ({
+            title: category.name,
+            href: `/machinery/category/${category._id}`,
+            img: category.machineries?.[0]?.imageUrls?.[0]?.url || "",
+            subItems:
+              category.machineries?.map((m: any) => ({
+                title: m.name,
+                desc:
+                  m.description?.slice(0, 70) ||
+                  "Explore this machinery for more details.",
+                img: m.imageUrls?.[0]?.url || "",
+              })) || [],
+          })) || [];
+
+        setPropertyItems(propertyMapped);
+        setMachineryItems(machineryMapped);
+      } catch (error) {
+        console.error("Error loading menu data:", error);
+      }
+    };
+
+    fetchData();
+  }, []);
+
   if (!mounted) return null;
+
+  const navLinks: NavLinkType[] = [
+    { name: "About", href: "/pages/about" },
+    { name: "Property", mega: true, items: propertyItems },
+    { name: "Machinery", mega: true, items: machineryItems },
+    { name: "Services", href: "/services" },
+    { name: "Contact", href: "/contact" },
+  ];
 
   return (
     <nav
@@ -226,7 +177,7 @@ export default function HeroNavbar({
           </Link>
         </div>
 
-        {/* RIGHT LINKS + AUTH */}
+        {/* RIGHT LINKS */}
         <div className="hidden lg:flex flex-1 justify-end items-center gap-8">
           {navLinks.slice(3).map(
             (link) =>
@@ -273,13 +224,12 @@ export default function HeroNavbar({
 /* -----------------------------
    🔧 Helpers + Sub Components
 ----------------------------- */
-function isMegaLink(link: NavLinkType): link is Extract<NavLinkType, { mega: true }> {
+function isMegaLink(
+  link: NavLinkType
+): link is Extract<NavLinkType, { mega: true }> {
   return "mega" in link && link.mega === true;
 }
 
-/* -----------------------------
-   🧩 MegaMenu Component
------------------------------ */
 function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
   const [activeItem, setActiveItem] = useState<MegaNavItem | null>(null);
   const [activeSub, setActiveSub] = useState<SubItem | null>(null);
@@ -299,6 +249,8 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
     }, 150);
   };
 
+  const hasSubItems = activeItem?.subItems && activeItem.subItems.length > 0;
+
   return (
     <div
       className="relative group"
@@ -309,58 +261,36 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
         {link.name}
       </button>
 
-      {open && (
+      {open && link.items.length > 0 && (
         <div
           className="absolute left-0 top-full mt-0 w-[980px] bg-white/95 backdrop-blur-xl shadow-2xl rounded-md flex overflow-hidden"
           style={{ height: "540px" }}
         >
-          {/* LEFT COLUMN: Main Categories */}
+          {/* LEFT COLUMN (Titles Only) */}
           <div className="w-[35%] flex flex-col p-10 gap-4 border-r border-gray-200 bg-gray-50/60">
             {link.items.map((item) => (
               <div
                 key={item.title}
-                className={cn(
-                  "flex items-center gap-3 cursor-pointer transition-all p-2 rounded-md",
-                  activeItem?.title === item.title
-                    ? "bg-gray-100"
-                    : "hover:bg-gray-100"
-                )}
                 onMouseEnter={() => {
                   setActiveItem(item);
                   setActiveSub(null);
                 }}
+                className={cn(
+                  "cursor-pointer transition-all p-2 rounded-md text-[13px] font-semibold uppercase",
+                  activeItem?.title === item.title
+                    ? "text-[#d5a249]"
+                    : "text-gray-800 hover:text-[#d5a249]"
+                )}
               >
-                <div className="relative w-10 h-10 rounded-md overflow-hidden flex-shrink-0">
-                  <Image
-                    src={item.img || "/images/default-thumbnail.jpg"}
-                    alt={item.title}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-                <div>
-                  <h4
-                    className={cn(
-                      "!text-[13px] font-semibold uppercase",
-                      activeItem?.title === item.title
-                        ? "text-[#d5a249]"
-                        : "text-gray-800"
-                    )}
-                  >
-                    {item.title}
-                  </h4>
-                  {item.location && (
-                    <p className="text-[11px] text-gray-500">{item.location}</p>
-                  )}
-                </div>
+                {item.title}
               </div>
             ))}
           </div>
 
-          {/* MIDDLE COLUMN: Hidden until a main item is selected */}
-          {activeItem?.subItems?.length ? (
+          {/* MIDDLE COLUMN (Only show if subItems exist) */}
+          {hasSubItems && (
             <div className="w-[30%] flex flex-col justify-start p-10 gap-5 border-r border-gray-200 bg-white transition-all duration-300">
-              {activeItem.subItems.map((sub) => (
+              {activeItem?.subItems?.map((sub) => (
                 <div
                   key={sub.title}
                   onMouseEnter={() => setActiveSub(sub)}
@@ -376,12 +306,12 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
                 </div>
               ))}
             </div>
-          ) : null}
+          )}
 
-          {/* RIGHT COLUMN: Default image shown first, replaced when sub selected */}
+          {/* RIGHT COLUMN (Image) */}
           <div
             className={cn(
-              activeItem ? "w-[35%]" : "flex-1",
+              hasSubItems ? "w-[35%]" : "flex-1",
               "relative h-full overflow-hidden rounded-r-md"
             )}
           >
@@ -390,23 +320,19 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
               src={
                 activeSub?.img ||
                 activeItem?.img ||
-                link.items[0].img ||
-                "/images/property/default.jpg"
+                link.items[0]?.img ||
+                ""
               }
-              alt={activeSub?.title || activeItem?.title || link.items[0].title}
+              alt={activeSub?.title || activeItem?.title || link.items[0]?.title}
               fill
               className="object-cover transition-transform duration-700 ease-in-out scale-105 group-hover:scale-110"
             />
             <div className="absolute inset-0 bg-black/40 flex flex-col justify-end p-6 text-white transition-opacity duration-500">
               <h3 className="text-lg font-semibold mb-1">
-                {activeSub?.title ||
-                  activeItem?.title ||
-                  link.items[0].title}
+                {activeSub?.title || activeItem?.title || link.items[0]?.title}
               </h3>
               <p className="text-sm text-gray-200">
-                {activeSub?.desc ||
-                  activeItem?.location ||
-                  link.items[0].location}
+                {activeSub?.desc || activeItem?.title}
               </p>
             </div>
           </div>

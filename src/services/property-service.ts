@@ -3,7 +3,7 @@ import { Property, PropertyResponse } from "@/types/property.type";
 import { handleApiError, AppError } from "@/lib/error-handling";
 import { PropertyFormData } from "@/lib/validation/property-validation";
 
-const propertyBaseUrl = "/properties";
+const propertyBaseUrl = "/categories/properties";
 
 export const getAllProperties = async ({
   search,

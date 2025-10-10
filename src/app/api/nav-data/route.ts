@@ -12,7 +12,7 @@ export async function GET() {
       mega: true,
       items: [
         {
-          title: "Luxury Apartments",
+          title: "Luxury Apartments",//category item
           href: "/properties/apartments",
           img: "/images/property/apartments-main.jpg",
           location: "Bole, Addis Ababa",
