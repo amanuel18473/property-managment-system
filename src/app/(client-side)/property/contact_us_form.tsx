@@ -76,7 +76,7 @@ export default function Contactform({
   };
 
   return (
-    <div className="flex flex-col mt-5 border p-5 sm:py-8 sm:px-20 rounded-xl mb-5 shadow-xl w-3/4 sm:w-3/4 justify-self-center">
+    <div className="flex flex-col text-black mt-5 border p-5 sm:py-8 sm:px-20 rounded-xl mb-5 shadow-xl w-3/4 sm:w-3/4 justify-self-center">
       <h2 className="font-bold">Contact us</h2>
       <h4 className="justify-self-center justify-center mb-3 font-light mt-3">
         We'd love to hear from you, send us a message!
@@ -194,7 +194,7 @@ export default function Contactform({
 
           <button
             type="submit"
-            className="border bg-yellow-500 shadow-sm rounded-full px-3 py-2 text-sm hover:text-white cursor-pointer"
+            className="border text-white bg-yellow-500 shadow-sm rounded-full px-3 py-2 text-sm hover:text-white cursor-pointer"
             disabled={isSubmitting}
           >
             {isSubmitting ? "loading..." : "submit"}

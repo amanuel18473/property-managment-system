@@ -178,8 +178,8 @@
 
 body {
   font-family: 'Inter', sans-serif;
-  color: var(--sobha-white);
-  background-color: var(--sobha-dark);
+  /*color: var(--sobha-white);*/
+  /*background-color: var(--sobha-dark);*/
 }
 
 /* Add elegant serif headings */
