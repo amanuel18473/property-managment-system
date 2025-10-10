@@ -157,14 +157,14 @@ export function AdminNav({ collapsed = false }) {
   const { data: bookingsData } = useGetBookings();
 
   const pendingBookingsCount =
-    bookingsData?.bookings.filter(
-      (booking) => booking.status.toLowerCase() === "pending"
+    bookingsData?.bookings?.filter(
+      (booking) => booking?.status.toLowerCase() === "pending"
     ).length || 0;
 
   const toggleSection = (label: string) => {
     setOpenSections((prev) =>
-      prev.includes(label)
-        ? prev.filter((item) => item !== label)
+      prev?.includes(label)
+        ? prev?.filter((item) => item !== label)
         : [...prev, label]
     );
   };

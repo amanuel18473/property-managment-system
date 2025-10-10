@@ -68,9 +68,8 @@ const getStatusColor = (status: string) => {
   }
 };
 
-const capitalizeFirstLetter = (str: string) => {
-  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
-};
+const capitalizeFirstLetter = (str: string) =>
+  str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 
 function BookingPageContent() {
   const { data, isLoading, error, refetch, isFetching } = useGetBookings();
@@ -85,9 +84,7 @@ function BookingPageContent() {
   // Filter states
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
-  const [propertyStatusFilter, setPropertyStatusFilter] = useState<
-    string | null
-  >(null);
+  const [propertyStatusFilter, setPropertyStatusFilter] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const [debouncedSearch] = useDebounce(searchQuery, 500);
 
@@ -95,7 +92,33 @@ function BookingPageContent() {
     () => ["pending", "approved", "confirmed", "cancelled"],
     []
   );
-  const propertyStatuses = useMemo(() => ["Rent", "Sell"], []);
+  const propertyStatuses = useMemo(() => ["Property", "Machinery"], []);
+
+  // 🧩 FIXED: Normalize API data shape
+  const normalizedBookings = useMemo(() => {
+    if (!data?.data) return [];
+
+    return data.data.map((b: any) => ({
+      _id: b._id,
+      status: b.status,
+      paymentStatus: b.paymentStatus,
+      createdAt: b.createdAt,
+      user: b.user || {
+        email: b.email,
+        fullName: `${b.firstName ?? ""} ${b.lastName ?? ""}`.trim(),
+      },
+      propertyStatus: b.itemType,
+      property: b.item
+        ? {
+            name: b.item?.name || b.itemType,
+            category: b.item?.category,
+            price: b.item?.price,
+            agent: b.item?.agent,
+            imageUrls: b.item?.imageUrls,
+          }
+        : null,
+    }));
+  }, [data?.data]);
 
   const handleApprove = async () => {
     if (selectedBookingId) {
@@ -125,15 +148,15 @@ function BookingPageContent() {
   ].filter(Boolean).length;
 
   const filteredBookings = useMemo(() => {
-    if (!data?.bookings) return [];
+    if (!normalizedBookings.length) return [];
 
-    return data.bookings
+    return normalizedBookings
       .filter((booking) => {
         const matchesSearch = debouncedSearch
           ? (booking.property?.name || "")
               .toLowerCase()
               .includes(debouncedSearch.toLowerCase()) ||
-            booking.user.email
+            (booking.user?.email || "")
               .toLowerCase()
               .includes(debouncedSearch.toLowerCase())
           : true;
@@ -152,7 +175,7 @@ function BookingPageContent() {
         (a, b) =>
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
       );
-  }, [data?.bookings, debouncedSearch, statusFilter, propertyStatusFilter]);
+  }, [normalizedBookings, debouncedSearch, statusFilter, propertyStatusFilter]);
 
   const pendingBookingsCount = useMemo(() => {
     return filteredBookings.filter(
@@ -227,7 +250,7 @@ function BookingPageContent() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Property Type</label>
+                    <label className="text-sm font-medium">Item Type</label>
                     <Select
                       value={propertyStatusFilter || "all"}
                       onValueChange={(value) =>
@@ -272,7 +295,7 @@ function BookingPageContent() {
             <div className="relative flex-1">
               <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search bookings... by property name or user email"
+                placeholder="Search bookings... by item name or user email"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-8"
@@ -336,11 +359,11 @@ function BookingPageContent() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Property</TableHead>
+                  <TableHead>Item</TableHead>
                   <TableHead>User</TableHead>
+                  <TableHead>Type</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Payment</TableHead>
-                  <TableHead>Dates</TableHead>
                   <TableHead>Created</TableHead>
                 </TableRow>
               </TableHeader>
@@ -361,7 +384,7 @@ function BookingPageContent() {
                         <Skeleton className="h-4 w-[100px]" />
                       </TableCell>
                       <TableCell>
-                        <Skeleton className="h-4 w-[150px]" />
+                        <Skeleton className="h-4 w-[100px]" />
                       </TableCell>
                       <TableCell>
                         <Skeleton className="h-4 w-[100px]" />
@@ -397,14 +420,19 @@ function BookingPageContent() {
                       <TableCell>
                         <div>
                           <div className="font-medium">
-                            {booking.property?.name || "No property name"}
+                            {booking.property?.name || booking.propertyStatus}
                           </div>
                           <div className="text-sm text-muted-foreground">
-                            {booking.property?.category?.name || "No category"}
+                            {booking.property?.category?.name || "N/A"}
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell>{booking.user?.email || "No email"}</TableCell>
+                      <TableCell>
+                        {booking.user?.email || "No email"}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{booking.propertyStatus}</Badge>
+                      </TableCell>
                       <TableCell>
                         <Badge className={getStatusColor(booking.status || "")}>
                           {capitalizeFirstLetter(booking.status || "")}
@@ -422,30 +450,6 @@ function BookingPageContent() {
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        {booking.startDate && booking.endDate ? (
-                          <div className="text-sm">
-                            <div>
-                              From:{" "}
-                              {format(
-                                new Date(booking.startDate),
-                                "MMM d, yyyy"
-                              )}
-                            </div>
-                            <div>
-                              To:{" "}
-                              {format(new Date(booking.endDate), "MMM d, yyyy")}
-                            </div>
-                            {booking.totalDays && (
-                              <div className="text-xs text-muted-foreground">
-                                {booking.totalDays} days
-                              </div>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-muted-foreground">N/A</span>
-                        )}
-                      </TableCell>
-                      <TableCell>
                         {booking.createdAt
                           ? format(new Date(booking.createdAt), "MMM d, yyyy")
                           : "N/A"}
@@ -458,269 +462,6 @@ function BookingPageContent() {
           </div>
         </div>
       </CardContent>
-
-      <Dialog
-        open={!!selectedBookingId}
-        onOpenChange={() => setSelectedBookingId(null)}
-      >
-        <DialogContent className="max-w-4xl w-[90vw]">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-semibold">
-              Booking Details
-            </DialogTitle>
-          </DialogHeader>
-
-          {selectedBooking?.booking && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-2 gap-6">
-                <div className="space-y-4">
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground mb-2">
-                      Property Information
-                    </h3>
-                    <div className="space-y-2 bg-muted/50 p-4 rounded-lg">
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Name:</span>
-                        <span className="font-medium">
-                          {selectedBooking.booking.property?.name || "No property name"}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Category:</span>
-                        <span className="font-medium">
-                          {selectedBooking.booking.property?.category?.name || "No category"}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Price:</span>
-                        <span className="font-medium">
-                          ${selectedBooking.booking.property?.price?.toLocaleString() || "N/A"}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Agent:</span>
-                        <span className="font-medium">
-                          {selectedBooking.booking.property?.agent?.fullName || "N/A"}
-                        </span>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">Status:</span>
-                        <Badge variant="outline">
-                          {selectedBooking.booking.property?.status || "N/A"}
-                        </Badge>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground mb-2">
-                      User Information
-                    </h3>
-                    <div className="space-y-2 bg-muted/50 p-4 rounded-lg">
-                      <div className="flex flex-col gap-1">
-                        <span className="text-muted-foreground">
-                          Full Name:
-                        </span>
-                        <span className="font-medium break-all">
-                          {selectedBooking.booking.user?.fullName || "N/A"}
-                        </span>
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <span className="text-muted-foreground">Email:</span>
-                        <span className="font-medium break-all">
-                          {selectedBooking.booking.user?.email || "N/A"}
-                        </span>
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <span className="text-muted-foreground">
-                          Phone Number:
-                        </span>
-                        <span className="font-medium break-all">
-                          {selectedBooking.booking.user?.phoneNumber || "N/A"}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground mb-2">
-                      Booking Information
-                    </h3>
-                    <div className="space-y-2 bg-muted/50 p-4 rounded-lg">
-                      <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">Type:</span>
-                        <Badge variant="outline">
-                          {selectedBooking.booking.propertyStatus}
-                        </Badge>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">
-                          Category Type:
-                        </span>
-                        <span className="font-medium">
-                          {selectedBooking.booking.categoryType}
-                        </span>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">Status:</span>
-                        <Badge
-                          className={getStatusColor(
-                            selectedBooking.booking.status
-                          )}
-                        >
-                          {capitalizeFirstLetter(
-                            selectedBooking.booking.status
-                          )}
-                        </Badge>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">
-                          Payment Status:
-                        </span>
-                        <Badge
-                          variant={
-                            selectedBooking.booking.paymentStatus === "paid"
-                              ? "default"
-                              : "secondary"
-                          }
-                        >
-                          {capitalizeFirstLetter(
-                            selectedBooking.booking.paymentStatus
-                          )}
-                        </Badge>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground mb-2">
-                      Dates
-                    </h3>
-                    <div className="space-y-2 bg-muted/50 p-4 rounded-lg">
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Created:</span>
-                        <span className="font-medium">
-                          {format(
-                            new Date(selectedBooking.booking.createdAt),
-                            "PPpp"
-                          )}
-                        </span>
-                      </div>
-                      {selectedBooking.booking.startDate &&
-                        selectedBooking.booking.endDate && (
-                          <>
-                            <div className="flex justify-between">
-                              <span className="text-muted-foreground">
-                                Start Date:
-                              </span>
-                              <span className="font-medium">
-                                {format(
-                                  new Date(selectedBooking.booking.startDate),
-                                  "PPpp"
-                                )}
-                              </span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-muted-foreground">
-                                End Date:
-                              </span>
-                              <span className="font-medium">
-                                {format(
-                                  new Date(selectedBooking.booking.endDate),
-                                  "PPpp"
-                                )}
-                              </span>
-                            </div>
-                            {selectedBooking.booking.totalDays && (
-                              <div className="flex justify-between">
-                                <span className="text-muted-foreground">
-                                  Total Days:
-                                </span>
-                                <span className="font-medium">
-                                  {selectedBooking.booking.totalDays} days
-                                </span>
-                              </div>
-                            )}
-                            {selectedBooking.booking.totalPrice && (
-                              <div className="flex justify-between">
-                                <span className="text-muted-foreground">
-                                  Total Price:
-                                </span>
-                                <span className="font-medium">
-                                  ${selectedBooking.booking.totalPrice.toLocaleString()}
-                                </span>
-                              </div>
-                            )}
-                          </>
-                        )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <Separator className="my-6" />
-              <DialogFooter className="flex flex-col sm:flex-row gap-4 pt-4">
-                {selectedBooking.booking.status === "pending" && (
-                  <>
-                    <Button
-                      variant="outline"
-                      onClick={() => setShowCancelDialog(true)}
-                      disabled={cancelBooking.isPending}
-                      className="w-full sm:w-auto bg-red-500/10 text-red-700 hover:bg-red-500/20 hover:text-red-700 border-red-500/20"
-                    >
-                      {cancelBooking.isPending ? (
-                        <div className="flex items-center gap-2">
-                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-red-700 border-t-transparent" />
-                          Cancelling...
-                        </div>
-                      ) : (
-                        "Cancel Booking"
-                      )}
-                    </Button>
-                    <Button
-                      onClick={handleApprove}
-                      disabled={approveBooking.isPending}
-                      className="w-full sm:w-auto bg-green-500/10 text-green-700 hover:bg-green-500/20 hover:text-green-700 border-green-500/20"
-                    >
-                      {approveBooking.isPending ? (
-                        <div className="flex items-center gap-2">
-                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-green-700 border-t-transparent" />
-                          Approving...
-                        </div>
-                      ) : (
-                        "Approve Booking"
-                      )}
-                    </Button>
-                  </>
-                )}
-              </DialogFooter>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Cancel Booking</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to cancel this booking? This action cannot
-              be undone and will notify the user.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep Booking</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleCancel}
-              className="bg-red-500 text-white hover:bg-red-600"
-            >
-              Cancel Booking
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </Card>
   );
 }
@@ -739,12 +480,11 @@ export default function BookingPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Property</TableHead>
+                      <TableHead>Item</TableHead>
                       <TableHead>User</TableHead>
                       <TableHead>Type</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead>Payment</TableHead>
-                      <TableHead>Dates</TableHead>
                       <TableHead>Created</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -765,9 +505,6 @@ export default function BookingPage() {
                         </TableCell>
                         <TableCell>
                           <Skeleton className="h-4 w-[100px]" />
-                        </TableCell>
-                        <TableCell>
-                          <Skeleton className="h-4 w-[150px]" />
                         </TableCell>
                         <TableCell>
                           <Skeleton className="h-4 w-[100px]" />
