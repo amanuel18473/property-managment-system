@@ -61,7 +61,7 @@ export default function Footer() {
 
       {/* ---- Main Links Area ---- */}
       <div className="max-w-7xl mx-auto px-8 pb-24 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-12 gap-y-16 text-left">
-        {/* Dynamic categories */}
+        {/* Dynamic categories from backend */}
         {categories.map((category, idx) => (
           <div key={idx}>
             <h4 className="text-[13px] font-semibold mb-3 tracking-widest text-black uppercase">
@@ -167,8 +167,10 @@ export default function Footer() {
           </p>
 
           <div className="flex gap-6 text-[11px] uppercase text-[#333] flex-wrap justify-center tracking-widest">
-            {[{ label: "Privacy Policy", href: "/privacy" },
-              { label: "Sitemap", href: "/sitemap" }].map((item, idx) => (
+            {[
+              { label: "Privacy Policy", href: "/privacy" },
+              { label: "Sitemap", href: "/sitemap" },
+            ].map((item, idx) => (
               <Link
                 key={idx}
                 href={item.href}
