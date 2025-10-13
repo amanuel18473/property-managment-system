@@ -1,412 +1,122 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
-import Image from "next/image";
-import { useAuthStore } from "@/stores/authStore";
-import { LogIn, LogOut, User, UserCircle2, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Link as ScrollLink } from "react-scroll";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Building2,
+  Wrench,
+  ClipboardCheck,
+  Users,
+  FileText,
+  ShieldCheck,
+  MapPin,
+  DollarSign,
+  Bell,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import React from "react";
 
-// 🧩 Services
-import { getAllProperties } from "@/services/property-service";
-import { getAllMachinery } from "@/services/machinery-service";
+const ourServices = [
+  {
+    icon: <Building2 className="size-12" />,
+    title: "Property Administration",
+    description:
+      "We handle the day-to-day operations of residential, commercial, and mixed-use properties with structured systems — ensuring smooth tenant relations, timely rent collection, and professional oversight.",
+  },
+  {
+    icon: <Users className="size-12" />,
+    title: "Tenant & Lease Management",
+    description:
+      "Our system tracks lease agreements, renewals, deposits, and tenant records — making the leasing process transparent, organized, and legally compliant.",
+  },
+  {
+    icon: <Wrench className="size-12" />,
+    title: "Maintenance & Facility Services",
+    description:
+      "We manage routine maintenance, repairs, and service requests through an organized work-order system — ensuring properties stay in top condition year-round.",
+  },
+  {
+    icon: <DollarSign className="size-12" />,
+    title: "Financial & Billing Management",
+    description:
+      "Our platform automates invoicing, utility billing, expense tracking, and financial reporting — giving owners and managers real-time visibility into property performance.",
+  },
+  {
+    icon: <ClipboardCheck className="size-12" />,
+    title: "Inspection & Compliance",
+    description:
+      "We conduct scheduled inspections, safety checks, and compliance reporting to maintain regulatory standards and ensure asset value protection.",
+  },
+  {
+    icon: <MapPin className="size-12" />,
+    title: "Property Marketing & Listing",
+    description:
+      "Vacancies are listed with professional visuals and details across digital platforms, helping properties attract quality tenants quickly and efficiently.",
+  },
+  {
+    icon: <ShieldCheck className="size-12" />,
+    title: "Security & Access Control",
+    description:
+      "We integrate access control, visitor management, and security protocols to create a safe, controlled environment for residents and businesses.",
+  },
+  {
+    icon: <FileText className="size-12" />,
+    title: "Document & Data Management",
+    description:
+      "All property documents — leases, utility agreements, maintenance reports, and more — are stored securely and accessed instantly through a centralized digital system.",
+  },
+  {
+    icon: <Bell className="size-12" />,
+    title: "Notifications & Alerts",
+    description:
+      "Owners, managers, and tenants receive automated reminders and real-time notifications for rent dues, maintenance schedules, lease expirations, and more.",
+  },
+];
 
-/* -----------------------------
-   🧱 Data Types
------------------------------ */
-type SubItem = {
-  title: string;
-  desc: string;
-  id?: string;
-  img?: string;
-};
-
-type MegaNavItem = {
-  title: string;
-  href: string;
-  img?: string;
-  subItems?: SubItem[];
-};
-
-type NavLinkType =
-  | {
-      name: string;
-      mega: true;
-      items: MegaNavItem[];
-    }
-  | {
-      name: string;
-      href: string;
-      mega?: false;
-    };
-
-/* -----------------------------
-   🌟 Navbar Component
------------------------------ */
-export default function HeroNavbar({
-  forceVisibleBackground = false,
-}: {
-  forceVisibleBackground?: boolean;
-}) {
-  const [propertyItems, setPropertyItems] = useState<MegaNavItem[]>([]);
-  const [machineryItems, setMachineryItems] = useState<MegaNavItem[]>([]);
-  const [scrolled, setScrolled] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  const router = useRouter();
-  const pathname = usePathname();
-
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const isFetchingUserData = useAuthStore((s) => s.isFetchingUserData);
-  const handleLogout = useAuthStore((s) => s.logout);
-
-  useEffect(() => {
-    setMounted(true);
-    const onScroll = () => setScrolled(window.scrollY > 80);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [propertyRes, machineryRes] = await Promise.all([
-          getAllProperties({ limit: 10, page: 1 }),
-          getAllMachinery({ limit: 10, page: 1 }),
-        ]);
-
-        const propertyMapped: MegaNavItem[] =
-          propertyRes.data?.map((category: any) => ({
-            title: category.name,
-            href: `/property`,
-            img: category.properties?.[0]?.imageUrls?.[0]?.url || "",
-            subItems:
-              category.properties?.map((prop: any) => ({
-                title: prop.name,
-                desc:
-                  prop.description?.slice(0, 70) ||
-                  "Explore this property for more details.",
-                img: prop.imageUrls?.[0]?.url || "",
-                id: prop._id,
-              })) || [],
-          })) || [];
-
-        const machineryMapped: MegaNavItem[] =
-          machineryRes.data?.map((category: any) => ({
-            title: category.name,
-            href: `/machinery`,
-            img: category.machineries?.[0]?.imageUrls?.[0]?.url || "",
-            subItems:
-              category.machineries?.map((m: any) => ({
-                title: m.name,
-                desc:
-                  m.description?.slice(0, 70) ||
-                  "Explore this machinery for more details.",
-                img: m.imageUrls?.[0]?.url || "",
-                id: m._id,
-              })) || [],
-          })) || [];
-
-        setPropertyItems(propertyMapped);
-        setMachineryItems(machineryMapped);
-      } catch (error) {
-        console.error("Error loading menu data:", error);
-      }
-    };
-
-    fetchData();
-  }, []);
-
-  if (!mounted) return null;
-
-  const navLinks: NavLinkType[] = [
-    { name: "About", href: "/pages/about" },
-    { name: "Property", mega: true, items: propertyItems },
-    { name: "Machinery", mega: true, items: machineryItems },
-    { name: "Services", href: "services" },
-    { name: "Contact", href: "contact" },
-  ];
-
+export default function OurServices() {
   return (
-    <nav
-      className={cn(
-        "fixed top-0 z-[999] w-full transition-all duration-500 ease-in-out",
-        scrolled || forceVisibleBackground
-          ? "bg-[linear-gradient(90deg,rgba(109,137,156,0.85)_0%,rgba(155,173,186,0.85)_50%,rgba(189,189,189,0.85)_100%)] backdrop-blur-md"
-          : "bg-transparent"
-      )}
+    <section
+      id="services"
+      className="relative pb-24 pt-20 px-6 md:px-16 lg:px-20 hd:px-28 wxga:px-32 xl:px-40 bg-[#faf9f8]"
     >
-      <div className="relative mx-auto max-w-[1280px] flex items-center justify-between h-[56px] px-12">
-        {/* LEFT LINKS */}
-        <div className="hidden lg:flex flex-1 justify-start items-center gap-8">
-          {navLinks.slice(0, 3).map((link) =>
-            isMegaLink(link) ? (
-              <MegaMenu key={link.name} link={link} />
-            ) : (
-              <Link
-                key={link.name}
-                href={link.href}
-                className="uppercase cursor-pointer !text-[12px] font-medium tracking-[1px] text-white hover:text-[#d5a249] transition-colors duration-300"
-              >
-                {link.name}
-              </Link>
-            )
-          )}
+      <div className="container mx-auto px-4">
+        {/* Header Section */}
+        <div className="text-center mb-16">
+          <Badge className="mb-4 bg-[#e0d3c2]/40 text-[#b28b67] font-semibold px-4 py-1.5 uppercase tracking-wider">
+            Our Services
+          </Badge>
+          <h2 className="text-4xl font-bold mb-4 text-gray-900 tracking-tight leading-snug">
+            Comprehensive Property Management System <br /> Services
+          </h2>
+          <p className="text-gray-600 max-w-2xl mx-auto mt-4 text-lg leading-relaxed">
+            At <span className="font-semibold text-gray-900">Trust Business Group</span>, 
+            we deliver fully integrated property management solutions that
+            combine operational excellence, digital systems, and reliable service — 
+            ensuring your assets are managed smartly and sustainably.
+          </p>
         </div>
 
-        {/* CENTER LOGO */}
-        <div className="absolute left-1/2 -translate-x-1/2 flex items-center h-full">
-          <Link href="/" className="flex items-center justify-center">
-            <Image
-              src="/trust-bussiness-group-logo.svg"
-              alt="Logo"
-              width={130}
-              height={32}
-              className="object-contain brightness-0 invert"
-            />
-          </Link>
-        </div>
-
-        {/* RIGHT LINKS */}
-        <div className="hidden lg:flex flex-1 justify-end items-center gap-8">
-          {/* ✅ Fixed Services & Contact behavior */}
-          {navLinks.slice(3).map((link) => {
-            if (!("mega" in link)) {
-              const isHome = pathname === "/";
-              if (isHome) {
-                return (
-                  <ScrollLink
-                    key={link.name}
-                    to={link.href}
-                    smooth
-                    duration={700}
-                    offset={-70}
-                    spy
-                    className="uppercase cursor-pointer !text-[12px] font-medium tracking-[1px] text-white hover:text-[#d5a249] transition-colors duration-300"
-                  >
-                    {link.name}
-                  </ScrollLink>
-                );
-              } else {
-                return (
-                  <Link
-                    key={link.name}
-                    href={`/#${link.href}`}
-                    className="uppercase cursor-pointer !text-[12px] font-medium tracking-[1px] text-white hover:text-[#d5a249] transition-colors duration-300"
-                  >
-                    {link.name}
-                  </Link>
-                );
-              }
-            }
-            return null;
-          })}
-
-          {isFetchingUserData ? (
-            <Loader2 />
-          ) : isAuthenticated ? (
-            <DropdownProfile
-              onLogout={() => handleLogout(() => router.replace("/login"))}
-            />
-          ) : (
-            <Button
-              asChild
-              variant="ghost"
-              size="sm"
-              className="text-white !text-[11px] hover:text-[#d5a249] hover:bg-white/10 border border-white/30 px-4 py-1.5 rounded-lg font-medium tracking-wide transition-all duration-300"
+        {/* Service Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+          {ourServices.map((item, index) => (
+            <Card
+              key={index}
+              className="border-none rounded-2xl bg-white shadow-sm hover:shadow-md transition-all duration-400 hover:-translate-y-1 hover:bg-[#faf7f3]"
             >
-              <Link href="/login" className="flex items-center gap-1.5">
-                <LogIn size={11} />
-                <span className="text-white !text-[11px]">Login</span>
-              </Link>
-            </Button>
-          )}
-        </div>
-      </div>
-    </nav>
-  );
-}
-
-/* -----------------------------
-   🔧 Helpers + Sub Components
------------------------------ */
-function isMegaLink(
-  link: NavLinkType
-): link is Extract<NavLinkType, { mega: true }> {
-  return "mega" in link && link.mega === true;
-}
-
-/* -----------------------------
-   🧭 Mega Menu Dropdown
------------------------------ */
-function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
-  const router = useRouter();
-  const [activeItem, setActiveItem] = useState<MegaNavItem | null>(null);
-  const [activeSub, setActiveSub] = useState<SubItem | null>(null);
-  const [open, setOpen] = useState(false);
-  let timeout: NodeJS.Timeout;
-
-  const handleEnter = () => {
-    clearTimeout(timeout);
-    setOpen(true);
-  };
-
-  const handleLeave = () => {
-    timeout = setTimeout(() => {
-      setOpen(false);
-      setActiveItem(null);
-      setActiveSub(null);
-    }, 150);
-  };
-
-  const hasSubItems = activeItem?.subItems && activeItem.subItems.length > 0;
-
-  const handleSubClick = (item: SubItem) => {
-    if (item.id) {
-      const base =
-        link.name.toLowerCase() === "property" ? "/property" : "/machinery";
-      router.push(`${base}/${item.id}`);
-    }
-  };
-
-  const handleViewAllClick = () => {
-    const base =
-      link.name.toLowerCase() === "property"
-        ? "http://localhost:3000/property"
-        : "http://localhost:3000/machinery";
-    router.push(base);
-  };
-
-  return (
-    <div
-      className="relative group"
-      onMouseEnter={handleEnter}
-      onMouseLeave={handleLeave}
-    >
-      <button className="mega-button uppercase !text-[12px] font-medium tracking-[1px] text-white hover:text-[#d5a249] transition-colors duration-300 select-none">
-        {link.name}
-      </button>
-
-      {open && link.items.length > 0 && (
-        <div
-          className="absolute left-0 top-full mt-0 w-[980px] bg-white/95 backdrop-blur-xl shadow-2xl rounded-md flex overflow-hidden"
-          style={{ height: "540px" }}
-        >
-          {/* LEFT COLUMN */}
-          <div className="w-[35%] flex flex-col p-10 gap-4 border-r border-gray-200 bg-gray-50/60">
-            {/* View All link (top of dropdown) */}
-            <div
-              onClick={handleViewAllClick}
-              className="cursor-pointer transition-all p-2 rounded-md text-[13px] font-semibold uppercase text-gray-800 hover:text-[#d5a249]"
-            >
-              {link.name === "Property"
-                ? "View All Property"
-                : "View All Machinery"}
-            </div>
-
-            {link.items.map((item) => (
-              <div
-                key={item.title}
-                onMouseEnter={() => {
-                  setActiveItem(item);
-                  setActiveSub(null);
-                }}
-                onClick={() => router.push(item.href)}
-                className={cn(
-                  "cursor-pointer transition-all p-2 rounded-md text-[13px] font-semibold uppercase",
-                  activeItem?.title === item.title
-                    ? "text-[#d5a249]"
-                    : "text-gray-800 hover:text-[#d5a249]"
-                )}
-              >
-                {item.title}
-              </div>
-            ))}
-          </div>
-
-          {/* MIDDLE COLUMN */}
-          {hasSubItems && (
-            <div className="w-[30%] flex flex-col justify-start p-10 gap-5 border-r border-gray-200 bg-white transition-all duration-300">
-              {activeItem?.subItems?.map((sub) => (
-                <div
-                  key={`${activeItem.title}-${sub.title}`}
-                  onMouseEnter={() => setActiveSub(sub)}
-                  onClick={() => handleSubClick(sub)}
-                  className={cn(
-                    "cursor-pointer transition-all",
-                    activeSub?.title === sub.title
-                      ? "text-[#d5a249]"
-                      : "text-gray-800 hover:text-[#d5a249]"
-                  )}
-                >
-                  <h5 className="text-[13px] font-medium">{sub.title}</h5>
-                  <p className="text-[11px] text-gray-500">{sub.desc}</p>
+              <CardContent className="p-6">
+                <div className="bg-[#b28b67]/10 text-[#b28b67] p-3 rounded-full w-fit mb-6 shadow-inner">
+                  {item.icon}
                 </div>
-              ))}
-            </div>
-          )}
-
-          {/* RIGHT COLUMN */}
-          <div
-            className={cn(
-              hasSubItems ? "w-[35%]" : "flex-1",
-              "relative h-full overflow-hidden rounded-r-md"
-            )}
-          >
-            <Image
-              key={activeSub?.title || activeItem?.title || "default"}
-              src={
-                activeSub?.img || activeItem?.img || link.items[0]?.img || ""
-              }
-              alt={activeSub?.title || activeItem?.title || link.items[0]?.title}
-              fill
-              className="object-cover transition-transform duration-700 ease-in-out scale-105 group-hover:scale-110"
-            />
-            <div className="absolute inset-0 bg-black/40 flex flex-col justify-end p-6 text-white transition-opacity duration-500">
-              <h3 className="text-lg font-semibold mb-1">
-                {activeSub?.title || activeItem?.title || link.items[0]?.title}
-              </h3>
-              <p className="text-sm text-gray-200">
-                {activeSub?.desc || activeItem?.title}
-              </p>
-            </div>
-          </div>
+                <h3 className="text-xl font-semibold mb-3 text-gray-900 leading-snug">
+                  {item.title}
+                </h3>
+                <p className="text-gray-600 leading-relaxed text-[15.5px]">
+                  {item.description}
+                </p>
+              </CardContent>
+            </Card>
+          ))}
         </div>
-      )}
-    </div>
-  );
-}
-
-/* -----------------------------
-   👤 Dropdown Profile
------------------------------ */
-function DropdownProfile({ onLogout }: { onLogout: () => void }) {
-  return (
-    <div className="relative group">
-      <Button
-        variant="ghost"
-        size="sm"
-        className="text-white hover:text-[#d5a249] hover:bg-white/10 transition-all duration-300 px-3 py-1.5 rounded-lg border border-transparent hover:border-white/20 hover:scale-105"
-      >
-        <UserCircle2 size={16} />
-      </Button>
-      <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-md shadow-2xl p-2 hidden group-hover:block">
-        <Link
-          href="/profile"
-          className="flex items-center gap-2 px-3 py-2 text-sm text-black hover:text-[#d5a249]"
-        >
-          <User size={14} /> Profile
-        </Link>
-        <button
-          onClick={onLogout}
-          className="flex items-center gap-2 px-3 py-2 text-sm text-red-500 hover:text-red-400 w-full text-left"
-        >
-          <LogOut size={14} /> Logout
-        </button>
       </div>
-    </div>
+    </section>
   );
 }

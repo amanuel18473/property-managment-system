@@ -18,9 +18,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Link as ScrollLink } from "react-scroll";
 
+// 🧩 Services
 import { getAllProperties } from "@/services/property-service";
 import { getAllMachinery } from "@/services/machinery-service";
 
+/* -----------------------------
+   🧱 Data Types
+----------------------------- */
 type SubItem = {
   title: string;
   desc: string;
@@ -36,10 +40,25 @@ type MegaNavItem = {
 };
 
 type NavLinkType =
-  | { name: string; mega: true; items: MegaNavItem[] }
-  | { name: string; href: string; mega?: false };
+  | {
+      name: string;
+      mega: true;
+      items: MegaNavItem[];
+    }
+  | {
+      name: string;
+      href: string;
+      mega?: false;
+    };
 
-export default function HeroNavbar({ forceVisibleBackground = false }: { forceVisibleBackground?: boolean }) {
+/* -----------------------------
+   🌟 Navbar Component
+----------------------------- */
+export default function HeroNavbar({
+  forceVisibleBackground = false,
+}: {
+  forceVisibleBackground?: boolean;
+}) {
   const [propertyItems, setPropertyItems] = useState<MegaNavItem[]>([]);
   const [machineryItems, setMachineryItems] = useState<MegaNavItem[]>([]);
   const [scrolled, setScrolled] = useState(false);
@@ -66,29 +85,37 @@ export default function HeroNavbar({ forceVisibleBackground = false }: { forceVi
           getAllMachinery({ limit: 10, page: 1 }),
         ]);
 
-        const propertyMapped: MegaNavItem[] = propertyRes.data?.map((category: any) => ({
-          title: category.name,
-          href: `/property`,
-          img: category.properties?.[0]?.imageUrls?.[0]?.url || "",
-          subItems: category.properties?.map((prop: any) => ({
-            title: prop.name,
-            desc: prop.description?.slice(0, 70) || "Explore this property for more details.",
-            img: prop.imageUrls?.[0]?.url || "",
-            id: prop._id,
-          })) || [],
-        })) || [];
+        const propertyMapped: MegaNavItem[] =
+          propertyRes.data?.map((category: any) => ({
+            title: category.name,
+            href: `/property`,
+            img: category.properties?.[0]?.imageUrls?.[0]?.url || "",
+            subItems:
+              category.properties?.map((prop: any) => ({
+                title: prop.name,
+                desc:
+                  prop.description?.slice(0, 70) ||
+                  "Explore this property for more details.",
+                img: prop.imageUrls?.[0]?.url || "",
+                id: prop._id,
+              })) || [],
+          })) || [];
 
-        const machineryMapped: MegaNavItem[] = machineryRes.data?.map((category: any) => ({
-          title: category.name,
-          href: `/machinery`,
-          img: category.machineries?.[0]?.imageUrls?.[0]?.url || "",
-          subItems: category.machineries?.map((m: any) => ({
-            title: m.name,
-            desc: m.description?.slice(0, 70) || "Explore this machinery for more details.",
-            img: m.imageUrls?.[0]?.url || "",
-            id: m._id,
-          })) || [],
-        })) || [];
+        const machineryMapped: MegaNavItem[] =
+          machineryRes.data?.map((category: any) => ({
+            title: category.name,
+            href: `/machinery`,
+            img: category.machineries?.[0]?.imageUrls?.[0]?.url || "",
+            subItems:
+              category.machineries?.map((m: any) => ({
+                title: m.name,
+                desc:
+                  m.description?.slice(0, 70) ||
+                  "Explore this machinery for more details.",
+                img: m.imageUrls?.[0]?.url || "",
+                id: m._id,
+              })) || [],
+          })) || [];
 
         setPropertyItems(propertyMapped);
         setMachineryItems(machineryMapped);
@@ -96,6 +123,7 @@ export default function HeroNavbar({ forceVisibleBackground = false }: { forceVi
         console.error("Error loading menu data:", error);
       }
     };
+
     fetchData();
   }, []);
 
@@ -105,14 +133,14 @@ export default function HeroNavbar({ forceVisibleBackground = false }: { forceVi
     { name: "About", href: "/pages/about" },
     { name: "Property", mega: true, items: propertyItems },
     { name: "Machinery", mega: true, items: machineryItems },
-    { name: "Services", href: "services-section" },
-    { name: "Contact", href: "services-section" }, // both go to same section
+    { name: "Services", href: "services" },
+    { name: "Contact", href: "contact" },
   ];
 
   return (
     <nav
       className={cn(
-        "fixed top-0 z-[9999] w-full transition-all duration-500 ease-in-out",
+        "fixed top-0 z-[999] w-full transition-all duration-500 ease-in-out",
         scrolled || forceVisibleBackground
           ? "bg-[linear-gradient(90deg,rgba(109,137,156,0.85)_0%,rgba(155,173,186,0.85)_50%,rgba(189,189,189,0.85)_100%)] backdrop-blur-md"
           : "bg-transparent"
@@ -122,7 +150,9 @@ export default function HeroNavbar({ forceVisibleBackground = false }: { forceVi
         {/* LEFT LINKS (Desktop) */}
         <div className="hidden lg:flex flex-1 justify-start items-center gap-8">
           {navLinks.slice(0, 3).map((link) =>
-            isMegaLink(link) ? <MegaMenu key={link.name} link={link} /> : (
+            isMegaLink(link) ? (
+              <MegaMenu key={link.name} link={link} />
+            ) : (
               <Link
                 key={link.name}
                 href={link.href}
@@ -171,7 +201,9 @@ export default function HeroNavbar({ forceVisibleBackground = false }: { forceVi
           {isFetchingUserData ? (
             <Loader2 />
           ) : isAuthenticated ? (
-            <DropdownProfile onLogout={() => handleLogout(() => router.replace("/login"))} />
+            <DropdownProfile
+              onLogout={() => handleLogout(() => router.replace("/login"))}
+            />
           ) : (
             <Button
               asChild
@@ -188,8 +220,11 @@ export default function HeroNavbar({ forceVisibleBackground = false }: { forceVi
         </div>
 
         {/* MOBILE MENU TOGGLE */}
-        <div className="lg:hidden flex items-center gap-4 ml-auto z-[10001]">
-          <button onClick={() => setMobileOpen(!mobileOpen)} className="text-white hover:text-[#d5a249] transition-colors">
+        <div className="lg:hidden flex items-center gap-4 ml-auto">
+          <button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="text-white hover:text-[#d5a249] transition-colors"
+          >
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
@@ -199,7 +234,7 @@ export default function HeroNavbar({ forceVisibleBackground = false }: { forceVi
       <div
         onClick={() => setMobileOpen(false)}
         className={cn(
-          "fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 z-[9998]",
+          "fixed inset-0 bg-black/40 backdrop-blur-sm z-[998] transition-opacity duration-300",
           mobileOpen ? "opacity-100 visible" : "opacity-0 invisible"
         )}
       />
@@ -207,13 +242,19 @@ export default function HeroNavbar({ forceVisibleBackground = false }: { forceVi
       {/* MOBILE MENU PANEL */}
       <div
         className={cn(
-          "fixed top-0 right-0 w-3/4 max-w-[320px] h-full bg-white text-black shadow-2xl transform transition-transform duration-300 ease-in-out z-[9999] overflow-y-auto",
+          "fixed top-0 right-0 w-3/4 max-w-[320px] h-full bg-white text-black shadow-2xl transform transition-transform duration-300 ease-in-out z-[1000] overflow-y-auto",
           mobileOpen ? "translate-x-0" : "translate-x-full"
         )}
       >
         <div className="p-6 space-y-6">
           <div className="flex justify-between items-center">
-            <Image src="/trust-bussiness-group-logo.svg" alt="Logo" width={120} height={30} className="object-contain" />
+            <Image
+              src="/trust-bussiness-group-logo.svg"
+              alt="Logo"
+              width={120}
+              height={30}
+              className="object-contain"
+            />
             <button onClick={() => setMobileOpen(false)}>
               <X size={22} className="text-gray-600" />
             </button>
@@ -221,13 +262,16 @@ export default function HeroNavbar({ forceVisibleBackground = false }: { forceVi
 
           <div className="space-y-4">
             {navLinks.map((link) =>
-              isMegaLink(link) ? <MobileAccordion key={link.name} link={link} /> : (
+              isMegaLink(link) ? (
+                <MobileAccordion key={link.name} link={link} />
+              ) : (
                 <ScrollLink
                   key={link.name}
                   to={link.href}
                   smooth
                   duration={700}
                   offset={-70}
+                  spy
                   onClick={() => setMobileOpen(false)}
                   className="block uppercase text-sm font-medium text-gray-800 hover:text-[#d5a249] transition-colors"
                 >
@@ -265,14 +309,16 @@ export default function HeroNavbar({ forceVisibleBackground = false }: { forceVi
 }
 
 /* -----------------------------
-   Helpers
+   🔧 Helpers + Sub Components
 ----------------------------- */
-function isMegaLink(link: NavLinkType): link is Extract<NavLinkType, { mega: true }> {
+function isMegaLink(
+  link: NavLinkType
+): link is Extract<NavLinkType, { mega: true }> {
   return "mega" in link && link.mega === true;
 }
 
 /* -----------------------------
-   Mega Menu (Desktop)
+   🖥️ Mega Menu (Desktop)
 ----------------------------- */
 function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
   const router = useRouter();
@@ -298,30 +344,46 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
 
   const handleSubClick = (item: SubItem) => {
     if (item.id) {
-      const base = link.name.toLowerCase() === "property" ? "/property" : "/machinery";
+      const base =
+        link.name.toLowerCase() === "property" ? "/property" : "/machinery";
       router.push(`${base}/${item.id}`);
+      setOpen(false);
     }
   };
 
   const handleViewAllClick = () => {
-    const base = link.name.toLowerCase() === "property" ? "/property" : "/machinery";
+    const base =
+      link.name.toLowerCase() === "property"
+        ? "/property"
+        : "/machinery";
     router.push(base);
+    setOpen(false);
+    setActiveItem(null);
+    setActiveSub(null);
   };
 
   return (
-    <div className="relative group" onMouseEnter={handleEnter} onMouseLeave={handleLeave}>
+    <div
+      className="relative group"
+      onMouseEnter={handleEnter}
+      onMouseLeave={handleLeave}
+    >
       <button className="mega-button uppercase !text-[12px] font-medium tracking-[1px] text-white hover:text-[#d5a249] transition-colors duration-300 select-none">
         {link.name}
       </button>
 
       {open && link.items.length > 0 && (
-        <div className="absolute left-0 top-full mt-0 w-[980px] bg-white/95 backdrop-blur-xl shadow-2xl rounded-md flex overflow-hidden" style={{ height: "540px" }}>
+        <div
+          className="absolute
+left-0 top-full mt-0 w-[980px] bg-white/95 backdrop-blur-xl shadow-2xl rounded-md flex overflow-hidden"
+          style={{ height: "540px" }}
+        >
           {/* LEFT COLUMN */}
           <div className="w-[35%] flex flex-col p-10 gap-4 border-r border-gray-200 bg-gray-50/60">
-            {/* View All at the top */}
+            {/* ➕ “View All” link at the top */}
             <div
               onClick={handleViewAllClick}
-              className="mb-4 cursor-pointer transition-all p-2 rounded-md text-[13px] font-semibold uppercase text-gray-800 hover:text-[#d5a249]"
+              className="cursor-pointer transition-all p-2 rounded-md text-[13px] font-semibold uppercase text-gray-800 hover:text-[#d5a249]"
             >
               {link.name === "Property" ? "View All Property" : "View All Machinery"}
             </div>
@@ -329,11 +391,16 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
             {link.items.map((item) => (
               <div
                 key={item.title}
-                onMouseEnter={() => { setActiveItem(item); setActiveSub(null); }}
+                onMouseEnter={() => {
+                  setActiveItem(item);
+                  setActiveSub(null);
+                }}
                 onClick={() => router.push(item.href)}
                 className={cn(
                   "cursor-pointer transition-all p-2 rounded-md text-[13px] font-semibold uppercase",
-                  activeItem?.title === item.title ? "text-[#d5a249]" : "text-gray-800 hover:text-[#d5a249]"
+                  activeItem?.title === item.title
+                    ? "text-[#d5a249]"
+                    : "text-gray-800 hover:text-[#d5a249]"
                 )}
               >
                 {item.title}
@@ -351,7 +418,9 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
                   onClick={() => handleSubClick(sub)}
                   className={cn(
                     "cursor-pointer transition-all",
-                    activeSub?.title === sub.title ? "text-[#d5a249]" : "text-gray-800 hover:text-[#d5a249]"
+                    activeSub?.title === sub.title
+                      ? "text-[#d5a249]"
+                      : "text-gray-800 hover:text-[#d5a249]"
                   )}
                 >
                   <h5 className="text-[13px] font-medium">{sub.title}</h5>
@@ -362,17 +431,26 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
           )}
 
           {/* RIGHT COLUMN */}
-          <div className={cn(hasSubItems ? "w-[35%]" : "flex-1", "relative h-full overflow-hidden rounded-r-md")}>
+          <div
+            className={cn(
+              hasSubItems ? "w-[35%]" : "flex-1",
+              "relative h-full overflow-hidden rounded-r-md"
+            )}
+          >
             <Image
-              key={activeSub?.title || activeItem?.title || link.items[0]?.title || "default"}
+              key={activeSub?.title || activeItem?.title || link.items[0]?.title}
               src={activeSub?.img || activeItem?.img || link.items[0]?.img || ""}
-              alt={activeSub?.title || activeItem?.title || link.items[0]?.title || "Image"}
+              alt={activeSub?.title || activeItem?.title || link.items[0]?.title}
               fill
               className="object-cover transition-transform duration-700 ease-in-out scale-105 group-hover:scale-110"
             />
             <div className="absolute inset-0 bg-black/40 flex flex-col justify-end p-6 text-white transition-opacity duration-500">
-              <h3 className="text-lg font-semibold mb-1">{activeSub?.title || activeItem?.title || link.items[0]?.title}</h3>
-              <p className="text-sm text-gray-200">{activeSub?.desc || activeItem?.title}</p>
+              <h3 className="text-lg font-semibold mb-1">
+                {activeSub?.title || activeItem?.title || link.items[0]?.title}
+              </h3>
+              <p className="text-sm text-gray-200">
+                {activeSub?.desc || activeItem?.title}
+              </p>
             </div>
           </div>
         </div>
@@ -382,7 +460,7 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
 }
 
 /* -----------------------------
-   Mobile Accordion
+   📱 Mobile Accordion
 ----------------------------- */
 function MobileAccordion({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
   const [open, setOpen] = useState(false);
@@ -400,13 +478,12 @@ function MobileAccordion({ link }: { link: Extract<NavLinkType, { mega: true }> 
 
       {open && (
         <div className="mt-2 pl-2 space-y-2">
-          {/* View All at the top */}
+          {/* ➕ “View All” first */}
           <div
-            onClick={() => {
-              const base = link.name.toLowerCase() === "property" ? "/property" : "/machinery";
-              router.push(base);
-            }}
-            className="cursor-pointer text-[13px] text-gray-800 font-medium hover:text-[#d5a249] transition-colors mb-2"
+            onClick={() =>
+              router.push(link.name.toLowerCase() === "property" ? "/property" : "/machinery")
+            }
+            className="text-[13px] text-gray-800 font-medium hover:text-[#d5a249] cursor-pointer"
           >
             {link.name === "Property" ? "View All Property" : "View All Machinery"}
           </div>
@@ -442,7 +519,7 @@ function MobileAccordion({ link }: { link: Extract<NavLinkType, { mega: true }> 
 }
 
 /* -----------------------------
-   Dropdown Profile
+   👤 Dropdown Profile
 ----------------------------- */
 function DropdownProfile({ onLogout }: { onLogout: () => void }) {
   return (
@@ -455,7 +532,7 @@ function DropdownProfile({ onLogout }: { onLogout: () => void }) {
         <UserCircle2 size={16} />
       </Button>
 
-            <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-md shadow-2xl p-2 hidden group-hover:block">
+      <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-md shadow-2xl p-2 hidden group-hover:block">
         <Link
           href="/profile"
           className="flex items-center gap-2 px-3 py-2 text-sm text-black hover:text-[#d5a249]"
@@ -472,4 +549,3 @@ function DropdownProfile({ onLogout }: { onLogout: () => void }) {
     </div>
   );
 }
-
