@@ -6,13 +6,7 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { useAuthStore } from "@/stores/authStore";
-import {
-  LogIn,
-  LogOut,
-  User,
-  UserCircle2,
-  Loader2,
-} from "lucide-react";
+import { LogIn, LogOut, User, UserCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link as ScrollLink } from "react-scroll";
 
@@ -26,6 +20,7 @@ import { getAllMachinery } from "@/services/machinery-service";
 type SubItem = {
   title: string;
   desc: string;
+  id?: string;
   img?: string;
 };
 
@@ -87,7 +82,7 @@ export default function HeroNavbar({
         const propertyMapped: MegaNavItem[] =
           propertyRes.data?.map((category: any) => ({
             title: category.name,
-            href: `/properties/${category.name.toLowerCase()}`,
+            href: `/property`, // main property page
             img: category.properties?.[0]?.imageUrls?.[0]?.url || "",
             subItems:
               category.properties?.map((prop: any) => ({
@@ -96,6 +91,7 @@ export default function HeroNavbar({
                   prop.description?.slice(0, 70) ||
                   "Explore this property for more details.",
                 img: prop.imageUrls?.[0]?.url || "",
+                id: prop._id, // used for navigation
               })) || [],
           })) || [];
 
@@ -105,7 +101,7 @@ export default function HeroNavbar({
         const machineryMapped: MegaNavItem[] =
           machineryRes.data?.map((category: any) => ({
             title: category.name,
-            href: `/machinery/category/${category._id}`,
+            href: `/machinery`, // main machinery page
             img: category.machineries?.[0]?.imageUrls?.[0]?.url || "",
             subItems:
               category.machineries?.map((m: any) => ({
@@ -114,6 +110,7 @@ export default function HeroNavbar({
                   m.description?.slice(0, 70) ||
                   "Explore this machinery for more details.",
                 img: m.imageUrls?.[0]?.url || "",
+                id: m._id, // used for navigation
               })) || [],
           })) || [];
 
@@ -133,8 +130,8 @@ export default function HeroNavbar({
     { name: "About", href: "/pages/about" },
     { name: "Property", mega: true, items: propertyItems },
     { name: "Machinery", mega: true, items: machineryItems },
-    { name: "Services", href: "/services" },
-    { name: "Contact", href: "/contact" },
+    { name: "Services", href: "services-section" },
+    { name: "Contact", href: "contact-section" },
   ];
 
   return (
@@ -179,9 +176,9 @@ export default function HeroNavbar({
 
         {/* RIGHT LINKS */}
         <div className="hidden lg:flex flex-1 justify-end items-center gap-8">
-          {navLinks.slice(3).map(
-            (link) =>
-              "href" in link && (
+          {navLinks.slice(3).map((link) => {
+            if (!("mega" in link)) {
+              return (
                 <ScrollLink
                   key={link.name}
                   to={link.href}
@@ -193,8 +190,10 @@ export default function HeroNavbar({
                 >
                   {link.name}
                 </ScrollLink>
-              )
-          )}
+              );
+            }
+            return null;
+          })}
 
           {isFetchingUserData ? (
             <Loader2 />
@@ -231,6 +230,7 @@ function isMegaLink(
 }
 
 function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
+  const router = useRouter();
   const [activeItem, setActiveItem] = useState<MegaNavItem | null>(null);
   const [activeSub, setActiveSub] = useState<SubItem | null>(null);
   const [open, setOpen] = useState(false);
@@ -250,6 +250,14 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
   };
 
   const hasSubItems = activeItem?.subItems && activeItem.subItems.length > 0;
+
+  const handleSubClick = (item: SubItem) => {
+    if (item.id) {
+      const base =
+        link.name.toLowerCase() === "property" ? "/property" : "/machinery";
+      router.push(`${base}/${item.id}`);
+    }
+  };
 
   return (
     <div
@@ -275,6 +283,7 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
                   setActiveItem(item);
                   setActiveSub(null);
                 }}
+                onClick={() => router.push(item.href)}
                 className={cn(
                   "cursor-pointer transition-all p-2 rounded-md text-[13px] font-semibold uppercase",
                   activeItem?.title === item.title
@@ -294,6 +303,7 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
                 <div
                   key={`${activeItem.title}-${sub.title}`}
                   onMouseEnter={() => setActiveSub(sub)}
+                  onClick={() => handleSubClick(sub)}
                   className={cn(
                     "cursor-pointer transition-all",
                     activeSub?.title === sub.title
@@ -318,10 +328,7 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
             <Image
               key={activeSub?.title || activeItem?.title || "default"}
               src={
-                activeSub?.img ||
-                activeItem?.img ||
-                link.items[0]?.img ||
-                ""
+                activeSub?.img || activeItem?.img || link.items[0]?.img || ""
               }
               alt={activeSub?.title || activeItem?.title || link.items[0]?.title}
               fill
