@@ -100,7 +100,7 @@ export default function HeroNavbar({
           })) || [];
 
         /* ===========================
-           ⚙️ Machinery Mapping (With your structure)
+           ⚙️ Machinery Mapping
         ============================ */
         const machineryMapped: MegaNavItem[] =
           machineryRes.data?.map((category: any) => ({
@@ -266,7 +266,7 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
           className="absolute left-0 top-full mt-0 w-[980px] bg-white/95 backdrop-blur-xl shadow-2xl rounded-md flex overflow-hidden"
           style={{ height: "540px" }}
         >
-          {/* LEFT COLUMN (Titles Only) */}
+          {/* LEFT COLUMN */}
           <div className="w-[35%] flex flex-col p-10 gap-4 border-r border-gray-200 bg-gray-50/60">
             {link.items.map((item) => (
               <div
@@ -287,12 +287,12 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
             ))}
           </div>
 
-          {/* MIDDLE COLUMN (Only show if subItems exist) */}
+          {/* MIDDLE COLUMN */}
           {hasSubItems && (
             <div className="w-[30%] flex flex-col justify-start p-10 gap-5 border-r border-gray-200 bg-white transition-all duration-300">
               {activeItem?.subItems?.map((sub) => (
                 <div
-                  key={sub.title}
+                  key={`${activeItem.title}-${sub.title}`}
                   onMouseEnter={() => setActiveSub(sub)}
                   className={cn(
                     "cursor-pointer transition-all",
@@ -308,7 +308,7 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
             </div>
           )}
 
-          {/* RIGHT COLUMN (Image) */}
+          {/* RIGHT COLUMN */}
           <div
             className={cn(
               hasSubItems ? "w-[35%]" : "flex-1",
