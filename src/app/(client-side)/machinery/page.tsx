@@ -123,17 +123,17 @@ export default function MachineryListingPage() {
           <CardContent className="px-2 py-5 flex justify-center items-center">
             <div className="grid grid-cols-1 sm:grid-cols-2">
               <div className="flex w-fulll justify-center items-center border-r-2">
-                <h1 className="font-poppins   text-3xl ">
-                  Luxury Villas for Sale in Dubai, UAE
+                <h1 className="font-poppins mb-4 text-xl   sm:text-3xl ">
+                  We handle the detail, you reap the benefit!
+
                 </h1>
               </div>
               <div className="px-7 text-md">
-                Sobha Realty presents an exclusive selection of villas in Dubai,
-                each an epitome of refined luxury and elegance. These aren’t
-                merely homes; they are masterfully crafted sanctuaries, designed
-                to enhance and elevate your lifestyle to new heights. Discover
-                your dream villa in UAE with Sobha Realty, where every detail
-                reflects an unparalleled commitment to excellence.
+                Our Property & Machinery Division is the operational backbone 
+                of Trust Business Group. 
+                We manage real estate portfolios with precision, 
+                supply modern construction and industrial equipment, 
+                and provide turnkey support for sustainable growth.
               </div>
             </div>
           </CardContent>
