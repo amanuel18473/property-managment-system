@@ -11,6 +11,53 @@ import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 
 type MachineryFilters = Partial<Record<SearchFiltersParam, string>>;
 
+
+
+export const getAllMachineryWithoutCategory = async ({
+  categoryId,
+  subcategory,
+  filters,
+  limit,
+  page,
+  search,
+}: {
+  categoryId?: string;
+  subcategory?: { id: string; name: string }[];
+  filters?: MachineryFilters;
+  limit?: number;
+  page?: number;
+  search?: string;
+}): Promise<MachineryResponse> => {
+  // Base URL for fetching all machineries
+  let url = "/machineries";
+
+  if (categoryId) {
+    url = `/machineries/${categoryId}`;
+  }
+
+  console.log("Fetching machineries with search:", search);
+  const rawParams = {
+    ...filters,
+    subcategoryIds: subcategory?.map((s) => s.id).join(","),
+    page,
+    limit,
+    search,
+  };
+
+  const params = Object.fromEntries(
+    Object.entries(rawParams).filter(
+      ([, value]) => value !== undefined && value !== null && value !== ""
+    )
+  );
+
+  const res = await axiosInstance.get(url, {
+    params,
+  });
+
+  return res.data;
+};
+
+
 export const getAllMachinery = async ({
   categoryId,
   subcategory,

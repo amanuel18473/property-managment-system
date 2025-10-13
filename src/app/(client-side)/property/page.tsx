@@ -16,7 +16,7 @@ import { Menu, RefreshCcw, Search, WifiOff, AlertCircle } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import NoResults from "@/components/NoResults";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useProperties } from "@/hooks/properties/useProperties";
+import { useProperties, usePropertiesWithoutCategory } from "@/hooks/properties/useProperties";
 import CategoryFilterSkeleton from "@/components/skeletons/CategoryFilterSkeleton";
 import FiltersSkeleton from "@/components/skeletons/FiltersSkeleton";
 import GridSkeleton from "@/components/skeletons/GridSkeleton";
@@ -147,7 +147,7 @@ export default function PropertyPage() {
     isError,
     error,
     isFetching,
-  } = useProperties({
+  } = usePropertiesWithoutCategory({
     page: currentPage,
     limit,
     search: debouncedSearch,

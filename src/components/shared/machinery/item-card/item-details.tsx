@@ -36,11 +36,11 @@ export function ItemDetails({
         </div>
         <div className="flex items-center text-xs text-muted-foreground">
           <Clock size={12} className="mr-1" />
-          <span>
+          {/*<span>
             {formatDistanceToNow(new Date(createdAt), {
               addSuffix: true,
             })}
-          </span>
+          </span>*/}
         </div>
       </div>
     </div>

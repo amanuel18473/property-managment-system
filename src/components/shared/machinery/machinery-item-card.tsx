@@ -23,10 +23,10 @@ export default function ItemCard({ item }: { item: MachineryItem }) {
 
       <CardContent className="p-5 pt-0 flex flex-col h-full">
         <ItemDetails
-          city={item.address.city}
+          city={item.address?.city}
           name={item.name}
           price={Number(item.price).toLocaleString()}
-          subcategoryName={item.subcategory.name}
+          subcategoryName={item.subcategory?.name}
           updatedAt={item.updatedAt}
           createdAt={item.createdAt}
         />

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import ItemCard from "@/components/shared/machinery/machinery-item-card";
 import ItemCardSkeleton from "@/components/loading-skeleton/item-card-skeleto";
-import { useMachineryList } from "@/hooks/machineries/useMachineries";
+import { useMachineryList, useMachineryListWithoutCategory } from "@/hooks/machineries/useMachineries";
 import EmptyState from "@/components/shared/empty-state";
 import ErrorState from "@/components/shared/error-state";
 import { useMachineryFilterContext } from "@/context/machinery-filter-provider";
@@ -33,7 +33,7 @@ export default function MachineryListingPage() {
     isError,
     error,
     refetch,
-  } = useMachineryList({
+  } = useMachineryListWithoutCategory({
     page: currentPage,
     limit,
     categoryId: selectedCategory?.id,
@@ -152,8 +152,8 @@ export default function MachineryListingPage() {
       {/* Machinery Grid */}
       <div className="flex justify-center items-center w-full">
         <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-7 lg:gap-18   xl:gap-32">
-          {machineryData.map((item) => (
-            <ItemCard key={item.id} item={item} />
+          {machineryData.map((item,index) => (
+            <ItemCard key={index} item={item} />
           ))}
         </div>
       </div>

@@ -10,6 +10,7 @@ import {
   createMachinery,
   updateMachinery,
   deleteMachinery,
+  getAllMachineryWithoutCategory,
 } from "@/services/machinery-service";
 import { SearchFiltersParam } from "@/types/search-filters-param.enum";
 import { useMachineryFilterParams } from "./useMachineryFilterParams";
@@ -45,6 +46,47 @@ export const useMachineryList = ({
     ],
     queryFn: () =>
       getAllMachinery({
+        categoryId,
+        filters,
+        subcategory,
+        page,
+        limit,
+        search,
+      }),
+    placeholderData: keepPreviousData,
+  });
+};
+
+
+//**======== get all / filtered machineries ======== */
+export const useMachineryListWithoutCategory = ({
+  limit = 20,
+  search,
+  page = 1,
+  categoryId,
+  subcategory,
+}: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  categoryId?: string;
+  subcategory?: { id: string; name: string }[];
+  filters?: MachineryFilters;
+}) => {
+  const filters = useMachineryFilterParams();
+
+  return useQuery({
+    queryKey: [
+      "machinery",
+      page,
+      limit,
+      page,
+      categoryId,
+      subcategory,
+      filters ? JSON.stringify(filters) : null,
+    ],
+    queryFn: () =>
+      getAllMachineryWithoutCategory({
         categoryId,
         filters,
         subcategory,

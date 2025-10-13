@@ -196,7 +196,7 @@ export default function PropertyCard({
             item.propertyStatus === "Sell" ? "bg-[#00157F]" : "bg-orange-500"
           }`}
         >
-          {item.propertyStatus.toUpperCase()}
+          {item.propertyStatus?.toUpperCase()}
         </span>
 
         {/* Booking Status Badge */}

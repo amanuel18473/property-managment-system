@@ -7,6 +7,7 @@ import {
   deleteProperty,
   getPropertiesByCategoryId,
   getAllCities,
+  getAllPropertiesWithoutCategory,
 } from "@/services/property-service";
 import { Property, PropertyResponse } from "@/types/property.type";
 import { AppError, getErrorMessage } from "@/lib/error-handling";
@@ -64,6 +65,48 @@ export const useProperties = ({
     queryKey: ["properties", page, limit, search, propertyStatus, category, city, bedrooms, bathrooms],
     queryFn: () =>
       getAllProperties({
+        page,
+        limit,
+        search,
+        status: propertyStatus,
+        category,
+        city,
+        bedrooms,
+        bathrooms,
+      }),
+    staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
+    gcTime: 10 * 60 * 1000, // Keep data in cache for 10 minutes
+    placeholderData: (previousData) => previousData, // Keep previous data while fetching new data
+    refetchOnWindowFocus: false, // Don't refetch when window regains focus
+    retry: 1, // Only retry once on failure
+  });
+};
+
+
+//**=====get all properties====== */
+export const usePropertiesWithoutCategory = ({
+  page,
+  limit,
+  search,
+  propertyStatus,
+  category,
+  city,
+  bedrooms,
+  bathrooms,
+}: {
+  page: number;
+  limit: number;
+  search: string;
+  propertyStatus?: string | null;
+  category?: string | null;
+  city?: string | null;
+  bedrooms?: number;
+  bathrooms?: number;
+}) => {
+  return useQuery<PropertyResponse, Error>({
+    queryKey: ["properties", page, limit, search, propertyStatus, category, city, bedrooms, bathrooms],
+    queryFn: () =>
+      getAllPropertiesWithoutCategory({
         page,
         limit,
         search,

@@ -4,6 +4,57 @@ import { handleApiError, AppError } from "@/lib/error-handling";
 import { PropertyFormData } from "@/lib/validation/property-validation";
 
 const propertyBaseUrl = "/categories/properties";
+const newPropertyBaseUrl = "/properties";
+
+
+
+export const getAllPropertiesWithoutCategory = async ({
+  search,
+  limit,
+  page,
+  status,
+  category,
+  city,
+  bedrooms,
+  bathrooms,
+}: {
+  search?: string;
+  limit?: number;
+  page?: number;
+  status?: string | null;
+  category?: string | null;
+  city?: string | null;
+  bedrooms?: number;
+  bathrooms?: number;
+}): Promise<PropertyResponse> => {
+  try {
+    const params = new URLSearchParams();
+    
+    if (search && search.trim().length >= 3) params.append('search', search.trim());
+    if (limit) params.append('limit', limit.toString());
+    if (page) params.append('page', page.toString());
+    if (status) params.append('propertyStatus', status);
+    if (category) params.append('category', category);
+    if (city) params.append('city', city);
+    if (bedrooms) params.append('bedrooms', bedrooms.toString());
+    if (bathrooms) params.append('bathrooms', bathrooms.toString());
+
+    const queryString = params.toString();
+    const url = queryString ? `${newPropertyBaseUrl}?${queryString}` : newPropertyBaseUrl;
+    
+    
+    const res = await axiosInstance.get(url);
+ 
+    
+    if (!res.data || !res.data.data) {
+      throw new AppError("No properties found", 404, "NOT_FOUND");
+    }
+
+    return res.data;
+  } catch (error) {
+    return handleApiError(error);
+  }
+};
 
 export const getAllProperties = async ({
   search,
