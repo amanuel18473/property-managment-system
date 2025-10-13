@@ -91,7 +91,7 @@ export default function HeroNavbar({
                   prop.description?.slice(0, 70) ||
                   "Explore this property for more details.",
                 img: prop.imageUrls?.[0]?.url || "",
-                id: prop._id, // used for navigation
+                id: prop._id,
               })) || [],
           })) || [];
 
@@ -110,7 +110,7 @@ export default function HeroNavbar({
                   m.description?.slice(0, 70) ||
                   "Explore this machinery for more details.",
                 img: m.imageUrls?.[0]?.url || "",
-                id: m._id, // used for navigation
+                id: m._id,
               })) || [],
           })) || [];
 
@@ -259,6 +259,14 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
     }
   };
 
+  const handleViewAllClick = () => {
+    const base =
+      link.name.toLowerCase() === "property"
+        ? "http://localhost:3000/property"
+        : "http://localhost:3000/machinery";
+    window.open(base, "_self");
+  };
+
   return (
     <div
       className="relative group"
@@ -294,6 +302,16 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
                 {item.title}
               </div>
             ))}
+
+            {/* ➕ “View All” link (same color as others) */}
+            <div
+              onClick={handleViewAllClick}
+              className="mt-6 cursor-pointer transition-all p-2 rounded-md text-[13px] font-semibold uppercase text-gray-800 hover:text-[#d5a249]"
+            >
+              {link.name === "Property"
+                ? "View All Property"
+                : "View All Machinery"}
+            </div>
           </div>
 
           {/* MIDDLE COLUMN */}
