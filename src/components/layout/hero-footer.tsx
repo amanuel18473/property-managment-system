@@ -8,6 +8,9 @@ import {
   Linkedin,
   Twitter,
   Youtube,
+  PhoneCall,
+  MessageCircle,
+  Rotate3D,
 } from "lucide-react";
 import ImageWithFallback from "@/components/shared/image-with-fallback";
 
@@ -136,50 +139,88 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* ---- Social Links ---- */}
-      {socials.length > 0 && (
-        <div className="flex justify-center gap-6 py-10 border-t border-[#e4e4e4]">
-          {socials.map((social, idx) => {
-            const Icon = icons[social.icon];
-            return (
-              <Link
-                key={idx}
-                href={social.href}
-                target="_blank"
-                className="text-[#222] hover:text-[#cfa574] transition-colors"
-              >
-                <Icon className="w-5 h-5" />
-              </Link>
-            );
-          })}
-        </div>
-      )}
-
       {/* ---- Bottom Bar ---- */}
       <div className="border-t border-[#e4e4e4] bg-[#fafafa]">
-        <div className="max-w-7xl mx-auto px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-5">
-          <p className="text-[11px] uppercase text-[#777] text-center md:text-left tracking-widest">
+        <div className="max-w-7xl mx-auto px-6 md:px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
+          {/* Left Side: Copyright */}
+          <p className="text-[12px] uppercase text-[#777] text-center md:text-left tracking-widest">
             © {new Date().getFullYear()}{" "}
             <span className="font-medium text-black">
               Trust Business Group
             </span>
-            . All Rights Reserved.
+            , All Rights Reserved.
           </p>
 
-          <div className="flex gap-6 text-[11px] uppercase text-[#333] flex-wrap justify-center tracking-widest">
-            {[
-              { label: "Privacy Policy", href: "/privacy" },
-              { label: "Sitemap", href: "/sitemap" },
-            ].map((item, idx) => (
-              <Link
-                key={idx}
-                href={item.href}
-                className="hover:text-[#cfa574] transition-colors"
-              >
-                {item.label}
-              </Link>
-            ))}
+          {/* Center: Social Icons */}
+          <div className="flex justify-center items-center gap-5">
+            {socials.length > 0
+              ? socials.map((social, idx) => {
+                  const Icon = icons[social.icon];
+                  return (
+                    <Link
+                      key={idx}
+                      href={social.href}
+                      target="_blank"
+                      className="text-[#222] hover:text-[#cfa574] transition-colors"
+                    >
+                      <Icon className="w-5 h-5" />
+                    </Link>
+                  );
+                })
+              : [Instagram, Facebook, Linkedin, Youtube, Twitter].map(
+                  (Icon, idx) => (
+                    <Icon
+                      key={idx}
+                      className="w-5 h-5 text-[#222] hover:text-[#cfa574] cursor-pointer"
+                    />
+                  )
+                )}
           </div>
+
+          {/* Right Side: Buttons */}
+          <div className="flex flex-wrap justify-center md:justify-end gap-3">
+            <Link
+              href="/walkthrough"
+              className="flex items-center gap-2 bg-[#4c4c4c] text-white text-xs font-semibold px-5 py-3 rounded-full hover:bg-[#333] transition-all"
+            >
+              <span>WALKTHROUGH</span>
+              <Rotate3D size={16} />
+            </Link>
+
+            <Link
+              href="/callback"
+              className="flex items-center gap-2 bg-[#4c4c4c] text-white text-xs font-semibold px-5 py-3 rounded-full hover:bg-[#333] transition-all"
+            >
+              <span>CALL BACK</span>
+              <PhoneCall size={16} />
+            </Link>
+
+            <Link
+              href="https://wa.me/"
+              target="_blank"
+              className="flex items-center gap-2 bg-[#4c4c4c] text-white text-xs font-semibold px-5 py-3 rounded-full hover:bg-[#333] transition-all"
+            >
+              <span>WHATSAPP</span>
+              <MessageCircle size={16} />
+            </Link>
+          </div>
+        </div>
+
+        {/* Privacy & Sitemap */}
+        <div className="border-t border-[#e4e4e4] py-3 flex flex-col md:flex-row items-center justify-center gap-4 text-[11px] uppercase text-[#333] tracking-widest">
+          <Link
+            href="/privacy"
+            className="hover:text-[#cfa574] transition-colors"
+          >
+            Privacy Policy
+          </Link>
+          <span className="hidden md:inline">|</span>
+          <Link
+            href="/sitemap"
+            className="hover:text-[#cfa574] transition-colors"
+          >
+            Sitemap
+          </Link>
         </div>
       </div>
     </footer>
