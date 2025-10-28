@@ -98,7 +98,7 @@ export const getAllMachinery = async ({
   const res = await axiosInstance.get(url, {
     params,
   });
-
+  console.log("------"+JSON.stringify(res.data))
   return res.data;
 };
 

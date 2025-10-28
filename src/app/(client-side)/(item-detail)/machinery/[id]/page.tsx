@@ -62,6 +62,10 @@ export default function MachineryDetailPage() {
       limit: 4,
     });
 
+  const machineries = machineryListResponse?.data
+  ? machineryListResponse.data.flatMap((cat: any) => cat.machineries)
+  : [];
+
   useEffect(() => {
     if (machinery) {
       console.log("machinery detail", machinery);
@@ -122,9 +126,9 @@ export default function MachineryDetailPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-9">
             {!machineryListLoading &&
-              machineryListResponse?.data
+              machineries
                 ?.slice(0, 4)
-                .map((item) => <ItemCard key={item.id} item={item} />)}
+                .map((item) => <ItemCard key={item._id} item={item} />)}
           </div>
         </div>
       </div>

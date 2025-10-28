@@ -378,3 +378,13 @@ button, .hover\:text-primary-yellow:hover {
   color: var(--sobha-gold) !important;
 }
 
+/* in global.css */
+.btn-gold {
+  color: var(--sobha-gold) !important;
+}
+
+.btn-white {
+  color: white !important;
+}
+
+

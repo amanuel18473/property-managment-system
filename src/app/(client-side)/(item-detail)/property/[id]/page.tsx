@@ -17,9 +17,6 @@ import Image from "next/image";
 import TrustMap from "@/app/(client-side)/property/trust_tech_map_location";
 
 export default function PropertyDetailPage() {
-
-  
-
   const params = useParams();
   const id = params.id?.toString();
   const [property, setProperty] = useState<Property | null>(null);
@@ -74,20 +71,20 @@ export default function PropertyDetailPage() {
     <div className="flex flex-col mx-auto py-0 space-y-0 bg-gray-50">
       <NavbarDetails />
       <div className="flex flex-col w-full">
-      <ItemDetailImageOverview images={property.imageUrls || []} />
+        <ItemDetailImageOverview images={property.imageUrls || []} />
       </div>
       <div className="flex flex-col -mt-20 z-50 w-full ">
-      <ItemDetailOverview
-        property={property}
-        status={property.propertyStatus}
-        address={property.address?.street || ""}
-        city={property.address?.city || ""}
-        area={property.squareArea}
-        price={property.price.toString()}
-        rating={""}
-        views={0}
-        title={property.name}
-      />
+        <ItemDetailOverview
+          property={property}
+          status={property.propertyStatus}
+          address={property.address?.street || ""}
+          city={property.address?.city || ""}
+          area={property.squareArea}
+          price={property.price.toString()}
+          rating={""}
+          views={0}
+          title={property.name}
+        />
       </div>
       <div className="px-2 mt-10 w-full sm:px-4 md:px-6 lg:px-10 mx-auto flex flex-col lg:flex-row gap-4 lg:gap-6">
         <div className="w-full">
@@ -98,9 +95,10 @@ export default function PropertyDetailPage() {
         </div>*/}
       </div>
       <div className="flex flex-col px-4 sm:grid sm:grid-cols-2 mt-20 mb-10">
-        <div className="w-full px-5 py-3 h-105 overflow-y-auto text-sm"><h1 className="font-semibold text-xl mb-8">Property details</h1>
-        <div>
-          <div
+        <div className="w-full px-5 py-3 h-105 overflow-y-auto text-sm">
+          <h1 className="font-semibold text-xl mb-8">Property details</h1>
+          <div>
+            <div
               className="prose prose-gray max-w-none text-xs sm:text-base md:text-xs"
               dangerouslySetInnerHTML={{
                 __html: property.description
@@ -109,27 +107,30 @@ export default function PropertyDetailPage() {
                   .join(""),
               }}
             />
-          </div></div>
-        <div className="rounded-xl px-5 py-3"><img className="w-full h-[400px]  rounded-xl"  src={property.imageUrls[0].url.toString()} alt="Property image" /></div>
+          </div>
+        </div>
+        <div className="rounded-xl px-5 py-3">
+          <img
+            className="w-full h-[400px]  rounded-xl"
+            src={property.imageUrls[0].url.toString()}
+            alt="Property image"
+          />
+        </div>
       </div>
-      {property.mapUrl&&<TrustMap mapurl={property.mapUrl} />}
-      
-      <div className="grid grid-cols-1 sm:grid-cols-3 items-start mt-10 justify-center">
-              <div className="col-span-1 justify-center mt-20 ml-10">
-                <h1 className="font-bold text-lg">
-                  WE’D LOVE TO Hear From You,contact us!
-                </h1>
-              </div>
-              <div className="col-span-2 items-end justify-end ">
-                <Contactform itemType="Property" propertyId={id} />
-              </div>
+      {property.mapUrl && <TrustMap mapurl={property.mapUrl} />}
 
-              
-            </div>
-            <div className="w-full pt-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 items-start mt-10 justify-center">
+        <div className="col-span-1 justify-center mt-20 ml-10">
+          <h1 className=" text-4xl">WE’D LOVE TO Hear From You,contact us!</h1>
+        </div>
+        <div className="col-span-2 items-end justify-end ">
+          <Contactform itemType="Property" propertyId={id} />
+        </div>
+      </div>
+      <div className="w-full pt-4">
         <RelatedList property={property} />
       </div>
-            <TrustMap/>
+      <TrustMap />
     </div>
   );
 }

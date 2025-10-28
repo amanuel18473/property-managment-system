@@ -282,7 +282,7 @@ export default function MachineryListingPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 items-start mt-15 justify-center">
         <div className="col-span-1 justify-center mt-20 ml-10">
-          <h1 className="font-bold text-lg">
+          <h1 className=" text-4xl">
             WE’D LOVE TO Hear From You,contact us!
           </h1>
         </div>
