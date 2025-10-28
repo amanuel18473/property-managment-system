@@ -467,7 +467,7 @@ function MobileAccordion({ link }: { link: Extract<NavLinkType, { mega: true }> 
   const router = useRouter();
 
   return (
-    <div className="border-b border-gray-200 pb-2">
+    <div className="border-b border-gray-200 pb-2 bg-white">
       <button
         onClick={() => setOpen(!open)}
         className="flex justify-between items-center w-full uppercase text-sm font-semibold text-gray-900"
@@ -477,7 +477,7 @@ function MobileAccordion({ link }: { link: Extract<NavLinkType, { mega: true }> 
       </button>
 
       {open && (
-        <div className="mt-2 pl-2 space-y-2">
+        <div className="mt-2 pl-2 space-y-2 h-full">
           {/* ➕ “View All” first */}
           <div
             onClick={() =>

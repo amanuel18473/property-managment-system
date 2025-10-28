@@ -64,10 +64,10 @@ export default function Contactform({
 
   const onSubmit: SubmitHandler<Contactformtype> = async (data) => {
     data.itemType = itemType ?? "Machinery";
-    if(propertyId){
+    if (propertyId) {
       data.item = propertyId;
-    } 
-    if(machineryId){
+    }
+    if (machineryId) {
       data.item = machineryId;
     }
     await mutation.mutateAsync(data);
@@ -194,10 +194,9 @@ export default function Contactform({
 
           <button
             type="submit"
-            className="border text-white bg-yellow-500 shadow-sm rounded-full px-3 py-2 text-sm hover:text-white cursor-pointer"
-            disabled={isSubmitting}
+            className="border bg-yellow-500 text-white btn-white hover:bg-yellow-600 shadow-sm rounded-full px-3 py-2 text-sm cursor-pointer"
           >
-            {isSubmitting ? "loading..." : "submit"}
+            Submit
           </button>
         </div>
       </form>
