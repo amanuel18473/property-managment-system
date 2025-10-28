@@ -11,65 +11,108 @@ import {
   MapPin,
   DollarSign,
   Bell,
+  MessagesSquare,
+  Briefcase,
+  UserCheck,
+  Wallet,
+  Scale,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import React from "react";
+import FaqManagement from "@/app/admin/(site-content)/faqs/page";
 
 const ourServices = [
   {
-    icon: <Building2 className="size-12" />,
-    title: "Property Administration",
+    icon: <MessagesSquare className="size-12" />,
+    title: "Advisory and Consultancy",
     description:
-      "We handle the day-to-day operations of residential, commercial, and mixed-use properties with structured systems — ensuring smooth tenant relations, timely rent collection, and professional oversight.",
-  },
-  {
-    icon: <Users className="size-12" />,
-    title: "Tenant & Lease Management",
-    description:
-      "Our system tracks lease agreements, renewals, deposits, and tenant records — making the leasing process transparent, organized, and legally compliant.",
-  },
-  {
-    icon: <Wrench className="size-12" />,
-    title: "Maintenance & Facility Services",
-    description:
-      "We manage routine maintenance, repairs, and service requests through an organized work-order system — ensuring properties stay in top condition year-round.",
-  },
-  {
-    icon: <DollarSign className="size-12" />,
-    title: "Financial & Billing Management",
-    description:
-      "Our platform automates invoicing, utility billing, expense tracking, and financial reporting — giving owners and managers real-time visibility into property performance.",
-  },
-  {
-    icon: <ClipboardCheck className="size-12" />,
-    title: "Inspection & Compliance",
-    description:
-      "We conduct scheduled inspections, safety checks, and compliance reporting to maintain regulatory standards and ensure asset value protection.",
-  },
-  {
-    icon: <MapPin className="size-12" />,
-    title: "Property Marketing & Listing",
-    description:
-      "Vacancies are listed with professional visuals and details across digital platforms, helping properties attract quality tenants quickly and efficiently.",
+      `Providing our clients with
+      data, calculated reports
+      for the best results for
+      our clients.`,
   },
   {
     icon: <ShieldCheck className="size-12" />,
-    title: "Security & Access Control",
+    title: "Insurance",
     description:
-      "We integrate access control, visitor management, and security protocols to create a safe, controlled environment for residents and businesses.",
+      `Providing our clients with
+      the best insurance to
+      protect thier properties
+      from damage and ThermometerSnowflake.`,
   },
   {
-    icon: <FileText className="size-12" />,
-    title: "Document & Data Management",
+    icon: <Briefcase className="size-12" />,
+    title: "Management",
     description:
-      "All property documents — leases, utility agreements, maintenance reports, and more — are stored securely and accessed instantly through a centralized digital system.",
+     `Helping our customers 
+      with property
+      management such as
+      advertising
+      
+      We offer a comprehensive
+      range of property management
+      services designed to cater to
+      the unique needs of each
+      property owner`,
   },
   {
-    icon: <Bell className="size-12" />,
-    title: "Notifications & Alerts",
+    icon: <Building2 className="size-12" />,
+    title: "Property Listing and Marketing",
     description:
-      "Owners, managers, and tenants receive automated reminders and real-time notifications for rent dues, maintenance schedules, lease expirations, and more.",
+     `High-quality property listing with detailed
+      descriptions, professional photography, and 
+      virtual tours, distributed across multiple digital
+      channels`,
   },
+  {
+    icon: <UserCheck className="size-12" />,
+    title: "Tenant Screening and Leasing",
+    description:
+     `Rigorous tenant selection processes, including
+      background checks and income verfication,
+      paired
+      with clear, legally compliant lease agreements`,
+  },
+  {
+    icon: <Wallet className="size-12" />,
+    title: `Rent Collection and 
+    Financial FaqManagement`,
+    description:
+      `Secure, automated rent
+       collection systems
+        combined with
+      transparent financial
+      reporting and timely
+      follow-up on overdue
+         payments
+       Rent Collection &
+       Financial Management`,
+  },
+  {
+    icon: <Wrench className="size-12" />,
+    title: `Maintenance & Repairs
+               Coordination`,
+    description:
+      `Proactive Management
+          of property
+        maintenance,
+        with established
+        partnerships with
+         trusted service
+        providers to ensure
+      prompt and effective 
+        repairs.`,
+  },
+  {
+    icon: <Scale className="size-12" />,
+    title: "Legal & Compliance Support",
+    description:
+      `Assistance with documentation, regulatory
+      compliance, and property-related legal
+      matters to safeguard both property owners
+      and tenants.`,
+  },
+
 ];
 
 export default function OurServices() {
@@ -87,12 +130,7 @@ export default function OurServices() {
           <h2 className="text-4xl font-bold mb-4 text-gray-900 tracking-tight leading-snug">
             Comprehensive Property Management System <br /> Services
           </h2>
-          <p className="text-gray-600 max-w-2xl mx-auto mt-4 text-lg leading-relaxed">
-            At <span className="font-semibold text-gray-900">Trust Business Group</span>, 
-            we deliver fully integrated property management solutions that
-            combine operational excellence, digital systems, and reliable service — 
-            ensuring your assets are managed smartly and sustainably.
-          </p>
+          
         </div>
 
         {/* Service Cards */}
