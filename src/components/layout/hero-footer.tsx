@@ -2,19 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  Facebook,
-  Linkedin,
-  ChevronDown,
-  CheckCircle2,
-  Mail,
-  Phone,
-  MapPin,
-} from "lucide-react";
+import { Facebook, Linkedin, Mail, Phone, MapPin } from "lucide-react";
 import ImageWithFallback from "@/components/shared/image-with-fallback";
 import { getAllProperties } from "@/services/property-service";
 import { getAllMachinery } from "@/services/machinery-service";
-import { cn } from "@/lib/utils";
 
 interface CategoryItem {
   _id: string;
@@ -28,7 +19,6 @@ interface CategoryItem {
 export default function Footer() {
   const [propertyCategories, setPropertyCategories] = useState<CategoryItem[]>([]);
   const [machineryCategories, setMachineryCategories] = useState<CategoryItem[]>([]);
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const contactInfo = {
     address: "Bole St. Wollo Sfr, Semay Tower 7th floor, Addis Ababa, Ethiopia",
@@ -36,7 +26,17 @@ export default function Footer() {
     email: "info@trustbusinessgroup.com",
   };
 
-  // ✅ Fetch property & machinery categories dynamically
+  const expertiseList = [
+    "Market Research & Analysis",
+    "Investment Advisory",
+    "Portfolio Management",
+    "Strategic Property Marketing",
+    "Financial Risk Assessment",
+    "Tenant Relations & Retention",
+    "Legal & Policy Consulting",
+    "Sustainability Solutions",
+  ];
+
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -85,20 +85,9 @@ export default function Footer() {
     loadData();
   }, []);
 
-  const expertiseList = [
-    "Market Research & Analysis",
-    "Investment Advisory",
-    "Portfolio Management",
-    "Strategic Property Marketing",
-    "Financial Risk Assessment",
-    "Tenant Relations & Retention",
-    "Legal & Policy Consulting",
-    "Sustainability Solutions",
-  ];
-
   return (
     <footer className="bg-[#fbfbfb] text-[#444] text-sm font-sans">
-      {/* ---- Centered Logo ---- */}
+      {/* Centered Logo */}
       <div className="relative flex justify-center items-center py-20">
         <div className="absolute inset-x-0 top-1/2 border-t border-[#cfa574]/50"></div>
         <div className="bg-[#fbfbfb] px-10 relative z-10">
@@ -112,10 +101,11 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* ---- Main Links ---- */}
-      <div className="max-w-7xl mx-auto px-8 pb-24">
-        <div className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-x-12 gap-y-16">
-          {/* Dynamic Property Categories */}
+      {/* Main Links – shifted right */}
+      <div className="max-w-7xl mx-auto px-8 pb-24 flex justify-end">
+        <div className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-8 gap-x-12 gap-y-16">
+          
+          {/* Property Categories */}
           {propertyCategories.map((cat) => (
             <div key={cat._id}>
               <h4 className="text-[13px] font-semibold mb-3 tracking-widest text-black uppercase">
@@ -141,7 +131,7 @@ export default function Footer() {
             </div>
           ))}
 
-          {/* Dynamic Machinery Categories */}
+          {/* Machinery Categories */}
           {machineryCategories.map((cat) => (
             <div key={cat._id}>
               <h4 className="text-[13px] font-semibold mb-3 tracking-widest text-black uppercase">
@@ -167,7 +157,7 @@ export default function Footer() {
             </div>
           ))}
 
-          {/* ✅ Support & Company Links */}
+          {/* Company Links */}
           <div>
             <h4 className="text-[13px] font-semibold mb-3 tracking-widest text-black uppercase">
               Company
@@ -180,51 +170,26 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* ✅ Contact Info */}
+      
+
+          {/* Expertise Section – plain text, uniform style */}
           <div>
             <h4 className="text-[13px] font-semibold mb-3 tracking-widest text-black uppercase">
-              Contact Us
-            </h4>
-            <ul className="space-y-3 text-xs leading-relaxed text-gray-700">
-              <li className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 text-[#cfa574] mt-0.5" />
-                <span>{contactInfo.address}</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-[#cfa574]" />
-                <a href={`tel:${contactInfo.phone}`} className="hover:text-[#cfa574]">
-                  {contactInfo.phone}
-                </a>
-              </li>
-              <li className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-[#cfa574]" />
-                <a href={`mailto:${contactInfo.email}`} className="hover:text-[#cfa574]">
-                  {contactInfo.email}
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* ✅ Expertise List */}
-          <div>
-            <h4 className="text-[13px] px-0 font-semibold mb-4 tracking-widest text-black uppercase">
               Expertise
             </h4>
-            <ul className="space-y-2 text-xs leading-relaxed text-gray-700">
+            <ul className="space-y-1.5 text-xs leading-relaxed">
               {expertiseList.map((item, idx) => (
-                <li key={idx} className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#cfa574] mt-0.5" />
-                  <span>{item}</span>
+                <li key={idx}>
+                  <span className="hover:text-[#cfa574] transition-colors">{item}</span>
                 </li>
               ))}
             </ul>
           </div>
-        </div>
 
-        {/* TODO: Mobile version remains same as before */}
+        </div>
       </div>
 
-      {/* ---- Bottom Bar ---- */}
+      {/* Bottom Bar */}
       <div className="border-t border-[#e4e4e4] bg-[#fafafa]">
         <div className="max-w-7xl mx-auto px-6 md:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <p className="text-[12px] uppercase text-[#777] text-center md:text-left tracking-widest">
@@ -233,7 +198,6 @@ export default function Footer() {
           </p>
 
           <div className="flex flex-col md:flex-row items-center justify-center w-full md:w-auto gap-4">
-            {/* Socials */}
             <div className="flex justify-center gap-5">
               <Link
                 href="https://www.facebook.com/p/Trust-Tech-100093508400783/"
@@ -251,7 +215,6 @@ export default function Footer() {
               </Link>
             </div>
 
-            {/* Policies */}
             <div className="flex items-center gap-3 text-[11px] uppercase tracking-widest">
               <Link href="/terms" className="hover:text-[#cfa574]">Terms of Service</Link>
               <span>|</span>
@@ -265,7 +228,9 @@ export default function Footer() {
         </div>
 
         <div className="flex justify-center items-center p-3 font-sans">
-          <p className="text-sm text-gray-600">Powered By: <span className="text-black font-semibold">Trust Technologies</span></p>
+          <p className="text-sm text-gray-600">
+            Powered By: <span className="text-black font-semibold">Trust Technologies</span>
+          </p>
         </div>
       </div>
     </footer>

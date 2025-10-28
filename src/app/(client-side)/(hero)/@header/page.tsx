@@ -6,59 +6,20 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { useAuthStore } from "@/stores/authStore";
-import {
-  LogIn,
-  LogOut,
-  User,
-  UserCircle2,
-  Loader2,
-  Menu,
-  X,
-} from "lucide-react";
+import { LogIn, LogOut, UserCircle2, User, Loader2, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link as ScrollLink } from "react-scroll";
 
-// 🧩 Services
 import { getAllProperties } from "@/services/property-service";
 import { getAllMachinery } from "@/services/machinery-service";
 
-/* -----------------------------
-   🧱 Data Types
------------------------------ */
-type SubItem = {
-  title: string;
-  desc: string;
-  id?: string;
-  img?: string;
-};
-
-type MegaNavItem = {
-  title: string;
-  href: string;
-  img?: string;
-  subItems?: SubItem[];
-};
-
+type SubItem = { title: string; desc: string; id?: string; img?: string };
+type MegaNavItem = { title: string; href: string; img?: string; subItems?: SubItem[] };
 type NavLinkType =
-  | {
-      name: string;
-      mega: true;
-      items: MegaNavItem[];
-    }
-  | {
-      name: string;
-      href: string;
-      mega?: false;
-    };
+  | { name: string; mega: true; items: MegaNavItem[] }
+  | { name: string; href: string; mega?: false };
 
-/* -----------------------------
-   🌟 Navbar Component
------------------------------ */
-export default function HeroNavbar({
-  forceVisibleBackground = false,
-}: {
-  forceVisibleBackground?: boolean;
-}) {
+export default function HeroNavbar({ forceVisibleBackground = false }: { forceVisibleBackground?: boolean }) {
   const [propertyItems, setPropertyItems] = useState<MegaNavItem[]>([]);
   const [machineryItems, setMachineryItems] = useState<MegaNavItem[]>([]);
   const [scrolled, setScrolled] = useState(false);
@@ -85,40 +46,35 @@ export default function HeroNavbar({
           getAllMachinery({ limit: 10, page: 1 }),
         ]);
 
-        const propertyMapped: MegaNavItem[] =
-          propertyRes.data?.map((category: any) => ({
-            title: category.name,
-            href: `/property`,
-            img: category.properties?.[0]?.imageUrls?.[0]?.url || "",
+        setPropertyItems(
+          propertyRes.data?.map((cat: any) => ({
+            title: cat.name,
+            href: "/property",
+            img: cat.properties?.[0]?.imageUrls?.[0]?.url || "",
             subItems:
-              category.properties?.map((prop: any) => ({
-                title: prop.name,
-                desc:
-                  prop.description?.slice(0, 70) ||
-                  "Explore this property for more details.",
-                img: prop.imageUrls?.[0]?.url || "",
-                id: prop._id,
+              cat.properties?.map((p: any) => ({
+                title: p.name,
+                desc: p.description?.slice(0, 70) || "Explore this property for more details.",
+                img: p.imageUrls?.[0]?.url || "",
+                id: p._id,
               })) || [],
-          })) || [];
+          })) || []
+        );
 
-        const machineryMapped: MegaNavItem[] =
-          machineryRes.data?.map((category: any) => ({
-            title: category.name,
-            href: `/machinery`,
-            img: category.machineries?.[0]?.imageUrls?.[0]?.url || "",
+        setMachineryItems(
+          machineryRes.data?.map((cat: any) => ({
+            title: cat.name,
+            href: "/machinery",
+            img: cat.machineries?.[0]?.imageUrls?.[0]?.url || "",
             subItems:
-              category.machineries?.map((m: any) => ({
+              cat.machineries?.map((m: any) => ({
                 title: m.name,
-                desc:
-                  m.description?.slice(0, 70) ||
-                  "Explore this machinery for more details.",
+                desc: m.description?.slice(0, 70) || "Explore this machinery for more details.",
                 img: m.imageUrls?.[0]?.url || "",
                 id: m._id,
               })) || [],
-          })) || [];
-
-        setPropertyItems(propertyMapped);
-        setMachineryItems(machineryMapped);
+          })) || []
+        );
       } catch (error) {
         console.error("Error loading menu data:", error);
       }
@@ -146,17 +102,15 @@ export default function HeroNavbar({
           : "bg-transparent"
       )}
     >
-      <div className="relative mx-auto max-w-[1280px] flex items-center justify-between h-[56px] px-6 md:px-12">
-        {/* LEFT LINKS (Desktop) */}
-        <div className="hidden lg:flex flex-1 justify-start items-center gap-8">
+      <div className="relative mx-auto max-w-[1280px] flex items-center justify-between h-[64px] px-4 sm:px-6 lg:px-12">
+        {/* Desktop Left Links */}
+        <div className="hidden lg:flex flex-1 gap-6">
           {navLinks.slice(0, 3).map((link) =>
-            isMegaLink(link) ? (
-              <MegaMenu key={link.name} link={link} />
-            ) : (
+            isMegaLink(link) ? <MegaMenu key={link.name} link={link} /> : (
               <Link
                 key={link.name}
                 href={link.href}
-                className="uppercase cursor-pointer !text-[12px] font-medium tracking-[1px] text-white hover:text-[#d5a249] transition-colors duration-300"
+                className="uppercase text-xs font-medium text-white tracking-wide hover:text-[#d5a249] transition-colors"
               >
                 {link.name}
               </Link>
@@ -164,9 +118,9 @@ export default function HeroNavbar({
           )}
         </div>
 
-        {/* CENTER LOGO */}
+        {/* Logo Center */}
         <div className="absolute left-1/2 -translate-x-1/2 flex items-center h-full">
-          <Link href="/" className="flex items-center justify-center">
+          <Link href="/" className="flex items-center">
             <Image
               src="/trust-bussiness-group-logo.svg"
               alt="Logo"
@@ -177,60 +131,50 @@ export default function HeroNavbar({
           </Link>
         </div>
 
-        {/* RIGHT LINKS (Desktop) */}
-        <div className="hidden lg:flex flex-1 justify-end items-center gap-8">
-          {navLinks.slice(3).map((link) => {
-            if (!("mega" in link)) {
-              return (
-                <ScrollLink
-                  key={link.name}
-                  to={link.href}
-                  smooth
-                  duration={700}
-                  offset={-70}
-                  spy
-                  className="uppercase cursor-pointer !text-[12px] font-medium tracking-[1px] text-white hover:text-[#d5a249] transition-colors duration-300"
-                >
-                  {link.name}
-                </ScrollLink>
-              );
-            }
-            return null;
-          })}
+        {/* Desktop Right Links */}
+        <div className="hidden lg:flex flex-1 justify-end gap-6 items-center">
+          {navLinks.slice(3).map((link) =>
+            !("mega" in link) ? (
+              <ScrollLink
+                key={link.name}
+                to={link.href}
+                smooth
+                duration={700}
+                offset={-70}
+                className="uppercase text-xs font-medium text-white tracking-wide hover:text-[#d5a249] transition-colors cursor-pointer"
+              >
+                {link.name}
+              </ScrollLink>
+            ) : null
+          )}
 
           {isFetchingUserData ? (
-            <Loader2 />
+            <Loader2 size={18} className="text-white" />
           ) : isAuthenticated ? (
-            <DropdownProfile
-              onLogout={() => handleLogout(() => router.replace("/login"))}
-            />
+            <DropdownProfile onLogout={() => handleLogout(() => router.replace("/login"))} />
           ) : (
             <Button
               asChild
               variant="ghost"
               size="sm"
-              className="text-white !text-[11px] hover:text-[#d5a249] hover:bg-white/10 border border-white/30 px-4 py-1.5 rounded-lg font-medium tracking-wide transition-all duration-300"
+              className="text-white border border-white/30 px-3 py-1.5 rounded-lg hover:text-[#d5a249] hover:bg-white/10"
             >
-              <Link href="/login" className="flex items-center gap-1.5">
-                <LogIn size={11} />
-                <span>Login</span>
+              <Link href="/login" className="flex items-center gap-1">
+                <LogIn size={12} /> Login
               </Link>
             </Button>
           )}
         </div>
 
-        {/* MOBILE MENU TOGGLE */}
-        <div className="lg:hidden flex items-center gap-4 ml-auto">
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="text-white hover:text-[#d5a249] transition-colors"
-          >
+        {/* Mobile Menu Toggle */}
+        <div className="lg:hidden flex items-center">
+          <button onClick={() => setMobileOpen(!mobileOpen)} className="text-white">
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </div>
 
-      {/* MOBILE BACKDROP */}
+      {/* Mobile Backdrop */}
       <div
         onClick={() => setMobileOpen(false)}
         className={cn(
@@ -239,22 +183,16 @@ export default function HeroNavbar({
         )}
       />
 
-      {/* MOBILE MENU PANEL */}
+      {/* Mobile Menu Panel */}
       <div
         className={cn(
-          "fixed top-0 right-0 w-3/4 max-w-[320px] h-full bg-white text-black shadow-2xl transform transition-transform duration-300 ease-in-out z-[1000] overflow-y-auto",
+          "fixed top-0 right-0 w-4/5 max-w-[320px] h-full bg-white shadow-xl transform transition-transform duration-300 ease-in-out z-[1000] overflow-y-auto",
           mobileOpen ? "translate-x-0" : "translate-x-full"
         )}
       >
         <div className="p-6 space-y-6">
           <div className="flex justify-between items-center">
-            <Image
-              src="/trust-bussiness-group-logo.svg"
-              alt="Logo"
-              width={120}
-              height={30}
-              className="object-contain"
-            />
+            <Image src="/trust-bussiness-group-logo.svg" alt="Logo" width={120} height={30} />
             <button onClick={() => setMobileOpen(false)}>
               <X size={22} className="text-gray-600" />
             </button>
@@ -271,9 +209,8 @@ export default function HeroNavbar({
                   smooth
                   duration={700}
                   offset={-70}
-                  spy
                   onClick={() => setMobileOpen(false)}
-                  className="block uppercase text-sm font-medium text-gray-800 hover:text-[#d5a249] transition-colors"
+                  className="block uppercase text-sm font-medium text-gray-800 hover:text-[#d5a249]"
                 >
                   {link.name}
                 </ScrollLink>
@@ -308,14 +245,10 @@ export default function HeroNavbar({
   );
 }
 
-/* -----------------------------
-   🔧 Helpers + Sub Components
------------------------------ */
-function isMegaLink(
-  link: NavLinkType
-): link is Extract<NavLinkType, { mega: true }> {
+function isMegaLink(link: NavLinkType): link is Extract<NavLinkType, { mega: true }> {
   return "mega" in link && link.mega === true;
 }
+
 
 /* -----------------------------
    🖥️ Mega Menu (Desktop)

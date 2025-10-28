@@ -1,13 +1,16 @@
-import HeroCarousel from "@/components/hero-carousel";
 import React from "react";
+import HeroCarousel from "@/components/hero-carousel";
 
 export default function LandingPageLayout({
   header,
+  children,
+  hero,
+  stats,
   aboutUs,
   agents,
   ourServices,
-  faqs,
   ourPartners,
+  faqs,
   carousel,
   contact,
 }: {
@@ -20,16 +23,15 @@ export default function LandingPageLayout({
   ourServices: React.ReactNode;
   ourPartners: React.ReactNode;
   faqs: React.ReactNode;
-  carousel:React.ReactNode;
+  carousel: React.ReactNode;
   contact: React.ReactNode;
 }) {
   return (
-    <main className="bg-white scroll-smooth transition-all duration-700 ">
+    <main className="bg-white scroll-smooth transition-all duration-700">
       {header}
       <HeroCarousel />
-      <div className="flex flex-col gap-y-24 pb-24 pt-16">
-
-    {/* carousel */}
+      <div className="flex flex-col gap-y-24 pb-24 pt-16 px-4 sm:px-6 lg:px-12">
+        {/* Carousel Section */}
         {carousel}
 
         {/* Why Choose Us Section */}
