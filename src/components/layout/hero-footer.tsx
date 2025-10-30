@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Facebook, Linkedin, Mail, Phone, MapPin } from "lucide-react";
+import { Facebook, Linkedin, Mail, Phone, MapPin, Globe } from "lucide-react";
 import ImageWithFallback from "@/components/shared/image-with-fallback";
 import { getAllProperties } from "@/services/property-service";
 import { getAllMachinery } from "@/services/machinery-service";
@@ -20,21 +20,32 @@ export default function Footer() {
   const [propertyCategories, setPropertyCategories] = useState<CategoryItem[]>([]);
   const [machineryCategories, setMachineryCategories] = useState<CategoryItem[]>([]);
 
+  const servicesInfo = [
+    "Advisory and Consultancy",
+    "Insurance",
+    "Management",
+    "Property Listing and Marketing",
+    "Tenant Screening and Leasing",
+    "Rent Collection & Financial Management",
+    "Maintenance & Repairs Coordination",
+    "Legal & Compliance Support",
+  ];
+
   const contactInfo = {
     address: "Bole St. Wollo Sfr, Semay Tower 7th floor, Addis Ababa, Ethiopia",
     phone: "+251 912 345 678",
     email: "info@trustbusinessgroup.com",
+    website: "www.ethiotrustasset.com",
   };
 
-  const expertiseList = [
-    "Market Research & Analysis",
-    "Investment Advisory",
-    "Portfolio Management",
-    "Strategic Property Marketing",
-    "Financial Risk Assessment",
-    "Tenant Relations & Retention",
-    "Legal & Policy Consulting",
-    "Sustainability Solutions",
+  const resourcesInfo = [
+    { name: "Blog", link: "/blog" },
+    { name: "Guides", link: "/guides" },
+    { name: "FAQ", link: "/pages/faqs" },
+    { name: "Tips & Advice", link: "/tips" },
+    { name: "Maintenance Checklist", link: "/maintenance-checklist" },
+    { name: "Tenant Retention Strategies", link: "/tenant-strategies" },
+    { name: "Maximizing Rental Income", link: "/rental-income" },
   ];
 
   useEffect(() => {
@@ -101,16 +112,16 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Main Links – shifted right */}
-      <div className="max-w-7xl mx-auto px-8 pb-24 flex justify-end">
-        <div className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-8 gap-x-12 gap-y-16">
-          
-          {/* Property Categories */}
+      {/* Main Links – Property & Machinery left, Services & Contact right */}
+      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-16 pb-24 flex justify-between gap-10 flex-wrap">
+        
+        {/* Left: Property & Machinery */}
+        <div className="flex flex-wrap gap-x-12 gap-y-16">
           {propertyCategories.map((cat) => (
             <div key={cat._id}>
               <h4 className="text-[13px] font-semibold mb-3 tracking-widest text-black uppercase">
                 <Link
-                  href={`/property/${cat._id}`}
+                  href={`/property/category/${cat._id}`}
                   className="hover:text-[#cfa574] transition-colors"
                 >
                   {cat.name}
@@ -131,12 +142,11 @@ export default function Footer() {
             </div>
           ))}
 
-          {/* Machinery Categories */}
           {machineryCategories.map((cat) => (
             <div key={cat._id}>
               <h4 className="text-[13px] font-semibold mb-3 tracking-widest text-black uppercase">
                 <Link
-                  href={`/machinery/${cat._id}`}
+                  href={`/machinery/category/${cat._id}`}
                   className="hover:text-[#cfa574] transition-colors"
                 >
                   {cat.name}
@@ -156,42 +166,69 @@ export default function Footer() {
               </ul>
             </div>
           ))}
+        </div>
 
-          {/* Company Links */}
+        {/* Right: Services & Contact & Resources */}
+        <div className="flex flex-wrap gap-x-12 gap-y-16 justify-end">
+          {/* Services */}
           <div>
             <h4 className="text-[13px] font-semibold mb-3 tracking-widest text-black uppercase">
-              Company
+              Services
             </h4>
             <ul className="space-y-1.5 text-xs leading-relaxed">
-              <li><Link href="/about" className="hover:text-[#cfa574]">About Us</Link></li>
-              <li><Link href="/team" className="hover:text-[#cfa574]">Our Team</Link></li>
-              <li><Link href="/careers" className="hover:text-[#cfa574]">Careers</Link></li>
-              <li><Link href="/blog" className="hover:text-[#cfa574]">Blog</Link></li>
-            </ul>
-          </div>
-
-      
-
-          {/* Expertise Section – plain text, uniform style */}
-          <div>
-            <h4 className="text-[13px] font-semibold mb-3 tracking-widest text-black uppercase">
-              Expertise
-            </h4>
-            <ul className="space-y-1.5 text-xs leading-relaxed">
-              {expertiseList.map((item, idx) => (
-                <li key={idx}>
-                  <span className="hover:text-[#cfa574] transition-colors">{item}</span>
+              {servicesInfo.map((s, i) => (
+                <li key={i}>
+                  <span className="hover:text-[#cfa574] cursor-default">{s}</span>
                 </li>
               ))}
             </ul>
           </div>
 
+          {/* Contact */}
+          <div>
+            <h4 className="text-[13px] font-semibold mb-3 tracking-widest text-black uppercase">
+              Contact
+            </h4>
+            <ul className="space-y-2 text-xs leading-relaxed">
+              <li className="flex items-start gap-1">
+                <MapPin className="w-4 h-4 mt-1" /> {contactInfo.address}
+              </li>
+              <li className="flex items-center gap-1">
+                <Phone className="w-4 h-4" /> {contactInfo.phone}
+              </li>
+              <li className="flex items-center gap-1">
+                <Mail className="w-4 h-4" /> {contactInfo.email}
+              </li>
+              <li className="flex items-center gap-1">
+                <Globe className="w-4 h-4" /> {contactInfo.website}
+              </li>
+            </ul>
+          </div>
+
+          {/* Resources */}
+          <div>
+            <h4 className="text-[13px] font-semibold mb-3 tracking-widest text-black uppercase">
+              Resources
+            </h4>
+            <ul className="space-y-1.5 text-xs leading-relaxed">
+              {resourcesInfo.map((r, i) => (
+                <li key={i}>
+                  <Link
+                    href={r.link}
+                    className="hover:text-[#cfa574] transition-colors"
+                  >
+                    {r.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
 
       {/* Bottom Bar */}
       <div className="border-t border-[#e4e4e4] bg-[#fafafa]">
-        <div className="max-w-7xl mx-auto px-6 md:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-6 md:px-12 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <p className="text-[12px] uppercase text-[#777] text-center md:text-left tracking-widest">
             © {new Date().getFullYear()}{" "}
             <span className="font-medium text-black">Trust Business Group</span>. All Rights Reserved.
@@ -222,7 +259,7 @@ export default function Footer() {
               <span>|</span>
               <Link href="/help" className="hover:text-[#cfa574]">Help Center</Link>
               <span>|</span>
-              <Link href="/faqs" className="hover:text-[#cfa574]">FAQs</Link>
+              <Link href="/pages/faqs" className="hover:text-[#cfa574]">FAQs</Link>
             </div>
           </div>
         </div>

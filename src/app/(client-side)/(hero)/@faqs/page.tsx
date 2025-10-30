@@ -36,6 +36,7 @@ In the freehold zones, foreign property owners may become eligible for the highl
 
 export default function Faqs() {
   return (
+    
     <section
       id="faqs"
       className="py-20 px-6 md:px-16 lg:px-20 bg-[#faf9f8] font-sans"

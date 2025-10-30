@@ -261,10 +261,11 @@ export default function AboutPage() {
           </div>
         </div>
 
+      </section>
+      
         <div className="w-full border-t border-gray-200 mt-24">
           <Footer />
         </div>
-      </section>
     </>
   );
 }

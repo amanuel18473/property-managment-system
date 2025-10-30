@@ -8,7 +8,6 @@ import Image from "next/image";
 import { useAuthStore } from "@/stores/authStore";
 import { LogIn, LogOut, UserCircle2, User, Loader2, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Link as ScrollLink } from "react-scroll";
 
 import { getAllProperties } from "@/services/property-service";
 import { getAllMachinery } from "@/services/machinery-service";
@@ -89,8 +88,8 @@ export default function HeroNavbar({ forceVisibleBackground = false }: { forceVi
     { name: "About", href: "/pages/about" },
     { name: "Property", mega: true, items: propertyItems },
     { name: "Machinery", mega: true, items: machineryItems },
-    { name: "Services", href: "services" },
-    { name: "Contact", href: "contact" },
+    { name: "Services", href: "/pages/services" },
+    { name: "Contact", href: "/pages/contact" },
   ];
 
   return (
@@ -103,14 +102,24 @@ export default function HeroNavbar({ forceVisibleBackground = false }: { forceVi
       )}
     >
       <div className="relative mx-auto max-w-[1280px] flex items-center justify-between h-[64px] px-4 sm:px-6 lg:px-12">
-        {/* Desktop Left Links */}
-        <div className="hidden lg:flex flex-1 gap-6">
+        {/* Left Links */}
+        <div className="hidden lg:flex flex-1 gap-6 items-center">
           {navLinks.slice(0, 3).map((link) =>
-            isMegaLink(link) ? <MegaMenu key={link.name} link={link} /> : (
+            isMegaLink(link) ? (
+              <div
+                key={link.name}
+                onClick={() => {
+                  if (link.name === "Property") router.push("/property");
+                  if (link.name === "Machinery") router.push("/machinery");
+                }}
+              >
+                <MegaMenu link={link} />
+              </div>
+            ) : (
               <Link
                 key={link.name}
                 href={link.href}
-                className="uppercase text-xs font-medium text-white tracking-wide hover:text-[#d5a249] transition-colors"
+                className="uppercase text-[13px] font-medium font-[Times_New_Roman] text-white tracking-wide hover:text-[#d5a249] transition-colors flex items-center h-full"
               >
                 {link.name}
               </Link>
@@ -118,7 +127,7 @@ export default function HeroNavbar({ forceVisibleBackground = false }: { forceVi
           )}
         </div>
 
-        {/* Logo Center */}
+        {/* Logo */}
         <div className="absolute left-1/2 -translate-x-1/2 flex items-center h-full">
           <Link href="/" className="flex items-center">
             <Image
@@ -131,20 +140,17 @@ export default function HeroNavbar({ forceVisibleBackground = false }: { forceVi
           </Link>
         </div>
 
-        {/* Desktop Right Links */}
+        {/* Right Links */}
         <div className="hidden lg:flex flex-1 justify-end gap-6 items-center">
           {navLinks.slice(3).map((link) =>
             !("mega" in link) ? (
-              <ScrollLink
+              <Link
                 key={link.name}
-                to={link.href}
-                smooth
-                duration={700}
-                offset={-70}
-                className="uppercase text-xs font-medium text-white tracking-wide hover:text-[#d5a249] transition-colors cursor-pointer"
+                href={link.href}
+                className="uppercase text-[13px] font-medium font-[Times_New_Roman] text-white tracking-wide hover:text-[#d5a249] flex items-center h-full"
               >
                 {link.name}
-              </ScrollLink>
+              </Link>
             ) : null
           )}
 
@@ -159,14 +165,14 @@ export default function HeroNavbar({ forceVisibleBackground = false }: { forceVi
               size="sm"
               className="text-white border border-white/30 px-3 py-1.5 rounded-lg hover:text-[#d5a249] hover:bg-white/10"
             >
-              <Link href="/login" className="flex items-center gap-1">
+              <Link href="/login" className="flex items-center gap-1 text-[13px] font-medium font-[Times_New_Roman]">
                 <LogIn size={12} /> Login
               </Link>
             </Button>
           )}
         </div>
 
-        {/* Mobile Menu Toggle */}
+        {/* Mobile Toggle */}
         <div className="lg:hidden flex items-center">
           <button onClick={() => setMobileOpen(!mobileOpen)} className="text-white">
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
@@ -174,27 +180,18 @@ export default function HeroNavbar({ forceVisibleBackground = false }: { forceVi
         </div>
       </div>
 
-      {/* Mobile Backdrop */}
-      <div
-        onClick={() => setMobileOpen(false)}
-        className={cn(
-          "fixed inset-0 bg-black/40 backdrop-blur-sm z-[998] transition-opacity duration-300",
-          mobileOpen ? "opacity-100 visible" : "opacity-0 invisible"
-        )}
-      />
-
-      {/* Mobile Menu Panel */}
+      {/* Mobile Menu */}
       <div
         className={cn(
-          "fixed top-0 right-0 w-4/5 max-w-[320px] h-full bg-white shadow-xl transform transition-transform duration-300 ease-in-out z-[1000] overflow-y-auto",
+          "fixed top-0 left-0 w-full h-full bg-black z-[1000] overflow-y-auto transform transition-transform duration-300 ease-in-out",
           mobileOpen ? "translate-x-0" : "translate-x-full"
         )}
       >
-        <div className="p-6 space-y-6">
+        <div className="p-6 space-y-6 text-white">
           <div className="flex justify-between items-center">
             <Image src="/trust-bussiness-group-logo.svg" alt="Logo" width={120} height={30} />
             <button onClick={() => setMobileOpen(false)}>
-              <X size={22} className="text-gray-600" />
+              <X size={22} className="text-white" />
             </button>
           </div>
 
@@ -203,36 +200,33 @@ export default function HeroNavbar({ forceVisibleBackground = false }: { forceVi
               isMegaLink(link) ? (
                 <MobileAccordion key={link.name} link={link} />
               ) : (
-                <ScrollLink
+                <Link
                   key={link.name}
-                  to={link.href}
-                  smooth
-                  duration={700}
-                  offset={-70}
+                  href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className="block uppercase text-sm font-medium text-gray-800 hover:text-[#d5a249]"
+                  className="block uppercase text-[13px] font-medium font-[Times_New_Roman] text-white hover:text-[#d5a249]"
                 >
                   {link.name}
-                </ScrollLink>
+                </Link>
               )
             )}
           </div>
 
-          <div className="pt-4 border-t border-gray-200">
+          <div className="pt-4 border-t border-gray-700">
             {isAuthenticated ? (
               <button
                 onClick={() => {
                   handleLogout(() => router.replace("/login"));
                   setMobileOpen(false);
                 }}
-                className="flex items-center gap-2 text-red-600 hover:text-red-500 text-sm"
+                className="flex items-center gap-2 text-red-600 hover:text-red-500 text-[13px] font-medium font-[Times_New_Roman]"
               >
                 <LogOut size={16} /> Logout
               </button>
             ) : (
               <Link
                 href="/login"
-                className="flex items-center gap-2 text-sm text-gray-800 hover:text-[#d5a249]"
+                className="flex items-center gap-2 text-[13px] font-medium font-[Times_New_Roman] text-white hover:text-[#d5a249]"
                 onClick={() => setMobileOpen(false)}
               >
                 <LogIn size={16} /> Login
@@ -245,10 +239,10 @@ export default function HeroNavbar({ forceVisibleBackground = false }: { forceVi
   );
 }
 
+/* 🔹 Helper */
 function isMegaLink(link: NavLinkType): link is Extract<NavLinkType, { mega: true }> {
   return "mega" in link && link.mega === true;
 }
-
 
 /* -----------------------------
    🖥️ Mega Menu (Desktop)
@@ -277,18 +271,14 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
 
   const handleSubClick = (item: SubItem) => {
     if (item.id) {
-      const base =
-        link.name.toLowerCase() === "property" ? "/property" : "/machinery";
+      const base = link.name.toLowerCase() === "property" ? "/property" : "/machinery";
       router.push(`${base}/${item.id}`);
       setOpen(false);
     }
   };
 
   const handleViewAllClick = () => {
-    const base =
-      link.name.toLowerCase() === "property"
-        ? "/property"
-        : "/machinery";
+    const base = link.name.toLowerCase() === "property" ? "/property" : "/machinery";
     router.push(base);
     setOpen(false);
     setActiveItem(null);
@@ -296,27 +286,21 @@ function MegaMenu({ link }: { link: Extract<NavLinkType, { mega: true }> }) {
   };
 
   return (
-    <div
-      className="relative group"
-      onMouseEnter={handleEnter}
-      onMouseLeave={handleLeave}
-    >
-      <button className="mega-button uppercase !text-[12px] font-medium tracking-[1px] text-white hover:text-[#d5a249] transition-colors duration-300 select-none">
+    <div className="relative group" onMouseEnter={handleEnter} onMouseLeave={handleLeave}>
+      <button className="mega-button uppercase text-[13px] font-medium font-[Times_New_Roman] tracking-wide text-white hover:text-[#d5a249] transition-colors duration-300 select-none flex items-center h-full">
         {link.name}
       </button>
 
       {open && link.items.length > 0 && (
         <div
-          className="absolute
-left-0 top-full mt-0 w-[980px] bg-white/95 backdrop-blur-xl shadow-2xl rounded-md flex overflow-hidden"
+          className="absolute left-0 top-full mt-0 w-[980px] bg-white/95 backdrop-blur-xl shadow-2xl rounded-md flex overflow-hidden"
           style={{ height: "540px" }}
         >
           {/* LEFT COLUMN */}
           <div className="w-[35%] flex flex-col p-10 gap-4 border-r border-gray-200 bg-gray-50/60">
-            {/* ➕ “View All” link at the top */}
             <div
               onClick={handleViewAllClick}
-              className="cursor-pointer transition-all p-2 rounded-md text-[13px] font-semibold uppercase text-gray-800 hover:text-[#d5a249]"
+              className="cursor-pointer transition-all p-2 rounded-md text-[13px] font-medium font-[Times_New_Roman] uppercase text-gray-800 hover:text-[#d5a249]"
             >
               {link.name === "Property" ? "View All Property" : "View All Machinery"}
             </div>
@@ -330,7 +314,7 @@ left-0 top-full mt-0 w-[980px] bg-white/95 backdrop-blur-xl shadow-2xl rounded-m
                 }}
                 onClick={() => router.push(item.href)}
                 className={cn(
-                  "cursor-pointer transition-all p-2 rounded-md text-[13px] font-semibold uppercase",
+                  "cursor-pointer transition-all p-2 rounded-md text-[13px] font-medium font-[Times_New_Roman] uppercase",
                   activeItem?.title === item.title
                     ? "text-[#d5a249]"
                     : "text-gray-800 hover:text-[#d5a249]"
@@ -356,7 +340,7 @@ left-0 top-full mt-0 w-[980px] bg-white/95 backdrop-blur-xl shadow-2xl rounded-m
                       : "text-gray-800 hover:text-[#d5a249]"
                   )}
                 >
-                  <h5 className="text-[13px] font-medium">{sub.title}</h5>
+                  <h5 className="text-[13px] font-medium font-[Times_New_Roman]">{sub.title}</h5>
                   <p className="text-[11px] text-gray-500">{sub.desc}</p>
                 </div>
               ))}
@@ -400,23 +384,23 @@ function MobileAccordion({ link }: { link: Extract<NavLinkType, { mega: true }> 
   const router = useRouter();
 
   return (
-    <div className="border-b border-gray-200 pb-2 bg-white">
+    <div className="border-b border-gray-700 pb-2">
       <button
-        onClick={() => setOpen(!open)}
-        className="flex justify-between items-center w-full uppercase text-sm font-semibold text-gray-900"
+        onClick
+={() => setOpen(!open)}
+        className="flex justify-between items-center w-full uppercase text-[13px] font-medium font-[Times_New_Roman] text-white"
       >
         {link.name}
         <span>{open ? "–" : "+"}</span>
       </button>
 
       {open && (
-        <div className="mt-2 pl-2 space-y-2 h-full">
-          {/* ➕ “View All” first */}
+        <div className="mt-2 pl-2 space-y-2">
           <div
             onClick={() =>
               router.push(link.name.toLowerCase() === "property" ? "/property" : "/machinery")
             }
-            className="text-[13px] text-gray-800 font-medium hover:text-[#d5a249] cursor-pointer"
+            className="text-[13px] text-white font-medium font-[Times_New_Roman] hover:text-[#d5a249] cursor-pointer"
           >
             {link.name === "Property" ? "View All Property" : "View All Machinery"}
           </div>
@@ -425,7 +409,7 @@ function MobileAccordion({ link }: { link: Extract<NavLinkType, { mega: true }> 
             <div key={cat.title}>
               <button
                 onClick={() => router.push(cat.href)}
-                className="text-[13px] text-gray-800 font-medium hover:text-[#d5a249] transition-colors"
+                className="text-[13px] text-white font-medium font-[Times_New_Roman] hover:text-[#d5a249] transition-colors"
               >
                 {cat.title}
               </button>
@@ -435,7 +419,7 @@ function MobileAccordion({ link }: { link: Extract<NavLinkType, { mega: true }> 
                     <li key={sub.id}>
                       <button
                         onClick={() => router.push(`${cat.href}/${sub.id}`)}
-                        className="text-[12px] text-gray-600 hover:text-[#d5a249] transition-colors"
+                        className="text-[13px] text-gray-300 font-[Times_New_Roman] hover:text-[#d5a249] transition-colors"
                       >
                         {sub.title}
                       </button>
@@ -450,6 +434,7 @@ function MobileAccordion({ link }: { link: Extract<NavLinkType, { mega: true }> 
     </div>
   );
 }
+
 
 /* -----------------------------
    👤 Dropdown Profile
@@ -468,13 +453,13 @@ function DropdownProfile({ onLogout }: { onLogout: () => void }) {
       <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-md shadow-2xl p-2 hidden group-hover:block">
         <Link
           href="/profile"
-          className="flex items-center gap-2 px-3 py-2 text-sm text-black hover:text-[#d5a249]"
+          className="flex items-center gap-2 px-3 py-2 text-[13px] font-medium font-[Times_New_Roman] text-black hover:text-[#d5a249]"
         >
           <User size={14} /> Profile
         </Link>
         <button
           onClick={onLogout}
-          className="flex items-center gap-2 px-3 py-2 text-sm text-red-500 hover:text-red-400 w-full text-left"
+          className="flex items-center gap-2 px-3 py-2 text-[13px] font-medium font-[Times_New_Roman] text-red-500 hover:text-red-400 w-full text-left"
         >
           <LogOut size={14} /> Logout
         </button>
