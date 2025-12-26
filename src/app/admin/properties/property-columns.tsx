@@ -1,3 +1,5 @@
+"use client";
+
 import { Property } from "@/types/property.type";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,7 +20,6 @@ import {
   BedDouble,
   Bath,
   Home,
-  DollarSign,
   Droplet,
   ChevronLeft,
   ChevronRight,
@@ -38,6 +39,7 @@ import {
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
 import ImageWithFallback from "@/components/shared/image-with-fallback";
+import { useRouter } from "next/navigation";   // ✅ FIX IMPORT
 
 const emblaOptions = {
   loop: true,
@@ -45,7 +47,7 @@ const emblaOptions = {
   dragFree: true,
 };
 
-// Format currency based on locale
+// Format currency
 const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 0,
@@ -56,10 +58,14 @@ const isCategoryObject = (category: any): category is { id: string; name: string
   return typeof category === 'object' && category !== null && 'name' in category;
 };
 
+
 export const getPropertyColumns = (
   handleEditProperty: (property: Property) => void,
   setDeletePropertyId: (id: string) => void
 ): ColumnDef<Property>[] => [
+  
+
+  // ---------------------- IMAGE COLUMN --------------------------
   {
     accessorKey: "imageUrls",
     header: "",
@@ -83,94 +89,51 @@ export const getPropertyColumns = (
                 </AvatarFallback>
               </Avatar>
               {imageCount > 1 && (
-                <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center bg-blue-600 text-white rounded-full shadow-md">
+                <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center bg-blue-600 text-white rounded-full">
                   {imageCount}
                 </Badge>
               )}
             </div>
           </HoverCardTrigger>
-          <HoverCardContent className="w-80">
-            <div className="grid gap-4">
-              <div className="aspect-video overflow-hidden rounded-md">
-                <ImageCarousel alt="Property" images={imageUrls.map(img => img.url)} />
-              </div>
-              <div className="flex flex-col gap-2">
-                <h4 className="text-lg font-semibold">
-                  {property?.name || "Unnamed Property"}
-                </h4>
-                <p className="text-sm text-muted-foreground line-clamp-2">
-                  {property?.description || "No description available"}
-                </p>
-                <div className="flex flex-wrap gap-1 mt-2">
-                  <Badge
-                    variant="outline"
-                    className="text-xs bg-blue-50 text-blue-700"
-                  >
-                    {isCategoryObject(property?.category) 
-                      ? property.category.name 
-                      : property?.category || "Uncategorized"}
-                  </Badge>
 
-                  <Badge
-                    variant="secondary"
-                    className="text-xs bg-yellow-50 text-yellow-700"
-                  >
-                    {property?.propertyStatus || "Unknown"}
-                  </Badge>
-                </div>
-                {property?.videoUrl && (
-                  <div 
-                    className="mt-2 flex items-center gap-1 text-sm text-blue-600 cursor-pointer hover:text-blue-800 transition-colors"
-                    onClick={() => {
-                      const videoUrl = property.videoUrl;
-                      if (videoUrl) {
-                        window.open(videoUrl, '_blank');
-                      }
-                    }}
-                  >
-                    <Droplet className="h-4 w-4" />
-                    Watch Video
-                  </div>
-                )}
-              </div>
+          <HoverCardContent className="w-80">
+            <div className="aspect-video overflow-hidden rounded-md">
+              <ImageCarousel alt="Property" images={imageUrls.map(img => img.url)} />
             </div>
           </HoverCardContent>
         </HoverCard>
       );
     },
   },
+
+
+  // ---------------------- NAME & ADDRESS --------------------------
   {
     accessorKey: "name",
     header: ({ column }) => (
-      <Button
-        variant="ghost"
-        onClick={() => column.toggleSorting()}
-        className="pl-0"
-      >
+      <Button variant="ghost" onClick={() => column.toggleSorting()}>
         Property <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),
     cell: ({ row }) => {
       const property = row.original;
-      const address = property.address;
 
       return (
-        <div className="flex flex-col space-y-1">
-          <div className="font-medium line-clamp-1">{row.getValue("name")}</div>
-          {address && (
-            <div className="flex items-center text-xs text-muted-foreground">
+        <div>
+          <div className="font-medium">{property.name}</div>
+          {property.address && (
+            <div className="text-xs flex items-center">
               <MapPin className="h-3 w-3 mr-1" />
-              <span className="line-clamp-1">
-                {[address.street, address.city, address.country]
-                  .filter(Boolean)
-                  .join(", ")}
-              </span>
+              {property.address.street}, {property.address.city}
             </div>
           )}
         </div>
       );
     },
   },
+
+
+  // ---------------------- PRICE --------------------------
   {
     accessorKey: "price",
     header: ({ column }) => (
@@ -179,188 +142,105 @@ export const getPropertyColumns = (
       </Button>
     ),
     cell: ({ row }) => {
-      const amount = parseFloat(row.getValue("price"));
-      console.log("Priceeeeee",amount);
-      const formatted = formatCurrency(amount);
-      const propertyStatus = row.original.propertyStatus;
-
-      return (
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center">
-            {/* <DollarSign className="h-4 w-4 text-muted-foreground mr-1" /> */}
-            <span className="font-medium">{formatted} ETB</span>
-          </div>
-          <Badge
-            variant="outline"
-            className={cn(
-              "text-xs font-medium",
-              propertyStatus === "Sell" &&
-                "bg-blue-100 text-blue-800 border-blue-200",
-              propertyStatus === "Rent" &&
-                "bg-green-100 text-green-800 border-green-200"
-            )}
-          >
-            {propertyStatus}
-          </Badge>
-        </div>
-      );
+      const price = formatCurrency(parseFloat(row.getValue("price")));
+      return <span className="font-medium">{price} ETB</span>;
     },
   },
+
+
+  // ---------------------- STATUS --------------------------
   {
     accessorKey: "propertyStatus",
     header: "Status",
     cell: ({ row }) => {
-      const property = row.original;
+      const status = row.original.propertyStatus;
+
       return (
-        <div className="flex flex-col gap-1 min-w-[120px]">
-          <Badge
-            className={cn(
-              "text-xs border flex items-center gap-1",
-              property.propertyStatus === "Sell" && "bg-green-50 text-green-700 border-green-300",
-              property.propertyStatus === "Rent" && "bg-blue-50 text-blue-700 border-blue-300"
-            )}
-          >
-            <CheckCircle2 className="h-3 w-3" />
-            {property.propertyStatus?.replace("_", " ") || "Unknown"}
-          </Badge>
-        </div>
+        <Badge>
+          <CheckCircle2 className="h-3 w-3 mr-1" />
+          {status}
+        </Badge>
       );
     },
   },
-  {
-    accessorKey: "furnishType",
-    header: "Furnish",
-    cell: ({ row }) => (
-      <span className="text-sm">{row.getValue("furnishType")}</span>
-    ),
-  },
+
+
+  // ---------------------- ROOMS --------------------------
   {
     accessorKey: "rooms",
     header: "Rooms",
     cell: ({ row }) => {
-      const property = row.original;
-      const rooms = property.rooms;
+      const r = row.original.rooms;
 
-      if (!rooms)
-        return <span className="text-muted-foreground text-sm">-</span>;
+      if (!r) return "-";
 
       return (
-        <div className="flex items-center space-x-3">
-          <div className="flex items-center">
-            <BedDouble className="h-4 w-4 text-muted-foreground mr-1" />
-            <span className="text-sm">{rooms.bedRooms}</span>
-          </div>
-          <Separator orientation="vertical" className="h-4" />
-          <div className="flex items-center">
-            <Bath className="h-4 w-4 text-muted-foreground mr-1" />
-            <span className="text-sm">{rooms.bathRooms}</span>
-          </div>
+        <div className="flex gap-3">
+          <span><BedDouble className="h-4 w-4 inline mr-1"/>{r.bedRooms}</span>
+          <span><Bath className="h-4 w-4 inline mr-1"/>{r.bathRooms}</span>
         </div>
       );
     },
   },
+
+
+  // ---------------------- AREA --------------------------
   {
     accessorKey: "squareArea",
     header: "Area",
-    cell: ({ row }) => (
-      <span className="text-sm">{row.getValue("squareArea")} m²</span>
-    ),
+    cell: ({ row }) => `${row.getValue("squareArea")} m²`,
   },
+
+
+  // ---------------------- CREATED --------------------------
   {
     accessorKey: "createdAt",
     header: ({ column }) => (
-      <Button
-        variant="ghost"
-        onClick={() => column.toggleSorting()}
-        className="hover:bg-blue-50 dark:hover:bg-blue-900/20 font-semibold"
-      >
+      <Button variant="ghost" onClick={() => column.toggleSorting()}>
         Created <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),
     cell: ({ row }) => {
-      const createdAt = row.original?.createdAt;
-      const date = createdAt ? new Date(createdAt) : null;
-
+      const date = new Date(row.original.createdAt);
       return (
-        <div className="flex flex-col gap-1 min-w-[140px]">
-          <div className="flex items-center gap-2 text-sm text-gray-900 dark:text-white">
-            <Clock className="h-4 w-4 text-blue-500 dark:text-blue-400" />
-            <span className="font-medium">
-              {date ? date.toLocaleDateString() : "Unknown"}
-            </span>
-          </div>
-          {date && (
-            <span className="text-xs text-gray-500 dark:text-gray-400 pl-6">
-              {date.toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </span>
-          )}
+        <div className="text-sm flex items-center gap-2">
+          <Clock className="h-4 w-4 text-blue-500" />
+          {date.toLocaleDateString()}
         </div>
       );
     },
   },
+
+
+  // ---------------------- UPDATED --------------------------
   {
     accessorKey: "updatedAt",
     header: ({ column }) => (
-      <Button
-        variant="ghost"
-        onClick={() => column.toggleSorting()}
-        className="hover:bg-blue-50 dark:hover:bg-blue-900/20 font-semibold"
-      >
+      <Button variant="ghost" onClick={() => column.toggleSorting()}>
         Updated <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),
     cell: ({ row }) => {
-      const updatedAt = row.original?.updatedAt;
-      const date = updatedAt ? new Date(updatedAt) : null;
-      const now = new Date();
-      const isRecent =
-        date && now.getTime() - date.getTime() < 24 * 60 * 60 * 1000; // Within 24 hours
-
-      return (
-        <div className="flex flex-col gap-1 min-w-[140px]">
-          <div className="flex items-center gap-2 text-sm text-gray-900 dark:text-white">
-            <Clock
-              className={cn(
-                "h-4 w-4",
-                isRecent
-                  ? "text-green-500 dark:text-green-400"
-                  : "text-gray-500 dark:text-gray-400"
-              )}
-            />
-            <span className="font-medium">
-              {date ? date.toLocaleDateString() : "Unknown"}
-            </span>
-            {isRecent && (
-              <Badge
-                variant="outline"
-                className="ml-2 text-[10px] bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border-green-200 dark:border-green-700"
-              >
-                Recent
-              </Badge>
-            )}
-          </div>
-          {date && (
-            <span className="text-xs text-gray-500 dark:text-gray-400 pl-6">
-              {date.toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </span>
-          )}
-        </div>
-      );
+      const date = new Date(row.original.updatedAt);
+      return date.toLocaleDateString();
     },
   },
+
+
+  // ---------------------- ACTIONS --------------------------
   {
     id: "actions",
     header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => {
       const property = row.original;
+
+      const router = useRouter();   // ✅ FIX
+
       return (
-        <div className="flex gap-2 justify-end">
+        <div className="flex gap-2">
+
+
+          {/* ✅ VIEW DETAILS FIXED */}
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -368,295 +248,85 @@ export const getPropertyColumns = (
                   variant="ghost"
                   size="icon"
                   className="text-blue-500 hover:text-blue-700"
+                  onClick={() =>
+                    router.push(
+                      `/admin/item-detail/property/${property.id}`
+                    )
+                  }
                 >
                   <Eye className="h-4 w-4" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent side="left">
+              <TooltipContent>
                 <p>View details</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
 
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleEditProperty(property)}
-                  className="text-amber-500 hover:text-amber-700"
-                >
-                  <Edit className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="left">
-                <p>Edit property</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
 
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setDeletePropertyId(property.id)}
-                  className="h-8 w-8 text-muted-foreground hover:text-red-600 hover:bg-red-50 transition-colors"
-                  aria-label="Delete"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="left">
-                <p>Delete property</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          {/* EDIT */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => handleEditProperty(property)}
+          >
+            <Edit className="h-4 w-4" />
+          </Button>
+
+
+          {/* DELETE */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setDeletePropertyId(property.id)}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+
         </div>
       );
     },
   },
+
 ];
 
-// Example of an enhanced Property Card component for grid view
-export const PropertyCard = ({
-  property,
-  onEdit,
-  onDelete,
-  onView,
-}: {
-  property: Property;
-  onEdit: (property: Property) => void;
-  onDelete: (id: string) => void;
-  onView: (property: Property) => void;
-}) => {
-  return (
-    <div className="group relative bg-card rounded-lg overflow-hidden border shadow-sm hover:shadow-md transition-all duration-200">
-      {/* Property Image */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden">
-        {property.imageUrls && property.imageUrls.length > 0 ? (
-          <Image
-            src={property.imageUrls[0].url}
-            alt={property.name}
-            fill
-            className="object-cover transition-transform group-hover:scale-105"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          />
-        ) : (
-          <div className="w-full h-full bg-muted flex items-center justify-center">
-            <Home className="h-12 w-12 text-muted-foreground" />
-          </div>
-        )}
 
-        {/* Status Badge */}
-        <Badge
-          className={cn(
-            "absolute top-2 left-2",
-            property.propertyStatus === "Sell" && "bg-blue-500",
-            property.propertyStatus === "Rent" && "bg-green-500"
-          )}
-        >
-          {property.propertyStatus}
-        </Badge>
-
-        {/* Action Buttons */}
-        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-          <div className="flex gap-1">
-            <Button
-              size="icon"
-              variant="secondary"
-              className="h-8 w-8"
-              onClick={() => onView(property)}
-            >
-              <Eye className="h-4 w-4" />
-            </Button>
-            <Button
-              size="icon"
-              variant="secondary"
-              className="h-8 w-8"
-              onClick={() => onEdit(property)}
-            >
-              <Pencil className="h-4 w-4" />
-            </Button>
-            <Button
-              size="icon"
-              variant="secondary"
-              className="h-8 w-8 text-red-500"
-              onClick={() => onDelete(property.id)}
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* Property Details */}
-      <div className="p-4">
-        <h3 className="font-semibold text-lg line-clamp-1">{property.name}</h3>
-
-        {/* Location */}
-        {property.address && (
-          <div className="flex items-center mt-1 text-sm text-muted-foreground">
-            <MapPin className="h-3 w-3 mr-1 flex-shrink-0" />
-            <span className="line-clamp-1">
-              {[
-                property.address.street,
-                property.address.city,
-                property.address.country,
-              ]
-                .filter(Boolean)
-                .join(", ")}
-            </span>
-          </div>
-        )}
-
-        {/* Price */}
-        <div className="mt-3 text-xl font-bold">
-          {formatCurrency(property.price)}
-        </div>
-
-        {/* Features */}
-        <div className="flex items-center justify-between mt-3">
-          {property.rooms && (
-            <>
-              <div className="flex items-center">
-                <BedDouble className="h-4 w-4 mr-1 text-muted-foreground" />
-                <span className="text-sm">{property.rooms.bedRooms} bed</span>
-              </div>
-              <div className="flex items-center">
-                <Bath className="h-4 w-4 mr-1 text-muted-foreground" />
-                <span className="text-sm">{property.rooms.bathRooms} bath</span>
-              </div>
-            </>
-          )}
-          <div className="flex items-center">
-            <Home className="h-4 w-4 mr-1 text-muted-foreground" />
-            <span className="text-sm">{property.squareArea}</span>
-          </div>
-        </div>
-
-        {/* Tags */}
-        <div className="mt-3 flex flex-wrap gap-1">
-          <Badge variant="outline" className="text-xs font-normal">
-            {property.furnishType}
-          </Badge>
-          {property.features &&
-            property.features.length > 0 &&
-            property.features.slice(0, 2).map((feature, index) => (
-              <Badge
-                key={index}
-                variant="outline"
-                className="text-xs font-normal"
-              >
-                {feature}
-              </Badge>
-            ))}
-          {property.features && property.features.length > 2 && (
-            <Badge variant="outline" className="text-xs font-normal">
-              +{property.features.length - 2} more
-            </Badge>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export function ImageCarousel({
-  images,
-  alt,
-}: {
-  images: string[];
-  alt: string;
-}) {
+// ---------------------- IMAGE CAROUSEL --------------------------
+export function ImageCarousel({ images, alt }: any) {
   const [emblaRef, emblaApi] = useEmblaCarousel(emblaOptions);
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [index, setIndex] = useState(0);
 
   const onSelect = useCallback(() => {
     if (!emblaApi) return;
-    setSelectedIndex(emblaApi.selectedScrollSnap());
+    setIndex(emblaApi.selectedScrollSnap());
   }, [emblaApi]);
 
   useEffect(() => {
     if (!emblaApi) return;
     emblaApi.on("select", onSelect);
     onSelect();
-    return () => {
-      emblaApi.off("select", onSelect);
-    };
   }, [emblaApi, onSelect]);
 
-  if (!images || images.length === 0) {
-    return (
-      <div className="w-full h-48 bg-gray-100 dark:bg-gray-800 flex items-center justify-center rounded-lg">
-        <span className="text-gray-500 dark:text-gray-400">
-          No images available
-        </span>
-      </div>
-    );
-  }
+  if (!images || images.length === 0)
+    return <div>No images</div>;
 
   return (
-    <div className="relative group rounded-lg overflow-hidden bg-gray-50 dark:bg-gray-800">
+    <div className="relative">
       <div ref={emblaRef} className="overflow-hidden">
         <div className="flex">
-          {images.map((img, idx) => (
-            <div key={idx} className="min-w-0 flex-[0_0_100%]">
+          {images.map((img: string, i: number) => (
+            <div key={i} className="min-w-0 flex-[0_0_100%]">
               <ImageWithFallback
                 src={img}
                 alt={alt}
-                width={384}
-                height={192}
-                className="w-full h-48 object-cover transition-transform duration-500 hover:scale-105"
+                width={400}
+                height={240}
+                className="object-cover"
               />
             </div>
           ))}
         </div>
       </div>
-
-      {images.length > 1 && (
-        <>
-          <button
-            className="absolute left-3 top-1/2 -translate-y-1/2 z-10 bg-white/90 dark:bg-gray-900/90 hover:bg-white dark:hover:bg-gray-900 shadow-lg rounded-full p-2 transition-all duration-300 opacity-0 group-hover:opacity-100 hover:scale-110"
-            onClick={() => emblaApi?.scrollPrev()}
-          >
-            <ChevronLeft
-              size={20}
-              className="text-gray-700 dark:text-gray-300"
-            />
-          </button>
-
-          <button
-            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 bg-white/90 dark:bg-gray-900/90 hover:bg-white dark:hover:bg-gray-900 shadow-lg rounded-full p-2 transition-all duration-300 opacity-0 group-hover:opacity-100 hover:scale-110"
-            onClick={() => emblaApi?.scrollNext()}
-          >
-            <ChevronRight
-              size={20}
-              className="text-gray-700 dark:text-gray-300"
-            />
-          </button>
-
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10">
-            <div className="flex space-x-2 bg-black/50 dark:bg-white/20 rounded-full px-3 py-1.5">
-              {images.map((_, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => emblaApi?.scrollTo(idx)}
-                  className={cn(
-                    "w-2 h-2 rounded-full transition-all duration-300",
-                    idx === selectedIndex
-                      ? "bg-white dark:bg-white scale-125"
-                      : "bg-white/60 dark:bg-white/60 hover:bg-white/80 dark:hover:bg-white/80"
-                  )}
-                  aria-label={`Go to slide ${idx + 1}`}
-                />
-              ))}
-            </div>
-          </div>
-        </>
-      )}
     </div>
   );
 }

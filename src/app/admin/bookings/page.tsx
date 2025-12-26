@@ -53,6 +53,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import CreateBookingDialog from "@/components/admin/bookings/create-booking-dialogue";
 
 const getStatusColor = (status: string) => {
   switch (status.toLowerCase()) {
@@ -73,6 +74,7 @@ const capitalizeFirstLetter = (str: string) =>
 
 function BookingPageContent() {
   const { data, isLoading, error, refetch, isFetching } = useGetBookings();
+   const [showAddDialog, setShowAddDialog] = useState(false);
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(
     null
   );
@@ -462,6 +464,8 @@ function BookingPageContent() {
           </div>
         </div>
       </CardContent>
+      
+            <CreateBookingDialog open={showAddDialog} onOpenChange={setShowAddDialog} />
     </Card>
   );
 }
